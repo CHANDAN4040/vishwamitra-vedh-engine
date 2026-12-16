@@ -1,0 +1,97 @@
+cmake_minimum_required(VERSION 3.16)
+project(vishwamitra_vedh VERSION 1.0.0 LANGUAGES C)
+
+option(VV_EMBED_DATA "Compile the coefficient data pack into the library" OFF)
+option(VV_BD_COMPAT "Also export the pre-1.0 bd_ function names" ON)
+set(VV_OUTPUT_NAME "vishwamitra_vedh" CACHE STRING "Base name of the library file")
+
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+file(GLOB COEFFICIENT_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/*.gz")
+set(PACK_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_data_pack.py")
+set(DATA_PACK "${CMAKE_CURRENT_BINARY_DIR}/vishwamitra-vedh-de440.vvd")
+add_custom_command(
+  OUTPUT "${DATA_PACK}"
+  COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" "${CMAKE_CURRENT_SOURCE_DIR}/data" "${DATA_PACK}"
+  DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}"
+  VERBATIM
+)
+add_custom_target(vv_data_pack ALL DEPENDS "${DATA_PACK}")
+
+set(ENGINE_SOURCES
+  src/ephemeris.c src/events.c src/stars.c src/objects.c src/sky.c src/calendar.c
+  src/houses.c src/orbits.c src/astro.c src/data.c src/calc.c
+  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/mutual.c src/meteors.c src/eop.c src/batch.c src/fallback.c src/chakra.c)
+if(VV_BD_COMPAT)
+  list(APPEND ENGINE_SOURCES src/compat.c)
+endif()
+if(VV_EMBED_DATA)
+  set(EMBEDDED_DATA "${CMAKE_CURRENT_BINARY_DIR}/embedded_pack.c")
+  add_custom_command(
+    OUTPUT "${EMBEDDED_DATA}"
+    COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" "${CMAKE_CURRENT_SOURCE_DIR}/data"
+            "${EMBEDDED_DATA}" --c-source
+    DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}"
+    VERBATIM
+  )
+  list(APPEND ENGINE_SOURCES "${EMBEDDED_DATA}")
+endif()
+
+add_library(vishwamitra_vedh SHARED ${ENGINE_SOURCES})
+target_include_directories(vishwamitra_vedh PUBLIC include)
+target_compile_features(vishwamitra_vedh PRIVATE c_std_99)
+set_target_properties(vishwamitra_vedh PROPERTIES C_VISIBILITY_PRESET hidden
+  OUTPUT_NAME "${VV_OUTPUT_NAME}")
+if(NOT SKBUILD)
+  set_target_properties(vishwamitra_vedh PROPERTIES
+    VERSION ${PROJECT_VERSION} SOVERSION ${PROJECT_VERSION_MAJOR})
+endif()
+if(VV_EMBED_DATA)
+  target_compile_definitions(vishwamitra_vedh PRIVATE VV_EMBED_DATA)
+endif()
+if(NOT MSVC)
+  target_link_libraries(vishwamitra_vedh PRIVATE m)
+endif()
+
+include(CTest)
+if(BUILD_TESTING)
+  foreach(check ephemeris reference_cases extended_api events_and_objects panchang varga dasha shadbala suryasiddhanta satellite sky_extras threads batch fallback chakra)
+    set(script_ephemeris check_ephemeris.py)
+    set(script_reference_cases check_reference.py)
+    set(script_extended_api check_extras.py)
+    set(script_events_and_objects check_events.py)
+    set(script_panchang check_panchang.py)
+    set(script_varga check_varga.py)
+    set(script_dasha check_dasha.py)
+    set(script_shadbala check_shadbala.py)
+    set(script_suryasiddhanta check_suryasiddhanta.py)
+    set(script_satellite check_satellite.py)
+    set(script_sky_extras check_sky_extras.py)
+    set(script_threads check_threads.py)
+    set(script_batch check_batch.py)
+    set(script_fallback check_fallback.py)
+    set(script_chakra check_chakra.py)
+    add_test(NAME ${check}
+      COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${script_${check}}"
+              "$<TARGET_FILE:vishwamitra_vedh>")
+    set_tests_properties(${check} PROPERTIES ENVIRONMENT "VISHWAMITRA_VEDH_DATA=${DATA_PACK}")
+  endforeach()
+  add_test(NAME swiss_parity
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_parity.py"
+            "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}")
+  set_tests_properties(swiss_parity PROPERTIES ENVIRONMENT "VISHWAMITRA_VEDH_DATA=${DATA_PACK}")
+endif()
+
+if(SKBUILD)
+  # Python wheel: the library and the data pack next to the package.
+  install(TARGETS vishwamitra_vedh LIBRARY DESTINATION vishwamitra_vedh
+          RUNTIME DESTINATION vishwamitra_vedh)
+  install(FILES "${DATA_PACK}" DESTINATION vishwamitra_vedh)
+else()
+  include(GNUInstallDirs)
+  install(TARGETS vishwamitra_vedh LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+          RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+          ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+  install(FILES include/vishwamitra_vedh.h include/bhagyadarpan.h
+          DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+  install(FILES "${DATA_PACK}" DESTINATION ${CMAKE_INSTALL_DATADIR}/vishwamitra-vedh)
+endif()

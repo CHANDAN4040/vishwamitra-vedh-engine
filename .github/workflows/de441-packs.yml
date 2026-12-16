@@ -1,0 +1,65 @@
+name: DE441 extension packs
+
+# Downloads both JPL kernels for either boundary verification or a full release.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Build all packs and publish a release
+        type: boolean
+        default: false
+      release:
+        description: Release tag to create or update
+        default: de441-packs-v1
+
+permissions:
+  contents: write
+
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r tools/requirements.txt
+      - name: Download DE441
+        run: |
+          # SHA-256 values for the NAIF kernels from LLNL's SSAPy catalog.
+          cat > de441.sha256 <<'EOF'
+          13757827f5db41b835a24bbd637488636ce79a8ca754062fed17844f7d5b618e  de441_part-1.bsp
+          3abb17dae2d78dd34880377544aacb54892104a0d4462b322cb9f4454d4887f6  de441_part-2.bsp
+          EOF
+          for part in de441_part-1.bsp de441_part-2.bsp; do
+            curl --fail --silent --show-error --location --retry 5 --output "$part" \
+              "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/$part"
+          done
+          sha256sum --check de441.sha256
+      - name: Build boundary packs
+        if: ${{ !inputs.publish }}
+        run: |
+          mkdir -p packs
+          python tools/make_extended_pack.py de441_part-1.bsp packs/early.vvd --start-year 1549 --end-year 1550
+          python tools/make_extended_pack.py de441_part-2.bsp packs/late.vvd --start-year 2650 --end-year 2651
+      - name: Build full packs
+        if: ${{ inputs.publish }}
+        run: |
+          python tools/make_extended_pack.py de441_part-1.bsp packs --kernel-part de441_part-2.bsp --all
+      - name: Verify extension packs with the native engine
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          python tests/check_extension_packs.py build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd packs/*.vvd
+      - name: Publish
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+        run: |
+          gzip -9 packs/*.vvd
+          (cd packs && sha256sum *.gz > SHA256SUMS)
+          cp de441.sha256 packs/KERNEL_SHA256SUMS
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" \
+            --title "DE441 extension packs" \
+            --notes "Vishwamitra Vedh data packs for dates outside 1550-2650 (JPL DE441, -13199 to 17190). Unzip and load with vv_add_data beside the core pack."
+          gh release upload "$TAG" packs/* --clobber

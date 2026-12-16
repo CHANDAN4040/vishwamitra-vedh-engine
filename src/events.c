@@ -1,0 +1,653 @@
+#include "internal.h"
+
+#include "saros_table.h"
+#include <math.h>
+#include <stddef.h>
+
+typedef double (*measure)(double jd, const void *context);
+
+typedef struct {
+    int first, second;
+    double angle;
+} angular_query;
+
+static int valid_span(double start, double end) {
+    return isfinite(start) && isfinite(end) && start <= end;
+}
+
+static double bisect(measure f, const void *context, double a, double b) {
+    double left = f(a, context);
+    if (left == 0) return a;
+    if (f(b, context) == 0) return b;
+    while (b - a > 1e-7) {
+        const double m = (a + b) / 2;
+        const double value = f(m, context);
+        if (value == 0) return m;
+        if (signbit(value) == signbit(left)) {
+            a = m;
+            left = value;
+        } else {
+            b = m;
+        }
+    }
+    return (a + b) / 2;
+}
+
+static int next_zero(measure f, const void *context, double start, double end,
+                     double step, int angle, double *event) {
+    if (!event || !valid_span(start, end)) return VV_INVALID;
+    double a = start, left = f(a, context);
+    if (!isfinite(left)) return VV_INVALID;
+    if (left == 0) {
+        *event = start;
+        return VV_OK;
+    }
+    while (a < end) {
+        const double b = fmin(a + step, end);
+        const double right = f(b, context);
+        if (!isfinite(right)) return VV_INVALID;
+        if ((!angle || fabs(right - left) < 180) &&
+            (right == 0 || signbit(left) != signbit(right))) {
+            *event = bisect(f, context, a, b);
+            return VV_OK;
+        }
+        a = b;
+        left = right;
+    }
+    return VV_NO_EVENT;
+}
+
+static double angular_separation(double jd, const void *context) {
+    const angular_query *q = context;
+    vv_position_result a, b;
+    if (vv_position(jd, q->first, &a) || vv_position(jd, q->second, &b)) return NAN;
+    return vv_signed_angle(a.longitude - b.longitude - q->angle);
+}
+
+VV_EXPORT int vv_next_alignment(int first, int second, double angle,
+                                double start, double end, double *event) {
+    if (first == second || !isfinite(angle)) return VV_INVALID;
+    const angular_query query = {first, second, vv_wrap(angle)};
+    return next_zero(angular_separation, &query, start, end, 0.25, 1, event);
+}
+
+/* Largest terms in the nutation in longitude, in arcseconds.
+ * Angles are mean longitude of Sun and Moon and mean lunar node. */
+static double nutation_longitude(double jd) {
+    const double t = (vv_terrestrial(jd) - VV_J2000) / 36525;
+    const double solar = VV_RAD * vv_wrap(280.4665 + 36000.7698 * t);
+    const double lunar = VV_RAD * vv_wrap(218.3165 + 481267.8813 * t);
+    const double node = VV_RAD * vv_wrap(125.04452 - 1934.136261 * t);
+    return (-17.20 * sin(node) - 1.32 * sin(2 * solar) -
+            0.23 * sin(2 * lunar) + 0.21 * sin(2 * node)) / 3600;
+}
+
+static double season_angle(double jd, const void *context) {
+    vv_position_result p;
+    if (vv_position(jd, VV_SUN, &p)) return NAN;
+    return vv_signed_angle(p.longitude + nutation_longitude(jd) - *(const double *)context);
+}
+
+VV_EXPORT int vv_next_season(double longitude, double start, double end, double *event) {
+    if (!isfinite(longitude)) return VV_INVALID;
+    return next_zero(season_angle, &longitude, start, end, 1, 1, event);
+}
+
+static double lunar_radial_rate(double jd, const void *unused) {
+    (void)unused;
+    vv_position_result a, b;
+    if (vv_position(jd - .012, VV_MOON, &a) || vv_position(jd + .012, VV_MOON, &b))
+        return NAN;
+    return b.distance_au - a.distance_au;
+}
+
+VV_EXPORT int vv_next_lunar_apsis(int apogee, double start, double end,
+                                  double *event, double *distance_au) {
+    if ((apogee != 0 && apogee != 1) || !event || !distance_au ||
+        !valid_span(start, end)) return VV_INVALID;
+    while (start <= end) {
+        double jd;
+        const int status = next_zero(lunar_radial_rate, NULL, start, end, .25, 0, &jd);
+        if (status) return status;
+        const double later = lunar_radial_rate(jd + .03, NULL);
+        if (!isfinite(later)) return VV_INVALID;
+        if ((later < 0) == apogee) {
+            vv_position_result moon;
+            if (vv_position(jd, VV_MOON, &moon)) return VV_INVALID;
+            *event = jd;
+            *distance_au = moon.distance_au;
+            return VV_OK;
+        }
+        start = jd + .001;
+    }
+    return VV_NO_EVENT;
+}
+
+typedef struct { double x, y, z; } vector;
+static const double sun_radius = 695700;
+static const double moon_radius = 1737.4;
+static const double earth_radius = 6378.137;
+
+static vector scale(vector v, double factor) {
+    return (vector){v.x * factor, v.y * factor, v.z * factor};
+}
+
+static vector subtract(vector a, vector b) {
+    return (vector){a.x - b.x, a.y - b.y, a.z - b.z};
+}
+
+static double dot(vector a, vector b) {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+static double norm(vector v) {
+    return sqrt(dot(v, v));
+}
+
+static vector cross(vector a, vector b) {
+    return (vector){a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z,
+                    a.x * b.y - a.y * b.x};
+}
+
+static vector sphere(double lon, double lat, double radius) {
+    return scale((vector){cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat)}, radius);
+}
+
+static vector ecliptic_vector(vv_position_result p) {
+    return sphere(p.longitude * VV_RAD, p.latitude * VV_RAD, p.distance_au * VV_AU_KM);
+}
+
+static vector observer_ecliptic(double jd, vv_observer observer, int zenith) {
+    const double theta = vv_local_sidereal_time(jd, observer.longitude);
+    const double phi = observer.latitude * VV_RAD;
+    vector equatorial = sphere(theta, phi, 1);
+    if (!zenith) {
+        const double eccentricity2 = 0.00669437999014;
+        const double prime_vertical = earth_radius / sqrt(1 - eccentricity2 * sin(phi) * sin(phi));
+        equatorial = scale(equatorial, prime_vertical);
+        equatorial.z *= 1 - eccentricity2;
+    }
+    const double eps = vv_obliquity(vv_terrestrial(jd));
+    return (vector){equatorial.x, equatorial.y * cos(eps) + equatorial.z * sin(eps),
+                    equatorial.z * cos(eps) - equatorial.y * sin(eps)};
+}
+
+typedef struct {
+    int type, body;
+    const vv_observer *observer;
+    int topocentric_transit;
+} eclipse_query;
+
+typedef struct {
+    double separation, outer, inner, signed_inner, altitude, lunar_distance;
+} geometry;
+
+static int geometric_event(double jd, const eclipse_query *q, geometry *g) {
+    vv_position_result solar, secondary;
+    if (vv_position(jd, VV_SUN, &solar) || vv_position(jd, q->body, &secondary))
+        return VV_INVALID;
+    const vector sun = ecliptic_vector(solar), occulter = ecliptic_vector(secondary);
+    const double sun_distance = norm(sun);
+    g->altitude = NAN;
+    if (q->type == VV_LUNAR_ECLIPSE) {
+        const vector axis = scale(sun, -1 / sun_distance);
+        const double along = dot(occulter, axis);
+        if (along <= 0) return VV_NO_EVENT;
+        g->separation = norm(subtract(occulter, scale(axis, along)));
+        g->lunar_distance = norm(occulter);
+        const double shadow_earth = earth_radius * 1.01;
+        g->outer = shadow_earth + (sun_radius + shadow_earth) * along / sun_distance + moon_radius;
+        g->inner = shadow_earth - (sun_radius - shadow_earth) * along / sun_distance;
+        g->signed_inner = g->inner - moon_radius;
+    } else if (q->type == VV_SOLAR_ECLIPSE && !q->observer) {
+        const vector ray = subtract(occulter, sun);
+        const double length = norm(ray);
+        const vector axis = scale(ray, 1 / length);
+        const double along = -dot(occulter, axis);
+        if (along <= 0) return VV_NO_EVENT;
+        g->separation = norm(subtract(occulter, scale(axis, -along)));
+        g->outer = earth_radius + moon_radius + (sun_radius + moon_radius) * along / length;
+        const double near_surface = along - sqrt(fmax(0, earth_radius * earth_radius -
+                                                         g->separation * g->separation));
+        g->signed_inner = moon_radius - (sun_radius - moon_radius) * near_surface / length;
+        g->inner = earth_radius + fabs(g->signed_inner);
+    } else {
+        /* Planet transits use geocentric contacts. An observer, when supplied,
+         * is used for visibility only. Solar eclipse contacts are topocentric. */
+        const vector offset = q->observer && (q->type == VV_SOLAR_ECLIPSE || q->topocentric_transit)
+            ? observer_ecliptic(jd, *q->observer, 0) : (vector){0, 0, 0};
+        const vector a = subtract(sun, offset), b = subtract(occulter, offset);
+        const double d1 = norm(a), d2 = norm(b);
+        if (d2 >= d1) return VV_NO_EVENT;
+        const double radius = q->type == VV_SOLAR_ECLIPSE ? moon_radius :
+                              q->body == VV_MERCURY ? 2439.7 : 6051.8;
+        const double rs = asin(sun_radius / d1), rb = asin(radius / d2);
+        g->separation = atan2(norm(cross(a, b)), dot(a, b));
+        g->outer = rs + rb;
+        g->inner = fabs(rb - rs);
+        g->signed_inner = rb - rs;
+    }
+    if (q->observer) {
+        const vector point = q->type == VV_LUNAR_ECLIPSE ? occulter : sun;
+        const vector topocentric = subtract(point, observer_ecliptic(jd, *q->observer, 0));
+        g->altitude = asin(dot(topocentric, observer_ecliptic(jd, *q->observer, 1)) /
+                           norm(topocentric)) / VV_RAD;
+    }
+    return VV_OK;
+}
+
+static double eclipse_separation(double jd, const void *context) {
+    const eclipse_query *query = context;
+    geometry g;
+    const int status = geometric_event(jd, query, &g);
+    if (status != VV_OK) return status == VV_NO_EVENT ? INFINITY : NAN;
+    /* At lunar maximum minimize the apparent angular offset from the
+     * shadow axis. Contacts still use the linear shadow geometry. */
+    return query->type == VV_LUNAR_ECLIPSE ? g.separation / g.lunar_distance : g.separation;
+}
+
+static double eclipse_contact(double jd, const void *context) {
+    geometry g;
+    const int status = geometric_event(jd, context, &g);
+    return status == VV_OK ? g.separation - g.outer : status == VV_NO_EVENT ? INFINITY : NAN;
+}
+
+/* The phase search establishes the syzygy. A grid finds the basin of the
+ * deepest minimum before refining it. This accommodates local parallax. */
+static double eclipse_peak(double phase, const eclipse_query *q) {
+    const double step = 1.0 / 48;
+    double best = phase;
+    double value = INFINITY;
+    for (int i = -36; i <= 36; ++i) {
+        const double jd = phase + i * step;
+        const double measure = eclipse_separation(jd, q);
+        if (isnan(measure)) return NAN;
+        if (measure < value) {
+            best = jd;
+            value = measure;
+        }
+    }
+    double lo = best - step, hi = best + step;
+    while (hi - lo > 1e-7) {
+        const double a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3;
+        if (eclipse_separation(a, q) <= eclipse_separation(b, q)) hi = b;
+        else lo = a;
+    }
+    return (lo + hi) / 2;
+}
+
+static double eclipse_edge(double peak, int direction, const eclipse_query *q) {
+    double within = peak;
+    for (int i = 1; i <= 72; ++i) {
+        const double next = peak + direction * i / 96.0;
+        const double edge = eclipse_contact(next, q);
+        if (isnan(edge)) return NAN;
+        if (edge >= 0)
+            return bisect(eclipse_contact, q, fmin(within, next), fmax(within, next));
+        within = next;
+    }
+    return NAN;
+}
+
+static int is_visible(const vv_event_result *event, const eclipse_query *q) {
+    if (!q->observer) return -1;
+    for (int i = 0; i <= 144; ++i) {
+        geometry g;
+        const double jd = event->start + (event->end - event->start) * i / 144;
+        if (geometric_event(jd, q, &g) == VV_OK && g.altitude > -0.833) return 1;
+    }
+    return 0;
+}
+
+static int shadow_intersection(double jd, vv_observer *site);
+
+static int global_solar_kind(const vv_event_result *event) {
+    vv_observer site;
+    if (shadow_intersection(event->peak, &site) != VV_OK) return event->kind;
+    for (int edge = 0; edge < 2; ++edge) {
+        double outside = edge == 0 ? event->start : event->end;
+        double inside = event->peak;
+        while (fabs(outside - inside) > 1e-7) {
+            const double mid = (outside + inside) / 2;
+            if (shadow_intersection(mid, &site) == VV_OK) inside = mid;
+            else outside = mid;
+        }
+        if (shadow_intersection(inside, &site) != VV_OK) continue;
+        const eclipse_query q = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0};
+        geometry g;
+        if (geometric_event(inside, &q, &g) == VV_OK) {
+            const int kind = g.signed_inner < 0 ? VV_ANNULAR : VV_TOTAL;
+            if (kind != event->kind) return VV_HYBRID;
+        }
+    }
+    return event->kind;
+}
+
+VV_EXPORT int vv_next_event(int type, int body, double start, double end,
+                            const vv_observer *observer, vv_event_result *out) {
+    if (!out || !valid_span(start, end) || type < VV_SOLAR_ECLIPSE || type > VV_SOLAR_TRANSIT)
+        return VV_INVALID;
+    if (observer && (!isfinite(observer->latitude) || !isfinite(observer->longitude) ||
+                     fabs(observer->latitude) >= 90 || fabs(observer->longitude) > 180))
+        return VV_INVALID;
+    if (type != VV_SOLAR_TRANSIT) body = VV_MOON;
+    if (type == VV_SOLAR_TRANSIT && body != VV_MERCURY && body != VV_VENUS) return VV_INVALID;
+    const eclipse_query query = {type, body, observer, 0};
+    const double angle = type == VV_LUNAR_ECLIPSE ? 180 : 0;
+    double cursor = start - .8;
+    while (cursor <= end + .8) {
+        double phase;
+        const int status = vv_next_alignment(body, VV_SUN, angle, cursor, end + .8, &phase);
+        if (status) return status;
+        const double peak = eclipse_peak(phase, &query);
+        geometry g;
+        const int geometry_status = geometric_event(peak, &query, &g);
+        if (!isfinite(peak) || geometry_status == VV_INVALID) return VV_INVALID;
+        if (geometry_status == VV_OK && g.separation < g.outer && peak >= start && peak <= end) {
+            vv_event_result event = {
+                eclipse_edge(peak, -1, &query), peak, eclipse_edge(peak, 1, &query), VV_PARTIAL, -1
+            };
+            if (!isfinite(event.start) || !isfinite(event.end)) return VV_INVALID;
+            if (type == VV_LUNAR_ECLIPSE) {
+                if (g.separation < g.signed_inner) event.kind = VV_TOTAL;
+                else if (g.separation >= g.inner + moon_radius) event.kind = VV_PENUMBRAL;
+            } else if (type == VV_SOLAR_TRANSIT) {
+                event.kind = VV_TRANSIT;
+            } else if (g.separation < g.inner) {
+                event.kind = g.signed_inner >= 0 ? VV_TOTAL : VV_ANNULAR;
+            }
+            if (type == VV_SOLAR_ECLIPSE && !observer && event.kind != VV_PARTIAL)
+                event.kind = global_solar_kind(&event);
+            event.visible = is_visible(&event, &query);
+            *out = event;
+            return VV_OK;
+        }
+        cursor = phase + .02;
+    }
+    return VV_NO_EVENT;
+}
+
+typedef struct {
+    eclipse_query eclipse;
+    int phase;
+} contact_query;
+
+static double phase_clearance(double jd, const void *context) {
+    const contact_query *q = context;
+    geometry g;
+    const int status = geometric_event(jd, &q->eclipse, &g);
+    if (status != VV_OK) return status == VV_NO_EVENT ? INFINITY : NAN;
+    if (q->phase == 2)
+        return g.separation - (q->eclipse.type == VV_LUNAR_ECLIPSE ? g.signed_inner : g.inner);
+    if (q->phase == 1 && q->eclipse.type == VV_LUNAR_ECLIPSE)
+        return g.separation - g.inner - moon_radius;
+    return g.separation - g.outer;
+}
+
+static double phase_edge(double peak, int direction, const contact_query *q) {
+    double within = peak;
+    for (int i = 1; i <= 96; ++i) {
+        const double next = peak + direction * i / 192.0;
+        const double clearance = phase_clearance(next, q);
+        if (isnan(clearance)) return NAN;
+        if (clearance >= 0)
+            return bisect(phase_clearance, q, fmin(within, next), fmax(within, next));
+        within = next;
+    }
+    return NAN;
+}
+
+VV_EXPORT int vv_event_contacts(int type, int body, double peak,
+                                const vv_observer *observer, double out[6]) {
+    if (!out || !isfinite(peak) || type < VV_SOLAR_ECLIPSE || type > VV_SOLAR_TRANSIT ||
+        (type == VV_SOLAR_ECLIPSE && !observer)) return VV_INVALID;
+    if (observer && (!isfinite(observer->latitude) || !isfinite(observer->longitude) ||
+                     fabs(observer->latitude) >= 90 || fabs(observer->longitude) > 180))
+        return VV_INVALID;
+    if (type != VV_SOLAR_TRANSIT) body = VV_MOON;
+    if (type == VV_SOLAR_TRANSIT && body != VV_MERCURY && body != VV_VENUS) return VV_INVALID;
+    const eclipse_query eclipse = {type, body, observer, 1};
+    /* Re-centre a transit for positions using topocentric contacts. */
+    if (type == VV_SOLAR_TRANSIT && observer) peak = eclipse_peak(peak, &eclipse);
+    const int first_phase = type == VV_LUNAR_ECLIPSE ? 0 : 1;
+    contact_query query = {eclipse, first_phase};
+    const double outer = phase_clearance(peak, &query);
+    if (isnan(outer)) return VV_INVALID;
+    if (outer >= 0) return VV_NO_EVENT;
+    for (int i = 0; i < 6; ++i) out[i] = NAN;
+    for (int phase = first_phase; phase < 3; ++phase) {
+        query.phase = phase;
+        if (phase_clearance(peak, &query) >= 0) continue;
+        out[phase * 2] = phase_edge(peak, -1, &query);
+        out[phase * 2 + 1] = phase_edge(peak, 1, &query);
+        if (!isfinite(out[phase * 2]) || !isfinite(out[phase * 2 + 1])) return VV_INVALID;
+    }
+    return VV_OK;
+}
+
+static vector sum(vector a, vector b) {
+    return (vector){a.x + b.x, a.y + b.y, a.z + b.z};
+}
+
+static int shadow_intersection(double jd, vv_observer *site) {
+    vv_position_result solar, lunar;
+    if (vv_position(jd, VV_SUN, &solar) || vv_position(jd, VV_MOON, &lunar))
+        return VV_INVALID;
+    const vector moon = ecliptic_vector(lunar);
+    const vector ray = subtract(moon, ecliptic_vector(solar));
+    const double eps = vv_obliquity(vv_terrestrial(jd));
+    const double c = cos(eps), s = sin(eps);
+    const double flatten = 1.0 - 1.0 / 298.257223563;
+    const vector origin = {moon.x, c * moon.y - s * moon.z,
+                           (s * moon.y + c * moon.z) / flatten};
+    const vector dir = {ray.x, c * ray.y - s * ray.z, (s * ray.y + c * ray.z) / flatten};
+    const double quadratic = dot(dir, dir), projection = dot(origin, dir);
+    const double discriminant = projection * projection -
+        quadratic * (dot(origin, origin) - earth_radius * earth_radius);
+    if (projection >= 0 || discriminant < 0) return VV_NO_EVENT;
+    const double distance = (-projection - sqrt(discriminant)) / quadratic;
+    if (distance <= 0) return VV_NO_EVENT;
+    const vector point = sum(origin, scale(dir, distance));
+    site->latitude = atan2(point.z / flatten, hypot(point.x, point.y)) / VV_RAD;
+    site->longitude = vv_signed_angle((atan2(point.y, point.x) -
+                                       vv_local_sidereal_time(jd, 0)) / VV_RAD);
+    return VV_OK;
+}
+
+static vector site_vector(vv_observer site) {
+    return sphere(site.longitude * VV_RAD, site.latitude * VV_RAD, 1);
+}
+
+static vv_observer surface_site(vector center, vector tangent, double angle) {
+    const vector point = sum(scale(center, cos(angle)), scale(tangent, sin(angle)));
+    return (vv_observer){atan2(point.z, hypot(point.x, point.y)) / VV_RAD,
+                         atan2(point.y, point.x) / VV_RAD};
+}
+
+static double shadow_margin(double jd, vv_observer site) {
+    const eclipse_query query = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0};
+    geometry g;
+    if (geometric_event(jd, &query, &g) != VV_OK) return INFINITY;
+    /* Requiring the solar disc above the geometric horizon also closes the
+     * central path where it intersects the day/night terminator. */
+    return fmax(g.separation - g.inner, -g.altitude * VV_RAD);
+}
+
+static vv_observer track_edge(double jd, vector center, vector tangent) {
+    double low = 0, high = .0003;
+    while (high < .3 && shadow_margin(jd, surface_site(center, tangent, high)) < 0)
+        high *= 2;
+    if (high >= .3) return (vv_observer){NAN, NAN};
+    for (int i = 0; i < 30; ++i) {
+        const double at = (low + high) / 2;
+        if (shadow_margin(jd, surface_site(center, tangent, at)) < 0) low = at;
+        else high = at;
+    }
+    return surface_site(center, tangent, (low + high) / 2);
+}
+
+VV_EXPORT int vv_solar_track_at(double jd, double out[6]) {
+    if (!out || !isfinite(jd)) return VV_INVALID;
+    vv_observer site;
+    const int status = shadow_intersection(jd, &site);
+    if (status != VV_OK) return status;
+    const eclipse_query query = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0};
+    geometry g;
+    if (geometric_event(jd, &query, &g) != VV_OK || g.altitude < 0 ||
+        g.separation >= g.inner) return VV_NO_EVENT;
+
+    vv_observer before = site, after = site;
+    const double step = 20.0 / 86400;
+    shadow_intersection(jd - step, &before);
+    shadow_intersection(jd + step, &after);
+    const vector center = site_vector(site);
+    vector across = cross(center, subtract(site_vector(after), site_vector(before)));
+    const double norm_across = norm(across);
+    vv_observer left = {NAN, NAN}, right = {NAN, NAN};
+    if (norm_across > 1e-10) {
+        across = scale(across, 1 / norm_across);
+        left = track_edge(jd, center, across);
+        right = track_edge(jd, center, scale(across, -1));
+    }
+    out[0] = site.latitude;
+    out[1] = site.longitude;
+    out[2] = left.latitude;
+    out[3] = left.longitude;
+    out[4] = right.latitude;
+    out[5] = right.longitude;
+    return g.signed_inner >= 0 ? VV_TOTAL : VV_ANNULAR;
+}
+
+static double overlap_fraction(double sun, double moon, double separation) {
+    if (separation >= sun + moon) return 0;
+    if (separation <= fabs(sun - moon)) {
+        const double radius_ratio = fmin(sun, moon) / sun;
+        return radius_ratio * radius_ratio;
+    }
+    const double d2 = separation * separation;
+    const double s2 = sun * sun, m2 = moon * moon;
+    const double p = (d2 + s2 - m2) / (2 * separation * sun);
+    const double q = (d2 + m2 - s2) / (2 * separation * moon);
+    const double area = s2 * acos(fmax(-1, fmin(1, p))) +
+                        m2 * acos(fmax(-1, fmin(1, q))) -
+                        separation * sun * sqrt(fmax(0, 1 - p * p));
+    return fmax(0, fmin(1, area / (acos(-1.0) * s2)));
+}
+
+static int valid_grid(double jd, int columns, int rows, const double *out) {
+    return out && isfinite(jd) && columns > 0 && columns <= 720 && rows > 0 && rows <= 360;
+}
+
+VV_EXPORT int vv_solar_coverage(double jd, int columns, int rows, double out[]) {
+    if (!valid_grid(jd, columns, rows, out)) return VV_INVALID;
+    vv_position_result solar, lunar;
+    if (vv_position(jd, VV_SUN, &solar) || vv_position(jd, VV_MOON, &lunar))
+        return VV_INVALID;
+    const vector sun = ecliptic_vector(solar), moon = ecliptic_vector(lunar);
+    for (int row = 0; row < rows; ++row) {
+        const double lat = 90 - 180 * (row + .5) / rows;
+        for (int column = 0; column < columns; ++column) {
+            const vv_observer site = {lat, -180 + 360 * (column + .5) / columns};
+            const vector offset = observer_ecliptic(jd, site, 0);
+            const vector a = subtract(sun, offset);
+            const double sun_distance = norm(a);
+            const double elevation_sin = dot(a, observer_ecliptic(jd, site, 1)) / sun_distance;
+            double obscuration = 0;
+            if (elevation_sin > sin(-.833 * VV_RAD)) {
+                const vector b = subtract(moon, offset);
+                const double separation = atan2(norm(cross(a, b)), dot(a, b));
+                obscuration = overlap_fraction(asin(sun_radius / sun_distance),
+                                               asin(moon_radius / norm(b)), separation);
+            }
+            out[row * columns + column] = obscuration;
+        }
+    }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lunar_visibility(double jd, int columns, int rows, double out[]) {
+    if (!valid_grid(jd, columns, rows, out)) return VV_INVALID;
+    vv_position_result lunar;
+    if (vv_position(jd, VV_MOON, &lunar)) return VV_INVALID;
+    const vector moon = ecliptic_vector(lunar);
+    for (int row = 0; row < rows; ++row) {
+        const double lat = 90 - 180 * (row + .5) / rows;
+        for (int column = 0; column < columns; ++column) {
+            const vv_observer site = {lat, -180 + 360 * (column + .5) / columns};
+            const vector direction = subtract(moon, observer_ecliptic(jd, site, 0));
+            const double distance = norm(direction);
+            const double horizon = -.5667 * VV_RAD - asin(moon_radius / distance);
+            out[row * columns + column] =
+                dot(direction, observer_ecliptic(jd, site, 1)) / distance > sin(horizon);
+        }
+    }
+    return VV_OK;
+}
+
+/* Saros series from the lunation (Meeus numbering, k = 0 at the new moon
+ * of 2000 January 6). Eclipses one Saros (223 lunations) apart share a
+ * series; one Inex (358 lunations) apart belong to neighbouring series.
+ * References: the solar eclipse of 1999 August 11 is Saros 145 and the
+ * lunar eclipse of 2000 January 21 is Saros 124. */
+static double saros_series(int lunar, double jd) {
+    const double k = (jd - 2451550.09766) / 29.530588861 - (lunar ? 0.5 : 0);
+    const long n = lround(k) - (lunar ? 0 : -5);       /* lunations from the reference */
+    /* n = 223 a + 358 b, series = reference + b; 358 = 135 (mod 223) and the
+     * inverse of 135 modulo 223 is 38. */
+    long b = (((n % 223) + 223) % 223) * 38 % 223;
+    if (b > 111) b -= 223;
+    return (double)((lunar ? 124 : 145) + b);
+}
+
+/* Member number within the Saros series, counted from the series' first
+ * eclipse (tools/generate_saros_table.py); NaN for a series that began
+ * before 3000 BCE. */
+static double saros_member(int lunar, double jd, double series) {
+    const long k = lround((jd - 2451550.09766) / 29.530588861 - (lunar ? 0.5 : 0));
+    const int (*table)[2] = lunar ? saros_first_lunar : saros_first_solar;
+    const size_t count = lunar ? sizeof saros_first_lunar / sizeof saros_first_lunar[0]
+                               : sizeof saros_first_solar / sizeof saros_first_solar[0];
+    for (size_t i = 0; i < count; ++i)
+        if (table[i][0] == (int)series) {
+            const long steps = k - table[i][1];
+            return steps >= 0 && steps % 223 == 0 ? (double)(steps / 223 + 1) : NAN;
+        }
+    return NAN;
+}
+
+VV_EXPORT int vv_eclipse_attributes(int type, double jd, double lat, double lon,
+                                    double out[8]) {
+    if (!out || !isfinite(jd) || (type != VV_SOLAR_ECLIPSE && type != VV_LUNAR_ECLIPSE))
+        return VV_INVALID;
+    const int site = !isnan(lat) || !isnan(lon);
+    if (site && (!isfinite(lat) || !isfinite(lon) || fabs(lat) >= 90 || fabs(lon) > 180))
+        return VV_INVALID;
+    if (type == VV_SOLAR_ECLIPSE && !site) return VV_INVALID;
+    const vv_observer place = {lat, lon};
+    const vv_observer *observer = site ? &place : NULL;
+    for (int i = 0; i < 8; ++i) out[i] = 0;
+    const eclipse_query query = {type, VV_MOON, observer, 0};
+    geometry g;
+    const int status = geometric_event(jd, &query, &g);
+    if (status == VV_INVALID) return VV_INVALID;
+    out[5] = saros_series(type == VV_LUNAR_ECLIPSE, jd);
+    out[6] = saros_member(type == VV_LUNAR_ECLIPSE, jd, out[5]);
+    if (status == VV_NO_EVENT) return VV_OK;
+    if (type == VV_SOLAR_ECLIPSE) {
+        /* Topocentric discs: rs, rm and separation in radians. */
+        const double rs = (g.outer - g.signed_inner) / 2, rm = (g.outer + g.signed_inner) / 2;
+        out[0] = fmax(0, (rs + rm - g.separation) / (2 * rs));     /* magnitude */
+        out[1] = rm / rs;                                           /* diameter ratio */
+        out[2] = overlap_fraction(rs, rm, g.separation);            /* obscuration */
+        out[3] = g.separation / VV_RAD;                             /* separation, degrees */
+    } else {
+        /* Shadow radii at the Moon's distance (km). */
+        const double umbra = g.inner, penumbra = g.outer - moon_radius;
+        out[0] = fmax(0, (umbra + moon_radius - g.separation) / (2 * moon_radius));
+        out[1] = fmax(0, (penumbra + moon_radius - g.separation) / (2 * moon_radius));
+        out[2] = umbra;
+        out[3] = g.separation;
+    }
+    out[4] = observer ? g.altitude : NAN;
+    return VV_OK;
+}

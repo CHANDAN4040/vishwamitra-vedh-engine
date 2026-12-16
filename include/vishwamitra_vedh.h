@@ -1,0 +1,1064 @@
+#ifndef VISHWAMITRA_VEDH_H
+#define VISHWAMITRA_VEDH_H
+
+#include <stddef.h>
+
+/* Exported from the Windows DLL when the library itself is compiled
+ * (src/internal.h defines VV_BUILDING); plain declarations elsewhere. */
+#if defined(_WIN32) && defined(VV_BUILDING)
+#define VV_API __declspec(dllexport)
+#else
+#define VV_API
+#endif
+
+#if defined(__cplusplus)
+extern "C" {
+#endif
+
+enum {
+    VV_OK = 0,
+    VV_INVALID = -1,
+    VV_NO_EVENT = -2,
+    VV_UNDEFINED_HOUSES = -3
+};
+
+/* Arguments are Julian day UT, latitude and east longitude in degrees.
+ * Chart: ascendant, then longitude/speed pairs for Sun, Moon, Mercury,
+ * Venus, Mars, Jupiter, Saturn and mean ascending lunar node.
+ * Day: sunrise, sunset (0 if absent), sunrise Sun and Moon longitude.
+ * KP: twelve Placidus cusps, then eight longitudes in chart order. */
+VV_API int vv_chart(double jd, double lat, double lon, double out[17]);
+VV_API int vv_day(double jd, double lat, double lon, double out[4]);
+VV_API int vv_moonrise(double jd, double lat, double lon, double out[1]);
+VV_API int vv_kp(double jd, double lat, double lon, double out[20]);
+
+enum vv_body {
+    VV_SUN, VV_MOON, VV_MERCURY, VV_VENUS, VV_MARS, VV_JUPITER,
+    VV_SATURN, VV_URANUS, VV_NEPTUNE, VV_PLUTO, VV_BODY_COUNT
+};
+
+typedef struct {
+    double longitude, latitude, distance_au;
+} vv_position_result;
+
+/* Apparent Earth-centred position in the mean ecliptic of date. */
+VV_API int vv_position(double jd, int body, vv_position_result *out);
+VV_API int vv_lunar_nodes(double jd, double *mean_north, double *true_north);
+
+/* Search interval in Julian days UT, inclusive, with start <= end. Angle is
+ * first body's longitude minus second body's longitude (0 conjunction,
+ * 180 opposition, 0/90/180/270 for the Moon phases using Moon and Sun). */
+VV_API int vv_next_alignment(int first, int second, double angle,
+                      double start, double end, double *event);
+VV_API int vv_next_season(double longitude, double start, double end, double *event);
+VV_API int vv_next_lunar_apsis(int apogee, double start, double end,
+                        double *event, double *distance_au);
+
+enum vv_event_type { VV_SOLAR_ECLIPSE, VV_LUNAR_ECLIPSE, VV_SOLAR_TRANSIT };
+enum vv_event_kind { VV_PARTIAL = 1, VV_TOTAL, VV_ANNULAR, VV_PENUMBRAL, VV_TRANSIT, VV_HYBRID };
+typedef struct { double latitude, longitude; } vv_observer;
+typedef struct {
+    double start, peak, end;
+    int kind;
+    int visible;  /* -1 for a geocentric/global search. */
+} vv_event_result;
+
+/* NULL observer selects a global solar eclipse or geocentric transit.
+ * An observer selects local solar contacts or supplies a visibility flag
+ * for lunar eclipses and transits. Contacts are geometric, in UT. */
+VV_API int vv_next_event(int type, int body, double start, double end,
+                  const vv_observer *observer, vv_event_result *out);
+
+/* Calculate contact phases around a peak from vv_next_event. The six output
+ * slots are penumbral start/end, partial start/end and central start/end.
+ * For solar events the penumbral slots are unused; a solar eclipse needs
+ * an observer, while a planetary transit can use geocentric contacts.
+ * A missing phase is NaN. The peak and contacts are in UT. */
+VV_API int vv_event_contacts(int type, int body, double peak,
+                      const vv_observer *observer, double out[6]);
+
+/* Circumstances of a solar eclipse at a site, or of a lunar eclipse, at a
+ * UT moment (for example the peak from vv_next_event). lat and lon (degrees)
+ * name the site; a solar eclipse needs one, a lunar one takes NaN for none.
+ * Solar: magnitude (fraction of the Sun's diameter covered), ratio of
+ * the Moon's to the Sun's apparent diameter, obscuration (fraction of the
+ * disc's area), separation of centres (degrees), Sun's altitude.
+ * Lunar: umbral magnitude, penumbral magnitude, umbra radius and separation
+ * of the Moon from the shadow axis (km, at the Moon), Moon's altitude at
+ * the site (else NaN).
+ * Both: out[5] Saros series, out[6] member number in the series (NaN for
+ * series that began before 3000 BCE); out[7] is reserved.
+ * Magnitudes are zero when there is no eclipse at that time. */
+VV_API int vv_eclipse_attributes(int type, double jd, double lat, double lon, double out[8]);
+
+/* The geometric solar shadow on the WGS84 ellipsoid at UT. Each of the
+ * three outputs is latitude then east longitude: centerline, left margin,
+ * right margin (facing the direction of travel). Unavailable margins are
+ * NaN. Returns VV_TOTAL or VV_ANNULAR, or a negative status. */
+VV_API int vv_solar_track_at(double jd, double out[6]);
+
+/* Fraction of the solar disc obscured at each visible grid-cell center.
+ * Cells run west to east and north to south in an equirectangular map.
+ * Output size is columns * rows. Hidden or uneclipsed cells are zero. */
+VV_API int vv_solar_coverage(double jd, int columns, int rows, double out[]);
+
+/* Same grid as vv_solar_coverage. A cell is 1 where the Moon's upper
+ * limb is above the standard horizon and 0 elsewhere. */
+VV_API int vv_lunar_visibility(double jd, int columns, int rows, double out[]);
+
+enum vv_ayanamsa {
+    VV_TROPICAL, VV_LAHIRI, VV_KRISHNAMURTI, VV_RAMAN, VV_FAGAN,
+    VV_USHASHASHI, VV_DJWHAL_KHUL, VV_YUKTESHWAR, VV_JN_BHASIN,
+    VV_SURYASIDDHANTA, VV_SURYASIDDHANTA_MSUN, VV_ARYABHATA, VV_ARYABHATA_MSUN,
+    VV_SS_REVATI, VV_SS_CITRA, VV_ARYABHATA_522, VV_LAHIRI_1940,
+    VV_LAHIRI_VP285, VV_KRISHNAMURTI_VP291, VV_LAHIRI_ICRC, VV_DELUCE,
+    VV_SASSANIAN, VV_HIPPARCHOS, VV_GALACTIC_CENTER_0SAG,
+    /* Star-anchored ("true") ayanamsas: the star sits at a fixed sidereal
+     * longitude of date (Spica 180°, zeta Piscium 359°50′, delta Cancri
+     * 106°, lambda Scorpii 240°). */
+    VV_TRUE_CITRA, VV_TRUE_REVATI, VV_TRUE_PUSHYA, VV_TRUE_MULA,
+    /* Babylonian (Kugler 1-3, Huber, Mercier's eta Piscium, Britton),
+     * Aldebaran at 15° Taurus, Mardyks' galactic alignment, Fiorenza's
+     * galactic equator and the Moon-based ayanamsa of Vettius Valens:
+     * all move with general precession. J2000, J1900 and B1950 measure
+     * precession from that epoch's equinox. */
+    VV_BABYL_KUGLER1, VV_BABYL_KUGLER2, VV_BABYL_KUGLER3, VV_BABYL_HUBER,
+    VV_BABYL_ETPSC, VV_BABYL_BRITTON, VV_ALDEBARAN_15TAU,
+    VV_GALALIGN_MARDYKS, VV_GALEQU_FIORENZA, VV_VALENS_MOON,
+    VV_EPOCH_J2000, VV_EPOCH_J1900, VV_EPOCH_B1950,
+    /* Galactic centre at 4°22'37" Sagittarius (Gil Brand), 0° Capricorn
+     * (Cochrane), and at 6°40' Sagittarius projected along its hour circle
+     * (Wilhelm). Ascending node of the galactic equator at 0° Sagittarius
+     * (IAU 1958 pole, and the "true" pole) and at 6°40' Sagittarius (Mula).
+     * True Sheoran: delta Cancri anchored like True Pushya. */
+    VV_GALCENT_RGILBRAND, VV_GALCENT_COCHRANE, VV_GALCENT_MULA_WILHELM,
+    VV_GALEQU_IAU1958, VV_GALEQU_TRUE, VV_GALEQU_MULA, VV_TRUE_SHEORAN,
+    /* Defined by vv_set_user_ayanamsa. */
+    VV_USER_AYANAMSA,
+    VV_AYANAMSA_COUNT
+};
+enum vv_house_system {
+    VV_WHOLE_SIGN, VV_EQUAL, VV_PLACIDUS, VV_PORPHYRY,
+    VV_REGIOMONTANUS, VV_CAMPANUS,
+    /* Sripati (Bhava Chalit) gives bhava sandhis: midpoints of the Porphyry
+     * bhava madhyas. */
+    VV_SRIPATI, VV_KOCH, VV_TOPOCENTRIC, VV_ALCABITIUS, VV_MORINUS,
+    VV_MERIDIAN,
+    /* Vehlow: equal houses with the Ascendant in the middle of house 1.
+     * Equal MC: equal houses from MC + 90°. Equal Aries: 0° Aries of the
+     * chosen zodiac. Carter poli-equatorial, Krusinski-Pisa-Goelzer,
+     * Horizontal (azimuth), APC, Pullen sinusoidal delta and ratio, and
+     * Sunshine (the Sun's semi-arcs trisected). */
+    VV_VEHLOW, VV_EQUAL_MC, VV_EQUAL_ARIES, VV_CARTER, VV_KRUSINSKI,
+    VV_HORIZONTAL, VV_APC, VV_PULLEN_SD, VV_PULLEN_SR, VV_SUNSHINE,
+    VV_HOUSE_SYSTEM_COUNT
+};
+/* Delta T (TT - UT) in seconds at a UT Julian day. vv_set_delta_t fixes it
+ * to a caller value (for example IERS observations); NaN restores the model. */
+VV_API int vv_delta_t(double jd, double *seconds);
+VV_API int vv_set_delta_t(double seconds);
+
+/* IERS Earth orientation parameters from a finals2000A file (Bulletin A
+ * columns, as published at https://datacenter.iers.org): polar motion x
+ * and y (arcsec), UT1-UTC (s) and length of day (ms) at a UTC Julian day,
+ * interpolated. While loaded, Delta T on the dates it covers is the
+ * observed TT - UT1 = 32.184 + (TAI - UTC) - (UT1 - UTC) seconds, so
+ * charts use the real Earth rotation; elsewhere the model applies.
+ * Process-wide; vv_set_delta_t still takes precedence. */
+VV_API int vv_load_eop(const char *path);
+VV_API int vv_load_eop_memory(const char *text, size_t size);
+VV_API void vv_unload_eop(void);
+VV_API int vv_eop(double jd, double out[4]);
+VV_API int vv_eop_range(double *first, double *last);
+
+/* The built-in Delta T model: Espenak-Meeus polynomials (default), or
+ * the Stephenson-Morrison-Hohenkerk splines (HMNAO Table S15, 2020) to
+ * 2019 joined smoothly to their long-term parabola. Future values differ
+ * between models by minutes; set an observed value with vv_set_delta_t
+ * when one is known. Process-wide, like vv_set_delta_t. */
+enum vv_delta_t_model { VV_DELTA_T_ESPENAK_MEEUS, VV_DELTA_T_SMH2016 };
+VV_API int vv_set_delta_t_model(int model);
+
+/* Threads. Calculations may run on several threads at once. Loading and
+ * unloading data (packs, asteroid elements, IERS tables) and the
+ * process-wide settings above are not synchronised: do them before the
+ * threads start. A thread can instead keep settings of its own, which
+ * take precedence for that thread only: a Delta T value (NaN to clear),
+ * a Delta T model (-1 to clear) and the user ayanamsa (NaN to clear). */
+VV_API int vv_set_thread_delta_t(double seconds);
+VV_API int vv_set_thread_delta_t_model(int model);
+VV_API int vv_set_thread_user_ayanamsa(double t0, double value_at_t0);
+
+/* IAU 2006/2000A nutation in longitude and obliquity, in degrees. */
+VV_API int vv_nutation(double jd, double *dpsi, double *deps);
+
+VV_API int vv_get_ayanamsa(double jd, int mode, double *degrees);
+
+/* VV_USER_AYANAMSA: value (degrees) at the TT Julian day t0, moving with
+ * IAU 2006 general precession. Process-wide. Default: 0 at J2000. */
+VV_API int vv_set_user_ayanamsa(double t0, double value_at_t0);
+
+/* Same layout as vv_chart, with any ayanamsa and the mean or true node. */
+VV_API int vv_chart_ex(double jd, double lat, double lon, int mode, int true_node, double out[17]);
+VV_API int vv_houses(double jd, double lat, double lon, int system, int mode, double out[12]);
+
+/* The 36 Gauquelin sector boundaries, sector 1 at the Ascendant, counted
+ * clockwise (towards the MC). */
+VV_API int vv_gauquelin_sectors(double jd, double lat, double lon, int mode, double out[36]);
+
+/* Ascendant, MC, ARMC (degrees, not shifted by the ayanamsa), Vertex,
+ * equatorial ascendant, co-ascendant (Koch), co-ascendant (Munkasey) and
+ * polar ascendant (Munkasey). */
+VV_API int vv_angles(double jd, double lat, double lon, int mode, double out[8]);
+
+/* House position of a point of tropical mean-of-date ecliptic longitude and
+ * latitude: 1.0 at the start of house 1 to 12.999. Placidus, Regiomontanus,
+ * Campanus, Horizontal, Meridian and Carter use the point's place in the
+ * sky (latitude included); the other systems interpolate the longitude
+ * between the cusps. */
+VV_API int vv_house_position(double jd, double lat, double lon, int system, double ecl_lon,
+                      double ecl_lat, double *pos);
+
+/* Gauquelin sector (1.0 to 36.999) of a point from the Placidus semi-arcs:
+ * pass ecl_lat = 0 to ignore the latitude (Gauquelin's method 1). */
+VV_API int vv_gauquelin_sector(double jd, double lat, double lon, double ecl_lon, double ecl_lat,
+                        double *sector);
+
+/* Gauquelin sector of a body from its rising and setting times (Swiss
+ * Ephemeris methods 2-5): 2 disc centre without refraction, 3 disc centre
+ * with refraction, 4 upper limb without refraction, 5 upper limb with
+ * refraction. VV_NO_EVENT for a body that does not rise or set. */
+VV_API int vv_gauquelin_sector_rise(double jd, double lat, double lon, int body, int method,
+                                    double *sector);
+
+/* Catalogue coordinates are ICRS at J2000; proper motion is milliarcseconds
+ * per year (right ascension already multiplied by cos(declination)). */
+VV_API int vv_star_position(double jd, double ra, double dec, double pm_ra_cos_dec,
+                     double pm_dec, vv_position_result *out);
+/* With parallax (mas) and radial velocity (km/s): rigorous space motion
+ * from J2000 and the annual parallax from the Earth's barycentric
+ * position, as Swiss Ephemeris does with its catalogue; out->distance_au
+ * is the distance (0 when the parallax is unknown, passed as 0). */
+VV_API int vv_star_position_full(double jd, double ra, double dec, double pm_ra_cos_dec,
+                                 double pm_dec, double parallax, double radial_velocity,
+                                 vv_position_result *out);
+/* By name: the seven bundled stars, then the catalogue of 5,070 stars to
+ * magnitude 6 (HYG v4.1) by name in any case ("Sirius"; Bayer/Flamsteed
+ * names such as "Bet Ori" where HYG has no proper name), "HR 2491" or
+ * "HIP 32349". */
+VV_API int vv_named_star_position(double jd, const char *name, vv_position_result *out);
+
+/* The catalogue: entries sorted by magnitude; out is right ascension,
+ * declination (J2000, degrees), proper motion in RA * cos(dec) and in Dec
+ * (mas/yr) and visual magnitude; ids are HR and HIP (0 when none); name
+ * may be empty. vv_find_star returns an index or -1. */
+VV_API int vv_star_catalogue_count(void);
+VV_API int vv_find_star(const char *name);
+VV_API int vv_star_catalogue_entry(int index, double out[5], int ids[2], const char **name);
+
+enum vv_jovian_moon { VV_IO, VV_EUROPA, VV_GANYMEDE, VV_CALLISTO };
+enum vv_asteroid {
+    VV_CERES, VV_PALLAS, VV_JUNO, VV_VESTA, VV_CHIRON,
+    VV_ASTRAEA, VV_IRIS, VV_FLORA, VV_HYGIEA, VV_PSYCHE,
+    VV_EROS, VV_HAUMEA, VV_ERIS, VV_ASTEROID_COUNT
+};
+
+/* Geometric Jupiter-centred J2000/ICRF Cartesian vector, in kilometres.
+ * Fitted to JUP365 from 2020 to 2039; elsewhere in the planetary range the
+ * L1.2 theory (Lainey, Duriez and Vienne), good to a few hundred km. */
+VV_API int vv_jovian_moon_position(double jd, int moon, double out[3]);
+
+/* Moons of Mars, Saturn, Uranus and Neptune: geometric planet-centred
+ * J2000/ICRF vector in kilometres, from the optional moons pack
+ * (tools/generate_planet_moons.py, JPL MAR097, SAT441, URA111 and NEP097/NEP101
+ * fits) loaded with vv_add_data; VV_INVALID without it or outside its
+ * span. In vv_calc these and the Galilean moons are bodies
+ * VV_PLANET_MOON_BODY + index (Io 0 to Callisto 3, then Phobos 4 ...). */
+enum vv_planet_moon {
+    VV_PHOBOS, VV_DEIMOS, VV_MIMAS, VV_ENCELADUS, VV_TETHYS, VV_DIONE, VV_RHEA, VV_TITAN,
+    VV_HYPERION, VV_IAPETUS, VV_PHOEBE, VV_MIRANDA, VV_ARIEL, VV_UMBRIEL, VV_TITANIA,
+    VV_OBERON, VV_TRITON, VV_NEREID, VV_PLANET_MOON_COUNT
+};
+VV_API int vv_planet_moon_position(double jd, int moon, double out[3]);
+
+/* Apparent Earth-centred position in the mean ecliptic of date. */
+VV_API int vv_asteroid_position(double jd, int asteroid, vv_position_result *out);
+
+/* --- Observer, sky and phenomena ------------------------------------- */
+
+/* Apparent geocentric right ascension and declination (degrees) in the true
+ * equator and equinox of date, and distance in AU. */
+VV_API int vv_equatorial(double jd, int body, double out[3]);
+
+/* Topocentric azimuth (from north through east) and altitude in degrees.
+ * A non-zero refract adds standard atmospheric refraction to the altitude. */
+VV_API int vv_horizontal(double jd, double lat, double lon, int body, int refract, double out[2]);
+
+/* Topocentric (parallax-corrected) position in the mean ecliptic of date. */
+VV_API int vv_topocentric_position(double jd, double lat, double lon, int body,
+                            vv_position_result *out);
+
+enum vv_rise_event { VV_RISE, VV_SET, VV_UPPER_TRANSIT, VV_LOWER_TRANSIT };
+enum vv_rise_flags { VV_DISC_CENTER = 1, VV_NO_REFRACTION = 2 };
+
+/* Next rise, set or meridian transit after jd (searching 1.2 days). By
+ * default rise/set refers to the upper limb with 34' standard refraction
+ * at a sea-level horizon of the given altitude (0 for the true horizon).
+ * Transit times ignore the horizon and flags. Returns VV_NO_EVENT when the
+ * body stays above or below that horizon. */
+VV_API int vv_rise_transit(double jd, double lat, double lon, int body, int event,
+                    double horizon, int flags, double *out);
+VV_API int vv_star_rise_transit(double jd, double lat, double lon, double ra, double dec,
+                         double pm_ra, double pm_dec, int event, double horizon,
+                         int flags, double *out);
+
+/* Morning (dusk = 0) or evening twilight: depth 1 civil (-6°), 2 nautical
+ * (-12°), 3 astronomical (-18°), Sun's centre without refraction. */
+VV_API int vv_twilight(double jd, double lat, double lon, int depth, int dusk, double *out);
+
+enum vv_station_kind { VV_STATION_RETROGRADE = 1, VV_STATION_DIRECT = 2 };
+
+/* Next station of Mercury through Pluto: the moment the apparent geocentric
+ * longitude stops and turns (retrograde begins or direct motion resumes). */
+VV_API int vv_next_station(int body, double start, double end, double *event, int *kind);
+
+/* Phase angle (deg), illuminated fraction, elongation from the Sun (deg),
+ * apparent diameter (arcsec) and visual magnitude. */
+VV_API int vv_phenomena(double jd, int body, double out[5]);
+
+/* The next mutual occultation or transit of two planets (Mercury to Pluto)
+ * whose closest approach falls in [start, end] UT: geocentric first contact,
+ * closest approach, last contact (UT; NaN when the discs touch only as
+ * seen from part of the Earth), separation of the centres at closest
+ * approach (arcsec), the body in front (the nearer one), and 1 if the discs
+ * overlap as seen from the Earth's centre or 2 if only from somewhere on
+ * its surface (within the difference of their horizontal parallaxes). */
+VV_API int vv_next_planet_occultation(int first, int second, double start, double end,
+                                      double out[6]);
+
+/* Meteor showers of the IMO working list (Meteor Shower Calendar 2026,
+ * Table 5; 37 showers, the Antihelion source left out), by index from 0.
+ * vv_find_meteor_shower takes the name ("Perseids") or IAU code ("PER") and
+ * returns an index or -1. Info: activity begin, peak and end as J2000 solar
+ * longitudes, radiant right ascension and declination at the peak (J2000),
+ * velocity (km/s), population index r, ZHR (0 when variable) and IAU
+ * number. */
+VV_API int vv_meteor_shower_count(void);
+VV_API int vv_find_meteor_shower(const char *name);
+VV_API int vv_meteor_shower_info(int index, double out[9], const char **name);
+/* The next peak after start (UT): when the Sun reaches the peak's J2000
+ * longitude. */
+VV_API int vv_next_meteor_shower_peak(int index, double start, double *peak);
+/* The radiant from a site at UT jd: azimuth, altitude (no refraction),
+ * 1 if the shower is active, expected hourly rate under a limiting
+ * magnitude 6.5 sky (ZHR x sin altitude, 0 below the horizon or outside
+ * activity), and the Sun's distance from the peak in solar longitude
+ * (degrees). Radiant drift is not applied. */
+VV_API int vv_meteor_radiant(int index, double jd, double lat, double lon, double out[5]);
+
+/* Mean lunar apogee (Black Moon Lilith), tropical mean ecliptic of date. */
+VV_API int vv_lunar_apogee(double jd, double *mean_apogee);
+
+/* Osculating lunar apogee ("true" Lilith): longitude, latitude (mean
+ * ecliptic of date) and apogee distance in AU. */
+VV_API int vv_osculating_apogee(double jd, vv_position_result *out);
+
+/* Next lunar occultation of a body (not the Moon) or a star that is visible
+ * somewhere on Earth: out[0] the UT Julian day of geocentric closest
+ * approach, out[1] that separation in degrees. */
+VV_API int vv_next_occultation(int body, double start, double end, double out[2]);
+VV_API int vv_next_star_occultation(double ra, double dec, double pm_ra, double pm_dec,
+                             double start, double end, double out[2]);
+
+/* Next occultation whose local maximum falls within [start, end] (UT
+ * Julian days). Latitude and east longitude are degrees, height is metres.
+ * Times out[0..4] are first contact, second contact, maximum, third contact,
+ * last contact. Inner contacts are NaN for grazing events and point stars.
+ * out[5] is the apparent centre separation at maximum (degrees). out[6..8]
+ * are the target's geometric altitudes at first contact, maximum and last
+ * contact (degrees). out[9] combines bits 1, 2 and 4 for those times above
+ * the geometric horizon. Contacts use a spherical lunar limb. An event
+ * can be returned even if it occurs entirely below the horizon. */
+VV_API int vv_next_local_occultation(int body, double lat, double lon, double height,
+                                     double start, double end, double out[10]);
+VV_API int vv_next_local_star_occultation(double ra, double dec, double pm_ra, double pm_dec,
+                                          double lat, double lon, double height,
+                                          double start, double end, double out[10]);
+
+/* Heliacal rising (setting = 0: first morning the body is seen) or
+ * heliacal setting (setting = 1: last evening it is seen) of Mercury to
+ * Pluto, or of a star given by its J2000 position, proper motion (mas/yr)
+ * and visual magnitude. Each morning (evening) is searched around sunrise
+ * (sunset) with Schaefer's naked-eye visibility model (see
+ * vv_limiting_magnitude) for an observer at height metres, temperature
+ * °C and relative humidity %. Returns the first moment the body is seen
+ * that morning (evening). */
+VV_API int vv_heliacal_event(int body, double lat, double lon, double height,
+                             double temperature, double humidity, double start, double end,
+                             int setting, double *event);
+VV_API int vv_star_heliacal_event(double ra, double dec, double pm_ra, double pm_dec,
+                                  double magnitude, double lat, double lon, double height,
+                                  double temperature, double humidity, double start,
+                                  double end, int setting, double *event);
+/* The same at sea level, 15 °C and 40% humidity (Mercury to Saturn). */
+VV_API int vv_next_heliacal(int body, double lat, double lon, double start, double end,
+                     int setting, double *event);
+VV_API int vv_next_star_heliacal(double ra, double dec, double pm_ra, double pm_dec,
+                          double magnitude, double lat, double lon, double start,
+                          double end, int setting, double *event);
+
+/* Naked-eye limiting magnitude at a point of the sky (azimuth from north,
+ * apparent altitude, degrees) for a 36-year-old observer with normal
+ * sight: Schaefer's model of extinction, sky brightness (night sky,
+ * twilight, daylight, moonlight) and the eye's threshold, calibrated to
+ * Swiss Ephemeris (median 0.03 mag with the Sun 0-12° below the horizon). */
+VV_API int vv_limiting_magnitude(double jd, double lat, double lon, double height,
+                                 double temperature, double humidity, double azimuth,
+                                 double altitude, double *magnitude);
+
+/* First evening (morning = 0) or last morning (morning = 1) on which the
+ * lunar crescent is seen, by Yallop's (1997) q at the best time (sunset +
+ * 4/9 of the lag, or sunrise - 4/9 of it). A crescent counts when q
+ * exceeds threshold: +0.216 easily visible, -0.014 visible in perfect
+ * conditions, -0.160 may need optical aid, -0.232 needs optical aid.
+ * out[0] is that best time, out[1] its q. */
+VV_API int vv_next_moon_crescent(double lat, double lon, double start, double end, int morning,
+                          double threshold, double out[2]);
+
+/* --- Heliocentric, barycentric and orbital ---------------------------- */
+
+/* Earth, for the heliocentric and orbital functions only. */
+enum { VV_EARTH = 10 };
+
+/* Heliocentric position of Mercury to Pluto or VV_EARTH, as seen from the
+ * Sun (light time applied unless geometric is non-zero), in the mean
+ * ecliptic of date. */
+VV_API int vv_heliocentric_position(double jd, int body, int geometric, vv_position_result *out);
+
+/* Geometric position relative to the solar system barycentre of the Sun,
+ * Mercury to Pluto or VV_EARTH. */
+VV_API int vv_barycentric_position(double jd, int body, vv_position_result *out);
+
+/* Osculating heliocentric elements in the J2000 ecliptic and equinox
+ * (as Swiss Ephemeris returns them): semi-major axis (AU), eccentricity, inclination, ascending node,
+ * argument of perihelion, longitude of perihelion, mean anomaly, true
+ * anomaly, eccentric anomaly, mean longitude (degrees), sidereal period
+ * (years), mean daily motion (degrees), tropical period (years), synodic
+ * period (days), UT Julian day of perihelion passage, perihelion and
+ * aphelion distance (AU). Same order as Swiss Ephemeris. VV_EARTH gives
+ * the Earth-Moon barycentre. */
+VV_API int vv_orbital_elements(double jd, int body, double out[17]);
+
+enum vv_elements_method { VV_MEAN_ELEMENTS, VV_OSCULATING_ELEMENTS };
+
+/* Ascending node, descending node, perihelion and aphelion of Mercury to
+ * Pluto: longitude, latitude and distance of each, geocentric (geometric)
+ * or heliocentric when heliocentric is non-zero. Mean elements are those
+ * of Simon et al. (1994) for Mercury to Neptune; Pluto always uses the
+ * osculating orbit. */
+VV_API int vv_planet_nodes_apsides(double jd, int body, int method, int heliocentric,
+                            double out[12]);
+
+/* Position (AU) and velocity (AU/day) of Lagrange point 1 to 5 relative
+ * to the major body, mean ecliptic of date: major VV_SUN with minor
+ * Mercury to Pluto or VV_EARTH (the Earth-Moon barycentre), or major
+ * VV_EARTH with minor VV_MOON. */
+VV_API int vv_lagrange_point(double jd, int major, int minor, int point, double out[6]);
+
+/* --- Further sky quantities ------------------------------------------ */
+
+/* Apparent geocentric right ascension and declination referred to the
+ * J2000 mean equator (degrees), and distance in AU. */
+VV_API int vv_equatorial_j2000(double jd, int body, double out[3]);
+
+/* Galactic longitude and latitude (IAU) from J2000 right ascension and
+ * declination, all in degrees. */
+VV_API int vv_galactic(double ra, double dec, double out[2]);
+
+/* IAU constellation (0 to 87, alphabetical by abbreviation) containing a
+ * J2000 direction, by the 1875 boundaries; its abbreviation and name. */
+VV_API int vv_constellation(double ra, double dec, int *index);
+VV_API const char *vv_constellation_symbol(int index);
+VV_API const char *vv_constellation_name(int index);
+
+/* Lunar libration in latitude and longitude, the Moon's ecliptic latitude
+ * and longitude (degrees), distance (km) and apparent diameter (degrees). */
+VV_API int vv_libration(double jd, double out[6]);
+
+/* North pole right ascension and declination (J2000, degrees) and prime
+ * meridian angle W (degrees) of the Sun, Moon, planets or VV_EARTH
+ * (IAU WGCCRE 2015). */
+VV_API int vv_rotation_axis(double jd, int body, double out[3]);
+
+/* US standard atmosphere: pressure (Pa), temperature (K) and density
+ * relative to sea level, for -500 to 100000 m. */
+VV_API int vv_atmosphere(double elevation, double out[3]);
+
+/* Gravitational acceleration (m/s^2) at a latitude and height (m). */
+VV_API int vv_observer_gravity(double lat, double height, double *g);
+
+/* Searches from start to end (UT Julian days). out[0] is the event time;
+ * out[1] the elongation (degrees), heliocentric distance (AU) or visual
+ * magnitude there. */
+VV_API int vv_next_max_elongation(int body, double start, double end, double out[2]);
+VV_API int vv_next_planet_apsis(int body, int aphelion, double start, double end, double out[2]);
+VV_API int vv_next_peak_magnitude(int body, double start, double end, double out[2]);
+/* The Moon crossing the ecliptic: ascending is 1 for the ascending node. */
+VV_API int vv_next_moon_node(double start, double end, double *event, int *ascending);
+/* The body's local hour angle reaching the given value (0 to 24 hours)
+ * within 1.2 days of start, geocentric apparent position. */
+VV_API int vv_next_hour_angle(int body, double lat, double lon, double hours, double start,
+                       double *event);
+/* The body's topocentric geometric altitude crossing the given value,
+ * rising (non-zero) or setting. */
+VV_API int vv_next_altitude(int body, double lat, double lon, double altitude, int rising,
+                     double start, double end, double *event);
+
+/* Local sidereal time in hours, mean or apparent (with the equation of
+ * the equinoxes). */
+VV_API int vv_sidereal_time(double jd, double lon, int apparent, double *hours);
+
+/* Equation of time in minutes: local apparent minus local mean time. */
+VV_API int vv_equation_of_time(double jd, double *minutes);
+
+/* --- Time scales and coordinate conversions ------------------------- */
+
+/* TAI - UTC in seconds at a UTC Julian day (VV_NO_EVENT and 0 before 1972). */
+VV_API int vv_leap_seconds(double jd_utc, int *tai_minus_utc);
+
+/* A UTC civil date and time (second may be 60 in an inserted leap second)
+ * to Julian days: out[0] TT, out[1] UT1 (from the Delta T model). Before
+ * 1972 the time is taken as UT1. */
+VV_API int vv_utc_to_jd(int year, int month, int day, int hour, int minute, double second,
+                 int calendar, double out[2]);
+
+/* A TT Julian day to a UTC civil date and time (UT1 before 1972). */
+VV_API int vv_jd_to_utc(double jd_tt, int calendar, int *year, int *month, int *day, int *hour,
+                 int *minute, double *second);
+
+/* Local mean time and local apparent (sundial) time at a longitude
+ * (degrees, east positive), both as Julian days in that local time. */
+VV_API int vv_lmt_to_lat(double jd_lmt, double lon, double *jd_lat);
+VV_API int vv_lat_to_lmt(double jd_lat, double lon, double *jd_lmt);
+
+/* Atmospheric refraction: a true altitude to the apparent one, or back,
+ * in degrees, for a pressure (hPa; 1013.25 standard, 0 for none) and
+ * temperature (degrees C). */
+enum vv_refraction_direction { VV_TRUE_TO_APPARENT, VV_APPARENT_TO_TRUE };
+VV_API int vv_refraction(double altitude, double pressure_hpa, double temperature_c, int direction,
+                  double *out);
+
+/* Azimuth (from north through east) and true altitude to apparent right
+ * ascension and declination of date at a UT Julian day, and back. Remove
+ * refraction first with vv_refraction for an observed altitude. */
+VV_API int vv_horizontal_to_equatorial(double jd, double lat, double lon, double azimuth,
+                                double altitude, double out[2]);
+VV_API int vv_equatorial_to_horizontal(double jd, double lat, double lon, double ra, double dec,
+                                double out[2]);
+
+/* Rotate spherical coordinates about the equinox by eps degrees: a
+ * positive obliquity turns equatorial into ecliptic coordinates, a
+ * negative one ecliptic into equatorial (as Swiss Ephemeris swe_cotrans). */
+VV_API int vv_cotrans(double lon, double lat, double eps, double out[2]);
+
+/* --- General calculation --------------------------------------------- */
+
+/* Bodies for vv_calc beyond enum vv_body (and VV_EARTH): lunar points and
+ * the hypothetical bodies: the Hamburg school's Uranian planets (Cupido to
+ * Poseidon), Transpluto/Isis, Nibiru, Harrington, the Leverrier and Adams
+ * Neptunes and the Lowell and Pickering Plutos. */
+enum vv_calc_body {
+    VV_MEAN_NODE = 11, VV_TRUE_NODE, VV_MEAN_APOGEE, VV_OSCU_APOGEE,
+    VV_CUPIDO = 40, VV_HADES, VV_ZEUS, VV_KRONOS, VV_APOLLON, VV_ADMETOS,
+    VV_VULKANUS, VV_POSEIDON, VV_ISIS, VV_NIBIRU, VV_HARRINGTON,
+    VV_NEPTUNE_LEVERRIER, VV_NEPTUNE_ADAMS, VV_PLUTO_LOWELL, VV_PLUTO_PICKERING
+};
+
+enum vv_calc_flags {
+    VV_FLG_HELIOCENTRIC = 1,     /* centre: the Sun */
+    VV_FLG_BARYCENTRIC = 2,      /* centre: the solar system barycentre */
+    VV_FLG_J2000 = 4,            /* J2000 frame instead of mean of date */
+    VV_FLG_EQUATORIAL = 8,       /* right ascension and declination */
+    VV_FLG_XYZ = 16,             /* x, y, z (AU) instead of angles */
+    VV_FLG_TRUEPOS = 32,         /* geometric: no light time, no aberration */
+    VV_FLG_NOABERR = 64,         /* light time but no aberration */
+    VV_FLG_NUTATION = 128,       /* true equinox (and equator) of date */
+    VV_FLG_SIDEREAL = 256,       /* subtract the ayanamsa */
+    VV_FLG_SIDEREAL_ECL_T0 = 512,  /* sidereal on the ecliptic of t0 */
+    VV_FLG_SIDEREAL_SSY = 1024,  /* sidereal on the invariable plane */
+    VV_FLG_SPEED = 2048,        /* also daily motions */
+    VV_FLG_ICRF = 4096          /* equatorial ICRF axes, including frame bias */
+};
+
+/* Position of any body: longitude, latitude (or right ascension,
+ * declination, or x, y) and distance in AU, then their daily motions when
+ * VV_FLG_SPEED is set. Default: apparent geocentric, mean ecliptic and
+ * equinox of date, tropical. mode is the ayanamsa for the sidereal flags;
+ * for VV_FLG_SIDEREAL_ECL_T0 and _SSY the built-in modes use t0 = J2000
+ * and VV_USER_AYANAMSA its own t0. Sidereal output is ecliptic, of date.
+ * VV_FLG_ICRF selects inertial equatorial coordinates and cannot be
+ * combined with nutation or sidereal output. */
+VV_API int vv_calc(double jd, int body, int flags, int mode, double out[6]);
+
+/* --- Minor bodies ----------------------------------------------------- */
+
+/* Asteroids and comets from element packs made by
+ * tools/make_asteroid_pack.py from JPL's ELEMENTS.NUMBR (numbered
+ * asteroids), ELEMENTS.UNNUM (unnumbered) and ELEMENTS.COMET (comets), in
+ * any combination. Numbered asteroids are bodies VV_AST_OFFSET + number;
+ * vv_find_minor gives the body id of any entry by name or designation
+ * ("Halley" or "1P/Halley", "2014 MU69"). Positions are integrated from
+ * the osculating elements under the Sun, planets, Pluto, the Moon, the
+ * largest asteroids (when a loaded pack holds Ceres, Pallas, Vesta, Hygiea
+ * and Interamnia) and the Sun's relativistic term; comets' outgassing
+ * forces are not modelled. A first call far from the element epoch takes
+ * longer; nearby times reuse the last state. The cache is per thread. */
+enum vv_minor_bodies { VV_AST_OFFSET = 10000, VV_MINOR_OFFSET = 100000000 };
+/* vv_load_asteroids replaces every loaded element pack; vv_add_asteroids
+ * adds one (up to 8). */
+VV_API int vv_load_asteroids(const char *path);
+VV_API int vv_load_asteroids_memory(const void *data, size_t size);
+VV_API int vv_add_asteroids(const char *path);
+VV_API int vv_add_asteroids_memory(const void *data, size_t size);
+VV_API void vv_unload_asteroids(void);
+/* Entries in all loaded packs. */
+VV_API int vv_asteroid_count(void);
+/* Body id of a pack entry by name or designation (case-insensitive). */
+VV_API int vv_find_minor(const char *name, int *body);
+/* The entry's name, valid until the next call on the same thread. */
+VV_API int vv_minor_name(int body, const char **name);
+/* out: epoch (JD TT), perihelion distance q (AU), e, inclination, argument
+ * of perihelion, node (degrees, J2000 ecliptic), time of perihelion (JD
+ * TT), H (comets: total magnitude M1), G (comets: slope K1). */
+VV_API int vv_minor_info(int body, double out[9]);
+/* Numbered asteroids by number: out as Swiss/JPL list them: epoch, a, e,
+ * inclination, argument of perihelion, node, mean anomaly at the epoch,
+ * H, G. */
+VV_API int vv_asteroid_info(int number, double out[9]);
+VV_API int vv_asteroid_name(int number, const char **name);
+/* Number of a numbered asteroid by name; VV_NO_EVENT if none. */
+VV_API int vv_find_asteroid(const char *name, int *number);
+
+/* User-defined orbits (like Swiss Ephemeris seorbel.txt): body
+ * VV_USER_ORBIT + slot in vv_calc. vv_set_user_orbit takes an elliptic
+ * orbit by semi-major axis and mean anomaly at the epoch; vv_set_user_comet
+ * takes any conic (parabolic, hyperbolic too) by perihelion distance and
+ * time of perihelion. Epochs are TT Julian days, distances AU, angles
+ * degrees in the J2000 ecliptic. A non-zero perturbed integrates as for
+ * asteroids; zero keeps a fixed Kepler orbit. */
+enum vv_user_orbits { VV_USER_ORBIT = 60, VV_USER_ORBIT_COUNT = 16 };
+enum vv_moon_bodies { VV_PLANET_MOON_BODY = 100 };
+VV_API int vv_set_user_orbit(int slot, double epoch, double a, double e, double inclination,
+                             double perihelion, double node, double mean_anomaly, int perturbed);
+VV_API int vv_set_user_comet(int slot, double epoch, double q, double e, double inclination,
+                             double perihelion, double node, double tp, int perturbed);
+VV_API int vv_clear_user_orbit(int slot);
+
+/* --- Data ------------------------------------------------------------- */
+
+/* The coefficient data pack (vishwamitra-vedh-de440.vvd). Load it once at
+ * start-up, before calculating, from a file (memory-mapped where the
+ * platform allows) or from a buffer the caller keeps alive. Without an
+ * explicit load the library uses a pack compiled in with VV_EMBED_DATA, or
+ * else the file named by the VISHWAMITRA_VEDH_DATA environment variable.
+ * Functions that need missing data return VV_INVALID. Loading is not
+ * thread-safe; do it before other threads use the library. */
+/* Library version, "MAJOR.MINOR.PATCH". */
+#define VV_VERSION_STRING "1.0.0"
+VV_API const char *vv_version(void);
+
+/* vv_load_data and vv_load_data_memory replace every loaded pack. */
+VV_API int vv_load_data(const char *path);
+VV_API int vv_load_data_memory(const void *data, size_t size);
+/* Add a further pack, such as a DE441 extension for dates outside
+ * 1550-2650 (tools/make_extended_pack.py); each date uses the pack that
+ * covers it. Up to 64 packs. */
+VV_API int vv_add_data(const char *path);
+VV_API int vv_add_data_memory(const void *data, size_t size);
+VV_API void vv_unload_data(void);
+VV_API int vv_data_loaded(void);
+/* The TT Julian days covered without a gap by the loaded Moon data. */
+VV_API int vv_data_range(double *first, double *last);
+/* Fallback ephemeris for dates no loaded pack covers, or for builds with
+ * no pack at all (1 on, 0 off, the default): Keplerian elements of date
+ * with the main perturbations (Paul Schlyter's method). Geocentric
+ * apparent positions of the Sun, Moon and planets then still come out, as
+ * do the charts, houses, panchang, muhurta, dashas and vargas built on
+ * them, to about an arcminute (the Moon a few, Pluto 1800-2100 only);
+ * functions that need vectors (heliocentric, barycentric, vv_calc frames)
+ * still need data. Process-wide. vv_uncertainty reports the larger error. */
+VV_API int vv_set_fallback(int on);
+
+/* --- Calendar ---------------------------------------------------------- */
+
+enum vv_calendar {
+    VV_JULIAN_CALENDAR, VV_GREGORIAN_CALENDAR,
+    /* Julian up to 4 October 1582, Gregorian from 15 October 1582. */
+    VV_HISTORICAL_CALENDAR
+};
+
+/* Julian day of a calendar date and UT hour (0 <= hour < 24), and back.
+ * Years are astronomical: 0 is 1 BC. Day of week: 0 Monday ... 6 Sunday. */
+VV_API int vv_julday(int year, int month, int day, double hour, int calendar, double *jd);
+VV_API int vv_revjul(double jd, int calendar, int *year, int *month, int *day, double *hour);
+VV_API int vv_day_of_week(double jd, int *weekday);
+
+/* --- Panchang ---------------------------------------------------------- */
+
+/* The limbs of the panchang, each a fixed division of one angle:
+ * tithi (Moon - Sun elongation / 12°, 1-30: 1-15 Shukla Pratipada to
+ * Purnima, 16-30 Krishna Pratipada to Amavasya), nakshatra (Moon / 13°20′,
+ * 1 Ashwini to 27 Revati), pada (Moon / 3°20′, numbered 1-108 for a span),
+ * yoga ((Sun + Moon) / 13°20′, 1 Vishkambha to 27 Vaidhriti), karana
+ * (half-tithi, named 1-11 as in enum vv_karana), Moon rashi and Sun rashi
+ * (1 Mesha to 12 Meena; the Sun rashi spans start at the sankrantis). */
+enum vv_panchang_limb {
+    VV_LIMB_TITHI, VV_LIMB_NAKSHATRA, VV_LIMB_PADA, VV_LIMB_YOGA, VV_LIMB_KARANA,
+    VV_LIMB_MOON_RASHI, VV_LIMB_SUN_RASHI, VV_LIMB_COUNT
+};
+enum vv_karana {
+    VV_BAVA = 1, VV_BALAVA, VV_KAULAVA, VV_TAITILA, VV_GARA, VV_VANIJA, VV_VISHTI,
+    VV_SHAKUNI, VV_CHATUSHPADA, VV_NAGA, VV_KIMSTUGHNA
+};
+
+/* Panchang at a UT moment with an ayanamsa (vv_get_ayanamsa modes):
+ * tithi (1-30), fraction of it elapsed, nakshatra (1-27), fraction elapsed,
+ * pada (1-4), yoga (1-27), fraction elapsed, karana (enum vv_karana),
+ * half-tithi number (1-60), sidereal Sun, sidereal Moon, Moon - Sun
+ * elongation (degrees). Tithi, karana and elongation do not depend on the
+ * ayanamsa. */
+VV_API int vv_panchang(double jd, int mode, double out[12]);
+
+/* The span of a limb that contains jd: its number (as in vv_panchang, pada
+ * 1-108 counted from 0° Ashwini), and the UT start and end. */
+VV_API int vv_panchang_span(double jd, int limb, int mode, double out[3]);
+
+/* The first span of a limb with the given number that starts within
+ * [start, end] UT: out is its start and end. For example the next
+ * Ekadashi tithi (11 or 26), Pushya nakshatra (8) or Makara sankranti
+ * (VV_LIMB_SUN_RASHI, 10). VV_NO_EVENT when none starts in the interval. */
+VV_API int vv_next_panchang(int limb, int value, int mode, double start, double end,
+                            double out[2]);
+
+/* The Hindu day (sunrise to sunrise) containing a UT moment, at a site:
+ * sunrise, sunset (NaN if none before the next sunrise), next sunrise
+ * (UT, upper limb with standard refraction, as vv_rise_transit), vara
+ * (enum vv_vara, the weekday of the local date at sunrise), tithi at
+ * sunrise (udaya tithi), a kshaya tithi that begins and ends within the
+ * day (0 if none), 1 when the sunrise tithi is still current at the next
+ * sunrise (vriddhi), nakshatra, yoga and karana at sunrise, dinamana and
+ * ratrimana (hours). VV_NO_EVENT where the Sun does not rise. */
+enum vv_vara {
+    VV_RAVIVARA = 1, VV_SOMAVARA, VV_MANGALAVARA, VV_BUDHAVARA, VV_GURUVARA,
+    VV_SHUKRAVARA, VV_SHANIVARA
+};
+VV_API int vv_hindu_day(double jd, double lat, double lon, int mode, double out[12]);
+
+/* The lunar month containing a UT moment. Months are amanta (new moon to
+ * new moon) and named, 1 Chaitra to 12 Phalguna, after the rashi the Sun
+ * enters during them (Mesha sankranti falls in Chaitra), using the
+ * sidereal Sun of the ayanamsa. A month without a sankranti is adhik and
+ * takes the next month's name; a month with two is kshaya and the second
+ * name is dropped.
+ * out: amanta month, 1 if adhik, start and end (new moons, UT), the month
+ * dropped by a kshaya month (0 if none), purnimanta month (full moon to
+ * full moon: the Krishna paksha belongs to the next month; an adhik month
+ * stays whole), 1 if that is adhik, Vikram samvat, Shaka samvat (both from
+ * Chaitra Shukla Pratipada), samvatsara of the 60-year cycle (1 Prabhava to
+ * 60 Akshaya, southern reckoning from the Shaka year), ritu (1 Vasanta to
+ * 6 Shishira, two months each from Chaitra) and Kali yuga year. */
+VV_API int vv_lunar_month(double jd, int mode, double out[12]);
+
+/* --- Muhurta ---------------------------------------------------------- */
+
+/* Periods of the Hindu day (vv_hindu_day) containing a UT moment at a
+ * site, each as UT start and end: Rahu kaal, Yamaganda and Gulika kaal
+ * (the parts of the day, sunrise to sunset in eight, ruled by each for the
+ * vara), Abhijit (8th of the day's 15 muhurtas; traditionally avoided on
+ * Budhavara), Brahma muhurta (14th of the night's 15, before the next
+ * sunrise), Vijaya (11th of the day) and Nishita (8th of the night).
+ * VV_NO_EVENT where the Sun does not rise and set. */
+VV_API int vv_muhurta(double jd, double lat, double lon, double out[14]);
+
+/* The 16 choghadiyas of the Hindu day containing a UT moment, eight from
+ * sunrise to sunset and eight to the next sunrise: for each, its kind
+ * (enum vv_choghadiya_kind) and UT start and end. */
+enum vv_choghadiya_kind {
+    VV_UDVEG = 1, VV_CHAR, VV_LABH, VV_AMRIT, VV_KAAL, VV_SHUBH, VV_ROG
+};
+VV_API int vv_choghadiya(double jd, double lat, double lon, double out[48]);
+
+/* The 24 horas of the Hindu day containing a UT moment, twelve from
+ * sunrise to sunset and twelve to the next sunrise, the first ruled by
+ * the lord of the vara and the rest in Chaldean order: for each, its lord
+ * (enum vv_body, Sun to Saturn) and UT start and end. */
+VV_API int vv_hora(double jd, double lat, double lon, double out[72]);
+
+/* --- Vargas and upagrahas ----------------------------------------------- */
+
+/* The varga (divisional chart) sign of a sidereal longitude, by the rules
+ * of Brihat Parashara Hora Shastra: division 1 (rashi), 2 (hora), 3
+ * (drekkana), 4 (chaturthamsha), 7 (saptamsha), 9 (navamsha), 10
+ * (dashamsha), 12 (dvadashamsha), 16 (shodashamsha), 20 (vimshamsha), 24
+ * (chaturvimshamsha), 27 (bhamsha), 30 (trimshamsha), 40 (khavedamsha), 45
+ * (akshavedamsha), 60 (shashtyamsha) and 81 (navanavamsha). out: sign 1-12
+ * and the longitude in the varga (sign plus the part's fraction spread
+ * over 30°). VV_INVALID for other divisions. */
+VV_API int vv_varga(double longitude, int division, double out[2]);
+
+/* A varga chart: the ascendant, Sun, Moon, Mercury, Venus, Mars, Jupiter,
+ * Saturn, Rahu (mean or true node) and Ketu, each as varga sign and varga
+ * longitude, from vv_chart_ex with the ayanamsa mode. */
+VV_API int vv_varga_chart(double jd, double lat, double lon, int mode, int true_node,
+                          int division, double out[20]);
+
+/* Upagrahas at a UT moment and site, sidereal longitudes in degrees.
+ * Time-based ones use the half of the Hindu day (vv_hindu_day) holding the
+ * moment, cut into eight parts ruled from the vara lord in weekday order
+ * (at night from the fifth lord), the eighth part lordless:
+ * Gulika as the ascendant at the start, middle and end of Saturn's part
+ * (traditions differ; the middle is often called Mandi), Mandi by the
+ * Kerala ghatika rule (Prasna Marga), then Dhuma (Sun + 133°20′),
+ * Vyatipata, Parivesha, Indrachapa and Upaketu, then Kala, Mrityu,
+ * Ardhaprahara and Yamaghantaka as the ascendant at the start of the parts
+ * of the Sun, Mars, Mercury and Jupiter. */
+VV_API int vv_upagrahas(double jd, double lat, double lon, int mode, double out[13]);
+
+/* Ashtakavarga (BPHS) at a UT moment and site with an ayanamsa: the
+ * bhinnashtakavarga bindus of the Sun, Moon, Mercury, Venus, Mars, Jupiter
+ * and Saturn (enum vv_body order), twelve signs each from Mesha, then the
+ * twelve sarvashtakavarga totals. Totals are always 48, 49, 54, 52, 39,
+ * 56 and 39, and 337 in all. */
+VV_API int vv_ashtakavarga(double jd, double lat, double lon, int mode, double out[96]);
+
+/* Shadbala at a UT moment and site with an ayanamsa, in virupas (60 to a
+ * rupa), after BPHS ch. 27 as worked by B. V. Raman ("Graha and Bhava
+ * Balas"). Seven planets in the traditional order Sun, Moon, Mars,
+ * Mercury, Jupiter, Venus, Saturn, 24 values each:
+ *  0 uchcha, 1 saptavargaja (D1, D2, D3, D7, D9, D12, D30; moolatrikona
+ *    45 in the rasi only, own 30, great friend 20, friend 15, neutral 10,
+ *    enemy 4, great enemy 2 by compound relationship), 2 ojhayugma (rasi
+ *    and navamsha), 3 kendradi (Sripati bhavas), 4 drekkana (male planets
+ *    in the 1st, Mercury and Saturn in the 2nd, Moon and Venus in the 3rd),
+ *    5 sthana bala total;
+ *  6 dig bala (distance from the powerless angle / 3);
+ *  7 natonnata (from the Sun's hour angle; Mercury always 60), 8 paksha
+ *    (benefics Jupiter, Venus and Mercury: elongation / 3, malefics 60 less
+ *    that; the Moon as a benefic in Shukla paksha and a malefic in Krishna,
+ *    doubled), 9 tribhaga, 10 abda (15), 11 masa (30) (lords of the 360-day
+ *    year and 30-day month from the Kali yuga epoch), 12 vara (45), 13 hora
+ *    (60), 14 ayana (30 (e ± kranti) / e, kranti from the tropical
+ *    longitude), 15 yuddha (not applied: 0), 16 kala bala total;
+ *  17 chesta (the Sun's ayana and the Moon's paksha bala; Mars to Saturn
+ *     from the cheshta kendra with modern mean longitudes), 18 naisargika,
+ *  19 drik (net sphuta drishti of benefics less malefics / 4, with the full
+ *     special aspects of Mars, Jupiter and Saturn);
+ *  20 total (virupas), 21 total in rupas, 22 required minimum in rupas
+ *     (6.5, 6, 5, 7, 6.5, 5.5, 5), 23 total over the minimum.
+ * Programs differ in several of these rules; compare before relying on
+ * small differences. */
+VV_API int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]);
+
+/* --- Surya Siddhanta ------------------------------------------------------ */
+
+/* True (sphuta) longitudes by the rules of the Surya Siddhanta (Burgess's
+ * translation, ch. 1-2), not from the modern ephemeris: mean planets from
+ * the revolutions in a mahayuga counted from the Kali yuga (midnight on the
+ * Ujjain meridian, 17/18 February 3102 BCE), apogees from their kalpa
+ * revolutions, the manda equation for the Sun and Moon and the four-step
+ * manda and shighra correction for the star planets, with epicycles varying
+ * between the ends of the even and odd quadrants. out: Sun, Moon, Mercury,
+ * Venus, Mars, Jupiter, Saturn (enum vv_body order), Rahu (mean node),
+ * Ketu, all sidereal in the Siddhanta's frame; the Siddhanta's ayanamsa
+ * (libration of 27° with 600 revolutions a mahayuga, zero in 499 CE); and
+ * the ahargana (days from the Kali epoch). The bhujantara and other
+ * refinements of later commentators are not applied. */
+VV_API int vv_surya_siddhanta(double jd, double out[11]);
+
+/* --- Batch calls ---------------------------------------------------------- */
+
+/* Sun to Pluto (enum vv_body order), Rahu and Ketu (mean or true node):
+ * sidereal longitude with the ayanamsa mode, latitude and daily motion
+ * (degrees/day), three values each. */
+VV_API int vv_positions(double jd, int mode, int true_node, double out[36]);
+/* Sidereal longitudes of one body (Sun to Pluto, VV_RAHU or VV_KETU, mean
+ * node) at count (1-400) moments start, start + step, ... (UT days). */
+VV_API int vv_longitude_series(int body, int mode, double start, double step, int count,
+                               double out[400]);
+/* count (1-31) consecutive Hindu days from the one containing start, twelve
+ * values each as vv_hindu_day: a month's calendar in one call. */
+VV_API int vv_hindu_days(double start, double lat, double lon, int mode, int count,
+                         double out[372]);
+
+/* How far to trust a position at UT jd (one sigma): the ephemeris fit
+ * (arcsec), the uncertainty of Delta T (seconds; small with an IERS table
+ * loaded, minutes in antiquity and the far future), the longitude error
+ * that Delta T causes through the body's motion (arcsec), and their
+ * combination (arcsec). Rough guides, not formal error bars. */
+VV_API int vv_uncertainty(double jd, int body, double out[4]);
+
+/* --- Earth satellites ----------------------------------------------------- */
+
+/* NORAD two-line elements (TLE, as published by Celestrak) propagated with
+ * SGP4 and SDP4 (Spacetrack Report #3 as revised by Vallado et al. 2006,
+ * WGS-72, improved mode): low orbits and deep space alike, with the
+ * lunar-solar terms and the 12- and 24-hour resonances (GPS, Molniya,
+ * geostationary). Lines must be 69 characters with valid checksums.
+ * vv_satellite: TEME position (km) and velocity (km/s) at UT jd;
+ * vv_satellite_since_epoch: the same at minutes from the TLE epoch.
+ * VV_NO_EVENT once the orbit has decayed. */
+VV_API int vv_satellite(const char *line1, const char *line2, double jd, double out[6]);
+VV_API int vv_satellite_since_epoch(const char *line1, const char *line2, double minutes,
+                                    double out[6]);
+
+/* The satellite from a site (WGS-84, height in metres) at UT jd: azimuth
+ * (from north through east) and elevation (degrees, no refraction), range
+ * (km), range rate (km/s), sub-satellite latitude, longitude and height
+ * (km), 1 if the satellite is sunlit, and the Sun's altitude at the site. */
+VV_API int vv_satellite_look(const char *line1, const char *line2, double jd, double lat,
+                             double lon, double height_m, double out[9]);
+
+/* The next pass that rises above horizon (degrees of elevation) within
+ * [start, end] UT: rise time and azimuth, time and elevation of the
+ * highest point, set time and azimuth, 1 if visible to the eye at some
+ * point (satellite sunlit while the Sun is more than 6° below the site's
+ * horizon), and duration in minutes. VV_NO_EVENT when none. */
+VV_API int vv_next_satellite_pass(const char *line1, const char *line2, double lat, double lon,
+                                  double height_m, double start, double end, double horizon,
+                                  double out[8]);
+
+/* --- Dashas ------------------------------------------------------------- */
+
+enum vv_dasha_system { VV_VIMSHOTTARI, VV_YOGINI };
+/* Dasha lords: Sun to Saturn as enum vv_body, and the lunar nodes. */
+enum { VV_RAHU = 101, VV_KETU = 102 };
+/* The eight yoginis (lords Moon, Sun, Jupiter, Mars, Mercury, Saturn,
+ * Venus, Rahu; 1 to 8 years). */
+enum vv_yogini {
+    VV_MANGALA = 201, VV_PINGALA, VV_DHANYA, VV_BHRAMARI, VV_BHADRIKA, VV_ULKA, VV_SIDDHA,
+    VV_SANKATA
+};
+
+/* Running dashas at UT moment jd for a birth at UT moment birth, from the
+ * Moon's sidereal nakshatra with the ayanamsa mode: mahadasha, antardasha,
+ * pratyantardasha, sookshma and prana, each as lord and UT start and end.
+ * Vimshottari runs Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18,
+ * Jupiter 16, Saturn 19, Mercury 17 years from Ashwini's Ketu; Yogini runs
+ * Mangala 1 ... Sankata 8 years from Ashwini's Bhramari. The first
+ * mahadasha starts before birth, by the part of the nakshatra the Moon has
+ * crossed. year_days is the length of a dasha year: 0 for 365.25 days;
+ * traditions also use 365.2425, the sidereal year 365.25636 or 360. */
+VV_API int vv_dasha(double birth, int system, int mode, double year_days, double jd,
+                    double out[15]);
+
+/* All periods at a level (1 mahadashas of the cycle containing jd, 2
+ * antardashas of the mahadasha running at jd, 3 pratyantardashas, 4, 5)
+ * as lord, start and end; unused entries (Yogini has 8) are NaN. */
+VV_API int vv_dasha_list(double birth, int system, int mode, double year_days, double jd,
+                         int level, double out[27]);
+
+/* --- Birth chart tables ---------------------------------------------------- */
+
+/* Avakahada chakra at a UT moment and site with an ayanamsa: Moon's
+ * nakshatra (1-27) and pada (1-4), Moon rashi (1 Mesha ... 12 Meena), its
+ * lord (enum vv_body), the nakshatra lord (enum vv_body, VV_RAHU or
+ * VV_KETU), varna (1 Brahmin, 2 Kshatriya, 3 Vaishya, 4 Shudra), vashya
+ * (enum vv_vashya), yoni (enum vv_yoni), gana (1 Deva, 2 Manushya,
+ * 3 Rakshasa), nadi (1 Adi, 2 Madhya, 3 Antya), paya by nakshatra and paya
+ * by the Moon's house from the lagna (1 gold, 2 silver, 3 copper, 4 iron),
+ * tatva of the Moon rashi (1 fire, 2 earth, 3 air, 4 water), the
+ * nakshatra-pada number (1-108, for the name syllable), lagna rashi, its
+ * lord, sidereal and tropical Sun sign, Moon's house from the lagna and the
+ * sidereal Moon (degrees). */
+enum vv_vashya { VV_CHATUSHPADA_VASHYA = 1, VV_MANAVA, VV_JALACHARA, VV_VANACHARA, VV_KEETA };
+enum vv_yoni {
+    VV_ASHWA = 1, VV_GAJA, VV_MESHA_YONI, VV_SARPA, VV_SHWANA, VV_MARJARA, VV_MUSHAKA, VV_GAU,
+    VV_MAHISHA, VV_VYAGHRA, VV_MRIGA, VV_VANARA, VV_NAKULA, VV_SIMHA_YONI
+};
+VV_API int vv_avakahada(double jd, double lat, double lon, int mode, double out[20]);
+
+/* Ghataka (ghata) chakra of a Moon sign (1-12), after Muhurta Chintamani
+ * as printed in the Date panchang: month (1 Chaitra ... 12 Phalguna), tithi
+ * group (1 Nanda: 1, 6, 11; 2 Bhadra; 3 Jaya; 4 Rikta; 5 Purna: 5, 10,
+ * 15), vara (enum vv_vara), nakshatra, yoga, karana (enum vv_karana),
+ * prahara (1-4), and the ghata Chandra rashi for men and for women.
+ * Other tables differ in some entries (Vrishabha's yoga is Shula in some,
+ * Sukarma in some software). */
+VV_API int vv_ghataka(int moon_sign, double out[9]);
+
+/* Panchadha maitri of Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn
+ * (traditional order) at a UT moment: three 7 x 7 tables, row planet
+ * towards column planet: naisargika (1 friend, 0 neutral, -1 enemy),
+ * tatkalika (1 friend when 2, 3, 4, 10, 11 or 12 signs on, else -1) and
+ * panchadha (2 intimate, 1 friend, 0 neutral, -1 enemy, -2 bitter enemy).
+ * The diagonal is 0. */
+VV_API int vv_maitri(double jd, int mode, double out[147]);
+
+/* Prastharashtakavarga of one planet (enum vv_body, Sun to Saturn): 1 where
+ * a contributor gives a bindu to a sign, rows Sun, Moon, Mars, Mercury,
+ * Jupiter, Venus, Saturn and Lagna, twelve signs each from Mesha. Column
+ * sums are the bhinnashtakavarga of vv_ashtakavarga. */
+VV_API int vv_prastara_ashtakavarga(double jd, double lat, double lon, int mode, int body,
+                                    double out[96]);
+
+/* Jaimini chara karakas at a UT moment: count 8 (Sun to Saturn and Rahu,
+ * Rahu's degrees counted back from the end of its sign) gives Atma,
+ * Amatya, Bhratri, Matri, Pitri, Putra, Gnati and Dara karaka; count 7
+ * (no Rahu) leaves the Pitri slot NaN. Values are enum vv_body or VV_RAHU.
+ * Then the karakamsha (navamsha rashi of the Atmakaraka, 1-12) and the
+ * Atmakaraka's degrees in its sign. The Swamsa chart is the navamsha chart
+ * read from the karakamsha. */
+VV_API int vv_chara_karakas(double jd, int mode, int count, double out[10]);
+
+/* Ishtakala of a UT moment: the sunrise that starts its Hindu day (UT JD),
+ * the time since then in ghatikas, and that as whole ghatikas, palas and
+ * vipalas; local mean time (hours) at the east longitude, and the local
+ * time correction (LMT minus the zone time, minutes) for a time zone of
+ * zone_hours east of UTC. */
+VV_API int vv_ishtakala(double jd, double lat, double lon, double zone_hours, double out[7]);
+
+/* Bhava bala of the twelve houses at a UT moment and site with an
+ * ayanamsa, in virupas, after B. V. Raman's "Graha and Bhava Balas", with
+ * Porphyry bhava madhyas and Sripati sandhis: per house, bhavadhipati bala
+ * (the lord's shadbala), bhava dig bala (nara signs strongest in the lagna,
+ * jalachara in the 4th, keeta in the 7th, chatushpada in the 10th; distance
+ * from the opposite madhya over 3), bhava drishti bala (sphuta drishti
+ * on the madhya: Jupiter and Mercury in full, Venus and the waxing Moon a
+ * quarter added, the others a quarter taken off), occupation (+60 for
+ * Jupiter or Mercury, -60 for the Sun, Mars or Saturn in the bhava), +15
+ * for a seershodaya sign by day, prishtodaya by night or Pisces within two
+ * ghatikas of sunrise or sunset, and the total. Six values per house. */
+VV_API int vv_bhava_bala(double jd, double lat, double lon, int mode, double out[72]);
+
+/* Aspects of Sun ... Saturn (traditional order) on the twelve bhava
+ * madhyas (Porphyry) at a UT moment and site with an ayanamsa: per planet,
+ * per house, the aspect (0, 180, 60, 45 or 135 degrees; NaN if none) and its
+ * strength weight * (1 - orb / max orb), with weight and max orb 10 and 15°
+ * for conjunction and opposition, 3 and 6° for the sextile, and 1 and 1°
+ * for the semi-square and sesquiquadrate. With one_sided 1 the angle is
+ * the madhya less the planet in [0°, 360°), so a conjunction counts only
+ * when the madhya lies ahead of the planet and a 45° or 135° aspect only
+ * forward, as one popular program shows them; 0 measures both ways. */
+VV_API int vv_bhava_aspects(double jd, double lat, double lon, int mode, int one_sided,
+                            double out[168]);
+
+/* Ashtakoota (guna) milan from the sidereal Moon longitudes of the groom
+ * and the bride: varna (1), vashya (2), tara (3), yoni (4), graha maitri
+ * (5), gana (6), bhakoot (7) and nadi (8) points, the total out of 36, 1
+ * for nadi dosha (same nadi) and 1 for bhakoot dosha (2/12, 5/9 or 6/8).
+ * Vashya and gana follow the common groom-by-bride tables (gana: Deva
+ * groom with Rakshasa bride 0, Rakshasa groom with Deva bride 1); traditions
+ * differ in a few entries, and no parihara (cancellation) is applied. */
+VV_API int vv_ashtakoota(double groom_moon, double bride_moon, double out[11]);
+
+/* Manglik (kuja) dosha at a UT moment and site with an ayanamsa: Mars's
+ * house (whole sign) from the lagna, the Moon and Venus; for each, 1 when
+ * it is 1, 2, 4, 7, 8 or 12 (with the second house, as in South India);
+ * for each, 1 when it is 1, 4, 7, 8 or 12; and 1 when Mars is in Mesha,
+ * Vrishchika or Makara, a widely accepted cancellation. */
+VV_API int vv_manglik(double jd, double lat, double lon, int mode, double out[10]);
+
+#if defined(__cplusplus)
+}
+#endif
+#endif

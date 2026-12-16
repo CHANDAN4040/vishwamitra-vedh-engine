@@ -1,0 +1,206 @@
+"""Check vargas against the rules of Brihat Parashara Hora Shastra written
+out independently (sign by sign, as the text states them), and the
+upagrahas against their definitions. No network or third-party modules."""
+import ctypes as ct
+import math
+import random
+import sys
+
+D, I, P = ct.c_double, ct.c_int, ct.POINTER
+AR, TA, GE, CN, LE, VI, LI, SC, SG, CP, AQ, PI = range(12)
+MOVABLE, FIXED, DUAL = (AR, CN, LI, CP), (TA, LE, SC, AQ), (GE, VI, SG, PI)
+
+
+def first_sign(n, s):
+    """Sign of the first part of sign s in varga n, as BPHS words it."""
+    odd = s % 2 == 0
+    if n == 3:
+        return s
+    if n == 7:
+        return s if odd else (s + 6) % 12
+    if n == 9:  # movable from itself, fixed from the 9th, dual from the 5th
+        return s if s in MOVABLE else (s + 8) % 12 if s in FIXED else (s + 4) % 12
+    if n == 10:
+        return s if odd else (s + 8) % 12
+    if n in (12, 60):
+        return s
+    if n in (16, 45):
+        return AR if s in MOVABLE else LE if s in FIXED else SG
+    if n == 20:
+        return AR if s in MOVABLE else SG if s in FIXED else LE
+    if n == 24:
+        return LE if odd else CN
+    if n == 27:  # fire from Aries, earth from Cancer, air from Libra, water from Capricorn
+        return [AR, CN, LI, CP][s % 4]
+    if n == 40:
+        return AR if odd else LI
+    raise ValueError(n)
+
+
+def expected(n, lon):
+    s, deg = int(lon // 30), lon % 30
+    odd = s % 2 == 0
+    if n == 1:
+        return s, deg / 30
+    if n == 2:
+        first_half = deg < 15
+        sign = (LE if first_half else CN) if odd else (CN if first_half else LE)
+        return sign, (deg % 15) / 15
+    if n == 30:
+        table = ([(5, AR), (10, AQ), (18, SG), (25, GE), (30, LI)] if odd else
+                 [(5, TA), (12, VI), (20, PI), (25, CP), (30, SC)])
+        low = 0
+        for high, sign in table:
+            if deg < high:
+                return sign, (deg - low) / (high - low)
+            low = high
+    if n == 81:  # the navamsha of the navamsha
+        s9, f9 = expected(9, lon)
+        return expected(9, 30 * s9 + 30 * f9)
+    if n == 4:  # kendras: 1st, 4th, 7th, 10th
+        part = int(deg // 7.5)
+        return (s + 3 * part) % 12, (deg % 7.5) / 7.5
+    part, frac = divmod(deg * n / 30, 1)
+    step = 4 if n == 3 else 1  # drekkana: 1st, 5th, 9th
+    return (first_sign(n, s) + step * int(part)) % 12, frac
+
+
+def main(path):
+    lib = ct.CDLL(path)
+    lib.vv_varga.argtypes = [D, I, P(D)]
+    lib.vv_varga_chart.argtypes = [D, D, D, I, I, I, P(D)]
+    lib.vv_upagrahas.argtypes = [D, D, D, I, P(D)]
+    lib.vv_chart_ex.argtypes = [D, D, D, I, I, P(D)]
+    lib.vv_hindu_day.argtypes = [D, D, D, I, P(D)]
+    lib.vv_muhurta.argtypes = [D, D, D, P(D)]
+    lib.vv_julday.argtypes = [I, I, I, D, I, P(D)]
+    lib.vv_ashtakavarga.argtypes = [D, D, D, I, P(D)]
+    rng = random.Random(15122026)
+    out = (D * 2)()
+    divisions = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81]
+    lons = [rng.uniform(0, 360) for _ in range(5000)]
+    # Part edges, where rounding matters most.
+    lons += [30 * s + 30 * k / n + e for s in range(12) for n in (9, 60)
+             for k in range(n) for e in (1e-9, 0.5 * 30 / n)]
+    for n in divisions:
+        for lon in lons:
+            assert lib.vv_varga(lon, n, out) == 0
+            sign, frac = expected(n, lon)
+            assert int(out[0]) == sign + 1, (n, lon, out[0], sign + 1)
+            want = 30 * sign + 30 * frac
+            assert abs((out[1] - want + 180) % 360 - 180) < 1e-6, (n, lon, out[1], want)
+    for bad in (0, 5, 8, 11, 108, -9):
+        assert lib.vv_varga(10, bad, out) != 0
+    # Worked examples: Taurus 0° is Capricorn navamsha, Gemini 0° Libra,
+    # Aries 29°59' is the 60th shashtyamsha, counted from Aries: Pisces.
+    # Taurus 15° is the 2nd drekkana, Virgo; Sagittarius 5° is Saturn's
+    # trimshamsha (Aquarius), 10° Jupiter's (Sagittarius).
+    for lon, n, sign in ((30, 9, CP), (60, 9, LI), (29.99, 60, PI), (45, 3, VI), (245, 30, AQ), (250, 30, SG)):
+        assert lib.vv_varga(lon, n, out) == 0 and int(out[0]) == sign + 1, (lon, n, out[0])
+
+    jd = D()
+    lib.vv_julday(2026, 1, 14, 6.5, 1, ct.byref(jd))
+    delhi = (28.6139, 77.209)
+    chart, vchart = (D * 17)(), (D * 20)()
+    assert lib.vv_chart_ex(jd.value, *delhi, 1, 1, chart) == 0
+    assert lib.vv_varga_chart(jd.value, *delhi, 1, 1, 9, vchart) == 0
+    points = [chart[0]] + [chart[1 + 2 * i] for i in range(8)] + [(chart[15] + 180) % 360]
+    for i, lon in enumerate(points):
+        lib.vv_varga(lon, 9, out)
+        assert vchart[2 * i] == out[0] and abs(vchart[2 * i + 1] - out[1]) < 1e-9
+    assert lib.vv_varga_chart(jd.value, *delhi, 1, 1, 5, vchart) != 0
+
+    # Upagrahas: Wednesday 14 January 2026 at 10:00 IST, New Delhi (day).
+    up, day, mu = (D * 13)(), (D * 12)(), (D * 14)()
+    moment = jd.value - 6.5 / 24 + 4.5 / 24
+    assert lib.vv_upagrahas(moment, *delhi, 1, up) == 0
+    assert lib.vv_hindu_day(moment, *delhi, 1, day) == 0
+    assert lib.vv_muhurta(moment, *delhi, mu) == 0
+    assert lib.vv_chart_ex(mu[4], *delhi, 1, 0, chart) == 0
+    assert abs(up[0] - chart[0]) < 3e-6  # Gulika rises as Gulika kaal begins
+    assert lib.vv_chart_ex(day[0] + (day[1] - day[0]) * 14 / 30, *delhi, 1, 0, chart) == 0
+    assert abs(up[3] - chart[0]) < 3e-6  # Kerala Mandi: 14 ghatikas on Budhavara
+    assert lib.vv_chart_ex(moment, *delhi, 1, 0, chart) == 0
+    sun = chart[1]
+
+    def near(a, b):
+        # Sunrise and sunset searches started from different moments agree
+        # to about 0.1 ms, which moves the ascendant by under 0.01".
+        return abs((a - b + 180) % 360 - 180) < 3e-6
+
+    assert near(up[4], sun + 133 + 1 / 3) and near(up[4] + up[5], 0)
+    assert near(up[6], up[5] + 180) and near(up[6] + up[7], 0)
+    assert near(up[8], sun - 30)  # Upaketu is 30° behind the Sun
+    # Kala rises at the start of the Sun's part; on Budhavara the day's
+    # parts run Mercury, Jupiter, Venus, Saturn, Sun, Moon, Mars.
+    part = (day[1] - day[0]) / 8
+    for k, index in ((9, 4), (10, 6), (11, 0), (12, 1)):
+        assert lib.vv_chart_ex(day[0] + index * part, *delhi, 1, 0, chart) == 0
+        assert near(up[k], chart[0]), k
+    # At night the parts run from the fifth lord: on Budhavara night the
+    # Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, so Saturn's is 7th.
+    assert lib.vv_upagrahas(day[1] + 0.01, *delhi, 1, up) == 0
+    night_part = (day[2] - day[1]) / 8
+    assert lib.vv_chart_ex(day[1] + 6 * night_part, *delhi, 1, 0, chart) == 0
+    assert near(up[0], chart[0]), (up[0], chart[0], day[0], day[1], day[2])
+    check_ashtakavarga(lib, rng)
+    print(f'{len(divisions)} vargas over {len(lons)} longitudes; upagrahas; ashtakavarga')
+
+
+# BPHS benefic places, written as the text lists them: for each planet's
+# ashtakavarga, the houses from Sun, Moon, Mars, Mercury, Jupiter, Venus,
+# Saturn and the Lagna.
+BAV = {
+    'Sun': [[1, 2, 4, 7, 8, 9, 10, 11], [3, 6, 10, 11], [1, 2, 4, 7, 8, 9, 10, 11],
+            [3, 5, 6, 9, 10, 11, 12], [5, 6, 9, 11], [6, 7, 12], [1, 2, 4, 7, 8, 9, 10, 11],
+            [3, 4, 6, 10, 11, 12]],
+    'Moon': [[3, 6, 7, 8, 10, 11], [1, 3, 6, 7, 10, 11], [2, 3, 5, 6, 9, 10, 11],
+             [1, 3, 4, 5, 7, 8, 10, 11], [1, 4, 7, 8, 10, 11, 12], [3, 4, 5, 7, 9, 10, 11],
+             [3, 5, 6, 11], [3, 6, 10, 11]],
+    'Mars': [[3, 5, 6, 10, 11], [3, 6, 11], [1, 2, 4, 7, 8, 10, 11], [3, 5, 6, 11],
+             [6, 10, 11, 12], [6, 8, 11, 12], [1, 4, 7, 8, 9, 10, 11], [1, 3, 6, 10, 11]],
+    'Mercury': [[5, 6, 9, 11, 12], [2, 4, 6, 8, 10, 11], [1, 2, 4, 7, 8, 9, 10, 11],
+                [1, 3, 5, 6, 9, 10, 11, 12], [6, 8, 11, 12], [1, 2, 3, 4, 5, 8, 9, 11],
+                [1, 2, 4, 7, 8, 9, 10, 11], [1, 2, 4, 6, 8, 10, 11]],
+    'Jupiter': [[1, 2, 3, 4, 7, 8, 9, 10, 11], [2, 5, 7, 9, 11], [1, 2, 4, 7, 8, 10, 11],
+                [1, 2, 4, 5, 6, 9, 10, 11], [1, 2, 3, 4, 7, 8, 10, 11], [2, 5, 6, 9, 10, 11],
+                [3, 5, 6, 12], [1, 2, 4, 5, 6, 7, 9, 10, 11]],
+    'Venus': [[8, 11, 12], [1, 2, 3, 4, 5, 8, 9, 11, 12], [3, 5, 6, 9, 11, 12],
+              [3, 5, 6, 9, 11], [5, 8, 9, 10, 11], [1, 2, 3, 4, 5, 8, 9, 10, 11],
+              [3, 4, 5, 8, 9, 10, 11], [1, 2, 3, 4, 5, 8, 9, 11]],
+    'Saturn': [[1, 2, 4, 7, 8, 10, 11], [3, 6, 11], [3, 5, 6, 10, 11, 12],
+               [6, 8, 9, 10, 11, 12], [5, 6, 11, 12], [6, 11, 12], [3, 5, 6, 11],
+               [1, 3, 4, 6, 10, 11]],
+}
+TOTALS = {'Sun': 48, 'Moon': 49, 'Mars': 39, 'Mercury': 54, 'Jupiter': 56, 'Venus': 52,
+          'Saturn': 39}
+
+
+def check_ashtakavarga(lib, rng):
+    chart, out = (D * 17)(), (D * 96)()
+    # enum vv_body order of the output rows; chart order of vv_chart_ex.
+    rows = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']
+    contributors = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Lagna']
+    for name, houses in BAV.items():
+        assert sum(map(len, houses)) == TOTALS[name], name
+    for _ in range(200):
+        jd = 2415020.5 + rng.uniform(0, 73000)
+        lat, lon, mode = rng.uniform(-60, 60), rng.uniform(-180, 180), rng.choice([1, 2, 3])
+        assert lib.vv_chart_ex(jd, lat, lon, mode, 0, chart) == 0
+        place = dict(zip(rows, (int(chart[1 + 2 * i] // 30) for i in range(7))))
+        place['Lagna'] = int(chart[0] // 30)
+        assert lib.vv_ashtakavarga(jd, lat, lon, mode, out) == 0
+        sav = [0] * 12
+        for r, name in enumerate(rows):
+            bav = [0] * 12
+            for who, houses in zip(contributors, BAV[name]):
+                for h in houses:
+                    bav[(place[who] + h - 1) % 12] += 1
+            assert [int(x) for x in out[12 * r:12 * r + 12]] == bav, (name, bav)
+            assert sum(bav) == TOTALS[name]
+            sav = [a + b for a, b in zip(sav, bav)]
+        assert [int(x) for x in out[84:96]] == sav and sum(sav) == 337
+
+
+if __name__ == '__main__':
+    main(sys.argv[1])

@@ -1,0 +1,616 @@
+/* Minor bodies: asteroids and comets from element packs, and user
+ * orbits, moved from their osculating elements by numerical integration
+ * (DOP853) under the Sun, the planets, Pluto, the Moon and the largest
+ * asteroids, with the Sun's relativistic term; or by a fixed Kepler orbit
+ * (any conic) on request. */
+#include "internal.h"
+
+#include <ctype.h>
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "dop853.h"
+
+#if !defined(_WIN32) && !defined(__wasi__)
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
+
+
+static const double gauss = 0.01720209895;
+
+/* Osculating heliocentric elements in the J2000 ecliptic: perihelion
+ * distance (AU), eccentricity (any conic), angles in degrees, time of
+ * perihelion and osculation epoch as TT Julian days. */
+typedef struct {
+    double epoch, q, e, inclination, perihelion, node, tp;
+} vv_orbit;
+
+/* --- Element packs ---------------------------------------------------- */
+
+/* "VVAST002", u32 count, u32 record size (96), u32 numbered count, u32
+ * reserved; then the numbered records sorted by number, then the others
+ * (unnumbered asteroids, comets). Record: u32 number (0 if none), u32
+ * flags (1 comet), f32 H (or comet total magnitude), f32 G (or slope),
+ * char name[24] (NUL-padded), f64 epoch, q, e, inclination, argument of
+ * perihelion, node, time of perihelion. Little-endian. */
+enum { HEADER = 24, RECORD = 96, MAX_PACKS = 8, PACK_SPAN = 10000000 };
+
+static struct pack {
+    const unsigned char *data;
+    size_t bytes;
+    uint32_t count, numbered;
+    int owned;      /* 0 caller's, 1 malloc, 2 mmap */
+} packs[MAX_PACKS];
+static int pack_count;
+
+static uint32_t u32(const unsigned char *p) {
+    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+static double f64(const unsigned char *p) {
+    uint64_t bits = 0;
+    for (int i = 7; i >= 0; --i) bits = bits << 8 | p[i];
+    double v;
+    memcpy(&v, &bits, sizeof v);
+    return v;
+}
+
+static float f32(const unsigned char *p) {
+    const uint32_t bits = u32(p);
+    float v;
+    memcpy(&v, &bits, sizeof v);
+    return v;
+}
+
+static VV_THREAD_LOCAL struct cache_entry {
+    int body, count;
+    unsigned generation;
+    double tt, gm[6], state[6 * 6];
+} cache[8];
+static VV_THREAD_LOCAL int cache_next;
+static unsigned generation = 1;     /* bumped whenever elements change */
+
+static void free_pack(const unsigned char *data, size_t size, int owned) {
+#if !defined(_WIN32) && !defined(__wasi__)
+    if (owned == 2) munmap((void *)data, size);
+#else
+    (void)size;
+#endif
+    if (owned == 1) free((void *)data);
+}
+
+static void release_packs(void) {
+    for (int i = 0; i < pack_count; ++i) free_pack(packs[i].data, packs[i].bytes, packs[i].owned);
+    pack_count = 0;
+    ++generation;
+}
+
+static int attach(const unsigned char *data, size_t size, int owned) {
+    if (pack_count == MAX_PACKS || size < HEADER || memcmp(data, "VVAST002", 8) != 0 ||
+        u32(data + 12) != RECORD || (size - HEADER) / RECORD < u32(data + 8) ||
+        u32(data + 16) > u32(data + 8) || u32(data + 8) >= PACK_SPAN)
+        return VV_INVALID;
+    packs[pack_count++] = (struct pack){data, size, u32(data + 8), u32(data + 16), owned};
+    ++generation;
+    return VV_OK;
+}
+
+static int open_pack(const char *path) {
+    if (!path) return VV_INVALID;
+#if !defined(_WIN32) && !defined(__wasi__)
+    const int fd = open(path, O_RDONLY);
+    if (fd < 0) return VV_INVALID;
+    struct stat st;
+    if (fstat(fd, &st) != 0 || st.st_size <= 0) { close(fd); return VV_INVALID; }
+    void *map = mmap(NULL, (size_t)st.st_size, PROT_READ, MAP_PRIVATE, fd, 0);
+    close(fd);
+    if (map == MAP_FAILED) return VV_INVALID;
+    const int status = attach(map, (size_t)st.st_size, 2);
+    if (status) munmap(map, (size_t)st.st_size);
+    return status;
+#else
+    FILE *file = fopen(path, "rb");
+    if (!file) return VV_INVALID;
+    if (fseek(file, 0, SEEK_END) != 0) { fclose(file); return VV_INVALID; }
+    const long size = ftell(file);
+    if (size <= 0 || fseek(file, 0, SEEK_SET) != 0) { fclose(file); return VV_INVALID; }
+    unsigned char *buffer = malloc((size_t)size);
+    if (!buffer || fread(buffer, 1, (size_t)size, file) != (size_t)size) {
+        free(buffer);
+        fclose(file);
+        return VV_INVALID;
+    }
+    fclose(file);
+    const int status = attach(buffer, (size_t)size, 1);
+    if (status) free(buffer);
+    return status;
+#endif
+}
+
+VV_EXPORT int vv_load_asteroids(const char *path) {
+    if (!path) return VV_INVALID;
+    struct pack old[MAX_PACKS];
+    const int old_count = pack_count;
+    memcpy(old, packs, sizeof old);
+    pack_count = 0;
+    const int status = open_pack(path);
+    if (status) {
+        memcpy(packs, old, sizeof old);
+        pack_count = old_count;
+        return status;
+    }
+    for (int i = 0; i < old_count; ++i) free_pack(old[i].data, old[i].bytes, old[i].owned);
+    return VV_OK;
+}
+
+VV_EXPORT int vv_load_asteroids_memory(const void *data, size_t size) {
+    if (!data) return VV_INVALID;
+    if (size < HEADER || memcmp(data, "VVAST002", 8) != 0) return VV_INVALID;
+    release_packs();
+    return attach((const unsigned char *)data, size, 0);
+}
+
+VV_EXPORT int vv_add_asteroids(const char *path) { return open_pack(path); }
+
+VV_EXPORT int vv_add_asteroids_memory(const void *data, size_t size) {
+    if (!data) return VV_INVALID;
+    return attach((const unsigned char *)data, size, 0);
+}
+
+VV_EXPORT void vv_unload_asteroids(void) { release_packs(); }
+
+VV_EXPORT int vv_asteroid_count(void) {
+    long total = 0;
+    for (int i = 0; i < pack_count; ++i) total += packs[i].count;
+    return (int)total;
+}
+
+static const unsigned char *record_at(int pack, uint32_t index) {
+    return packs[pack].data + HEADER + (size_t)index * RECORD;
+}
+
+/* The record of a body id: VV_AST_OFFSET + number, or VV_MINOR_OFFSET +
+ * pack * 10,000,000 + record index (from vv_find_minor). */
+static const unsigned char *record_of(int body) {
+    if (body >= VV_MINOR_OFFSET) {
+        const int pack = (body - VV_MINOR_OFFSET) / PACK_SPAN;
+        const uint32_t index = (uint32_t)((body - VV_MINOR_OFFSET) % PACK_SPAN);
+        return pack < pack_count && index < packs[pack].count ? record_at(pack, index) : NULL;
+    }
+    if (body <= VV_AST_OFFSET) return NULL;
+    const uint32_t number = (uint32_t)(body - VV_AST_OFFSET);
+    for (int k = 0; k < pack_count; ++k) {
+        uint32_t lo = 0, hi = packs[k].numbered;
+        while (lo < hi) {
+            const uint32_t mid = lo + (hi - lo) / 2;
+            const uint32_t n = u32(record_at(k, mid));
+            if (n == number) return record_at(k, mid);
+            if (n < number) lo = mid + 1; else hi = mid;
+        }
+    }
+    return NULL;
+}
+
+static void orbit_of_record(const unsigned char *r, vv_orbit *o) {
+    o->epoch = f64(r + 40);
+    o->q = f64(r + 48);
+    o->e = f64(r + 56);
+    o->inclination = f64(r + 64);
+    o->perihelion = f64(r + 72);
+    o->node = f64(r + 80);
+    o->tp = f64(r + 88);
+}
+
+VV_EXPORT int vv_minor_info(int body, double out[9]) {
+    const unsigned char *r = record_of(body);
+    if (!r || !out) return VV_INVALID;
+    vv_orbit o;
+    orbit_of_record(r, &o);
+    out[0] = o.epoch;
+    out[1] = o.q;
+    out[2] = o.e;
+    out[3] = o.inclination;
+    out[4] = o.perihelion;
+    out[5] = o.node;
+    out[6] = o.tp;
+    out[7] = f32(r + 8);
+    out[8] = f32(r + 12);
+    return VV_OK;
+}
+
+VV_EXPORT int vv_asteroid_info(int number, double out[9]) {
+    double m[9];
+    if (number < 1 || vv_minor_info(VV_AST_OFFSET + number, m) || m[2] >= 1) return VV_INVALID;
+    const double a = m[1] / (1 - m[2]);
+    const double n = gauss / sqrt(a * a * a) / VV_RAD;    /* degrees per day */
+    out[0] = m[0];
+    out[1] = a;
+    for (int i = 2; i < 6; ++i) out[i] = m[i];
+    out[6] = fmod(fmod(n * (m[0] - m[6]), 360) + 360, 360);
+    out[7] = m[7];
+    out[8] = m[8];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_minor_name(int body, const char **name) {
+    static VV_THREAD_LOCAL char buffer[25];
+    const unsigned char *r = record_of(body);
+    if (!r || !name) return VV_INVALID;
+    memcpy(buffer, r + 16, 24);
+    buffer[24] = '\0';
+    *name = buffer;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_asteroid_name(int number, const char **name) {
+    return number < 1 ? VV_INVALID : vv_minor_name(VV_AST_OFFSET + number, name);
+}
+
+/* Case-insensitive match: 2 for the whole name, 1 for the part before or
+ * after a '/' ("1P" or "Halley" for "1P/Halley"), 0 for none. */
+static int name_match(const unsigned char *field, const char *name, size_t length) {
+    size_t n = 0;
+    while (n < 24 && field[n]) ++n;
+    const unsigned char *slash = memchr(field, '/', n);
+    const size_t cut = slash ? (size_t)(slash - field) : n;
+    const size_t starts[3] = {0, 0, cut + 1}, ends[3] = {n, cut, n};
+    for (int k = 0; k < (slash ? 3 : 1); ++k) {
+        if (ends[k] - starts[k] != length) continue;
+        size_t i = 0;
+        while (i < length && tolower((unsigned char)name[i]) == tolower(field[starts[k] + i])) ++i;
+        if (i == length) return k == 0 ? 2 : 1;
+    }
+    return 0;
+}
+
+/* Whole-name matches win; among partial ones the first in pack order. */
+VV_EXPORT int vv_find_minor(const char *name, int *body) {
+    if (!name || !body || !*name) return VV_INVALID;
+    const size_t length = strlen(name);
+    if (length > 24) return VV_NO_EVENT;
+    int found = 0;
+    for (int k = 0; k < pack_count; ++k)
+        for (uint32_t i = 0; i < packs[k].count; ++i) {
+            const unsigned char *r = record_at(k, i);
+            const int match = name_match(r + 16, name, length);
+            if (match > found) {
+                const uint32_t number = u32(r);
+                *body = number ? VV_AST_OFFSET + (int)number : VV_MINOR_OFFSET + k * PACK_SPAN + (int)i;
+                found = match;
+                if (match == 2) return VV_OK;
+            }
+        }
+    return found ? VV_OK : VV_NO_EVENT;
+}
+
+VV_EXPORT int vv_find_asteroid(const char *name, int *number) {
+    int body;
+    const int status = vv_find_minor(name, &body);
+    if (status) return status;
+    if (body >= VV_MINOR_OFFSET) return VV_NO_EVENT;
+    *number = body - VV_AST_OFFSET;
+    return VV_OK;
+}
+
+/* --- User orbits ------------------------------------------------------ */
+
+static struct { int set, perturbed; vv_orbit orbit; } user_orbits[VV_USER_ORBIT_COUNT];
+
+static int valid_orbit(const vv_orbit *o) {
+    return isfinite(o->epoch) && isfinite(o->q) && o->q > 0 && isfinite(o->e) && o->e >= 0 &&
+           isfinite(o->inclination) && isfinite(o->perihelion) && isfinite(o->node) &&
+           isfinite(o->tp);
+}
+
+VV_EXPORT int vv_set_user_comet(int slot, double epoch, double q, double e, double inclination,
+                                double perihelion, double node, double tp, int perturbed) {
+    const vv_orbit o = {epoch, q, e, inclination, perihelion, node, tp};
+    if (slot < 0 || slot >= VV_USER_ORBIT_COUNT || !valid_orbit(&o)) return VV_INVALID;
+    user_orbits[slot].set = 1;
+    user_orbits[slot].perturbed = perturbed != 0;
+    user_orbits[slot].orbit = o;
+    ++generation;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_set_user_orbit(int slot, double epoch, double a, double e, double inclination,
+                                double perihelion, double node, double mean_anomaly,
+                                int perturbed) {
+    if (!isfinite(a) || a <= 0 || !isfinite(e) || e < 0 || e >= 1 || !isfinite(mean_anomaly))
+        return VV_INVALID;
+    const double n = gauss / sqrt(a * a * a);
+    return vv_set_user_comet(slot, epoch, a * (1 - e), e, inclination, perihelion, node,
+                             epoch - mean_anomaly * VV_RAD / n, perturbed);
+}
+
+VV_EXPORT int vv_clear_user_orbit(int slot) {
+    if (slot < 0 || slot >= VV_USER_ORBIT_COUNT) return VV_INVALID;
+    user_orbits[slot].set = 0;
+    ++generation;
+    return VV_OK;
+}
+
+/* --- Orbit mechanics -------------------------------------------------- */
+
+/* Heliocentric J2000 ecliptic state (AU, AU/day) on a fixed conic at tt. */
+static void kepler_state(const vv_orbit *o, double tt, double state[6]) {
+    const double q = o->q, e = o->e, dt = tt - o->tp;
+    double x, y, vx, vy;
+    if (fabs(e - 1) < 1e-10) {
+        /* Parabola (Barker): s = tan(true anomaly / 2). */
+        const double w = 1.5 * gauss * dt / sqrt(2 * q * q * q);
+        const double z = cbrt(w + sqrt(w * w + 1));
+        const double s = z - 1 / z;
+        const double rate = gauss / (sqrt(2 * q * q * q) * (1 + s * s));
+        x = q * (1 - s * s);
+        y = 2 * q * s;
+        vx = -2 * q * s * rate;
+        vy = 2 * q * rate;
+    } else if (e < 1) {
+        const double a = q / (1 - e), n = gauss / sqrt(a * a * a);
+        const double mean = remainder(n * dt, 2 * VV_PI);
+        double ecc = e < 0.8 ? mean : (mean < 0 ? -VV_PI : VV_PI);
+        for (int i = 0; i < 100; ++i) {
+            const double step = (ecc - e * sin(ecc) - mean) / (1 - e * cos(ecc));
+            ecc -= step;
+            if (fabs(step) < 1e-15) break;
+        }
+        const double ce = cos(ecc), se = sin(ecc), root = sqrt(1 - e * e);
+        const double rate = n / (1 - e * ce);
+        x = a * (ce - e);
+        y = a * root * se;
+        vx = -a * se * rate;
+        vy = a * root * ce * rate;
+    } else {
+        const double a = q / (e - 1), n = gauss / sqrt(a * a * a);
+        const double mean = n * dt;
+        double h = asinh(mean / e);
+        for (int i = 0; i < 100; ++i) {
+            const double step = (e * sinh(h) - h - mean) / (e * cosh(h) - 1);
+            h -= step;
+            if (fabs(step) < 1e-15 * fmax(1, fabs(h))) break;
+        }
+        const double ch = cosh(h), sh = sinh(h), root = sqrt(e * e - 1);
+        const double rate = n / (e * ch - 1);
+        x = a * (e - ch);
+        y = a * root * sh;
+        vx = -a * sh * rate;
+        vy = a * root * ch * rate;
+    }
+    const double w = o->perihelion * VV_RAD, node = o->node * VV_RAD, inc = o->inclination * VV_RAD;
+    const double co = cos(node), so = sin(node), ci = cos(inc), si = sin(inc);
+    const double cw = cos(w), sw = sin(w);
+    const double p[3] = {co * cw - so * sw * ci, so * cw + co * sw * ci, sw * si};
+    const double qv[3] = {-co * sw - so * cw * ci, -so * sw + co * cw * ci, cw * si};
+    for (int i = 0; i < 3; ++i) {
+        state[i] = p[i] * x + qv[i] * y;
+        state[3 + i] = p[i] * vx + qv[i] * vy;
+    }
+}
+
+/* The largest asteroids, integrated alongside any other minor body as
+ * perturbers when the loaded pack holds them: number and GM in units of
+ * the Sun's (DE440). */
+static const struct { int number; double mass; } big_asteroids[] = {
+    {1, 4.7191e-10}, {2, 1.0297e-10}, {4, 1.3027e-10}, {10, 4.355e-11}, {704, 1.65e-11},
+};
+enum { BIG = sizeof big_asteroids / sizeof big_asteroids[0], MAX_OBJECTS = 1 + BIG };
+
+static const double c_au_day = 173.1446326742403;
+
+typedef struct {
+    int count;              /* objects: [0] the target, then perturbers */
+    double gm[MAX_OBJECTS]; /* AU^3/day^2, 0 for a massless target */
+    int status;
+} system_state;
+
+/* Accelerations on every object from the Sun, planets, Pluto, Moon, the
+ * other objects, and the Sun's relativistic (Schwarzschild) term. */
+static void derivative(system_state *sys, double t, const double *y, double *dy) {
+    double pos[VV_PERTURBERS][3], gm[VV_PERTURBERS];
+    const int n = sys->count;
+    if (vv_perturbers_j2000(t, pos, gm)) {
+        sys->status = VV_INVALID;
+        for (int i = 0; i < 6 * n; ++i) dy[i] = 0;
+        return;
+    }
+    for (int o = 0; o < n; ++o) {
+        const double *r = y + 6 * o;
+        double acc[3] = {0, 0, 0};
+        for (int k = 0; k < VV_PERTURBERS; ++k) {
+            const double d[3] = {r[0] - pos[k][0], r[1] - pos[k][1], r[2] - pos[k][2]};
+            const double r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+            const double f = gm[k] / (r2 * sqrt(r2));
+            for (int i = 0; i < 3; ++i) acc[i] -= f * d[i];
+        }
+        for (int q = 0; q < n; ++q) {
+            if (q == o || sys->gm[q] == 0) continue;
+            const double *s = y + 6 * q;
+            const double d[3] = {r[0] - s[0], r[1] - s[1], r[2] - s[2]};
+            const double r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+            const double f = sys->gm[q] / (r2 * sqrt(r2));
+            for (int i = 0; i < 3; ++i) acc[i] -= f * d[i];
+        }
+        /* Post-Newtonian term of the Sun, heliocentric (IERS 2010 eq. 10.12
+         * without the frame terms); the Sun's own motion is negligible. */
+        const double h[3] = {r[0] - pos[0][0], r[1] - pos[0][1], r[2] - pos[0][2]};
+        const double *v = r + 3;
+        const double hr = sqrt(h[0] * h[0] + h[1] * h[1] + h[2] * h[2]);
+        const double v2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+        const double rv = h[0] * v[0] + h[1] * v[1] + h[2] * v[2];
+        const double k = gm[0] / (c_au_day * c_au_day * hr * hr * hr);
+        for (int i = 0; i < 3; ++i)
+            acc[i] += k * ((4 * gm[0] / hr - v2) * h[i] + 4 * rv * v[i]);
+        for (int i = 0; i < 3; ++i) {
+            dy[6 * o + i] = v[i];
+            dy[6 * o + 3 + i] = acc[i];
+        }
+    }
+}
+
+/* Integrate the system's barycentric states from t0 to t1 with DOP853,
+ * adaptive steps for a relative error of 1e-12 per step. */
+static int integrate(system_state *sys, double t0, double *y, double t1) {
+    const double rtol = 1e-12, atol = 1e-14;
+    const int dim = 6 * sys->count;
+    double t = t0, h = t1 > t0 ? 1.0 : -1.0;
+    double k[DOP_STAGES + 1][6 * MAX_OBJECTS], f[6 * MAX_OBJECTS];
+    double ys[6 * MAX_OBJECTS], ynew[6 * MAX_OBJECTS], fnew[6 * MAX_OBJECTS];
+    sys->status = VV_OK;
+    derivative(sys, t, y, f);
+    for (long steps = 0; sys->status == VV_OK && t != t1; ++steps) {
+        if (steps > 2000000) return VV_INVALID;
+        if ((h > 0 && t + h > t1) || (h < 0 && t + h < t1)) h = t1 - t;
+        for (int i = 0; i < dim; ++i) k[0][i] = f[i];
+        for (int s = 1; s < DOP_STAGES; ++s) {
+            for (int i = 0; i < dim; ++i) {
+                double sum = 0;
+                for (int j = 0; j < s; ++j) sum += dop_a[s][j] * k[j][i];
+                ys[i] = y[i] + h * sum;
+            }
+            derivative(sys, t + dop_c[s] * h, ys, k[s]);
+        }
+        for (int i = 0; i < dim; ++i) {
+            double sum = 0;
+            for (int j = 0; j < DOP_STAGES; ++j) sum += dop_b[j] * k[j][i];
+            ynew[i] = y[i] + h * sum;
+        }
+        derivative(sys, t + h, ynew, fnew);
+        if (sys->status) return sys->status;
+        for (int i = 0; i < dim; ++i) k[DOP_STAGES][i] = fnew[i];
+        /* Error control on the target alone; perturbers need less. */
+        double e5 = 0, e3 = 0;
+        for (int i = 0; i < 6; ++i) {
+            const double scale = atol + rtol * fmax(fabs(y[i]), fabs(ynew[i]));
+            double s5 = 0, s3 = 0;
+            for (int j = 0; j <= DOP_STAGES; ++j) {
+                s5 += dop_e5[j] * k[j][i];
+                s3 += dop_e3[j] * k[j][i];
+            }
+            e5 += (s5 / scale) * (s5 / scale);
+            e3 += (s3 / scale) * (s3 / scale);
+        }
+        const double denominator = e5 + 0.01 * e3;
+        const double error = denominator > 0 ? fabs(h) * e5 / sqrt(denominator * 6) : 0;
+        if (error <= 1) {
+            t += h;
+            for (int i = 0; i < dim; ++i) {
+                y[i] = ynew[i];
+                f[i] = fnew[i];
+            }
+            h *= error == 0 ? 10 : fmin(10, 0.9 * pow(error, -1.0 / 8));
+        } else {
+            h *= fmax(0.2, 0.9 * pow(error, -1.0 / 8));
+        }
+        if (fabs(h) < 1e-8) return VV_INVALID;
+    }
+    return sys->status;
+}
+
+/* Barycentric state of the Sun (velocity by central difference). */
+static int sun_state(double tt, double state[6]) {
+    double pos[VV_PERTURBERS][3], before[VV_PERTURBERS][3], after[VV_PERTURBERS][3];
+    const double h = 0.5;
+    if (vv_perturbers_j2000(tt, pos, NULL) || vv_perturbers_j2000(tt - h, before, NULL) ||
+        vv_perturbers_j2000(tt + h, after, NULL))
+        return VV_INVALID;
+    for (int i = 0; i < 3; ++i) {
+        state[i] = pos[0][i];
+        state[3 + i] = (after[0][i] - before[0][i]) / (2 * h);
+    }
+    return VV_OK;
+}
+
+static int elements_of(int body, vv_orbit *orbit, int *perturbed) {
+    if (body > VV_AST_OFFSET) {
+        const unsigned char *r = record_of(body);
+        if (!r) return VV_INVALID;
+        orbit_of_record(r, orbit);
+        *perturbed = 1;
+        return valid_orbit(orbit) ? VV_OK : VV_INVALID;
+    }
+    const int slot = body - VV_USER_ORBIT;
+    if (slot < 0 || slot >= VV_USER_ORBIT_COUNT || !user_orbits[slot].set) return VV_INVALID;
+    *orbit = user_orbits[slot].orbit;
+    *perturbed = user_orbits[slot].perturbed;
+    return VV_OK;
+}
+
+/* Barycentric state of an orbit at its epoch. */
+static int initial_state(const vv_orbit *o, double y[6]) {
+    double sun[6];
+    kepler_state(o, o->epoch, y);
+    if (sun_state(o->epoch, sun)) return VV_INVALID;
+    for (int i = 0; i < 6; ++i) y[i] += sun[i];
+    return VV_OK;
+}
+
+/* Set up the system for a body: the body, then each big asteroid the
+ * packs hold (other than itself), all at the body's epoch. */
+static int start_system(int body, const vv_orbit *orbit, system_state *sys, double *y) {
+    sys->count = 1;
+    sys->gm[0] = 0;
+    if (initial_state(orbit, y)) return VV_INVALID;
+    for (int b = 0; b < BIG; ++b) {
+        const int id = VV_AST_OFFSET + big_asteroids[b].number;
+        const unsigned char *r = id == body ? NULL : record_of(id);
+        if (!r) continue;
+        vv_orbit o;
+        orbit_of_record(r, &o);
+        double *z = y + 6 * sys->count;
+        if (!valid_orbit(&o) || initial_state(&o, z)) continue;
+        if (o.epoch != orbit->epoch) {
+            system_state alone = {1, {0}, VV_OK};
+            if (integrate(&alone, o.epoch, z, orbit->epoch)) continue;
+        }
+        sys->gm[sys->count++] = gauss * gauss * big_asteroids[b].mass;
+    }
+    return VV_OK;
+}
+
+int vv_minor_helio_j2000(double tt, int body, double out[3]) {
+    vv_orbit orbit;
+    int perturbed;
+    if (!isfinite(tt) || elements_of(body, &orbit, &perturbed)) return VV_INVALID;
+    if (!perturbed) {
+        double state[6];
+        kepler_state(&orbit, tt, state);
+        for (int i = 0; i < 3; ++i) out[i] = state[i];
+        return VV_OK;
+    }
+    /* Start from the nearest cached state of this body, else the epoch. */
+    struct cache_entry *best = NULL;
+    for (int i = 0; i < 8; ++i)
+        if (cache[i].body == body && cache[i].generation == generation &&
+            (!best || fabs(cache[i].tt - tt) < fabs(best->tt - tt)))
+            best = &cache[i];
+    system_state sys;
+    double t0, y[6 * MAX_OBJECTS];
+    if (best && fabs(best->tt - tt) < fabs(orbit.epoch - tt)) {
+        t0 = best->tt;
+        sys.count = best->count;
+        memcpy(y, best->state, sizeof(double) * 6 * (size_t)best->count);
+        memcpy(sys.gm, best->gm, sizeof(double) * (size_t)best->count);
+    } else {
+        t0 = orbit.epoch;
+        if (start_system(body, &orbit, &sys, y)) return VV_INVALID;
+    }
+    if (t0 != tt && integrate(&sys, t0, y, tt)) return VV_INVALID;
+    struct cache_entry *slot = best && fabs(best->tt - tt) < 1 ? best : &cache[cache_next++ % 8];
+    slot->body = body;
+    slot->count = sys.count;
+    memcpy(slot->gm, sys.gm, sizeof(double) * (size_t)sys.count);
+    slot->generation = generation;
+    slot->tt = tt;
+    memcpy(slot->state, y, sizeof(double) * 6 * (size_t)sys.count);
+    double pos[VV_PERTURBERS][3];
+    if (vv_perturbers_j2000(tt, pos, NULL)) return VV_INVALID;
+    for (int i = 0; i < 3; ++i) out[i] = y[i] - pos[0][i];
+    return VV_OK;
+}

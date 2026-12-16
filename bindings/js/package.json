@@ -1,0 +1,16 @@
+{
+  "name": "vishwamitra-vedh",
+  "version": "1.0.0",
+  "description": "Vishwamitra Vedh DE440 astronomy and Jyotish engine on WebAssembly (browser and Node.js)",
+  "type": "module",
+  "main": "index.js",
+  "exports": { ".": "./index.js" },
+  "files": ["index.js", "api.g.js", "vishwamitra_vedh.wasm", "vishwamitra-vedh-de440.vvd", "README.md"],
+  "scripts": {
+    "build": "sh build.sh",
+    "test": "node --test test.js"
+  },
+  "keywords": ["astronomy", "ephemeris", "jyotish", "astrology", "DE440", "wasm", "panchang"],
+  "license": "AGPL-3.0-or-later",
+  "repository": { "type": "git", "url": "https://github.com/CHANDAN4040/vishwamitra-vedh-engine.git" }
+}

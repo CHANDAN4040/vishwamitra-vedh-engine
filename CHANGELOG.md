@@ -1,0 +1,78 @@
+# Changelog
+
+## 1.0.0 (unreleased)
+
+First release as a standalone engine.
+
+- Range: the whole JPL DE440 span, civil dates 1550-01-01 to 2649-12-31.
+- Size: the library is about 0.6 MB; coefficients load at run time from
+  `vishwamitra-vedh-de440.vvd` (`vv_load_data`, `vv_load_data_memory`), or
+  are compiled in with `VV_EMBED_DATA`. Sun and planets are derived from
+  heliocentric and barycentric fits; nutation (IAU 2000B) and the true lunar
+  node are computed instead of tabulated.
+- API: `vv_` names in `vishwamitra_vedh.h`, `vv_version`. The pre-1.0 `bd_`
+  names remain through `bhagyadarpan.h` and `VV_BD_COMPAT`.
+- New: calendars (Julian, Gregorian, historical), 22 house systems,
+  Gauquelin sectors, extra angles, 48 ayanamsas, heliocentric and
+  barycentric positions, orbital elements, planetary nodes and apsides,
+  Lagrange points, a second Delta T model, sidereal time, equation of time,
+  libration, rotation axes, galactic coordinates, constellations, Galilean
+  moons for all dates, event searches, a 5,070-star catalogue, star heliacal
+  events and lunar crescent visibility.
+- Packages: Python, JavaScript/WebAssembly, Java/Kotlin (JNI) and
+  Dart/Flutter, generated from the header.
+- General calculation `vv_calc` (all frames and options, speeds for every
+  body, Swiss's fictitious bodies, ECL_T0 and SSY sidereal projections,
+  user ayanamsa); house position and Gauquelin sector of a point; eclipse
+  magnitude, obscuration and Saros series; UTC and leap seconds, LMT/LAT,
+  two-way refraction, horizontal to equatorial, `vv_cotrans`.
+- Numbered asteroids from element packs with numerical integration, and
+  user-defined orbits.
+- Several data packs at once (`vv_add_data`), DE441 extension packs
+  (`tools/make_extended_pack.py`) and long-term precession for dates far
+  from J2000.
+- Comets, unnumbered asteroids, perturbations by the largest asteroids and
+  relativity; Saros member numbers; Gauquelin sectors from rising and
+  setting; Schaefer limiting magnitude and heliacal events; moons of Mars,
+  Saturn, Uranus and Neptune (optional pack).
+- Panchang: tithi, nakshatra and pada, yoga, karana and the Sun's and
+  Moon's rashi at any moment (`vv_panchang`), the start and end of each
+  (`vv_panchang_span`) and the next occurrence of any of them, sankrantis
+  included (`vv_next_panchang`).
+- Hindu calendar: the Hindu day at a site with vara, udaya tithi and
+  kshaya and vriddhi tithis (`vv_hindu_day`); amanta and purnimanta months
+  with adhik and kshaya months, Vikram and Shaka samvat, samvatsara, ritu
+  and Kali yuga year (`vv_lunar_month`).
+- Muhurta: Rahu kaal, Yamaganda, Gulika kaal, Abhijit, Brahma, Vijaya and
+  Nishita (`vv_muhurta`), choghadiyas (`vv_choghadiya`) and horas
+  (`vv_hora`).
+- Vargas: 17 divisional charts of Parashara with varga longitudes
+  (`vv_varga`, `vv_varga_chart`); upagrahas, Gulika and Mandi included
+  (`vv_upagrahas`).
+- Dashas: Vimshottari and Yogini to five levels (`vv_dasha`,
+  `vv_dasha_list`).
+- Ashtakavarga: bhinnashtakavarga and sarvashtakavarga (`vv_ashtakavarga`).
+- Shadbala after B. V. Raman, every component (`vv_shadbala`); yuddha bala
+  not yet applied.
+- Surya Siddhanta mode: planets by the Siddhanta's rules
+  (`vv_surya_siddhanta`).
+- Birth-chart tables: Avakahada chakra (`vv_avakahada`), ghataka chakra
+  (`vv_ghataka`), panchadha maitri (`vv_maitri`), prastharashtakavarga
+  (`vv_prastara_ashtakavarga`), Jaimini chara karakas and karakamsha
+  (`vv_chara_karakas`), ishtakala and local mean time (`vv_ishtakala`),
+  bhava bala (`vv_bhava_bala`) and aspects on the bhava madhyas
+  (`vv_bhava_aspects`).
+- Marriage matching: ashtakoota (guna) milan (`vv_ashtakoota`) and manglik
+  dosha (`vv_manglik`).
+- Earth satellites: SGP4 and SDP4 from TLEs, look angles and passes
+  (`vv_satellite`, `vv_satellite_look`, `vv_next_satellite_pass`).
+- Stars with parallax and radial velocity (`vv_star_position_full`); mutual
+  planetary occultations (`vv_next_planet_occultation`); IMO meteor showers
+  (`vv_meteor_shower_info`, `vv_next_meteor_shower_peak`,
+  `vv_meteor_radiant`); IERS Earth orientation and observed Delta T
+  (`vv_load_eop`, `vv_eop`).
+- Thread safety (one-time default load, per-thread Delta T and user
+  ayanamsa), batch calls (`vv_positions`, `vv_longitude_series`,
+  `vv_hindu_days`), `vv_uncertainty`, and a fallback ephemeris without data
+  (`vv_set_fallback`).
+- Fixed: constellation boundaries at half-unit right ascensions.

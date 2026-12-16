@@ -1,0 +1,28 @@
+[build-system]
+requires = ["scikit-build-core>=0.10"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "vishwamitra-vedh"
+version = "1.0.0"
+description = "Vishwamitra Vedh: DE440 astronomy and Jyotish engine (positions, houses, ayanamsas, eclipses, rise/set, panchang building blocks)"
+readme = "bindings/python/README.md"
+license = "AGPL-3.0-or-later"
+requires-python = ">=3.9"
+authors = [{ name = "Chandan Kumar (Kiran Studio)" }]
+keywords = ["astronomy", "ephemeris", "jyotish", "astrology", "DE440", "panchang"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C",
+  "Topic :: Scientific/Engineering :: Astronomy",
+]
+
+[project.urls]
+Source = "https://github.com/CHANDAN4040/vishwamitra-vedh-engine"
+
+[tool.scikit-build]
+wheel.packages = ["bindings/python/vishwamitra_vedh"]
+wheel.py-api = "py3"
+cmake.define = { BUILD_TESTING = "OFF", VV_BD_COMPAT = "OFF" }
+sdist.include = ["data/*.gz"]
+sdist.exclude = ["build", "build-*", "tests/extras_cases.json"]

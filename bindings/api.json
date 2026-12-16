@@ -1,0 +1,4386 @@
+{
+ "constants": {
+  "VV_OK": 0,
+  "VV_INVALID": -1,
+  "VV_NO_EVENT": -2,
+  "VV_UNDEFINED_HOUSES": -3,
+  "VV_SUN": 0,
+  "VV_MOON": 1,
+  "VV_MERCURY": 2,
+  "VV_VENUS": 3,
+  "VV_MARS": 4,
+  "VV_JUPITER": 5,
+  "VV_SATURN": 6,
+  "VV_URANUS": 7,
+  "VV_NEPTUNE": 8,
+  "VV_PLUTO": 9,
+  "VV_BODY_COUNT": 10,
+  "VV_SOLAR_ECLIPSE": 0,
+  "VV_LUNAR_ECLIPSE": 1,
+  "VV_SOLAR_TRANSIT": 2,
+  "VV_PARTIAL": 1,
+  "VV_TOTAL": 2,
+  "VV_ANNULAR": 3,
+  "VV_PENUMBRAL": 4,
+  "VV_TRANSIT": 5,
+  "VV_HYBRID": 6,
+  "VV_TROPICAL": 0,
+  "VV_LAHIRI": 1,
+  "VV_KRISHNAMURTI": 2,
+  "VV_RAMAN": 3,
+  "VV_FAGAN": 4,
+  "VV_USHASHASHI": 5,
+  "VV_DJWHAL_KHUL": 6,
+  "VV_YUKTESHWAR": 7,
+  "VV_JN_BHASIN": 8,
+  "VV_SURYASIDDHANTA": 9,
+  "VV_SURYASIDDHANTA_MSUN": 10,
+  "VV_ARYABHATA": 11,
+  "VV_ARYABHATA_MSUN": 12,
+  "VV_SS_REVATI": 13,
+  "VV_SS_CITRA": 14,
+  "VV_ARYABHATA_522": 15,
+  "VV_LAHIRI_1940": 16,
+  "VV_LAHIRI_VP285": 17,
+  "VV_KRISHNAMURTI_VP291": 18,
+  "VV_LAHIRI_ICRC": 19,
+  "VV_DELUCE": 20,
+  "VV_SASSANIAN": 21,
+  "VV_HIPPARCHOS": 22,
+  "VV_GALACTIC_CENTER_0SAG": 23,
+  "VV_TRUE_CITRA": 24,
+  "VV_TRUE_REVATI": 25,
+  "VV_TRUE_PUSHYA": 26,
+  "VV_TRUE_MULA": 27,
+  "VV_BABYL_KUGLER1": 28,
+  "VV_BABYL_KUGLER2": 29,
+  "VV_BABYL_KUGLER3": 30,
+  "VV_BABYL_HUBER": 31,
+  "VV_BABYL_ETPSC": 32,
+  "VV_BABYL_BRITTON": 33,
+  "VV_ALDEBARAN_15TAU": 34,
+  "VV_GALALIGN_MARDYKS": 35,
+  "VV_GALEQU_FIORENZA": 36,
+  "VV_VALENS_MOON": 37,
+  "VV_EPOCH_J2000": 38,
+  "VV_EPOCH_J1900": 39,
+  "VV_EPOCH_B1950": 40,
+  "VV_GALCENT_RGILBRAND": 41,
+  "VV_GALCENT_COCHRANE": 42,
+  "VV_GALCENT_MULA_WILHELM": 43,
+  "VV_GALEQU_IAU1958": 44,
+  "VV_GALEQU_TRUE": 45,
+  "VV_GALEQU_MULA": 46,
+  "VV_TRUE_SHEORAN": 47,
+  "VV_USER_AYANAMSA": 48,
+  "VV_AYANAMSA_COUNT": 49,
+  "VV_WHOLE_SIGN": 0,
+  "VV_EQUAL": 1,
+  "VV_PLACIDUS": 2,
+  "VV_PORPHYRY": 3,
+  "VV_REGIOMONTANUS": 4,
+  "VV_CAMPANUS": 5,
+  "VV_SRIPATI": 6,
+  "VV_KOCH": 7,
+  "VV_TOPOCENTRIC": 8,
+  "VV_ALCABITIUS": 9,
+  "VV_MORINUS": 10,
+  "VV_MERIDIAN": 11,
+  "VV_VEHLOW": 12,
+  "VV_EQUAL_MC": 13,
+  "VV_EQUAL_ARIES": 14,
+  "VV_CARTER": 15,
+  "VV_KRUSINSKI": 16,
+  "VV_HORIZONTAL": 17,
+  "VV_APC": 18,
+  "VV_PULLEN_SD": 19,
+  "VV_PULLEN_SR": 20,
+  "VV_SUNSHINE": 21,
+  "VV_HOUSE_SYSTEM_COUNT": 22,
+  "VV_DELTA_T_ESPENAK_MEEUS": 0,
+  "VV_DELTA_T_SMH2016": 1,
+  "VV_IO": 0,
+  "VV_EUROPA": 1,
+  "VV_GANYMEDE": 2,
+  "VV_CALLISTO": 3,
+  "VV_CERES": 0,
+  "VV_PALLAS": 1,
+  "VV_JUNO": 2,
+  "VV_VESTA": 3,
+  "VV_CHIRON": 4,
+  "VV_ASTRAEA": 5,
+  "VV_IRIS": 6,
+  "VV_FLORA": 7,
+  "VV_HYGIEA": 8,
+  "VV_PSYCHE": 9,
+  "VV_EROS": 10,
+  "VV_HAUMEA": 11,
+  "VV_ERIS": 12,
+  "VV_ASTEROID_COUNT": 13,
+  "VV_PHOBOS": 0,
+  "VV_DEIMOS": 1,
+  "VV_MIMAS": 2,
+  "VV_ENCELADUS": 3,
+  "VV_TETHYS": 4,
+  "VV_DIONE": 5,
+  "VV_RHEA": 6,
+  "VV_TITAN": 7,
+  "VV_HYPERION": 8,
+  "VV_IAPETUS": 9,
+  "VV_PHOEBE": 10,
+  "VV_MIRANDA": 11,
+  "VV_ARIEL": 12,
+  "VV_UMBRIEL": 13,
+  "VV_TITANIA": 14,
+  "VV_OBERON": 15,
+  "VV_TRITON": 16,
+  "VV_NEREID": 17,
+  "VV_PLANET_MOON_COUNT": 18,
+  "VV_RISE": 0,
+  "VV_SET": 1,
+  "VV_UPPER_TRANSIT": 2,
+  "VV_LOWER_TRANSIT": 3,
+  "VV_DISC_CENTER": 1,
+  "VV_NO_REFRACTION": 2,
+  "VV_STATION_RETROGRADE": 1,
+  "VV_STATION_DIRECT": 2,
+  "VV_EARTH": 10,
+  "VV_MEAN_ELEMENTS": 0,
+  "VV_OSCULATING_ELEMENTS": 1,
+  "VV_TRUE_TO_APPARENT": 0,
+  "VV_APPARENT_TO_TRUE": 1,
+  "VV_MEAN_NODE": 11,
+  "VV_TRUE_NODE": 12,
+  "VV_MEAN_APOGEE": 13,
+  "VV_OSCU_APOGEE": 14,
+  "VV_CUPIDO": 40,
+  "VV_HADES": 41,
+  "VV_ZEUS": 42,
+  "VV_KRONOS": 43,
+  "VV_APOLLON": 44,
+  "VV_ADMETOS": 45,
+  "VV_VULKANUS": 46,
+  "VV_POSEIDON": 47,
+  "VV_ISIS": 48,
+  "VV_NIBIRU": 49,
+  "VV_HARRINGTON": 50,
+  "VV_NEPTUNE_LEVERRIER": 51,
+  "VV_NEPTUNE_ADAMS": 52,
+  "VV_PLUTO_LOWELL": 53,
+  "VV_PLUTO_PICKERING": 54,
+  "VV_FLG_HELIOCENTRIC": 1,
+  "VV_FLG_BARYCENTRIC": 2,
+  "VV_FLG_J2000": 4,
+  "VV_FLG_EQUATORIAL": 8,
+  "VV_FLG_XYZ": 16,
+  "VV_FLG_TRUEPOS": 32,
+  "VV_FLG_NOABERR": 64,
+  "VV_FLG_NUTATION": 128,
+  "VV_FLG_SIDEREAL": 256,
+  "VV_FLG_SIDEREAL_ECL_T0": 512,
+  "VV_FLG_SIDEREAL_SSY": 1024,
+  "VV_FLG_SPEED": 2048,
+  "VV_FLG_ICRF": 4096,
+  "VV_AST_OFFSET": 10000,
+  "VV_MINOR_OFFSET": 100000000,
+  "VV_USER_ORBIT": 60,
+  "VV_USER_ORBIT_COUNT": 16,
+  "VV_PLANET_MOON_BODY": 100,
+  "VV_JULIAN_CALENDAR": 0,
+  "VV_GREGORIAN_CALENDAR": 1,
+  "VV_HISTORICAL_CALENDAR": 2,
+  "VV_LIMB_TITHI": 0,
+  "VV_LIMB_NAKSHATRA": 1,
+  "VV_LIMB_PADA": 2,
+  "VV_LIMB_YOGA": 3,
+  "VV_LIMB_KARANA": 4,
+  "VV_LIMB_MOON_RASHI": 5,
+  "VV_LIMB_SUN_RASHI": 6,
+  "VV_LIMB_COUNT": 7,
+  "VV_BAVA": 1,
+  "VV_BALAVA": 2,
+  "VV_KAULAVA": 3,
+  "VV_TAITILA": 4,
+  "VV_GARA": 5,
+  "VV_VANIJA": 6,
+  "VV_VISHTI": 7,
+  "VV_SHAKUNI": 8,
+  "VV_CHATUSHPADA": 9,
+  "VV_NAGA": 10,
+  "VV_KIMSTUGHNA": 11,
+  "VV_RAVIVARA": 1,
+  "VV_SOMAVARA": 2,
+  "VV_MANGALAVARA": 3,
+  "VV_BUDHAVARA": 4,
+  "VV_GURUVARA": 5,
+  "VV_SHUKRAVARA": 6,
+  "VV_SHANIVARA": 7,
+  "VV_UDVEG": 1,
+  "VV_CHAR": 2,
+  "VV_LABH": 3,
+  "VV_AMRIT": 4,
+  "VV_KAAL": 5,
+  "VV_SHUBH": 6,
+  "VV_ROG": 7,
+  "VV_VIMSHOTTARI": 0,
+  "VV_YOGINI": 1,
+  "VV_RAHU": 101,
+  "VV_KETU": 102,
+  "VV_MANGALA": 201,
+  "VV_PINGALA": 202,
+  "VV_DHANYA": 203,
+  "VV_BHRAMARI": 204,
+  "VV_BHADRIKA": 205,
+  "VV_ULKA": 206,
+  "VV_SIDDHA": 207,
+  "VV_SANKATA": 208,
+  "VV_CHATUSHPADA_VASHYA": 1,
+  "VV_MANAVA": 2,
+  "VV_JALACHARA": 3,
+  "VV_VANACHARA": 4,
+  "VV_KEETA": 5,
+  "VV_ASHWA": 1,
+  "VV_GAJA": 2,
+  "VV_MESHA_YONI": 3,
+  "VV_SARPA": 4,
+  "VV_SHWANA": 5,
+  "VV_MARJARA": 6,
+  "VV_MUSHAKA": 7,
+  "VV_GAU": 8,
+  "VV_MAHISHA": 9,
+  "VV_VYAGHRA": 10,
+  "VV_MRIGA": 11,
+  "VV_VANARA": 12,
+  "VV_NAKULA": 13,
+  "VV_SIMHA_YONI": 14
+ },
+ "functions": [
+  {
+   "name": "vv_chart",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 17
+    }
+   ]
+  },
+  {
+   "name": "vv_day",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_moonrise",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 1
+    }
+   ]
+  },
+  {
+   "name": "vv_kp",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 20
+    }
+   ]
+  },
+  {
+   "name": "vv_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lunar_nodes",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mean_north",
+     "type": "double*",
+     "kind": "out"
+    },
+    {
+     "name": "true_north",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_alignment",
+   "ret": "int",
+   "params": [
+    {
+     "name": "first",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "second",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "angle",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_season",
+   "ret": "int",
+   "params": [
+    {
+     "name": "longitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_lunar_apsis",
+   "ret": "int",
+   "params": [
+    {
+     "name": "apogee",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    },
+    {
+     "name": "distance_au",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_eclipse_attributes",
+   "ret": "int",
+   "params": [
+    {
+     "name": "type",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 8
+    }
+   ]
+  },
+  {
+   "name": "vv_solar_track_at",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_delta_t",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "seconds",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_delta_t",
+   "ret": "int",
+   "params": [
+    {
+     "name": "seconds",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_load_eop",
+   "ret": "int",
+   "params": [
+    {
+     "name": "path",
+     "type": "const char *",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_unload_eop",
+   "ret": "void",
+   "params": []
+  },
+  {
+   "name": "vv_eop",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_eop_range",
+   "ret": "int",
+   "params": [
+    {
+     "name": "first",
+     "type": "double*",
+     "kind": "out"
+    },
+    {
+     "name": "last",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_delta_t_model",
+   "ret": "int",
+   "params": [
+    {
+     "name": "model",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_thread_delta_t",
+   "ret": "int",
+   "params": [
+    {
+     "name": "seconds",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_thread_delta_t_model",
+   "ret": "int",
+   "params": [
+    {
+     "name": "model",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_thread_user_ayanamsa",
+   "ret": "int",
+   "params": [
+    {
+     "name": "t0",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "value_at_t0",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_nutation",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dpsi",
+     "type": "double*",
+     "kind": "out"
+    },
+    {
+     "name": "deps",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_get_ayanamsa",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "degrees",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_user_ayanamsa",
+   "ret": "int",
+   "params": [
+    {
+     "name": "t0",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "value_at_t0",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_chart_ex",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 17
+    }
+   ]
+  },
+  {
+   "name": "vv_houses",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "system",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_gauquelin_sectors",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 36
+    }
+   ]
+  },
+  {
+   "name": "vv_angles",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 8
+    }
+   ]
+  },
+  {
+   "name": "vv_house_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "system",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ecl_lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ecl_lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pos",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_gauquelin_sector",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ecl_lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ecl_lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "sector",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_gauquelin_sector_rise",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "method",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "sector",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_star_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra_cos_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_star_position_full",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra_cos_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "parallax",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "radial_velocity",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_named_star_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "name",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_star_catalogue_count",
+   "ret": "int",
+   "params": []
+  },
+  {
+   "name": "vv_find_star",
+   "ret": "int",
+   "params": [
+    {
+     "name": "name",
+     "type": "const char *",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_jovian_moon_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_planet_moon_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_asteroid_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "asteroid",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_equatorial",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_horizontal",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "refract",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_topocentric_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_rise_transit",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "horizon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_star_rise_transit",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "horizon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_twilight",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "depth",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "dusk",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_station",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    },
+    {
+     "name": "kind",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_phenomena",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
+   "name": "vv_next_planet_occultation",
+   "ret": "int",
+   "params": [
+    {
+     "name": "first",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "second",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_meteor_shower_count",
+   "ret": "int",
+   "params": []
+  },
+  {
+   "name": "vv_find_meteor_shower",
+   "ret": "int",
+   "params": [
+    {
+     "name": "name",
+     "type": "const char *",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_meteor_shower_info",
+   "ret": "int",
+   "params": [
+    {
+     "name": "index",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    },
+    {
+     "name": "name",
+     "type": "constchar**",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_meteor_shower_peak",
+   "ret": "int",
+   "params": [
+    {
+     "name": "index",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "peak",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_meteor_radiant",
+   "ret": "int",
+   "params": [
+    {
+     "name": "index",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
+   "name": "vv_lunar_apogee",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mean_apogee",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_osculating_apogee",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_occultation",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_next_star_occultation",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_next_local_occultation",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 10
+    }
+   ]
+  },
+  {
+   "name": "vv_next_local_star_occultation",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 10
+    }
+   ]
+  },
+  {
+   "name": "vv_heliacal_event",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "temperature",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "humidity",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "setting",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_star_heliacal_event",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "magnitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "temperature",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "humidity",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "setting",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_heliacal",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "setting",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_star_heliacal",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "magnitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "setting",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_limiting_magnitude",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "temperature",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "humidity",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "azimuth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "altitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "magnitude",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_moon_crescent",
+   "ret": "int",
+   "params": [
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "morning",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "threshold",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_heliocentric_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "geometric",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_barycentric_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_orbital_elements",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 17
+    }
+   ]
+  },
+  {
+   "name": "vv_planet_nodes_apsides",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "method",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "heliocentric",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_lagrange_point",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "major",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "minor",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "point",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_equatorial_j2000",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_galactic",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_constellation",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "index",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_constellation_symbol",
+   "ret": "const char *",
+   "params": [
+    {
+     "name": "index",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_constellation_name",
+   "ret": "const char *",
+   "params": [
+    {
+     "name": "index",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_libration",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_rotation_axis",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_atmosphere",
+   "ret": "int",
+   "params": [
+    {
+     "name": "elevation",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_observer_gravity",
+   "ret": "int",
+   "params": [
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "g",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_max_elongation",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_next_planet_apsis",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "aphelion",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_next_peak_magnitude",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_next_moon_node",
+   "ret": "int",
+   "params": [
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    },
+    {
+     "name": "ascending",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_hour_angle",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "hours",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_next_altitude",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "altitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "rising",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "event",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_sidereal_time",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "apparent",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "hours",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_equation_of_time",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "minutes",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_leap_seconds",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd_utc",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "tai_minus_utc",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_utc_to_jd",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "month",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "day",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "hour",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "minute",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "second",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "calendar",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_jd_to_utc",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd_tt",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "calendar",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year",
+     "type": "int*",
+     "kind": "out"
+    },
+    {
+     "name": "month",
+     "type": "int*",
+     "kind": "out"
+    },
+    {
+     "name": "day",
+     "type": "int*",
+     "kind": "out"
+    },
+    {
+     "name": "hour",
+     "type": "int*",
+     "kind": "out"
+    },
+    {
+     "name": "minute",
+     "type": "int*",
+     "kind": "out"
+    },
+    {
+     "name": "second",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lmt_to_lat",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd_lmt",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jd_lat",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lat_to_lmt",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd_lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jd_lmt",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_refraction",
+   "ret": "int",
+   "params": [
+    {
+     "name": "altitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pressure_hpa",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "temperature_c",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "direction",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_horizontal_to_equatorial",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "azimuth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "altitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_equatorial_to_horizontal",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_cotrans",
+   "ret": "int",
+   "params": [
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "eps",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_calc",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_load_asteroids",
+   "ret": "int",
+   "params": [
+    {
+     "name": "path",
+     "type": "const char *",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_add_asteroids",
+   "ret": "int",
+   "params": [
+    {
+     "name": "path",
+     "type": "const char *",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_unload_asteroids",
+   "ret": "void",
+   "params": []
+  },
+  {
+   "name": "vv_asteroid_count",
+   "ret": "int",
+   "params": []
+  },
+  {
+   "name": "vv_find_minor",
+   "ret": "int",
+   "params": [
+    {
+     "name": "name",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_minor_name",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "name",
+     "type": "constchar**",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_minor_info",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
+   "name": "vv_asteroid_info",
+   "ret": "int",
+   "params": [
+    {
+     "name": "number",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
+   "name": "vv_asteroid_name",
+   "ret": "int",
+   "params": [
+    {
+     "name": "number",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "name",
+     "type": "constchar**",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_find_asteroid",
+   "ret": "int",
+   "params": [
+    {
+     "name": "name",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "number",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_user_orbit",
+   "ret": "int",
+   "params": [
+    {
+     "name": "slot",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "epoch",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "a",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "e",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "inclination",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "perihelion",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "node",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mean_anomaly",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "perturbed",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_user_comet",
+   "ret": "int",
+   "params": [
+    {
+     "name": "slot",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "epoch",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "q",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "e",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "inclination",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "perihelion",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "node",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "tp",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "perturbed",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_clear_user_orbit",
+   "ret": "int",
+   "params": [
+    {
+     "name": "slot",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_version",
+   "ret": "const char *",
+   "params": []
+  },
+  {
+   "name": "vv_load_data",
+   "ret": "int",
+   "params": [
+    {
+     "name": "path",
+     "type": "const char *",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_add_data",
+   "ret": "int",
+   "params": [
+    {
+     "name": "path",
+     "type": "const char *",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_unload_data",
+   "ret": "void",
+   "params": []
+  },
+  {
+   "name": "vv_data_loaded",
+   "ret": "int",
+   "params": []
+  },
+  {
+   "name": "vv_data_range",
+   "ret": "int",
+   "params": [
+    {
+     "name": "first",
+     "type": "double*",
+     "kind": "out"
+    },
+    {
+     "name": "last",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_fallback",
+   "ret": "int",
+   "params": [
+    {
+     "name": "on",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_julday",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "month",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "day",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "hour",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "calendar",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_revjul",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "calendar",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year",
+     "type": "int*",
+     "kind": "out"
+    },
+    {
+     "name": "month",
+     "type": "int*",
+     "kind": "out"
+    },
+    {
+     "name": "day",
+     "type": "int*",
+     "kind": "out"
+    },
+    {
+     "name": "hour",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_day_of_week",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "weekday",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_panchang",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_panchang_span",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "limb",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_next_panchang",
+   "ret": "int",
+   "params": [
+    {
+     "name": "limb",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "value",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_hindu_day",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_lunar_month",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_muhurta",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 14
+    }
+   ]
+  },
+  {
+   "name": "vv_choghadiya",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 48
+    }
+   ]
+  },
+  {
+   "name": "vv_hora",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 72
+    }
+   ]
+  },
+  {
+   "name": "vv_varga",
+   "ret": "int",
+   "params": [
+    {
+     "name": "longitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "division",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
+   "name": "vv_varga_chart",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "division",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 20
+    }
+   ]
+  },
+  {
+   "name": "vv_upagrahas",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 13
+    }
+   ]
+  },
+  {
+   "name": "vv_ashtakavarga",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 96
+    }
+   ]
+  },
+  {
+   "name": "vv_shadbala",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 168
+    }
+   ]
+  },
+  {
+   "name": "vv_surya_siddhanta",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 11
+    }
+   ]
+  },
+  {
+   "name": "vv_positions",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 36
+    }
+   ]
+  },
+  {
+   "name": "vv_longitude_series",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "step",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 400
+    }
+   ]
+  },
+  {
+   "name": "vv_hindu_days",
+   "ret": "int",
+   "params": [
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 372
+    }
+   ]
+  },
+  {
+   "name": "vv_uncertainty",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_satellite",
+   "ret": "int",
+   "params": [
+    {
+     "name": "line1",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "line2",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_satellite_since_epoch",
+   "ret": "int",
+   "params": [
+    {
+     "name": "line1",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "line2",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "minutes",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_satellite_look",
+   "ret": "int",
+   "params": [
+    {
+     "name": "line1",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "line2",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height_m",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
+   "name": "vv_next_satellite_pass",
+   "ret": "int",
+   "params": [
+    {
+     "name": "line1",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "line2",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height_m",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "horizon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 8
+    }
+   ]
+  },
+  {
+   "name": "vv_dasha",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "system",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year_days",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 15
+    }
+   ]
+  },
+  {
+   "name": "vv_dasha_list",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "system",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year_days",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "level",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 27
+    }
+   ]
+  },
+  {
+   "name": "vv_avakahada",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 20
+    }
+   ]
+  },
+  {
+   "name": "vv_ghataka",
+   "ret": "int",
+   "params": [
+    {
+     "name": "moon_sign",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
+   "name": "vv_maitri",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 147
+    }
+   ]
+  },
+  {
+   "name": "vv_prastara_ashtakavarga",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 96
+    }
+   ]
+  },
+  {
+   "name": "vv_chara_karakas",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "count",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 10
+    }
+   ]
+  },
+  {
+   "name": "vv_ishtakala",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "zone_hours",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 7
+    }
+   ]
+  },
+  {
+   "name": "vv_bhava_bala",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 72
+    }
+   ]
+  },
+  {
+   "name": "vv_bhava_aspects",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "one_sided",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 168
+    }
+   ]
+  },
+  {
+   "name": "vv_ashtakoota",
+   "ret": "int",
+   "params": [
+    {
+     "name": "groom_moon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "bride_moon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 11
+    }
+   ]
+  },
+  {
+   "name": "vv_manglik",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 10
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,240 @@
+/* Divisional charts (vargas) of Parashara, and the upagrahas.
+ *
+ * Vargas follow Brihat Parashara Hora Shastra (BPHS, chapter 6): a sign is
+ * cut into N equal parts (unequal for the trimshamsha) and each part is
+ * mapped to a sign by the rule for that varga. The degree inside the varga
+ * sign is the part's own fraction spread over 30°, as in Jagannatha Hora. */
+#include "internal.h"
+
+#include <math.h>
+
+static int sign_kind(int sign) { return sign % 3; } /* 0 movable, 1 fixed, 2 dual */
+
+/* Trimshamsha (D30) of BPHS: unequal parts ruled by Mars, Saturn, Jupiter,
+ * Mercury and Venus in odd signs (5°, 5°, 8°, 7°, 5°), reversed in even
+ * signs; each part goes to the odd or even sign of its ruler. */
+static void trimshamsha(int sign, double deg, int *out_sign, double *frac) {
+    static const double odd_edge[6] = {0, 5, 10, 18, 25, 30};
+    static const int odd_sign[5] = {0, 10, 8, 2, 6};    /* Ar Aq Sg Ge Li */
+    static const double even_edge[6] = {0, 5, 12, 20, 25, 30};
+    static const int even_sign[5] = {1, 5, 11, 9, 7};   /* Ta Vi Pi Cp Sc */
+    const int odd = sign % 2 == 0;
+    const double *edge = odd ? odd_edge : even_edge;
+    const int *target = odd ? odd_sign : even_sign;
+    int i = 0;
+    while (i < 4 && deg >= edge[i + 1]) ++i;
+    *out_sign = target[i];
+    *frac = (deg - edge[i]) / (edge[i + 1] - edge[i]);
+}
+
+VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
+    if (!out || !isfinite(longitude)) return VV_INVALID;
+    const double lon = vv_wrap(longitude);
+    int sign = (int)floor(lon / 30) % 12;
+    const double deg = lon - 30 * sign;
+    const int odd = sign % 2 == 0, kind = sign_kind(sign);
+    const double scaled = deg * division / 30;
+    int part = (int)floor(scaled);
+    if (part >= division) part = division - 1;
+    double frac = scaled - part;
+    int start; /* sign of the first part; part p falls in start + p */
+    switch (division) {
+    case 1: start = sign; break;
+    case 2: /* Hora: Sun's hora is Leo, Moon's Cancer */
+        out[0] = (odd ? (part ? 3 : 4) : (part ? 4 : 3)) + 1;
+        out[1] = 30 * (out[0] - 1) + 30 * frac;
+        return VV_OK;
+    case 3: start = sign; part *= 4; break;           /* 1st, 5th, 9th */
+    case 4: start = sign; part *= 3; break;           /* 1st, 4th, 7th, 10th */
+    case 7: start = odd ? sign : sign + 6; break;
+    case 9: start = sign * 9; break;                   /* continuous from Aries */
+    case 10: start = odd ? sign : sign + 8; break;
+    case 12: start = sign; break;
+    case 16: case 45: start = kind == 0 ? 0 : kind == 1 ? 4 : 8; break;
+    case 20: start = kind == 0 ? 0 : kind == 1 ? 8 : 4; break;
+    case 24: start = odd ? 4 : 3; break;
+    case 27: case 81: start = sign * division; break; /* continuous from Aries */
+    case 30: {
+        int target;
+        trimshamsha(sign, deg, &target, &frac);
+        out[0] = target + 1;
+        out[1] = 30 * target + 30 * frac;
+        return VV_OK;
+    }
+    case 40: start = odd ? 0 : 6; break;
+    case 60: start = sign; break;
+    default: return VV_INVALID;
+    }
+    const int result = ((start + part) % 12 + 12) % 12;
+    out[0] = result + 1;
+    out[1] = 30 * result + 30 * frac;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_varga_chart(double jd, double lat, double lon, int mode, int true_node,
+                             int division, double out[20]) {
+    double chart[17], v[2];
+    if (!out || vv_varga(0, division, v) ||
+        vv_chart_ex(jd, lat, lon, mode, true_node, chart))
+        return VV_INVALID;
+    double points[10];
+    points[0] = chart[0];
+    for (int i = 0; i < 8; ++i) points[1 + i] = chart[1 + 2 * i];
+    points[9] = vv_wrap(chart[15] + 180); /* Ketu */
+    for (int i = 0; i < 10; ++i) {
+        vv_varga(points[i], division, v);
+        out[2 * i] = v[0];
+        out[2 * i + 1] = v[1];
+    }
+    return VV_OK;
+}
+
+/* --- Upagrahas -------------------------------------------------------- */
+
+static int ascendant(double jd, double lat, double lon, int mode, double *out) {
+    double chart[17];
+    if (vv_chart_ex(jd, lat, lon, mode, 0, chart)) return VV_INVALID;
+    *out = chart[0];
+    return VV_OK;
+}
+
+/* Planets in weekday order: Sun, Moon, Mars, Mercury, Jupiter, Venus,
+ * Saturn. The day (or night) is cut into eight parts ruled in this order
+ * from the vara lord (at night from the fifth lord from it); the eighth
+ * part has no lord. Returns the part (0-7) ruled by a planet. */
+static int part_of(int vara, int night, int planet) {
+    const int first = (vara - 1 + (night ? 4 : 0)) % 7;
+    return (planet - first + 7) % 7;
+}
+
+/* Kerala (Prasna Marga) Mandi: ghatikas after sunrise or sunset, out of
+ * 30, scaled to the actual length of the day or night. Sunday first. */
+static const int mandi_day_ghati[7] = {26, 22, 18, 14, 10, 6, 2};
+static const int mandi_night_ghati[7] = {10, 6, 2, 26, 22, 18, 14};
+
+VV_EXPORT int vv_upagrahas(double jd, double lat, double lon, int mode, double out[13]) {
+    if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT) return VV_INVALID;
+    double day[12];
+    const int status = vv_hindu_day(jd, lat, lon, mode, day);
+    if (status) return status;
+    if (!isfinite(day[1])) return VV_NO_EVENT;
+    const int vara = (int)day[3];
+    const int night = jd >= day[1];
+    const double from = night ? day[1] : day[0], to = night ? day[2] : day[1];
+    const double part = (to - from) / 8;
+    /* Gulika: the ascendant at the start, middle and end of Saturn's part. */
+    const double saturn = from + part_of(vara, night, 6) * part;
+    if (ascendant(saturn, lat, lon, mode, &out[0]) ||
+        ascendant(saturn + part / 2, lat, lon, mode, &out[1]) ||
+        ascendant(saturn + part, lat, lon, mode, &out[2]))
+        return VV_INVALID;
+    const int ghati = (night ? mandi_night_ghati : mandi_day_ghati)[vara - 1];
+    if (ascendant(from + (to - from) * ghati / 30, lat, lon, mode, &out[3])) return VV_INVALID;
+    /* The Sun's shadow points (BPHS 3.61-65). */
+    double chart[17];
+    if (vv_chart_ex(jd, lat, lon, mode, 0, chart)) return VV_INVALID;
+    const double dhuma = vv_wrap(chart[1] + 133 + 20.0 / 60);
+    out[4] = dhuma;
+    out[5] = vv_wrap(360 - dhuma);                 /* Vyatipata */
+    out[6] = vv_wrap(out[5] + 180);                /* Parivesha */
+    out[7] = vv_wrap(360 - out[6]);                /* Indrachapa */
+    out[8] = vv_wrap(out[7] + 16 + 40.0 / 60);     /* Upaketu */
+    /* Kala, Mrityu, Ardhaprahara and Yamaghantaka: the ascendant at the
+     * start of the parts of the Sun, Mars, Mercury and Jupiter. */
+    static const int lords[4] = {0, 2, 3, 4};
+    for (int i = 0; i < 4; ++i)
+        if (ascendant(from + part_of(vara, night, lords[i]) * part, lat, lon, mode, &out[9 + i]))
+            return VV_INVALID;
+    return VV_OK;
+}
+
+/* --- Ashtakavarga ------------------------------------------------------- */
+
+/* Benefic places (houses counted from each contributor) of BPHS ch. 66-72,
+ * as bit masks of houses 1-12. Rows: the planet whose ashtakavarga it is,
+ * Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn. Columns: contributor
+ * Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Lagna. */
+#define H(a) (1u << ((a) - 1))
+#define H2(a, b) (H(a) | H(b))
+#define H3(a, b, c) (H2(a, b) | H(c))
+#define H4(a, b, c, d) (H2(a, b) | H2(c, d))
+static const unsigned benefic[7][8] = {
+    /* Sun 48 */
+    {H4(1, 2, 4, 7) | H4(8, 9, 10, 11), H4(3, 6, 10, 11), H4(1, 2, 4, 7) | H4(8, 9, 10, 11),
+     H4(3, 5, 6, 9) | H3(10, 11, 12), H4(5, 6, 9, 11), H3(6, 7, 12),
+     H4(1, 2, 4, 7) | H4(8, 9, 10, 11), H4(3, 4, 6, 10) | H2(11, 12)},
+    /* Moon 49 */
+    {H4(3, 6, 7, 8) | H2(10, 11), H4(1, 3, 6, 7) | H2(10, 11), H4(2, 3, 5, 6) | H3(9, 10, 11),
+     H4(1, 3, 4, 5) | H4(7, 8, 10, 11), H4(1, 4, 7, 8) | H3(10, 11, 12),
+     H4(3, 4, 5, 7) | H3(9, 10, 11), H4(3, 5, 6, 11), H4(3, 6, 10, 11)},
+    /* Mars 39 */
+    {H4(3, 5, 6, 10) | H(11), H3(3, 6, 11), H4(1, 2, 4, 7) | H3(8, 10, 11), H4(3, 5, 6, 11),
+     H4(6, 10, 11, 12), H4(6, 8, 11, 12), H4(1, 4, 7, 8) | H3(9, 10, 11),
+     H4(1, 3, 6, 10) | H(11)},
+    /* Mercury 54 */
+    {H4(5, 6, 9, 11) | H(12), H4(2, 4, 6, 8) | H2(10, 11), H4(1, 2, 4, 7) | H4(8, 9, 10, 11),
+     H4(1, 3, 5, 6) | H4(9, 10, 11, 12), H4(6, 8, 11, 12), H4(1, 2, 3, 4) | H4(5, 8, 9, 11),
+     H4(1, 2, 4, 7) | H4(8, 9, 10, 11), H4(1, 2, 4, 6) | H3(8, 10, 11)},
+    /* Jupiter 56 */
+    {H4(1, 2, 3, 4) | H4(7, 8, 9, 10) | H(11), H4(2, 5, 7, 9) | H(11),
+     H4(1, 2, 4, 7) | H3(8, 10, 11), H4(1, 2, 4, 5) | H4(6, 9, 10, 11),
+     H4(1, 2, 3, 4) | H4(7, 8, 10, 11), H4(2, 5, 6, 9) | H2(10, 11), H4(3, 5, 6, 12),
+     H4(1, 2, 4, 5) | H4(6, 7, 9, 10) | H(11)},
+    /* Venus 52 */
+    {H3(8, 11, 12), H4(1, 2, 3, 4) | H4(5, 8, 9, 11) | H(12), H4(3, 5, 6, 9) | H2(11, 12),
+     H4(3, 5, 6, 9) | H(11), H4(5, 8, 9, 10) | H(11), H4(1, 2, 3, 4) | H4(5, 8, 9, 10) | H(11),
+     H4(3, 4, 5, 8) | H3(9, 10, 11), H4(1, 2, 3, 4) | H4(5, 8, 9, 11)},
+    /* Saturn 39 */
+    {H4(1, 2, 4, 7) | H3(8, 10, 11), H3(3, 6, 11), H4(3, 5, 6, 10) | H2(11, 12),
+     H4(6, 8, 9, 10) | H2(11, 12), H4(5, 6, 11, 12), H3(6, 11, 12), H4(3, 5, 6, 11),
+     H4(1, 3, 4, 6) | H2(10, 11)},
+};
+
+/* Signs of Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn and Lagna. */
+static int contributor_signs(double jd, double lat, double lon, int mode, int sign[8]) {
+    double chart[17];
+    if (vv_chart_ex(jd, lat, lon, mode, 0, chart)) return VV_INVALID;
+    static const int slot[7] = {0, 1, 4, 2, 5, 3, 6}; /* chart order: Su Mo Me Ve Ma Ju Sa */
+    for (int i = 0; i < 7; ++i) sign[i] = (int)floor(chart[1 + 2 * slot[i]] / 30) % 12;
+    sign[7] = (int)floor(chart[0] / 30) % 12;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_ashtakavarga(double jd, double lat, double lon, int mode, double out[96]) {
+    int sign[8];
+    if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
+        contributor_signs(jd, lat, lon, mode, sign))
+        return VV_INVALID;
+    /* Rows in enum vv_body order (Sun, Moon, Mercury, Venus, Mars,
+     * Jupiter, Saturn); the table is in weekday order. */
+    static const int table_row[7] = {0, 1, 3, 5, 2, 4, 6};
+    for (int i = 0; i < 96; ++i) out[i] = 0;
+    for (int row = 0; row < 7; ++row) {
+        const int t = table_row[row];
+        for (int c = 0; c < 8; ++c)
+            for (int house = 1; house <= 12; ++house)
+                if (benefic[t][c] & H(house)) {
+                    const int s = (sign[c] + house - 1) % 12;
+                    out[12 * row + s] += 1;
+                    out[84 + s] += 1;
+                }
+    }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_prastara_ashtakavarga(double jd, double lat, double lon, int mode, int body,
+                                       double out[96]) {
+    int sign[8];
+    /* enum vv_body (Sun ... Saturn) -> row of the weekday-order table */
+    static const int table_row[7] = {0, 1, 3, 5, 2, 4, 6};
+    if (!out || body < VV_SUN || body > VV_SATURN || mode < VV_TROPICAL ||
+        mode >= VV_AYANAMSA_COUNT || contributor_signs(jd, lat, lon, mode, sign))
+        return VV_INVALID;
+    const int t = table_row[body];
+    for (int c = 0; c < 8; ++c)
+        for (int s = 0; s < 12; ++s) {
+            const int house = (s - sign[c] + 12) % 12 + 1;
+            out[12 * c + s] = (benefic[t][c] & H(house)) ? 1 : 0;
+        }
+    return VV_OK;
+}

@@ -1,0 +1,85 @@
+#ifndef VV_INTERNAL_H
+#define VV_INTERNAL_H
+
+#define VV_BUILDING 1
+#include "vishwamitra_vedh.h"
+
+#if defined(_WIN32)
+#define VV_EXPORT __declspec(dllexport)
+#elif defined(__GNUC__)
+#define VV_EXPORT __attribute__((visibility("default"), used))
+#else
+#define VV_EXPORT
+#endif
+
+#define VV_J2000 2451545.0
+#define VV_RAD 0.017453292519943295769
+#define VV_AU_KM 149597870.7
+#define VV_PI 3.14159265358979323846
+
+#include "channels.h"
+
+/* Per-thread storage; WebAssembly builds are single-threaded. */
+#if defined(__wasi__) || defined(__EMSCRIPTEN__)
+#define VV_THREAD_LOCAL
+#elif defined(_MSC_VER)
+#define VV_THREAD_LOCAL __declspec(thread)
+#elif defined(__GNUC__)
+#define VV_THREAD_LOCAL __thread
+#else
+#define VV_THREAD_LOCAL _Thread_local
+#endif
+
+/* Per-thread settings (src/ephemeris.c): NaN or -1 when the thread uses
+ * the process-wide value. */
+int vv_thread_delta_t_model(void);
+/* Fallback ephemeris (src/fallback.c) for dates without data. */
+int vv_fallback_enabled(void);
+int vv_fallback_geocentric(double tt, int body, double *lon, double *lat, double *dist);
+
+double vv_curve(int channel, double jd, double scale);
+const unsigned char *vv_channel_data(int channel, double jd);
+double vv_wrap(double degree);
+/* Naisargika relationship of Sun ... Saturn in the order Su Mo Ma Me Ju Ve
+ * Sa: 1 friend, 0 neutral, -1 enemy (chakra.c). */
+extern const int vv_natural_relation[7][7];
+double vv_signed_angle(double degree);
+double vv_terrestrial(double jd);
+double vv_obliquity(double tt);
+double vv_local_sidereal_time(double jd, double lon);
+double vv_apparent_sidereal_time(double jd, double lon);
+void vv_nutation_deg(double tt, double *dpsi, double *deps);
+void vv_precess_icrs(double t, double ux, double uy, double uz,
+                     double *lambda_out, double *beta_out);
+void vv_precession_matrix(double t, double m[3][3]);
+int vv_jovian_moon_l12(double tt, int moon, double out[3]);
+int vv_apparent_geocentric(double tt, int body, double *lon, double *lat, double *dist);
+enum { VV_GEO_LIGHT_TIME = 1, VV_GEO_ABERRATION = 2 };
+int vv_geocentric_j2000(double tt, int body, int options, double out[3]);
+int vv_centred_j2000(double tt, int body, int barycentric, int light_time, double out[3]);
+int vv_moon_j2000(double tt, int mode, double out[3]);
+double vv_true_node_at(double tt);
+void vv_user_ayanamsa_epoch(double *t0, double *value);
+void vv_true_frame(double jd, double lon, double *theta, double *eps, double *dpsi);
+double vv_ascendant_angle(double theta, double latitude, double eps);
+int vv_more_houses(double jd, int system, double theta, double lat, double eps,
+                   double asc, double mc, double offset, double out[12]);
+
+
+/* Sun, Earth, Mercury, Venus, Mars, Jupiter, Saturn, Uranus, Neptune,
+ * Pluto, Moon (barycentric, J2000 ecliptic). */
+#define VV_PERTURBERS 11
+int vv_perturbers_j2000(double tt, double pos[VV_PERTURBERS][3], double gm[VV_PERTURBERS]);
+/* Heliocentric J2000 ecliptic position (AU) of a minor body: an asteroid
+ * number from the loaded pack (body >= VV_AST_OFFSET) or a user orbit. */
+int vv_minor_helio_j2000(double tt, int body, double out[3]);
+/* Long-term precession (src/longterm.c); t in Julian centuries from J2000. */
+double vv_longterm_weight(double t);
+void vv_longterm_precession(double t, double m[3][3]);
+double vv_longterm_obliquity(double t);
+double vv_precession_longitude_correction(double t);
+/* The planet a moon of vv_planet_moon_position orbits (src/objects.c). */
+int vv_planet_moon_parent(int moon);
+/* Delta T from a loaded IERS table (src/eop.c); non-zero outside it. */
+int vv_eop_delta_t(double jd, double *seconds);
+#endif

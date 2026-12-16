@@ -1,0 +1,10 @@
+build/
+__pycache__/
+*.pyc
+.venv/
+bindings/js/vishwamitra_vedh.wasm
+bindings/js/vishwamitra-vedh-de440.vvd
+bindings/js/node_modules/
+*.whl
+dist/
+tests/private/
