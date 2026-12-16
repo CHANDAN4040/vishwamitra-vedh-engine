@@ -1,4 +1,5 @@
-/* Nakshatra dashas: Vimshottari (120 years) and Yogini (36 years).
+/* Nakshatra dashas: Vimshottari (120 years), Yogini (36 years) and
+ * Ashtottari (108 years).
  *
  * The first mahadasha is ruled by the lord of the Moon's birth nakshatra
  * and has already run in proportion to the part of the nakshatra the Moon
@@ -21,6 +22,21 @@ static const dasha_system vimshottari = {
     {7, 20, 6, 10, 7, 18, 16, 19, 17},
     120
 };
+/* Ashtottari: Ardra to Ashlesha Sun, Magha to Uttara Phalguni Moon, Hasta
+ * to Vishakha Mars, Anuradha to Mula Mercury, Purva Ashadha to Shravana
+ * (with Abhijit) Saturn, Dhanishtha to Purva Bhadrapada Jupiter, Uttara
+ * Bhadrapada to Bharani Rahu, Krittika to Mrigashira Venus (BPHS). */
+static const dasha_system ashtottari = {
+    8,
+    {VV_SUN, VV_MOON, VV_MARS, VV_MERCURY, VV_SATURN, VV_JUPITER, VV_RAHU, VV_VENUS},
+    {6, 15, 8, 17, 10, 19, 12, 21},
+    108
+};
+/* Where each Ashtottari lord's group of nakshatras begins (sidereal
+ * degrees, from Ardra) and its extent. */
+static const double ashtottari_start[8] = {200.0 / 3, 120, 160, 640.0 / 3,
+                                           760.0 / 3, 880.0 / 3, 1000.0 / 3, 80.0 / 3};
+static const double ashtottari_span[8] = {160.0 / 3, 40, 160.0 / 3, 40, 40, 40, 160.0 / 3, 40};
 static const dasha_system yogini = {
     8,
     {VV_MANGALA, VV_PINGALA, VV_DHANYA, VV_BHRAMARI, VV_BHADRIKA, VV_ULKA, VV_SIDDHA,
@@ -39,15 +55,29 @@ typedef struct {
 static int frame_at(double birth, int system, int mode, double year_days, dasha_frame *f) {
     if (system == VV_VIMSHOTTARI) f->sys = &vimshottari;
     else if (system == VV_YOGINI) f->sys = &yogini;
+    else if (system == VV_ASHTOTTARI) f->sys = &ashtottari;
     else return VV_INVALID;
     if (year_days == 0) year_days = 365.25;
     if (!isfinite(birth) || !(year_days > 0)) return VV_INVALID;
     double p[12];
     if (vv_panchang(birth, mode, p)) return VV_INVALID;
     const int nak = (int)p[2] - 1;   /* 0 Ashwini ... 26 Revati */
-    const double elapsed = p[3];
-    /* Ashwini begins Ketu's dasha and Bhramari's yogini. */
-    f->first_index = system == VV_VIMSHOTTARI ? nak % 9 : (nak + 3) % 8;
+    double elapsed = p[3];
+    if (system == VV_ASHTOTTARI) {
+        /* The balance runs over the lord's whole group of nakshatras. */
+        const double moon = vv_wrap(p[10]);
+        f->first_index = 7;
+        for (int i = 0; i < 8; ++i)
+            if (vv_wrap(moon - ashtottari_start[i]) < ashtottari_span[i]) {
+                f->first_index = i;
+                break;
+            }
+        elapsed = vv_wrap(moon - ashtottari_start[f->first_index]) /
+                  ashtottari_span[f->first_index];
+    } else {
+        /* Ashwini begins Ketu's dasha and Bhramari's yogini. */
+        f->first_index = system == VV_VIMSHOTTARI ? nak % 9 : (nak + 3) % 8;
+    }
     f->year = year_days;
     f->first = birth - elapsed * f->sys->years[f->first_index] * year_days;
     return VV_OK;

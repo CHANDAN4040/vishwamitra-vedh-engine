@@ -224,6 +224,7 @@
   "VV_ROG": 7,
   "VV_VIMSHOTTARI": 0,
   "VV_YOGINI": 1,
+  "VV_ASHTOTTARI": 2,
   "VV_RAHU": 101,
   "VV_KETU": 102,
   "VV_MANGALA": 201,
@@ -4379,6 +4380,208 @@
      "type": "double",
      "kind": "out_array",
      "size": 10
+    }
+   ]
+  },
+  {
+   "name": "vv_kaal_sarp",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
+   "name": "vv_sade_sati",
+   "ret": "int",
+   "params": [
+    {
+     "name": "moon_sign",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 300
+    }
+   ]
+  },
+  {
+   "name": "vv_rashi_drishti",
+   "ret": "int",
+   "params": [
+    {
+     "name": "sign",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_arudha",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_chara_dasha",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year_days",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 72
+    }
+   ]
+  },
+  {
+   "name": "vv_varshphal",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "birth_lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "birth_lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "age",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 61
     }
    ]
   }

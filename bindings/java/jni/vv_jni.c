@@ -1577,3 +1577,69 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     for (int i = 0; i < 10; ++i) all[k++] = o_out[i];
     return to_array(env, all, 10);
 }
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kaalSarp(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint true_node) {
+    double o_out[5];
+    int r = vv_kaal_sarp(jd, lat, lon, mode, true_node, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kaal_sarp", r); return NULL; }
+    double all[5];
+    int k = 0;
+    for (int i = 0; i < 5; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 5);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_sadeSati(JNIEnv *env, jclass cls, jint moon_sign, jint mode, jdouble start, jdouble end) {
+    double o_out[300];
+    int r = vv_sade_sati(moon_sign, mode, start, end, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_sade_sati", r); return NULL; }
+    double all[300];
+    int k = 0;
+    for (int i = 0; i < 300; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 300);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_rashiDrishti(JNIEnv *env, jclass cls, jint sign) {
+    double o_out[3];
+    int r = vv_rashi_drishti(sign, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_rashi_drishti", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_arudha(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[12];
+    int r = vv_arudha(jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_arudha", r); return NULL; }
+    double all[12];
+    int k = 0;
+    for (int i = 0; i < 12; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 12);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_charaDasha(JNIEnv *env, jclass cls, jdouble birth, jdouble lat, jdouble lon, jint mode, jdouble year_days) {
+    double o_out[72];
+    int r = vv_chara_dasha(birth, lat, lon, mode, year_days, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_chara_dasha", r); return NULL; }
+    double all[72];
+    int k = 0;
+    for (int i = 0; i < 72; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 72);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_varshphal(JNIEnv *env, jclass cls, jdouble birth, jdouble birth_lat, jdouble birth_lon, jdouble lat, jdouble lon, jint mode, jint age) {
+    double o_out[61];
+    int r = vv_varshphal(birth, birth_lat, birth_lon, lat, lon, mode, age, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_varshphal", r); return NULL; }
+    double all[61];
+    int k = 0;
+    for (int i = 0; i < 61; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 61);
+}

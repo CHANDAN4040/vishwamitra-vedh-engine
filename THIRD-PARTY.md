@@ -25,3 +25,4 @@
 | `src/meteor_showers.h` | International Meteor Organization, Meteor Shower Calendar 2026, Table 5 (working list of visual meteor showers); activity dates converted to solar longitudes. |
 | `vv_load_eop` input (not bundled) | IERS Rapid Service/Prediction Centre finals2000A files (public). |
 | `src/fallback.c` | Orbital elements and perturbation terms from Paul Schlyter, "How to compute planetary positions" (public domain), and the approximate Keplerian elements of Pluto from E. M. Standish, JPL (public). |
+| `src/jaimini.c`, `src/yogas.c`, `src/tajik.c`, Ashtottari in `src/dasha.c`, yuddha bala in `src/shadbala.c` | Rules of BPHS, the Jaimini Sutras as taught by K. N. Rao, Tajika Neelakanthi and the Surya Siddhanta (the winner of a planetary war), restated; no code copied. |

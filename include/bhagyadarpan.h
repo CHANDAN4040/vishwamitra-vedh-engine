@@ -18,6 +18,7 @@
 #define BD_ARYABHATA VV_ARYABHATA
 #define BD_ARYABHATA_522 VV_ARYABHATA_522
 #define BD_ARYABHATA_MSUN VV_ARYABHATA_MSUN
+#define BD_ASHTOTTARI VV_ASHTOTTARI
 #define BD_ASHWA VV_ASHWA
 #define BD_ASTEROID_COUNT VV_ASTEROID_COUNT
 #define BD_ASTRAEA VV_ASTRAEA
@@ -415,5 +416,11 @@
 #define bd_bhava_aspects vv_bhava_aspects
 #define bd_ashtakoota vv_ashtakoota
 #define bd_manglik vv_manglik
+#define bd_kaal_sarp vv_kaal_sarp
+#define bd_sade_sati vv_sade_sati
+#define bd_rashi_drishti vv_rashi_drishti
+#define bd_arudha vv_arudha
+#define bd_chara_dasha vv_chara_dasha
+#define bd_varshphal vv_varshphal
 
 #endif

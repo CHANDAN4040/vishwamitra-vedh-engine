@@ -37,7 +37,7 @@ def main(path):
             assert 14 <= r[1] <= 7 * 45 and r[2] in (0, 15, 30) and r[3] in (15, 30, 60)
             assert r[4] in (0, 15) and abs(r[5] - sum(r[0:5])) < 1e-9
             assert 0 <= r[6] <= 60 and 0 <= r[7] <= 60
-            assert abs(r[16] - sum(r[7:16])) < 1e-9 and r[15] == 0
+            assert abs(r[16] - sum(r[7:16])) < 1e-9  # yuddha (r[15]): check_jyotish.py
             assert abs(r[18] - NAISARGIKA[p]) < 1e-9
             assert abs(r[20] - (r[5] + r[6] + r[16] + r[17] + r[18] + r[19])) < 1e-9
             assert abs(r[21] - r[20] / 60) < 1e-12 and r[22] == REQUIRED[p]

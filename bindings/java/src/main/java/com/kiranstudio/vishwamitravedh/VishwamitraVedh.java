@@ -230,6 +230,7 @@ public final class VishwamitraVedh {
     public static final int ROG = 7;
     public static final int VIMSHOTTARI = 0;
     public static final int YOGINI = 1;
+    public static final int ASHTOTTARI = 2;
     public static final int RAHU = 101;
     public static final int KETU = 102;
     public static final int MANGALA = 201;
@@ -412,4 +413,10 @@ public final class VishwamitraVedh {
     public static native double[] bhavaAspects(double jd, double lat, double lon, int mode, int one_sided);
     public static native double[] ashtakoota(double groom_moon, double bride_moon);
     public static native double[] manglik(double jd, double lat, double lon, int mode);
+    public static native double[] kaalSarp(double jd, double lat, double lon, int mode, int true_node);
+    public static native double[] sadeSati(int moon_sign, int mode, double start, double end);
+    public static native double[] rashiDrishti(int sign);
+    public static native double[] arudha(double jd, double lat, double lon, int mode);
+    public static native double[] charaDasha(double birth, double lat, double lon, int mode, double year_days);
+    public static native double[] varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age);
 }

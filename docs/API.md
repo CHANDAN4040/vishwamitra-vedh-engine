@@ -970,7 +970,7 @@ Ashtakavarga (BPHS) at a UT moment and site with an ayanamsa: the bhinnashtakava
 int vv_ashtakavarga(double jd, double lat, double lon, int mode, double out[96]);
 ```
 
-Shadbala at a UT moment and site with an ayanamsa, in virupas (60 to a rupa), after BPHS ch. 27 as worked by B. V. Raman ("Graha and Bhava Balas"). Seven planets in the traditional order Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, 24 values each:  0 uchcha, 1 saptavargaja (D1, D2, D3, D7, D9, D12, D30; moolatrikona    45 in the rasi only, own 30, great friend 20, friend 15, neutral 10,    enemy 4, great enemy 2 by compound relationship), 2 ojhayugma (rasi    and navamsha), 3 kendradi (Sripati bhavas), 4 drekkana (male planets    in the 1st, Mercury and Saturn in the 2nd, Moon and Venus in the 3rd),    5 sthana bala total;  6 dig bala (distance from the powerless angle / 3);  7 natonnata (from the Sun's hour angle; Mercury always 60), 8 paksha    (benefics Jupiter, Venus and Mercury: elongation / 3, malefics 60 less    that; the Moon as a benefic in Shukla paksha and a malefic in Krishna,    doubled), 9 tribhaga, 10 abda (15), 11 masa (30) (lords of the 360-day    year and 30-day month from the Kali yuga epoch), 12 vara (45), 13 hora    (60), 14 ayana (30 (e ± kranti) / e, kranti from the tropical    longitude), 15 yuddha (not applied: 0), 16 kala bala total;  17 chesta (the Sun's ayana and the Moon's paksha bala; Mars to Saturn     from the cheshta kendra with modern mean longitudes), 18 naisargika,  19 drik (net sphuta drishti of benefics less malefics / 4, with the full     special aspects of Mars, Jupiter and Saturn);  20 total (virupas), 21 total in rupas, 22 required minimum in rupas     (6.5, 6, 5, 7, 6.5, 5.5, 5), 23 total over the minimum. Programs differ in several of these rules; compare before relying on small differences.
+Shadbala at a UT moment and site with an ayanamsa, in virupas (60 to a rupa), after BPHS ch. 27 as worked by B. V. Raman ("Graha and Bhava Balas"). Seven planets in the traditional order Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, 24 values each:  0 uchcha, 1 saptavargaja (D1, D2, D3, D7, D9, D12, D30; moolatrikona    45 in the rasi only, own 30, great friend 20, friend 15, neutral 10,    enemy 4, great enemy 2 by compound relationship), 2 ojhayugma (rasi    and navamsha), 3 kendradi (Sripati bhavas), 4 drekkana (male planets    in the 1st, Mercury and Saturn in the 2nd, Moon and Venus in the 3rd),    5 sthana bala total;  6 dig bala (distance from the powerless angle / 3);  7 natonnata (from the Sun's hour angle; Mercury always 60), 8 paksha    (benefics Jupiter, Venus and Mercury: elongation / 3, malefics 60 less    that; the Moon as a benefic in Shukla paksha and a malefic in Krishna,    doubled), 9 tribhaga, 10 abda (15), 11 masa (30) (lords of the 360-day    year and 30-day month from the Kali yuga epoch), 12 vara (45), 13 hora    (60), 14 ayana (30 (e ± kranti) / e, kranti from the tropical    longitude), 15 yuddha (Mars to Saturn within 1 degree of longitude:    the northern one wins the difference of the two planets' sthana, dig    and kala balas, the other loses it; else 0), 16 kala bala total;  17 chesta (the Sun's ayana and the Moon's paksha bala; Mars to Saturn     from the cheshta kendra with modern mean longitudes), 18 naisargika,  19 drik (net sphuta drishti of benefics less malefics / 4, with the full     special aspects of Mars, Jupiter and Saturn);  20 total (virupas), 21 total in rupas, 22 required minimum in rupas     (6.5, 6, 5, 7, 6.5, 5.5, 5), 23 total over the minimum. Programs differ in several of these rules; compare before relying on small differences.
 
 ```c
 int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]);
@@ -1044,7 +1044,7 @@ int vv_next_satellite_pass(const char *line1, const char *line2, double lat, dou
 ## Dashas
 
 ```c
-enum vv_dasha_system { VV_VIMSHOTTARI, VV_YOGINI };
+enum vv_dasha_system { VV_VIMSHOTTARI, VV_YOGINI, VV_ASHTOTTARI };
 ```
 
 Dasha lords: Sun to Saturn as enum vv_body, and the lunar nodes.
@@ -1062,7 +1062,7 @@ enum vv_yogini {
 };
 ```
 
-Running dashas at UT moment jd for a birth at UT moment birth, from the Moon's sidereal nakshatra with the ayanamsa mode: mahadasha, antardasha, pratyantardasha, sookshma and prana, each as lord and UT start and end. Vimshottari runs Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17 years from Ashwini's Ketu; Yogini runs Mangala 1 ... Sankata 8 years from Ashwini's Bhramari. The first mahadasha starts before birth, by the part of the nakshatra the Moon has crossed. year_days is the length of a dasha year: 0 for 365.25 days; traditions also use 365.2425, the sidereal year 365.25636 or 360.
+Running dashas at UT moment jd for a birth at UT moment birth, from the Moon's sidereal nakshatra with the ayanamsa mode: mahadasha, antardasha, pratyantardasha, sookshma and prana, each as lord and UT start and end. Vimshottari runs Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17 years from Ashwini's Ketu; Yogini runs Mangala 1 ... Sankata 8 years from Ashwini's Bhramari; Ashtottari runs Sun 6, Moon 15, Mars 8, Mercury 17, Saturn 10, Jupiter 19, Rahu 12, Venus 21 years over groups of nakshatras from Ardra (BPHS, Abhijit counted in Saturn's group). The first mahadasha starts before birth, by the part of the nakshatra (for Ashtottari, of the lord's group) the Moon has crossed. year_days is the length of a dasha year: 0 for 365.25 days; traditions also use 365.2425, the sidereal year 365.25636 or 360.
 
 ```c
 int vv_dasha(double birth, int system, int mode, double year_days, double jd,
@@ -1144,5 +1144,47 @@ Manglik (kuja) dosha at a UT moment and site with an ayanamsa: Mars's house (who
 
 ```c
 int vv_manglik(double jd, double lat, double lon, int mode, double out[10]);
+```
+
+
+## Kaal Sarp, Sade Sati, Jaimini and Varshaphala
+
+Kaal Sarp dosha at a UT moment and site with an ayanamsa, mean (0) or true (1) nodes: 1 when Sun to Saturn all lie on one side of the Rahu-Ketu axis by longitude; 1 for a partial yoga, when they do so only by sign (a planet in a node's sign but past it); the direction (1 Rahu towards Ketu in the order of the signs, Kaal Sarp; 2 Ketu towards Rahu, Kaal Amrit; 0 none); the kind by Rahu's house from the lagna (1 Anant, 2 Kulik, 3 Vasuki, 4 Shankhapal, 5 Padma, 6 Mahapadma, 7 Takshak, 8 Karkotak, 9 Shankhachud, 10 Ghatak, 11 Vishdhar, 12 Sheshnag; 0 when no yoga) and Rahu's house (whole sign) in any case.
+
+```c
+int vv_kaal_sarp(double jd, double lat, double lon, int mode, int true_node,
+                        double out[5]);
+```
+
+Shani's Sade Sati and dhaiyas for a Moon sign (1-12) between UT moments start and end (at most 150 years apart): up to 100 periods as kind, start and end, in time order, NaN after the last. Kind 1, 2 and 3 are the three phases of Sade Sati (Saturn in the 12th, 1st and 2nd sign from the Moon), 4 the kantaka and 8 the ashtama dhaiya (4th and 8th). Saturn's retrograde returns give separate periods; a period cut by start or end begins or ends there. Sidereal signs with the ayanamsa.
+
+```c
+int vv_sade_sati(int moon_sign, int mode, double start, double end, double out[300]);
+```
+
+Jaimini rashi drishti of a sign (1-12): the three signs it aspects. Movable signs aspect the fixed ones but the adjacent one, fixed signs the movable ones but the adjacent one, dual signs the other duals.
+
+```c
+int vv_rashi_drishti(int sign, double out[3]);
+```
+
+Arudha padas of the twelve houses (A1 = arudha lagna ... A12 = upapada) as signs 1-12, at a UT moment and site with an ayanamsa: as far from the house's lord as the lord is from the house; when that falls in the house or the 7th from it, the 10th from there. Vrishchika and Kumbha take the stronger of their two lords (Mars or Ketu, Saturn or Rahu): one in another sign; else the one with more planets with it; else the exalted one; else the one further in its sign.
+
+```c
+int vv_arudha(double jd, double lat, double lon, int mode, double out[12]);
+```
+
+Jaimini Chara dasha (as taught by K. N. Rao) for a birth at a UT moment and site with an ayanamsa: from the lagna, forward when the 9th sign is savya (Mesha, Vrishabha, Mithuna, Tula, Vrishchika, Dhanu), else backward; each sign runs as many years as signs from it to its lord (counted forward for savya signs, back for the others; 12 when the lord is in the sign; one more when exalted, one less when debilitated, Rahu exalted in Vrishabha and Ketu in Vrishchika), then a second cycle of 12 less those years. 24 periods as sign, UT start and end (NaN for a period of 0 years); year_days 0 for 365.25. No antardashas.
+
+```c
+int vv_chara_dasha(double birth, double lat, double lon, int mode, double year_days,
+                          double out[72]);
+```
+
+Varshaphala (Tajika annual horoscope) for a birth at a UT moment and site and the completed age (0-150), cast for the site lat, lon (the birth place or the residence), with an ayanamsa: the UT moment of the sidereal solar return, the year's ascendant (degrees), Muntha sign (1-12, the natal lagna sign advanced one sign a year) and its house from the year's lagna; the five office-bearers as enum vv_body: Muntha lord, birth lagna lord, year lagna lord, tri-rashi pati and dina-ratri pati (lord of the Sun's sign by day, the Moon's by night); 1 for a day return; 1 for Ikkabala (all seven planets in kendras and panapharas), 1 for Induvara (all in apoklimas); then a 7 x 7 table, Sun to Saturn, 1 for Ithasala and 2 for Isharaf between two planets in Tajika aspect by sign, within half the sum of their deeptamshas (Sun 15, Moon 12, Mars 8, Mercury 7, Jupiter 9, Venus 7, Saturn 9), the faster behind the slower in degrees of the sign (Ithasala) or past it (Isharaf). The year lord itself is chosen from the office-bearers by their strength, which is left to the caller.
+
+```c
+int vv_varshphal(double birth, double birth_lat, double birth_lon, double lat,
+                        double lon, int mode, int age, double out[61]);
 ```
 

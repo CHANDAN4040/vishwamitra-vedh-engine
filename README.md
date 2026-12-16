@@ -1,12 +1,16 @@
 # Vishwamitra Vedh
 
+[![CI](https://github.com/CHANDAN4040/vishwamitra-vedh-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/CHANDAN4040/vishwamitra-vedh-engine/actions/workflows/ci.yml)
+[![Licence: AGPL v3 or commercial](https://img.shields.io/badge/licence-AGPL--3.0%20%7C%20commercial-blue)](#licence)
+
 ![Vishwamitra Vedh Astronomy Engine](assets/vishwamitra_vedh.png)
 
-Vishwamitra Vedh is an astronomy and Jyotish engine in C99: apparent positions of the Sun, Moon and planets from JPL DE440 (1550–2649), 48 ayanamsas, 22 house systems, rise/set and twilight, eclipses and transits, stations, heliacal events, fixed stars, calendars and more. It powers [BhagyaDarpan](https://github.com/CHANDAN4040/BhagyaDarpan) and is built to be used by any app.
+Vishwamitra Vedh is an astronomy and Jyotish engine in C99: apparent positions of the Sun, Moon and planets from JPL DE440 (1550–2649), 48 ayanamsas, 22 house systems, rise/set and twilight, eclipses and transits, stations, heliacal events, fixed stars, calendars and more. It powers the BhagyaDarpan app and is built to be used by any app.
 
 - **Small library, separate data.** The library is about 0.6 MB; the coefficients ship as one data pack, `vishwamitra-vedh-de440.vvd` (23.5 MB, about 10 MB compressed), loaded once at start-up, like Swiss Ephemeris's `.se1` files.
 - **Every language.** Python, JavaScript/WebAssembly, Java/Kotlin (JNI, Android) and Dart/Flutter packages expose the whole C API; they are generated from the header, so nothing is left out.
-- **Checked.** `ctest` compares against Swiss Ephemeris and Astronomy Engine reference values (below).
+- **Jyotish built in.** Panchang, Hindu calendar, muhurta, 17 vargas, Vimshottari, Yogini, Ashtottari and Chara dashas, Shadbala and Bhava bala, Ashtakavarga, Avakahada and ghataka chakras, kundli milan, Manglik and Kaal Sarp dosha, Sade Sati, Jaimini arudhas, Varshaphala and the Surya Siddhanta, with the rules and sources of each listed below.
+- **Checked.** `ctest` compares against Swiss Ephemeris and Astronomy Engine reference values, published dates and the rules of the texts (below).
 
 API reference: [docs/API.md](docs/API.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
@@ -135,19 +139,23 @@ reference value.
 | Varga chart: ascendant, Sun to Saturn, Rahu and Ketu | `vv_varga_chart` | same |
 | Upagrahas: Gulika (start, middle and end of Saturn's part), Kerala Mandi, Dhuma, Vyatipata, Parivesha, Indrachapa, Upaketu, Kala, Mrityu, Ardhaprahara, Yamaghantaka | `vv_upagrahas` | by definition |
 | Ashtakavarga: bhinnashtakavarga of the Sun to Saturn and sarvashtakavarga by sign (BPHS) | `vv_ashtakavarga` | BPHS benefic places restated house by house, 200 charts; totals 48 to 56, 337 in all |
-| Shadbala: sthana (uchcha, saptavargaja, ojhayugma, kendradi, drekkana), dig, kala (natonnata, paksha, tribhaga, abda, masa, vara, hora, ayana), chesta, naisargika and drik bala, totals and required minimums, after B. V. Raman | `vv_shadbala` | rules checked over 150 charts; programs differ in some rules, comparison with other programs pending |
-| Vimshottari and Yogini dashas: running maha, antar, pratyantar, sookshma and prana dashas, and every period of a level, with a chosen dasha year | `vv_dasha`, `vv_dasha_list` | textbook arithmetic for 300 births |
+| Shadbala: sthana (uchcha, saptavargaja, ojhayugma, kendradi, drekkana), dig, kala (natonnata, paksha, tribhaga, abda, masa, vara, hora, ayana, yuddha), chesta, naisargika and drik bala, totals and required minimums, after B. V. Raman | `vv_shadbala` | rules checked over 150 charts; programs differ in some rules, comparison with other programs pending |
+| Vimshottari, Yogini and Ashtottari dashas: running maha, antar, pratyantar, sookshma and prana dashas, and every period of a level, with a chosen dasha year | `vv_dasha`, `vv_dasha_list` | textbook arithmetic for 300 births |
 | Surya Siddhanta mode: true longitudes of the Sun, Moon, planets, Rahu and Ketu by the Siddhanta's own rules (mahayuga revolutions, ahargana from the Kali yuga, manda and shighra equations), its ayanamsa | `vv_surya_siddhanta` | the rules restated with exact fractions, 300 dates; sidereal year 365.258756 days and Mesha 30 d 22 h 26 min 48 s as the text |
-| Avakahada chakra: varna, vashya, yoni, gana, nadi, paya (by nakshatra and by house), tatva, rashi and nakshatra lords, name-syllable pada, lagna and Sun signs | `vv_avakahada` | a reference chart as a commercial app shows it, and the Moon's nakshatra, pada and sign checked in 120 charts |
-| Ghataka chakra of a Moon sign: month, tithi group, vara, nakshatra, yoga, karana, prahara, ghata Chandra for men and women (Muhurta Chintamani, Date panchang) | `vv_ghataka` | the reference chart; tables differ in some yogas |
-| Panchadha maitri: naisargika, tatkalika and five-fold friendship tables | `vv_maitri` | all 147 cells of the reference chart |
-| Prastharashtakavarga: which contributor gives each bindu | `vv_prastara_ashtakavarga` | the reference chart's Sun and Moon tables; column sums equal `vv_ashtakavarga` in 120 charts |
-| Jaimini chara karakas (7 or 8), karakamsha | `vv_chara_karakas` | the reference chart; order by degree in 120 charts |
-| Ishtakala in ghatikas, palas and vipalas; local mean time and the local time correction | `vv_ishtakala` | the reference chart within 12 vipalas (sunrises differ by 2 s) |
+| Avakahada chakra: varna, vashya, yoni, gana, nadi, paya (by nakshatra and by house), tatva, rashi and nakshatra lords, name-syllable pada, lagna and Sun signs | `vv_avakahada` | a real chart as a commercial app shows it (private test), and the Moon's nakshatra, pada and sign checked in 120 charts |
+| Ghataka chakra of a Moon sign: month, tithi group, vara, nakshatra, yoga, karana, prahara, ghata Chandra for men and women (Muhurta Chintamani, Date panchang) | `vv_ghataka` | the real chart; tables differ in some yogas |
+| Panchadha maitri: naisargika, tatkalika and five-fold friendship tables | `vv_maitri` | all 147 cells of the real chart; definitions in 120 charts |
+| Prastharashtakavarga: which contributor gives each bindu | `vv_prastara_ashtakavarga` | the real chart's Sun and Moon tables; column sums equal `vv_ashtakavarga` in 120 charts |
+| Jaimini chara karakas (7 or 8), karakamsha | `vv_chara_karakas` | the real chart; order by degree in 120 charts |
+| Ishtakala in ghatikas, palas and vipalas; local mean time and the local time correction | `vv_ishtakala` | the real chart within 12 vipalas (sunrises differ by 2 s) |
 | Bhava bala after B. V. Raman: bhavadhipati, dig, drishti, occupation, rising-sign bonus | `vv_bhava_bala` | rules checked over 120 charts; comparison with other programs pending |
 | Aspects on the bhava madhyas with strengths (conjunction, opposition, sextile, semi-square, sesquiquadrate) | `vv_bhava_aspects` | the 10 aspects the reference app shows on houses 1 to 10, strengths within 0.03 |
 | Ashtakoota milan: varna, vashya, tara, yoni, graha maitri, gana, bhakoot and nadi points out of 36, nadi and bhakoot dosha | `vv_ashtakoota` | published examples; traditions differ in the vashya and yoni tables |
-| Manglik dosha: Mars from the lagna, Moon and Venus, with and without the 2nd house, own-sign cancellation | `vv_manglik` | the reference chart |
+| Manglik dosha: Mars from the lagna, Moon and Venus, with and without the 2nd house, own-sign cancellation | `vv_manglik` | the real chart; houses checked in 200 charts |
+| Kaal Sarp dosha (full or by sign only, Kaal Sarp or Kaal Amrit, the 12 kinds by Rahu's house) | `vv_kaal_sarp` | rules checked in 400 charts |
+| Sade Sati (three phases) and the kantaka and ashtama dhaiyas, retrograde returns included | `vv_sade_sati` | Saturn's published sidereal ingresses of 2020-2028 to the day; kinds checked over 160 years |
+| Jaimini rashi drishti, arudha padas A1-A12 (with upapada) and Chara dasha (K. N. Rao) | `vv_rashi_drishti`, `vv_arudha`, `vv_chara_dasha` | rules restated independently and checked in 150 charts |
+| Varshaphala: sidereal solar return, Muntha, the five office-bearers (tri-rashi pati, dina-ratri pati ...), Ikkabala, Induvara, Ithasala and Isharaf (Tajika Neelakanthi) | `vv_varshphal` | the Sun back on its birth longitude to 1e-7 degree; rules checked in 60 returns |
 
 Ekadashi tithis of 2025 and 2026 fall within two minutes of Drik Panchang.
 Indian panchangs differ by a few minutes in their sankranti times because

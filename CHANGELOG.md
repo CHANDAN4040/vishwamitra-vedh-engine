@@ -64,6 +64,10 @@ First release as a standalone engine.
   (`vv_bhava_aspects`).
 - Marriage matching: ashtakoota (guna) milan (`vv_ashtakoota`) and manglik
   dosha (`vv_manglik`).
+- Kaal Sarp dosha (`vv_kaal_sarp`), Sade Sati and dhaiyas (`vv_sade_sati`),
+  Ashtottari dasha (`VV_ASHTOTTARI`), Jaimini rashi drishti, arudha padas and
+  Chara dasha (`vv_rashi_drishti`, `vv_arudha`, `vv_chara_dasha`), Varshaphala
+  (`vv_varshphal`), and yuddha bala in `vv_shadbala`.
 - Earth satellites: SGP4 and SDP4 from TLEs, look angles and passes
   (`vv_satellite`, `vv_satellite_look`, `vv_next_satellite_pass`).
 - Stars with parallax and radial velocity (`vv_star_position_full`); mutual

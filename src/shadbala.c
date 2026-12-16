@@ -230,6 +230,34 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
         };
         for (int i = 0; i < 24; ++i) o[i] = values[i];
     }
+    /* Yuddha bala: Mars, Mercury, Jupiter, Venus or Saturn within a degree
+     * of longitude of another are at war. The one further north in
+     * ecliptic latitude wins (Surya Siddhanta 7.18-23); the difference of
+     * the two planets' sthana, dig and kala balas is added to the winner
+     * and taken from the loser (BPHS 27). */
+    double pos[36], base[7], war[7] = {0};
+    if (vv_positions(jd, mode, 0, pos)) return VV_INVALID;
+    for (int p = 0; p < 7; ++p) base[p] = out[24 * p + 5] + out[24 * p + 6] + out[24 * p + 16];
+    static const int fighters[5] = {MA, ME, JU, VE, SA};
+    for (int i = 0; i < 5; ++i)
+        for (int j = i + 1; j < 5; ++j) {
+            const int a = fighters[i], b = fighters[j];
+            if (fabs(vv_signed_angle(L[a] - L[b])) >= 1) continue;
+            const int winner = pos[3 * planet[a] + 1] >= pos[3 * planet[b] + 1] ? a : b;
+            const int loser = winner == a ? b : a;
+            const double diff = fabs(base[a] - base[b]);
+            war[winner] += diff;
+            war[loser] -= diff;
+        }
+    for (int p = 0; p < 7; ++p) {
+        if (war[p] == 0) continue;
+        double *o = out + 24 * p;
+        o[15] = war[p];
+        o[16] += war[p];
+        o[20] += war[p];
+        o[21] = o[20] / 60;
+        o[23] = o[20] / required[p];
+    }
     return VV_OK;
 }
 

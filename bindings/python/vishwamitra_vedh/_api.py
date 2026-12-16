@@ -237,6 +237,7 @@ CONSTANTS = {
     'VV_ROG': 7,
     'VV_VIMSHOTTARI': 0,
     'VV_YOGINI': 1,
+    'VV_ASHTOTTARI': 2,
     'VV_RAHU': 101,
     'VV_KETU': 102,
     'VV_MANGALA': 201,
@@ -424,4 +425,10 @@ SIGNATURES = {
     'vv_bhava_aspects': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('one_sided', 'in', I, None), ('out', 'out_array', D, 168)]),
     'vv_ashtakoota': (I, [('groom_moon', 'in', D, None), ('bride_moon', 'in', D, None), ('out', 'out_array', D, 11)]),
     'vv_manglik': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 10)]),
+    'vv_kaal_sarp': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('true_node', 'in', I, None), ('out', 'out_array', D, 5)]),
+    'vv_sade_sati': (I, [('moon_sign', 'in', I, None), ('mode', 'in', I, None), ('start', 'in', D, None), ('end', 'in', D, None), ('out', 'out_array', D, 300)]),
+    'vv_rashi_drishti': (I, [('sign', 'in', I, None), ('out', 'out_array', D, 3)]),
+    'vv_arudha': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 12)]),
+    'vv_chara_dasha': (I, [('birth', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('year_days', 'in', D, None), ('out', 'out_array', D, 72)]),
+    'vv_varshphal': (I, [('birth', 'in', D, None), ('birth_lat', 'in', D, None), ('birth_lon', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('age', 'in', I, None), ('out', 'out_array', D, 61)]),
 }
