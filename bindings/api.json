@@ -4803,6 +4803,173 @@
      "size": 200
     }
    ]
+  },
+  {
+   "name": "vv_kp_lords",
+   "ret": "int",
+   "params": [
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_kp_chart",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 105
+    }
+   ]
+  },
+  {
+   "name": "vv_kp_significators",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 48
+    }
+   ]
+  },
+  {
+   "name": "vv_kp_ruling_planets",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 7
+    }
+   ]
+  },
+  {
+   "name": "vv_kp_horary_start",
+   "ret": "int",
+   "params": [
+    {
+     "name": "number",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 1
+    }
+   ]
+  },
+  {
+   "name": "vv_kp_horary",
+   "ret": "int",
+   "params": [
+    {
+     "name": "number",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 13
+    }
+   ]
   }
  ]
 }

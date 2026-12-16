@@ -519,5 +519,11 @@
 #define bd_yoga_name vv_yoga_name
 #define bd_muhurta_preset vv_muhurta_preset
 #define bd_muhurta_search vv_muhurta_search
+#define bd_kp_lords vv_kp_lords
+#define bd_kp_chart vv_kp_chart
+#define bd_kp_significators vv_kp_significators
+#define bd_kp_ruling_planets vv_kp_ruling_planets
+#define bd_kp_horary_start vv_kp_horary_start
+#define bd_kp_horary vv_kp_horary
 
 #endif

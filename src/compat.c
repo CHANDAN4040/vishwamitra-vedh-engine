@@ -165,3 +165,9 @@ VV_EXPORT int bd_yogas(double jd, double lat, double lon, int mode, double out[7
 VV_EXPORT int bd_yoga_name(int yoga, const char **name) { return vv_yoga_name(yoga, name); }
 VV_EXPORT int bd_muhurta_preset(int kind, double out[5]) { return vv_muhurta_preset(kind, out); }
 VV_EXPORT int bd_muhurta_search(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, double out[200]) { return vv_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, out); }
+VV_EXPORT int bd_kp_lords(double lon, double out[4]) { return vv_kp_lords(lon, out); }
+VV_EXPORT int bd_kp_chart(double jd, double lat, double lon, int mode, double out[105]) { return vv_kp_chart(jd, lat, lon, mode, out); }
+VV_EXPORT int bd_kp_significators(double jd, double lat, double lon, int mode, double out[48]) { return vv_kp_significators(jd, lat, lon, mode, out); }
+VV_EXPORT int bd_kp_ruling_planets(double jd, double lat, double lon, int mode, double out[7]) { return vv_kp_ruling_planets(jd, lat, lon, mode, out); }
+VV_EXPORT int bd_kp_horary_start(int number, double out[1]) { return vv_kp_horary_start(number, out); }
+VV_EXPORT int bd_kp_horary(int number, double jd, double lat, double lon, int mode, double out[13]) { return vv_kp_horary(number, jd, lat, lon, mode, out); }

@@ -28,3 +28,4 @@
 | `src/jaimini.c`, `src/yogas.c`, `src/tajik.c`, Ashtottari in `src/dasha.c`, yuddha bala in `src/shadbala.c` | Rules of BPHS, the Jaimini Sutras as taught by K. N. Rao, Tajika Neelakanthi and the Surya Siddhanta (the winner of a planetary war), restated; no code copied. |
 | `src/yoga.c` | Yoga rules of BPHS (Nabhasa yogas, ch. 35) and Phaladeepika, restated in docs/YOGAS.md; no code copied. |
 | `src/muhurta_search.c` | Muhurta Chintamani's lists of nakshatras, tithis and varas for each undertaking as commonly applied, restated; no code copied. |
+| `src/kp.c` | K. S. Krishnamurti's sub division, significator levels, ruling planets and 249 horary numbers, restated; no code copied. |

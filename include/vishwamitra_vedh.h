@@ -1207,6 +1207,46 @@ VV_API int vv_muhurta_search(double start, double end, double lat, double lon, i
                              int nakshatras, int tithis, int varas, int lagnas, int flags,
                              double out[200]);
 
+/* --- Krishnamurti Paddhati ----------------------------------------------- */
+
+/* Sign, star (nakshatra), sub and sub-sub lords of a sidereal longitude, as
+ * enum vv_body or VV_RAHU / VV_KETU. Each nakshatra is divided among the
+ * nine Vimshottari lords in proportion to their years from its own lord,
+ * and each sub again the same way. */
+VV_API int vv_kp_lords(double lon, double out[4]);
+
+/* KP chart at a UT moment and site with an ayanamsa (normally
+ * VV_KRISHNAMURTI): the twelve Placidus cusps, each as longitude and its
+ * four lords (sign, star, sub, sub-sub), then the Sun, Moon, Mars, Mercury,
+ * Jupiter, Venus, Saturn, Rahu and Ketu (true nodes) the same way; five
+ * values each, 105 in all. */
+VV_API int vv_kp_chart(double jd, double lat, double lon, int mode, double out[105]);
+
+/* The four levels of KP significators of each house (Placidus cusps, true
+ * nodes): planets in the star of occupants of the house, occupants,
+ * planets in the star of the owner of the cusp's sign, and that owner;
+ * four bit masks per house (bit 0 Sun, 1 Moon, 2 Mars, 3 Mercury,
+ * 4 Jupiter, 5 Venus, 6 Saturn, 7 Rahu, 8 Ketu). The nodes' agency for
+ * their sign lords and associates is left to the caller. */
+VV_API int vv_kp_significators(double jd, double lat, double lon, int mode, double out[48]);
+
+/* KP ruling planets of a UT moment and site: lord of the day (vara from
+ * sunrise), the Moon's sign, star and sub lords, the lagna's sign, star and
+ * sub lords, as enum vv_body or VV_RAHU / VV_KETU. */
+VV_API int vv_kp_ruling_planets(double jd, double lat, double lon, int mode, double out[7]);
+
+/* Start (sidereal degrees) of a KP horary number (1-249): the 243 subs from
+ * 0 Aries, each sub that crosses a sign boundary counted twice. */
+VV_API int vv_kp_horary_start(int number, double out[1]);
+
+/* KP horary chart of a number (1-249) asked at a UT moment and site: the
+ * number's degree as ascendant, then the twelve Placidus cusps for the
+ * moment within the sidereal day around jd when that degree rises there
+ * (the first cusp equal to the ascendant). Planets are taken at jd
+ * (vv_kp_chart). */
+VV_API int vv_kp_horary(int number, double jd, double lat, double lon, int mode,
+                        double out[13]);
+
 #if defined(__cplusplus)
 }
 #endif

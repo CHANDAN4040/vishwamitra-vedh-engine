@@ -824,6 +824,24 @@ external int _vv_muhurta_preset(int kind, Pointer<Double> out);
 @Native<Int32 Function(Double, Double, Double, Double, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_muhurta_search', assetId: _asset)
 external int _vv_muhurta_search(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_kp_lords', assetId: _asset)
+external int _vv_kp_lords(double lon, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_kp_chart', assetId: _asset)
+external int _vv_kp_chart(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_kp_significators', assetId: _asset)
+external int _vv_kp_significators(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_kp_ruling_planets', assetId: _asset)
+external int _vv_kp_ruling_planets(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_kp_horary_start', assetId: _asset)
+external int _vv_kp_horary_start(int number, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_kp_horary', assetId: _asset)
+external int _vv_kp_horary(int number, double jd, double lat, double lon, int mode, Pointer<Double> out);
+
 List<double>? chart(double jd, double lat, double lon) {
   return using((arena) {
     final o_out = arena<Double>(17);
@@ -2324,5 +2342,65 @@ List<double>? muhurtaSearch(double start, double end, double lat, double lon, in
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_muhurta_search', r);
     return <double>[...o_out.asTypedList(200).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? kpLords(double lon) {
+  return using((arena) {
+    final o_out = arena<Double>(4);
+    final r = _vv_kp_lords(lon, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_kp_lords', r);
+    return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? kpChart(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(105);
+    final r = _vv_kp_chart(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_kp_chart', r);
+    return <double>[...o_out.asTypedList(105).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? kpSignificators(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(48);
+    final r = _vv_kp_significators(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_kp_significators', r);
+    return <double>[...o_out.asTypedList(48).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? kpRulingPlanets(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(7);
+    final r = _vv_kp_ruling_planets(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_kp_ruling_planets', r);
+    return <double>[...o_out.asTypedList(7).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? kpHoraryStart(int number) {
+  return using((arena) {
+    final o_out = arena<Double>(1);
+    final r = _vv_kp_horary_start(number, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_kp_horary_start', r);
+    return <double>[...o_out.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? kpHorary(int number, double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(13);
+    final r = _vv_kp_horary(number, jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_kp_horary', r);
+    return <double>[...o_out.asTypedList(13).map((v) => v.toDouble())];
   });
 }

@@ -514,4 +514,10 @@ public final class VishwamitraVedh {
     public static native double[] yogas(double jd, double lat, double lon, int mode);
     public static native double[] muhurtaPreset(int kind);
     public static native double[] muhurtaSearch(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags);
+    public static native double[] kpLords(double lon);
+    public static native double[] kpChart(double jd, double lat, double lon, int mode);
+    public static native double[] kpSignificators(double jd, double lat, double lon, int mode);
+    public static native double[] kpRulingPlanets(double jd, double lat, double lon, int mode);
+    public static native double[] kpHoraryStart(int number);
+    public static native double[] kpHorary(int number, double jd, double lat, double lon, int mode);
 }

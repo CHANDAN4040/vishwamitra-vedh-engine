@@ -71,6 +71,8 @@ First release as a standalone engine.
 - 77 yogas with their rules (`vv_yogas`, `vv_yoga_name`, docs/YOGAS.md).
 - Muhurta search with presets and custom rules (`vv_muhurta_preset`,
   `vv_muhurta_search`).
+- Krishnamurti Paddhati: sub and sub-sub lords, KP chart, significators,
+  ruling planets and 249 horary numbers (`vv_kp_*`).
 - Earth satellites: SGP4 and SDP4 from TLEs, look angles and passes
   (`vv_satellite`, `vv_satellite_look`, `vv_next_satellite_pass`).
 - Stars with parallax and radial velocity (`vv_star_position_full`); mutual

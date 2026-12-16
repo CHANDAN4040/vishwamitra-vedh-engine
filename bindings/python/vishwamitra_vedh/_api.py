@@ -527,4 +527,10 @@ SIGNATURES = {
     'vv_yoga_name': (I, [('yoga', 'in', I, None), ('name', 'out', P(ct.c_char_p), None)]),
     'vv_muhurta_preset': (I, [('kind', 'in', I, None), ('out', 'out_array', D, 5)]),
     'vv_muhurta_search': (I, [('start', 'in', D, None), ('end', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('nakshatras', 'in', I, None), ('tithis', 'in', I, None), ('varas', 'in', I, None), ('lagnas', 'in', I, None), ('flags', 'in', I, None), ('out', 'out_array', D, 200)]),
+    'vv_kp_lords': (I, [('lon', 'in', D, None), ('out', 'out_array', D, 4)]),
+    'vv_kp_chart': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 105)]),
+    'vv_kp_significators': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 48)]),
+    'vv_kp_ruling_planets': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 7)]),
+    'vv_kp_horary_start': (I, [('number', 'in', I, None), ('out', 'out_array', D, 1)]),
+    'vv_kp_horary': (I, [('number', 'in', I, None), ('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 13)]),
 }

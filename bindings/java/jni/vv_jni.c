@@ -1676,3 +1676,69 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     for (int i = 0; i < 200; ++i) all[k++] = o_out[i];
     return to_array(env, all, 200);
 }
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kpLords(JNIEnv *env, jclass cls, jdouble lon) {
+    double o_out[4];
+    int r = vv_kp_lords(lon, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kp_lords", r); return NULL; }
+    double all[4];
+    int k = 0;
+    for (int i = 0; i < 4; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 4);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kpChart(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[105];
+    int r = vv_kp_chart(jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kp_chart", r); return NULL; }
+    double all[105];
+    int k = 0;
+    for (int i = 0; i < 105; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 105);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kpSignificators(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[48];
+    int r = vv_kp_significators(jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kp_significators", r); return NULL; }
+    double all[48];
+    int k = 0;
+    for (int i = 0; i < 48; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 48);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kpRulingPlanets(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[7];
+    int r = vv_kp_ruling_planets(jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kp_ruling_planets", r); return NULL; }
+    double all[7];
+    int k = 0;
+    for (int i = 0; i < 7; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 7);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kpHoraryStart(JNIEnv *env, jclass cls, jint number) {
+    double o_out[1];
+    int r = vv_kp_horary_start(number, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kp_horary_start", r); return NULL; }
+    double all[1];
+    int k = 0;
+    for (int i = 0; i < 1; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kpHorary(JNIEnv *env, jclass cls, jint number, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[13];
+    int r = vv_kp_horary(number, jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kp_horary", r); return NULL; }
+    double all[13];
+    int k = 0;
+    for (int i = 0; i < 13; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 13);
+}
