@@ -105,6 +105,13 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: pip install ziglang
       - run: cd bindings/js && npm run build && npm test
+      - name: Check the npm token (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          test -n "$NODE_AUTH_TOKEN" || { echo "NPM_TOKEN secret is missing"; exit 1; }
+          echo "npm account: $(npm whoami)"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Publish
         if: github.event_name == 'release'
         run: cd bindings/js && npm publish --provenance --access public
