@@ -1131,6 +1131,39 @@ VV_API int vv_chara_dasha(double birth, double lat, double lon, int mode, double
 VV_API int vv_varshphal(double birth, double birth_lat, double birth_lon, double lat,
                         double lon, int mode, int age, double out[61]);
 
+/* --- Yogas --------------------------------------------------------------- */
+
+/* Yogas of a chart at a UT moment and site with an ayanamsa, one value per
+ * enum vv_yoga: 1 or 0, or for Raja (Parashari), Dhana, Neecha Bhanga and
+ * the three Parivartanas the number of combinations found. Houses are
+ * whole signs from the lagna and aspects Parashari graha drishti by sign;
+ * natural benefics are Jupiter, Venus, Mercury and the waxing Moon. The
+ * rules (BPHS, Phaladeepika) are stated in docs/YOGAS.md; the Nabhasa
+ * yogas count the seven planets Sun to Saturn. */
+#define VV_YOGA_COUNT 77
+enum vv_yoga {
+    VV_YOGA_RUCHAKA = 0, VV_YOGA_BHADRA, VV_YOGA_HAMSA, VV_YOGA_MALAVYA, VV_YOGA_SHASHA,
+    VV_YOGA_SUNAPHA, VV_YOGA_ANAPHA, VV_YOGA_DURUDHARA, VV_YOGA_KEMADRUMA,
+    VV_YOGA_KEMADRUMA_BHANGA, VV_YOGA_GAJAKESARI, VV_YOGA_ADHI, VV_YOGA_CHANDRA_MANGALA,
+    VV_YOGA_SHAKATA, VV_YOGA_AMALA, VV_YOGA_VESI, VV_YOGA_VASI, VV_YOGA_UBHAYACHARI,
+    VV_YOGA_BUDHA_ADITYA, VV_YOGA_GURU_CHANDALA, VV_YOGA_GRAHANA, VV_YOGA_SHRAPIT,
+    VV_YOGA_ANGARAKA, VV_YOGA_KAAL_SARP, VV_YOGA_RAJA, VV_YOGA_YOGAKARAKA, VV_YOGA_DHANA,
+    VV_YOGA_HARSHA, VV_YOGA_SARALA, VV_YOGA_VIMALA, VV_YOGA_NEECHA_BHANGA,
+    VV_YOGA_MAHA_PARIVARTANA, VV_YOGA_KHALA_PARIVARTANA, VV_YOGA_DAINYA_PARIVARTANA,
+    VV_YOGA_LAKSHMI, VV_YOGA_SHUBHA_KARTARI, VV_YOGA_PAPA_KARTARI, VV_YOGA_CHATUSSAGARA,
+    VV_YOGA_MAHABHAGYA_MALE, VV_YOGA_MAHABHAGYA_FEMALE, VV_YOGA_SARASWATI, VV_YOGA_PARVATA,
+    VV_YOGA_KAHALA, VV_YOGA_CHAMARA, VV_YOGA_SHANKHA, VV_YOGA_RAJJU, VV_YOGA_MUSALA,
+    VV_YOGA_NALA, VV_YOGA_MALA, VV_YOGA_SARPA, VV_YOGA_GADA, VV_YOGA_SHAKATA_NABHASA,
+    VV_YOGA_VIHAGA, VV_YOGA_SHRINGATAKA, VV_YOGA_HALA, VV_YOGA_VAJRA, VV_YOGA_YAVA,
+    VV_YOGA_KAMALA, VV_YOGA_VAPI, VV_YOGA_YUPA, VV_YOGA_ISHU, VV_YOGA_SHAKTI, VV_YOGA_DANDA,
+    VV_YOGA_NAUKA, VV_YOGA_KOOTA, VV_YOGA_CHHATRA, VV_YOGA_CHAPA, VV_YOGA_ARDHACHANDRA,
+    VV_YOGA_CHAKRA, VV_YOGA_SAMUDRA, VV_YOGA_VALLAKI, VV_YOGA_DAAMA, VV_YOGA_PAASHA,
+    VV_YOGA_KEDARA, VV_YOGA_SHOOLA, VV_YOGA_YUGA, VV_YOGA_GOLA
+};
+VV_API int vv_yogas(double jd, double lat, double lon, int mode, double out[77]);
+/* English transliteration of a yoga's name (enum vv_yoga). */
+VV_API int vv_yoga_name(int yoga, const char **name);
+
 #if defined(__cplusplus)
 }
 #endif

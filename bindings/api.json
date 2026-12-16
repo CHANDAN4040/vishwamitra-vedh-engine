@@ -253,7 +253,84 @@
   "VV_MRIGA": 11,
   "VV_VANARA": 12,
   "VV_NAKULA": 13,
-  "VV_SIMHA_YONI": 14
+  "VV_SIMHA_YONI": 14,
+  "VV_YOGA_RUCHAKA": 0,
+  "VV_YOGA_BHADRA": 1,
+  "VV_YOGA_HAMSA": 2,
+  "VV_YOGA_MALAVYA": 3,
+  "VV_YOGA_SHASHA": 4,
+  "VV_YOGA_SUNAPHA": 5,
+  "VV_YOGA_ANAPHA": 6,
+  "VV_YOGA_DURUDHARA": 7,
+  "VV_YOGA_KEMADRUMA": 8,
+  "VV_YOGA_KEMADRUMA_BHANGA": 9,
+  "VV_YOGA_GAJAKESARI": 10,
+  "VV_YOGA_ADHI": 11,
+  "VV_YOGA_CHANDRA_MANGALA": 12,
+  "VV_YOGA_SHAKATA": 13,
+  "VV_YOGA_AMALA": 14,
+  "VV_YOGA_VESI": 15,
+  "VV_YOGA_VASI": 16,
+  "VV_YOGA_UBHAYACHARI": 17,
+  "VV_YOGA_BUDHA_ADITYA": 18,
+  "VV_YOGA_GURU_CHANDALA": 19,
+  "VV_YOGA_GRAHANA": 20,
+  "VV_YOGA_SHRAPIT": 21,
+  "VV_YOGA_ANGARAKA": 22,
+  "VV_YOGA_KAAL_SARP": 23,
+  "VV_YOGA_RAJA": 24,
+  "VV_YOGA_YOGAKARAKA": 25,
+  "VV_YOGA_DHANA": 26,
+  "VV_YOGA_HARSHA": 27,
+  "VV_YOGA_SARALA": 28,
+  "VV_YOGA_VIMALA": 29,
+  "VV_YOGA_NEECHA_BHANGA": 30,
+  "VV_YOGA_MAHA_PARIVARTANA": 31,
+  "VV_YOGA_KHALA_PARIVARTANA": 32,
+  "VV_YOGA_DAINYA_PARIVARTANA": 33,
+  "VV_YOGA_LAKSHMI": 34,
+  "VV_YOGA_SHUBHA_KARTARI": 35,
+  "VV_YOGA_PAPA_KARTARI": 36,
+  "VV_YOGA_CHATUSSAGARA": 37,
+  "VV_YOGA_MAHABHAGYA_MALE": 38,
+  "VV_YOGA_MAHABHAGYA_FEMALE": 39,
+  "VV_YOGA_SARASWATI": 40,
+  "VV_YOGA_PARVATA": 41,
+  "VV_YOGA_KAHALA": 42,
+  "VV_YOGA_CHAMARA": 43,
+  "VV_YOGA_SHANKHA": 44,
+  "VV_YOGA_RAJJU": 45,
+  "VV_YOGA_MUSALA": 46,
+  "VV_YOGA_NALA": 47,
+  "VV_YOGA_MALA": 48,
+  "VV_YOGA_SARPA": 49,
+  "VV_YOGA_GADA": 50,
+  "VV_YOGA_SHAKATA_NABHASA": 51,
+  "VV_YOGA_VIHAGA": 52,
+  "VV_YOGA_SHRINGATAKA": 53,
+  "VV_YOGA_HALA": 54,
+  "VV_YOGA_VAJRA": 55,
+  "VV_YOGA_YAVA": 56,
+  "VV_YOGA_KAMALA": 57,
+  "VV_YOGA_VAPI": 58,
+  "VV_YOGA_YUPA": 59,
+  "VV_YOGA_ISHU": 60,
+  "VV_YOGA_SHAKTI": 61,
+  "VV_YOGA_DANDA": 62,
+  "VV_YOGA_NAUKA": 63,
+  "VV_YOGA_KOOTA": 64,
+  "VV_YOGA_CHHATRA": 65,
+  "VV_YOGA_CHAPA": 66,
+  "VV_YOGA_ARDHACHANDRA": 67,
+  "VV_YOGA_CHAKRA": 68,
+  "VV_YOGA_SAMUDRA": 69,
+  "VV_YOGA_VALLAKI": 70,
+  "VV_YOGA_DAAMA": 71,
+  "VV_YOGA_PAASHA": 72,
+  "VV_YOGA_KEDARA": 73,
+  "VV_YOGA_SHOOLA": 74,
+  "VV_YOGA_YUGA": 75,
+  "VV_YOGA_GOLA": 76
  },
  "functions": [
   {
@@ -4582,6 +4659,54 @@
      "type": "double",
      "kind": "out_array",
      "size": 61
+    }
+   ]
+  },
+  {
+   "name": "vv_yogas",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 77
+    }
+   ]
+  },
+  {
+   "name": "vv_yoga_name",
+   "ret": "int",
+   "params": [
+    {
+     "name": "yoga",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "name",
+     "type": "constchar**",
+     "kind": "out"
     }
    ]
   }

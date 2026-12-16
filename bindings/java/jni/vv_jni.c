@@ -1643,3 +1643,14 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     for (int i = 0; i < 61; ++i) all[k++] = o_out[i];
     return to_array(env, all, 61);
 }
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_yogas(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[77];
+    int r = vv_yogas(jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_yogas", r); return NULL; }
+    double all[77];
+    int k = 0;
+    for (int i = 0; i < 77; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 77);
+}

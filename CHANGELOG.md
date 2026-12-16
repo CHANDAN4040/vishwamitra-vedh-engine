@@ -68,6 +68,7 @@ First release as a standalone engine.
   Ashtottari dasha (`VV_ASHTOTTARI`), Jaimini rashi drishti, arudha padas and
   Chara dasha (`vv_rashi_drishti`, `vv_arudha`, `vv_chara_dasha`), Varshaphala
   (`vv_varshphal`), and yuddha bala in `vv_shadbala`.
+- 77 yogas with their rules (`vv_yogas`, `vv_yoga_name`, docs/YOGAS.md).
 - Earth satellites: SGP4 and SDP4 from TLEs, look angles and passes
   (`vv_satellite`, `vv_satellite_look`, `vv_next_satellite_pass`).
 - Stars with parallax and radial velocity (`vv_star_position_full`); mutual

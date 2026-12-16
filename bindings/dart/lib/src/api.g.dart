@@ -263,6 +263,83 @@ const int MRIGA = 11;
 const int VANARA = 12;
 const int NAKULA = 13;
 const int SIMHA_YONI = 14;
+const int YOGA_RUCHAKA = 0;
+const int YOGA_BHADRA = 1;
+const int YOGA_HAMSA = 2;
+const int YOGA_MALAVYA = 3;
+const int YOGA_SHASHA = 4;
+const int YOGA_SUNAPHA = 5;
+const int YOGA_ANAPHA = 6;
+const int YOGA_DURUDHARA = 7;
+const int YOGA_KEMADRUMA = 8;
+const int YOGA_KEMADRUMA_BHANGA = 9;
+const int YOGA_GAJAKESARI = 10;
+const int YOGA_ADHI = 11;
+const int YOGA_CHANDRA_MANGALA = 12;
+const int YOGA_SHAKATA = 13;
+const int YOGA_AMALA = 14;
+const int YOGA_VESI = 15;
+const int YOGA_VASI = 16;
+const int YOGA_UBHAYACHARI = 17;
+const int YOGA_BUDHA_ADITYA = 18;
+const int YOGA_GURU_CHANDALA = 19;
+const int YOGA_GRAHANA = 20;
+const int YOGA_SHRAPIT = 21;
+const int YOGA_ANGARAKA = 22;
+const int YOGA_KAAL_SARP = 23;
+const int YOGA_RAJA = 24;
+const int YOGA_YOGAKARAKA = 25;
+const int YOGA_DHANA = 26;
+const int YOGA_HARSHA = 27;
+const int YOGA_SARALA = 28;
+const int YOGA_VIMALA = 29;
+const int YOGA_NEECHA_BHANGA = 30;
+const int YOGA_MAHA_PARIVARTANA = 31;
+const int YOGA_KHALA_PARIVARTANA = 32;
+const int YOGA_DAINYA_PARIVARTANA = 33;
+const int YOGA_LAKSHMI = 34;
+const int YOGA_SHUBHA_KARTARI = 35;
+const int YOGA_PAPA_KARTARI = 36;
+const int YOGA_CHATUSSAGARA = 37;
+const int YOGA_MAHABHAGYA_MALE = 38;
+const int YOGA_MAHABHAGYA_FEMALE = 39;
+const int YOGA_SARASWATI = 40;
+const int YOGA_PARVATA = 41;
+const int YOGA_KAHALA = 42;
+const int YOGA_CHAMARA = 43;
+const int YOGA_SHANKHA = 44;
+const int YOGA_RAJJU = 45;
+const int YOGA_MUSALA = 46;
+const int YOGA_NALA = 47;
+const int YOGA_MALA = 48;
+const int YOGA_SARPA = 49;
+const int YOGA_GADA = 50;
+const int YOGA_SHAKATA_NABHASA = 51;
+const int YOGA_VIHAGA = 52;
+const int YOGA_SHRINGATAKA = 53;
+const int YOGA_HALA = 54;
+const int YOGA_VAJRA = 55;
+const int YOGA_YAVA = 56;
+const int YOGA_KAMALA = 57;
+const int YOGA_VAPI = 58;
+const int YOGA_YUPA = 59;
+const int YOGA_ISHU = 60;
+const int YOGA_SHAKTI = 61;
+const int YOGA_DANDA = 62;
+const int YOGA_NAUKA = 63;
+const int YOGA_KOOTA = 64;
+const int YOGA_CHHATRA = 65;
+const int YOGA_CHAPA = 66;
+const int YOGA_ARDHACHANDRA = 67;
+const int YOGA_CHAKRA = 68;
+const int YOGA_SAMUDRA = 69;
+const int YOGA_VALLAKI = 70;
+const int YOGA_DAAMA = 71;
+const int YOGA_PAASHA = 72;
+const int YOGA_KEDARA = 73;
+const int YOGA_SHOOLA = 74;
+const int YOGA_YUGA = 75;
+const int YOGA_GOLA = 76;
 
 @Native<Int32 Function(Double, Double, Double, Pointer<Double>)>(symbol: 'vv_chart', assetId: _asset)
 external int _vv_chart(double jd, double lat, double lon, Pointer<Double> out);
@@ -722,6 +799,9 @@ external int _vv_chara_dasha(double birth, double lat, double lon, int mode, dou
 
 @Native<Int32 Function(Double, Double, Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_varshphal', assetId: _asset)
 external int _vv_varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_yogas', assetId: _asset)
+external int _vv_yogas(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
 List<double>? chart(double jd, double lat, double lon) {
   return using((arena) {
@@ -2193,5 +2273,15 @@ List<double>? varshphal(double birth, double birth_lat, double birth_lon, double
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_varshphal', r);
     return <double>[...o_out.asTypedList(61).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? yogas(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(77);
+    final r = _vv_yogas(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_yogas', r);
+    return <double>[...o_out.asTypedList(77).map((v) => v.toDouble())];
   });
 }
