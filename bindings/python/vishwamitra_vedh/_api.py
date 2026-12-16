@@ -538,4 +538,8 @@ SIGNATURES = {
     'vv_gochar': (I, [('birth', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('body', 'in', I, None), ('start', 'in', D, None), ('end', 'in', D, None), ('out', 'out_array', D, 400)]),
     'vv_sudarshan': (I, [('birth', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('jd', 'in', D, None), ('out', 'out_array', D, 6)]),
     'vv_prashna': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('house', 'in', I, None), ('out', 'out_array', D, 8)]),
+    'vv_namakshar': (I, [('pada', 'in', I, None), ('text', 'out', P(ct.c_char_p), None)]),
+    'vv_namakshar_devanagari': (I, [('pada', 'in', I, None), ('text', 'out', P(ct.c_char_p), None)]),
+    'vv_nadi_amsha': (I, [('lon', 'in', D, None), ('out', 'out_array', D, 3)]),
+    'vv_chart_json': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('json', 'out', P(ct.c_char_p), None)]),
 }

@@ -75,6 +75,8 @@ First release as a standalone engine.
   ruling planets and 249 horary numbers (`vv_kp_*`).
 - Vimshopaka bala (`vv_vimshopaka`), gochar (`vv_gochar`), Tribhagi dasha
   (`VV_TRIBHAGI`), Sudarshan Chakra (`vv_sudarshan`) and Prashna (`vv_prashna`).
+- Namakshar syllables (`vv_namakshar`, `vv_namakshar_devanagari`), Nadi amsha
+  (`vv_nadi_amsha`) and a whole chart as JSON (`vv_chart_json`).
 - Earth satellites: SGP4 and SDP4 from TLEs, look angles and passes
   (`vv_satellite`, `vv_satellite_look`, `vv_next_satellite_pass`).
 - Stars with parallax and radial velocity (`vv_star_position_full`); mutual

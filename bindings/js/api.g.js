@@ -5572,5 +5572,91 @@ export const SIGNATURES = {
     8
    ]
   ]
+ },
+ "vv_namakshar": {
+  "ret": "int",
+  "params": [
+   [
+    "pada",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "text",
+    "out",
+    "constchar**",
+    null
+   ]
+  ]
+ },
+ "vv_namakshar_devanagari": {
+  "ret": "int",
+  "params": [
+   [
+    "pada",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "text",
+    "out",
+    "constchar**",
+    null
+   ]
+  ]
+ },
+ "vv_nadi_amsha": {
+  "ret": "int",
+  "params": [
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_chart_json": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "json",
+    "out",
+    "constchar**",
+    null
+   ]
+  ]
  }
 };

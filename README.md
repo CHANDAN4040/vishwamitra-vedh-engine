@@ -163,6 +163,8 @@ reference value.
 | Gochar: each sign and nakshatra change of a planet over a birth chart with houses from lagna and Moon and Ashtakavarga bindus | `vv_gochar` | Saturn's published entry into Meena (2025-03-29) within 10 minutes; every entry checked |
 | Tribhagi dasha (`VV_TRIBHAGI`) and Sudarshan Chakra | `vv_dasha`, `vv_sudarshan` | against Vimshottari and the yearly count over 100 births |
 | Prashna: lagna lord, karyesh and their Tajika Ithasala or Isharaf, with the Moon | `vv_prashna` | rules restated over 200 charts |
+| Namakshar (naming syllable) of each of the 108 padas, Roman and Devanagari; Nadi amsha (D150) number and half | `vv_namakshar`, `vv_namakshar_devanagari`, `vv_nadi_amsha` | the published syllable table; the Chandra Kala Nadi count |
+| A whole chart as JSON: lagna, grahas with nakshatra, pada, house and KP lords, panchang, Vimshottari dashas, yogas | `vv_chart_json` | every field compared with the engine's functions over 40 charts |
 
 Ekadashi tithis of 2025 and 2026 fall within two minutes of Drik Panchang.
 Indian panchangs differ by a few minutes in their sankranti times because

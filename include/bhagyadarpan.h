@@ -530,5 +530,9 @@
 #define bd_gochar vv_gochar
 #define bd_sudarshan vv_sudarshan
 #define bd_prashna vv_prashna
+#define bd_namakshar vv_namakshar
+#define bd_namakshar_devanagari vv_namakshar_devanagari
+#define bd_nadi_amsha vv_nadi_amsha
+#define bd_chart_json vv_chart_json
 
 #endif

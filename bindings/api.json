@@ -5114,6 +5114,86 @@
      "size": 8
     }
    ]
+  },
+  {
+   "name": "vv_namakshar",
+   "ret": "int",
+   "params": [
+    {
+     "name": "pada",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "text",
+     "type": "constchar**",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_namakshar_devanagari",
+   "ret": "int",
+   "params": [
+    {
+     "name": "pada",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "text",
+     "type": "constchar**",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_nadi_amsha",
+   "ret": "int",
+   "params": [
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_chart_json",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "json",
+     "type": "constchar**",
+     "kind": "out"
+    }
+   ]
   }
  ]
 }

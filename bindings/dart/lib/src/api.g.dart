@@ -855,6 +855,9 @@ external int _vv_sudarshan(double birth, double lat, double lon, int mode, doubl
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_prashna', assetId: _asset)
 external int _vv_prashna(double jd, double lat, double lon, int mode, int house, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_nadi_amsha', assetId: _asset)
+external int _vv_nadi_amsha(double lon, Pointer<Double> out);
+
 List<double>? chart(double jd, double lat, double lon) {
   return using((arena) {
     final o_out = arena<Double>(17);
@@ -2455,5 +2458,15 @@ List<double>? prashna(double jd, double lat, double lon, int mode, int house) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_prashna', r);
     return <double>[...o_out.asTypedList(8).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nadiAmsha(double lon) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_nadi_amsha(lon, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_nadi_amsha', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
   });
 }

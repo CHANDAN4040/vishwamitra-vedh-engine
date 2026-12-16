@@ -175,3 +175,7 @@ VV_EXPORT int bd_vimshopaka(double jd, int mode, double out[42]) { return vv_vim
 VV_EXPORT int bd_gochar(double birth, double lat, double lon, int mode, int body, double start, double end, double out[400]) { return vv_gochar(birth, lat, lon, mode, body, start, end, out); }
 VV_EXPORT int bd_sudarshan(double birth, double lat, double lon, int mode, double jd, double out[6]) { return vv_sudarshan(birth, lat, lon, mode, jd, out); }
 VV_EXPORT int bd_prashna(double jd, double lat, double lon, int mode, int house, double out[8]) { return vv_prashna(jd, lat, lon, mode, house, out); }
+VV_EXPORT int bd_namakshar(int pada, const char **text) { return vv_namakshar(pada, text); }
+VV_EXPORT int bd_namakshar_devanagari(int pada, const char **text) { return vv_namakshar_devanagari(pada, text); }
+VV_EXPORT int bd_nadi_amsha(double lon, double out[3]) { return vv_nadi_amsha(lon, out); }
+VV_EXPORT int bd_chart_json(double jd, double lat, double lon, int mode, const char **json) { return vv_chart_json(jd, lat, lon, mode, json); }

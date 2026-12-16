@@ -525,4 +525,5 @@ public final class VishwamitraVedh {
     public static native double[] gochar(double birth, double lat, double lon, int mode, int body, double start, double end);
     public static native double[] sudarshan(double birth, double lat, double lon, int mode, double jd);
     public static native double[] prashna(double jd, double lat, double lon, int mode, int house);
+    public static native double[] nadiAmsha(double lon);
 }

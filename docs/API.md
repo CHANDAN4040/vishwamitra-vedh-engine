@@ -1374,3 +1374,25 @@ Prashna (horary) at a UT moment and site for a question about a house (1-12): la
 int vv_prashna(double jd, double lat, double lon, int mode, int house, double out[8]);
 ```
 
+
+## Names and JSON
+
+Naming syllable (namakshar) of a nakshatra pada (1-108, nakshatra-1)*4 + pada, as in vv_avakahada): Roman spelling ("Chu" ... "Chi") or Devanagari (UTF-8), after the swara tables of panchangas.
+
+```c
+int vv_namakshar(int pada, const char **text);
+int vv_namakshar_devanagari(int pada, const char **text);
+```
+
+Nadi amsha (D150) of a sidereal longitude: the nadi number 1-150 (counted forward in movable signs, back from the end in fixed signs, and from the 76th in dual signs, the Chandra Kala Nadi count), 1 or 2 for its former or latter half, and the sign (1-12).
+
+```c
+int vv_nadi_amsha(double lon, double out[3]);
+```
+
+A chart as one JSON document: moment, site, ayanamsa, lagna and the nine grahas (longitude, sign, degree, nakshatra, pada, sign, star and sub lords, house, speed, retrograde; true nodes), panchang (tithi, paksha, nakshatra, yoga, karana, vara, sunrise, sunset), the Vimshottari dashas running at the moment (five levels, for a birth chart those at birth) and the yogas present. The text stays valid until the calling thread's next call.
+
+```c
+int vv_chart_json(double jd, double lat, double lon, int mode, const char **json);
+```
+

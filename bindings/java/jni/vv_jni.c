@@ -1786,3 +1786,14 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     for (int i = 0; i < 8; ++i) all[k++] = o_out[i];
     return to_array(env, all, 8);
 }
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nadiAmsha(JNIEnv *env, jclass cls, jdouble lon) {
+    double o_out[3];
+    int r = vv_nadi_amsha(lon, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_nadi_amsha", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
