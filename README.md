@@ -47,8 +47,8 @@ Vishwamitra Vedh is dual-licensed: under the GNU Affero General Public License v
 Publishing a GitHub release tagged `vX.Y.Z` (the version in `pyproject.toml` and
 `bindings/js/package.json`) runs `.github/workflows/release.yml`: wheels for Linux
 (x86-64, ARM), Windows and macOS (Intel, Apple) plus an sdist go to PyPI by trusted
-publishing, and the WebAssembly package goes to npm with provenance (secret
-`NPM_TOKEN`). A manual run of the workflow builds and tests without publishing.
+publishing, and the WebAssembly package goes to npm with provenance, both by trusted
+publishing (no stored tokens). A manual run of the workflow builds and tests without publishing.
 
 ## Build and test
 

@@ -6,8 +6,9 @@
 # One-time setup by the repository owner:
 #   PyPI: on pypi.org add a "trusted publisher" for this repository with
 #         workflow release.yml and environment pypi (no token needed).
-#   npm:  create an automation token on npmjs.com and save it as the
-#         repository secret NPM_TOKEN.
+#   npm:  in the package's settings on npmjs.com add a trusted publisher
+#         (GitHub Actions, CHANDAN4040/vishwamitra-vedh-engine, release.yml)
+#         with "Allow npm publish".
 name: Release
 
 on:
@@ -103,21 +104,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with: { persist-credentials: false }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          # npm 11.5.1 or later publishes by trusted publishing (OIDC).
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
       - run: pip install ziglang
       - run: cd bindings/js && npm run build && npm test
-      - name: Check the npm token (manual runs)
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          test -n "$NODE_AUTH_TOKEN" || { echo "NPM_TOKEN secret is missing"; exit 1; }
-          echo "npm account: $(npm whoami)"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Publish
         if: github.event_name == 'release'
-        run: cd bindings/js && npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # Trusted publishing: npm takes a short-lived token from GitHub's
+        # OIDC identity, with provenance; no stored npm token is used.
+        run: cd bindings/js && npm publish --access public
