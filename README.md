@@ -19,8 +19,8 @@ API reference: [docs/API.md](docs/API.md). Changes: [CHANGELOG.md](CHANGELOG.md)
 | Language | Install or build | Package |
 | --- | --- | --- |
 | C/C++ | `cmake -S . -B build && cmake --build build && cmake --install build` | `include/vishwamitra_vedh.h`, `libvishwamitra_vedh` |
-| Python | `pip install .` (wheel includes library and data) | [bindings/python](bindings/python) |
-| JavaScript (browser, Node.js) | `cd bindings/js && npm run build` (needs `pip install ziglang`) | [bindings/js](bindings/js) |
+| Python | `pip install vishwamitra-vedh` after the first release, or `pip install .` (wheel includes library and data) | [bindings/python](bindings/python) |
+| JavaScript (browser, Node.js) | `npm install vishwamitra-vedh` after the first release, or `cd bindings/js && npm run build` (needs `pip install ziglang`) | [bindings/js](bindings/js) |
 | Java, Kotlin, Android | `cmake -S bindings/java -B build-jni` or the Gradle module | [bindings/java](bindings/java) |
 | Dart, Flutter | `dart pub add vishwamitra_vedh --path bindings/dart` (native assets build hook) | [bindings/dart](bindings/dart) |
 
@@ -41,6 +41,14 @@ The data pack is built into `build/` by CMake (`tools/make_data_pack.py`). Witho
 ## Licence
 
 Vishwamitra Vedh is dual-licensed: under the GNU Affero General Public License v3 or later ([LICENSE](LICENSE)), or under a commercial licence for closed-source products ([COMMERCIAL.md](COMMERCIAL.md)). Bundled data and third-party tables keep their own terms ([THIRD-PARTY.md](THIRD-PARTY.md)); the HYG star catalogue is CC BY-SA 4.0 under either licence.
+
+## Releases
+
+Publishing a GitHub release tagged `vX.Y.Z` (the version in `pyproject.toml` and
+`bindings/js/package.json`) runs `.github/workflows/release.yml`: wheels for Linux
+(x86-64, ARM), Windows and macOS (Intel, Apple) plus an sdist go to PyPI by trusted
+publishing, and the WebAssembly package goes to npm with provenance (secret
+`NPM_TOKEN`). A manual run of the workflow builds and tests without publishing.
 
 ## Build and test
 

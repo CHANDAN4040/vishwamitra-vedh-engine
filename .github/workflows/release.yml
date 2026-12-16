@@ -1,0 +1,112 @@
+# Publishes the Python package to PyPI and the WebAssembly package to npm
+# when a GitHub release is published (tag vX.Y.Z, matching the version in
+# pyproject.toml and bindings/js/package.json). A manual run builds and
+# tests everything but publishes nothing.
+#
+# One-time setup by the repository owner:
+#   PyPI: on pypi.org add a "trusted publisher" for this repository with
+#         workflow release.yml and environment pypi (no token needed).
+#   npm:  create an automation token on npmjs.com and save it as the
+#         repository secret NPM_TOKEN.
+name: Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - name: Tag and package versions agree
+        run: |
+          py=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          js=$(node -p "require('./bindings/js/package.json').version")
+          echo "pyproject $py, package.json $js"
+          test "$py" = "$js"
+          if [ "${{ github.event_name }}" = release ]; then
+            test "${{ github.event.release.tag_name }}" = "v$py"
+          fi
+
+  wheels:
+    needs: versions
+    name: Wheel on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: python -m pip install cibuildwheel==4.3.5
+      - name: Build and test the wheel
+        run: python -m cibuildwheel --output-dir wheelhouse
+        env:
+          # The library is loaded with ctypes, so one py3 wheel per platform
+          # serves every Python version.
+          CIBW_BUILD: cp312-*
+          CIBW_SKIP: '*-musllinux_*'
+          CIBW_ARCHS: native
+          CIBW_TEST_COMMAND: >-
+            python -c "import vishwamitra_vedh as v; p = v.position(2451545.0, v.SUN).longitude;
+            assert 279 < p < 282, p; print('ok', p)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cibw-wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  sdist:
+    needs: versions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - run: pipx run build --sdist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cibw-sdist
+          path: dist/*.tar.gz
+
+  pypi:
+    needs: [wheels, sdist]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: cibw-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  npm:
+    needs: versions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - run: pip install ziglang
+      - run: cd bindings/js && npm run build && npm test
+      - name: Publish
+        if: github.event_name == 'release'
+        run: cd bindings/js && npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
