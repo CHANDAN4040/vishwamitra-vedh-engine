@@ -73,6 +73,8 @@ First release as a standalone engine.
   `vv_muhurta_search`).
 - Krishnamurti Paddhati: sub and sub-sub lords, KP chart, significators,
   ruling planets and 249 horary numbers (`vv_kp_*`).
+- Vimshopaka bala (`vv_vimshopaka`), gochar (`vv_gochar`), Tribhagi dasha
+  (`VV_TRIBHAGI`), Sudarshan Chakra (`vv_sudarshan`) and Prashna (`vv_prashna`).
 - Earth satellites: SGP4 and SDP4 from TLEs, look angles and passes
   (`vv_satellite`, `vv_satellite_look`, `vv_next_satellite_pass`).
 - Stars with parallax and radial velocity (`vv_star_position_full`); mutual

@@ -82,15 +82,47 @@ VV_EXPORT int vv_varshphal(double birth, double birth_lat, double birth_lon, dou
      * Tajika aspect by sign (1, 3, 4, 5, 7, 9, 10, 11 signs apart) within
      * half the sum of their deeptamshas, judged by degrees in the sign. */
     for (int a = 0; a < 7; ++a)
-        for (int b = 0; b < 7; ++b) {
-            if (a == b) continue;
-            const int h = (sign_of(L[b]) - sign_of(L[a]) + 12) % 12 + 1;
-            if (h == 2 || h == 6 || h == 8 || h == 12) continue;
-            const int fast = v[a] >= v[b] ? a : b, slow = fast == a ? b : a;
-            const double df = fmod(L[fast], 30), ds = fmod(L[slow], 30);
-            const double orb = 0.5 * (deeptamsha[a] + deeptamsha[b]);
-            if (df < ds && ds - df <= orb) out[12 + 7 * a + b] = 1;
-            else if (df >= ds && df - ds <= orb) out[12 + 7 * a + b] = 2;
-        }
+        for (int b = 0; b < 7; ++b)
+            if (a != b) out[12 + 7 * a + b] = vv_tajik_relation(L, v, a, b);
+    return VV_OK;
+}
+
+int vv_tajik_relation(const double L[7], const double v[7], int a, int b) {
+    const int h = (sign_of(L[b]) - sign_of(L[a]) + 12) % 12 + 1;
+    if (h == 2 || h == 6 || h == 8 || h == 12) return 0;
+    const int fast = v[a] >= v[b] ? a : b, slow = fast == a ? b : a;
+    const double df = fmod(L[fast], 30), ds = fmod(L[slow], 30);
+    const double orb = 0.5 * (deeptamsha[a] + deeptamsha[b]);
+    if (df < ds && ds - df <= orb) return 1;
+    if (df >= ds && df - ds <= orb) return 2;
+    return 0;
+}
+
+/* --- Prashna ------------------------------------------------------------- */
+
+VV_EXPORT int vv_prashna(double jd, double lat, double lon, int mode, int house, double out[8]) {
+    double chart[17];
+    if (!out || house < 1 || house > 12 || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
+        vv_chart_ex(jd, lat, lon, mode, 0, chart))
+        return VV_INVALID;
+    double L[7], v[7];
+    for (int p = 0; p < 7; ++p) {
+        L[p] = vv_wrap(chart[1 + 2 * chart_slot[p]]);
+        v[p] = fabs(chart[2 + 2 * chart_slot[p]]);
+    }
+    /* vv_body -> traditional index */
+    static const int trad[7] = {0, 1, 3, 5, 2, 4, 6};
+    const int lagna = sign_of(chart[0]);
+    const int karya = (lagna + house - 1) % 12;
+    const int lagnesh = sign_lord[lagna], karyesh = sign_lord[karya];
+    const int a = trad[lagnesh], b = trad[karyesh];
+    out[0] = lagna + 1;
+    out[1] = lagnesh;
+    out[2] = karya + 1;
+    out[3] = karyesh;
+    out[4] = a == b ? 3 : vv_tajik_relation(L, v, a, b);
+    out[5] = karyesh == VV_MOON ? 3 : vv_tajik_relation(L, v, 1, b);
+    out[6] = lagnesh == VV_MOON ? 3 : vv_tajik_relation(L, v, 1, a);
+    out[7] = (sign_of(L[a]) - lagna + 12) % 12 + 1;
     return VV_OK;
 }

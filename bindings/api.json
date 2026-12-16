@@ -225,6 +225,7 @@
   "VV_VIMSHOTTARI": 0,
   "VV_YOGINI": 1,
   "VV_ASHTOTTARI": 2,
+  "VV_TRIBHAGI": 3,
   "VV_RAHU": 101,
   "VV_KETU": 102,
   "VV_MANGALA": 201,
@@ -4968,6 +4969,149 @@
      "type": "double",
      "kind": "out_array",
      "size": 13
+    }
+   ]
+  },
+  {
+   "name": "vv_vimshopaka",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 42
+    }
+   ]
+  },
+  {
+   "name": "vv_gochar",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 400
+    }
+   ]
+  },
+  {
+   "name": "vv_sudarshan",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_prashna",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 8
     }
    ]
   }

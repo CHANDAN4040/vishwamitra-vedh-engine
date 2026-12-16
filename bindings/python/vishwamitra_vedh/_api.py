@@ -238,6 +238,7 @@ CONSTANTS = {
     'VV_VIMSHOTTARI': 0,
     'VV_YOGINI': 1,
     'VV_ASHTOTTARI': 2,
+    'VV_TRIBHAGI': 3,
     'VV_RAHU': 101,
     'VV_KETU': 102,
     'VV_MANGALA': 201,
@@ -533,4 +534,8 @@ SIGNATURES = {
     'vv_kp_ruling_planets': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 7)]),
     'vv_kp_horary_start': (I, [('number', 'in', I, None), ('out', 'out_array', D, 1)]),
     'vv_kp_horary': (I, [('number', 'in', I, None), ('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 13)]),
+    'vv_vimshopaka': (I, [('jd', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 42)]),
+    'vv_gochar': (I, [('birth', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('body', 'in', I, None), ('start', 'in', D, None), ('end', 'in', D, None), ('out', 'out_array', D, 400)]),
+    'vv_sudarshan': (I, [('birth', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('jd', 'in', D, None), ('out', 'out_array', D, 6)]),
+    'vv_prashna': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('house', 'in', I, None), ('out', 'out_array', D, 8)]),
 }

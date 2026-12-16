@@ -14,7 +14,7 @@ void main(List<String> arguments) async {
         : input.packageRoot.resolve('native/');
     const units = ['ephemeris', 'events', 'stars', 'objects', 'sky', 'calendar',
                    'houses', 'orbits', 'astro', 'data', 'calc', 'timecoord',
-                   'minor', 'longterm', 'panchang', 'varga', 'dasha', 'shadbala', 'suryasiddhanta', 'satellite', 'mutual', 'meteors', 'eop', 'batch', 'fallback', 'chakra', 'jaimini', 'yogas', 'tajik', 'yoga', 'muhurta_search', 'kp'];
+                   'minor', 'longterm', 'panchang', 'varga', 'dasha', 'shadbala', 'suryasiddhanta', 'satellite', 'mutual', 'meteors', 'eop', 'batch', 'fallback', 'chakra', 'jaimini', 'yogas', 'tajik', 'yoga', 'muhurta_search', 'kp', 'vimshopaka', 'gochar'];
     for (final name in units) {
       output.dependencies.add(engine.resolve('src/$name.c'));
     }

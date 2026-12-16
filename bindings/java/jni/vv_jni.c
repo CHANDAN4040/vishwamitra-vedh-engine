@@ -1742,3 +1742,47 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     for (int i = 0; i < 13; ++i) all[k++] = o_out[i];
     return to_array(env, all, 13);
 }
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_vimshopaka(JNIEnv *env, jclass cls, jdouble jd, jint mode) {
+    double o_out[42];
+    int r = vv_vimshopaka(jd, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_vimshopaka", r); return NULL; }
+    double all[42];
+    int k = 0;
+    for (int i = 0; i < 42; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 42);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gochar(JNIEnv *env, jclass cls, jdouble birth, jdouble lat, jdouble lon, jint mode, jint body, jdouble start, jdouble end) {
+    double o_out[400];
+    int r = vv_gochar(birth, lat, lon, mode, body, start, end, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_gochar", r); return NULL; }
+    double all[400];
+    int k = 0;
+    for (int i = 0; i < 400; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 400);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_sudarshan(JNIEnv *env, jclass cls, jdouble birth, jdouble lat, jdouble lon, jint mode, jdouble jd) {
+    double o_out[6];
+    int r = vv_sudarshan(birth, lat, lon, mode, jd, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_sudarshan", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_prashna(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint house) {
+    double o_out[8];
+    int r = vv_prashna(jd, lat, lon, mode, house, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_prashna", r); return NULL; }
+    double all[8];
+    int k = 0;
+    for (int i = 0; i < 8; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 8);
+}

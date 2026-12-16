@@ -171,3 +171,7 @@ VV_EXPORT int bd_kp_significators(double jd, double lat, double lon, int mode, d
 VV_EXPORT int bd_kp_ruling_planets(double jd, double lat, double lon, int mode, double out[7]) { return vv_kp_ruling_planets(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_kp_horary_start(int number, double out[1]) { return vv_kp_horary_start(number, out); }
 VV_EXPORT int bd_kp_horary(int number, double jd, double lat, double lon, int mode, double out[13]) { return vv_kp_horary(number, jd, lat, lon, mode, out); }
+VV_EXPORT int bd_vimshopaka(double jd, int mode, double out[42]) { return vv_vimshopaka(jd, mode, out); }
+VV_EXPORT int bd_gochar(double birth, double lat, double lon, int mode, int body, double start, double end, double out[400]) { return vv_gochar(birth, lat, lon, mode, body, start, end, out); }
+VV_EXPORT int bd_sudarshan(double birth, double lat, double lon, int mode, double jd, double out[6]) { return vv_sudarshan(birth, lat, lon, mode, jd, out); }
+VV_EXPORT int bd_prashna(double jd, double lat, double lon, int mode, int house, double out[8]) { return vv_prashna(jd, lat, lon, mode, house, out); }

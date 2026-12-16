@@ -29,3 +29,4 @@
 | `src/yoga.c` | Yoga rules of BPHS (Nabhasa yogas, ch. 35) and Phaladeepika, restated in docs/YOGAS.md; no code copied. |
 | `src/muhurta_search.c` | Muhurta Chintamani's lists of nakshatras, tithis and varas for each undertaking as commonly applied, restated; no code copied. |
 | `src/kp.c` | K. S. Krishnamurti's sub division, significator levels, ruling planets and 249 horary numbers, restated; no code copied. |
+| `src/vimshopaka.c`, `src/gochar.c`, Tribhagi and Sudarshan Chakra in `src/dasha.c`, `vv_prashna` in `src/tajik.c` | BPHS (Vimshopaka, ch. 7; Sudarshan Chakra) and Tajika Neelakanthi (Prashna), restated; no code copied. |

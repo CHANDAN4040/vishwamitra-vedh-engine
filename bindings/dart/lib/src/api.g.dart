@@ -234,6 +234,7 @@ const int ROG = 7;
 const int VIMSHOTTARI = 0;
 const int YOGINI = 1;
 const int ASHTOTTARI = 2;
+const int TRIBHAGI = 3;
 const int RAHU = 101;
 const int KETU = 102;
 const int MANGALA = 201;
@@ -841,6 +842,18 @@ external int _vv_kp_horary_start(int number, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_kp_horary', assetId: _asset)
 external int _vv_kp_horary(int number, double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Int32, Pointer<Double>)>(symbol: 'vv_vimshopaka', assetId: _asset)
+external int _vv_vimshopaka(double jd, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_gochar', assetId: _asset)
+external int _vv_gochar(double birth, double lat, double lon, int mode, int body, double start, double end, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_sudarshan', assetId: _asset)
+external int _vv_sudarshan(double birth, double lat, double lon, int mode, double jd, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_prashna', assetId: _asset)
+external int _vv_prashna(double jd, double lat, double lon, int mode, int house, Pointer<Double> out);
 
 List<double>? chart(double jd, double lat, double lon) {
   return using((arena) {
@@ -2402,5 +2415,45 @@ List<double>? kpHorary(int number, double jd, double lat, double lon, int mode) 
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_kp_horary', r);
     return <double>[...o_out.asTypedList(13).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? vimshopaka(double jd, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(42);
+    final r = _vv_vimshopaka(jd, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_vimshopaka', r);
+    return <double>[...o_out.asTypedList(42).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? gochar(double birth, double lat, double lon, int mode, int body, double start, double end) {
+  return using((arena) {
+    final o_out = arena<Double>(400);
+    final r = _vv_gochar(birth, lat, lon, mode, body, start, end, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_gochar', r);
+    return <double>[...o_out.asTypedList(400).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? sudarshan(double birth, double lat, double lon, int mode, double jd) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_sudarshan(birth, lat, lon, mode, jd, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sudarshan', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? prashna(double jd, double lat, double lon, int mode, int house) {
+  return using((arena) {
+    final o_out = arena<Double>(8);
+    final r = _vv_prashna(jd, lat, lon, mode, house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_prashna', r);
+    return <double>[...o_out.asTypedList(8).map((v) => v.toDouble())];
   });
 }

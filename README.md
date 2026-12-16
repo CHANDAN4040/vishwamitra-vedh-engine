@@ -9,7 +9,7 @@ Vishwamitra Vedh is an astronomy and Jyotish engine in C99: apparent positions o
 
 - **Small library, separate data.** The library is about 0.6 MB; the coefficients ship as one data pack, `vishwamitra-vedh-de440.vvd` (23.5 MB, about 10 MB compressed), loaded once at start-up, like Swiss Ephemeris's `.se1` files.
 - **Every language.** Python, JavaScript/WebAssembly, Java/Kotlin (JNI, Android) and Dart/Flutter packages expose the whole C API; they are generated from the header, so nothing is left out.
-- **Jyotish built in.** Panchang, Hindu calendar, muhurta, 17 vargas, Vimshottari, Yogini, Ashtottari and Chara dashas, Shadbala and Bhava bala, Ashtakavarga, Avakahada and ghataka chakras, 77 yogas, muhurta search, KP (sub lords, significators, ruling planets, 249 horary), kundli milan, Manglik and Kaal Sarp dosha, Sade Sati, Jaimini arudhas, Varshaphala and the Surya Siddhanta, with the rules and sources of each listed below.
+- **Jyotish built in.** Panchang, Hindu calendar, muhurta, 17 vargas, Vimshottari, Yogini, Ashtottari, Tribhagi, Chara and Sudarshan dashas, Vimshopaka bala, gochar, prashna, Shadbala and Bhava bala, Ashtakavarga, Avakahada and ghataka chakras, 77 yogas, muhurta search, KP (sub lords, significators, ruling planets, 249 horary), kundli milan, Manglik and Kaal Sarp dosha, Sade Sati, Jaimini arudhas, Varshaphala and the Surya Siddhanta, with the rules and sources of each listed below.
 - **Checked.** `ctest` compares against Swiss Ephemeris and Astronomy Engine reference values, published dates and the rules of the texts (below).
 
 API reference: [docs/API.md](docs/API.md). Changes: [CHANGELOG.md](CHANGELOG.md).
@@ -159,6 +159,10 @@ reference value.
 | 77 yogas: Pancha Mahapurusha, lunar and solar yogas, Gajakesari, Raja, Yogakaraka, Dhana, Vipareeta Raja, Neecha Bhanga, Parivartana, Lakshmi, Saraswati, kartari, the 32 Nabhasa yogas and more, each rule in [docs/YOGAS.md](docs/YOGAS.md) | `vv_yogas`, `vv_yoga_name` | every rule restated independently and compared over 3000 charts |
 | Muhurta search: windows for Vivah, Griha Pravesh, vehicle, business, Namkaran and Mundan (presets after Muhurta Chintamani) or any rule of nakshatras, tithis, varas, lagnas and doshas (Bhadra, Rahu kaal, Panchak, Kharmas, Guru/Shukra asta, Chaturmas, adhik masa, lagna shuddhi) | `vv_muhurta_preset`, `vv_muhurta_search` | with Drik Panchang's panchang-shuddhi rule, 28 window edges of its 2026 Vivah list within 2.5 minutes; every window checked against the rule just inside and outside |
 | KP: sign, star, sub and sub-sub lords; cusps and planets with their lords; the four levels of significators; ruling planets; the 249 horary numbers and horary cusps | `vv_kp_lords`, `vv_kp_chart`, `vv_kp_significators`, `vv_kp_ruling_planets`, `vv_kp_horary_start`, `vv_kp_horary` | published sub boundaries and 15 horary starts; definitions restated over 5000 longitudes and 60 charts |
+| Vimshopaka bala in the Shad-, Sapta-, Dasha- and Shodashavarga schemes, and the Dashavarga amsha (Parijata ... Sridhama) | `vv_vimshopaka` | BPHS weights and points restated over 80 charts |
+| Gochar: each sign and nakshatra change of a planet over a birth chart with houses from lagna and Moon and Ashtakavarga bindus | `vv_gochar` | Saturn's published entry into Meena (2025-03-29) within 10 minutes; every entry checked |
+| Tribhagi dasha (`VV_TRIBHAGI`) and Sudarshan Chakra | `vv_dasha`, `vv_sudarshan` | against Vimshottari and the yearly count over 100 births |
+| Prashna: lagna lord, karyesh and their Tajika Ithasala or Isharaf, with the Moon | `vv_prashna` | rules restated over 200 charts |
 
 Ekadashi tithis of 2025 and 2026 fall within two minutes of Drik Panchang.
 Indian panchangs differ by a few minutes in their sankranti times because

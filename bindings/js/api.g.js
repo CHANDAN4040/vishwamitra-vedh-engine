@@ -225,6 +225,7 @@ export const CONSTANTS = {
  "VV_VIMSHOTTARI": 0,
  "VV_YOGINI": 1,
  "VV_ASHTOTTARI": 2,
+ "VV_TRIBHAGI": 3,
  "VV_RAHU": 101,
  "VV_KETU": 102,
  "VV_MANGALA": 201,
@@ -5411,6 +5412,164 @@ export const SIGNATURES = {
     "out_array",
     "double",
     13
+   ]
+  ]
+ },
+ "vv_vimshopaka": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    42
+   ]
+  ]
+ },
+ "vv_gochar": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    400
+   ]
+  ]
+ },
+ "vv_sudarshan": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ]
+  ]
+ },
+ "vv_prashna": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    8
    ]
   ]
  }

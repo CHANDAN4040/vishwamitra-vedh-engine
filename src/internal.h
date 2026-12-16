@@ -43,6 +43,10 @@ double vv_wrap(double degree);
 /* Naisargika relationship of Sun ... Saturn in the order Su Mo Ma Me Ju Ve
  * Sa: 1 friend, 0 neutral, -1 enemy (chakra.c). */
 extern const int vv_natural_relation[7][7];
+/* Tajika relation of planets a and b (0 Sun ... 6 Saturn in traditional
+ * order) from sidereal longitudes and absolute daily motions: 1 Ithasala,
+ * 2 Isharaf, 0 none (tajik.c). */
+int vv_tajik_relation(const double L[7], const double v[7], int a, int b);
 double vv_signed_angle(double degree);
 double vv_terrestrial(double jd);
 double vv_obliquity(double tt);

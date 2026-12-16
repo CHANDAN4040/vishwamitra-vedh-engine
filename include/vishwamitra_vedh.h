@@ -931,7 +931,7 @@ VV_API int vv_next_satellite_pass(const char *line1, const char *line2, double l
 
 /* --- Dashas ------------------------------------------------------------- */
 
-enum vv_dasha_system { VV_VIMSHOTTARI, VV_YOGINI, VV_ASHTOTTARI };
+enum vv_dasha_system { VV_VIMSHOTTARI, VV_YOGINI, VV_ASHTOTTARI, VV_TRIBHAGI };
 /* Dasha lords: Sun to Saturn as enum vv_body, and the lunar nodes. */
 enum { VV_RAHU = 101, VV_KETU = 102 };
 /* The eight yoginis (lords Moon, Sun, Jupiter, Mars, Mercury, Saturn,
@@ -949,7 +949,8 @@ enum vv_yogini {
  * Mangala 1 ... Sankata 8 years from Ashwini's Bhramari; Ashtottari runs
  * Sun 6, Moon 15, Mars 8, Mercury 17, Saturn 10, Jupiter 19, Rahu 12, Venus
  * 21 years over groups of nakshatras from Ardra (BPHS, Abhijit counted in
- * Saturn's group). The first mahadasha starts before birth, by the part of
+ * Saturn's group); Tribhagi runs the Vimshottari order with every period a
+ * third as long (40 years). The first mahadasha starts before birth, by the part of
  * the nakshatra (for Ashtottari, of the lord's group) the Moon has
  * crossed. year_days is the length of a dasha year: 0 for 365.25 days;
  * traditions also use 365.2425, the sidereal year 365.25636 or 360. */
@@ -1246,6 +1247,44 @@ VV_API int vv_kp_horary_start(int number, double out[1]);
  * (vv_kp_chart). */
 VV_API int vv_kp_horary(int number, double jd, double lat, double lon, int mode,
                         double out[13]);
+
+/* --- Shodashavarga strength, gochar, Sudarshan Chakra, Prashna ------------ */
+
+/* Vimshopaka bala (BPHS 7) of Sun ... Saturn (traditional order) at a UT
+ * moment with an ayanamsa: out of 20 in the Shadvarga, Saptavarga,
+ * Dashavarga and Shodashavarga schemes (own or exaltation sign 20, then by
+ * the compound relation with the varga sign's lord: great friend 18,
+ * friend 15, neutral 10, enemy 7, great enemy 5), the number of Dashavarga
+ * vargas in own or exaltation sign, and the Dashavarga amsha (2 Parijata,
+ * 3 Uttama, 4 Gopura, 5 Simhasana, 6 Paravata, 7 Devaloka, 8 Brahmaloka,
+ * 9 Airavata, 10 Sridhama; 0 below 2). Six values per planet. */
+VV_API int vv_vimshopaka(double jd, int mode, double out[42]);
+
+/* Transits of a body (enum vv_body, VV_RAHU or VV_KETU, mean nodes) over a
+ * birth chart between UT moments start and end (at most 40 years): the
+ * state at start, then every change of sidereal sign or nakshatra, up to
+ * 50 entries of eight values: UT moment, sign (1-12), nakshatra (1-27),
+ * house from the natal lagna and from the natal Moon (whole signs), the
+ * body's own Ashtakavarga bindus in that sign (Sun to Saturn; NaN for the
+ * others), the Sarvashtakavarga there, and the pada entered. NaN after the
+ * last entry. */
+VV_API int vv_gochar(double birth, double lat, double lon, int mode, int body, double start,
+                     double end, double out[400]);
+
+/* Sudarshan Chakra dasha at a UT moment for a birth: the sign (1-12) whose
+ * year runs, counting one sign a year from the lagna, the Moon and the Sun
+ * (completed tropical years), then the sign of the running month (twelve
+ * equal months a year) from each. */
+VV_API int vv_sudarshan(double birth, double lat, double lon, int mode, double jd,
+                        double out[6]);
+
+/* Prashna (horary) at a UT moment and site for a question about a house
+ * (1-12): lagna sign, lagna lord (enum vv_body), the house's sign and lord
+ * (karyesh), then the Tajika relation of lagna lord and karyesh, of the
+ * Moon and karyesh, and of the Moon and lagna lord (1 Ithasala, applying;
+ * 2 Isharaf, separating; 0 none; 3 the same planet), and the lagna lord's
+ * house. KP horary charts: vv_kp_horary. */
+VV_API int vv_prashna(double jd, double lat, double lon, int mode, int house, double out[8]);
 
 #if defined(__cplusplus)
 }

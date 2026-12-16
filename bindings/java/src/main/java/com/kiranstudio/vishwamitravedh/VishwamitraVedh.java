@@ -231,6 +231,7 @@ public final class VishwamitraVedh {
     public static final int VIMSHOTTARI = 0;
     public static final int YOGINI = 1;
     public static final int ASHTOTTARI = 2;
+    public static final int TRIBHAGI = 3;
     public static final int RAHU = 101;
     public static final int KETU = 102;
     public static final int MANGALA = 201;
@@ -520,4 +521,8 @@ public final class VishwamitraVedh {
     public static native double[] kpRulingPlanets(double jd, double lat, double lon, int mode);
     public static native double[] kpHoraryStart(int number);
     public static native double[] kpHorary(int number, double jd, double lat, double lon, int mode);
+    public static native double[] vimshopaka(double jd, int mode);
+    public static native double[] gochar(double birth, double lat, double lon, int mode, int body, double start, double end);
+    public static native double[] sudarshan(double birth, double lat, double lon, int mode, double jd);
+    public static native double[] prashna(double jd, double lat, double lon, int mode, int house);
 }

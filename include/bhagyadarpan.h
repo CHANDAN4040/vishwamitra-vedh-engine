@@ -241,6 +241,7 @@
 #define BD_TOPOCENTRIC VV_TOPOCENTRIC
 #define BD_TOTAL VV_TOTAL
 #define BD_TRANSIT VV_TRANSIT
+#define BD_TRIBHAGI VV_TRIBHAGI
 #define BD_TRITON VV_TRITON
 #define BD_TROPICAL VV_TROPICAL
 #define BD_TRUE_CITRA VV_TRUE_CITRA
@@ -525,5 +526,9 @@
 #define bd_kp_ruling_planets vv_kp_ruling_planets
 #define bd_kp_horary_start vv_kp_horary_start
 #define bd_kp_horary vv_kp_horary
+#define bd_vimshopaka vv_vimshopaka
+#define bd_gochar vv_gochar
+#define bd_sudarshan vv_sudarshan
+#define bd_prashna vv_prashna
 
 #endif

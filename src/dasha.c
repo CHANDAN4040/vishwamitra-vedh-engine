@@ -37,6 +37,13 @@ static const dasha_system ashtottari = {
 static const double ashtottari_start[8] = {200.0 / 3, 120, 160, 640.0 / 3,
                                            760.0 / 3, 880.0 / 3, 1000.0 / 3, 80.0 / 3};
 static const double ashtottari_span[8] = {160.0 / 3, 40, 160.0 / 3, 40, 40, 40, 160.0 / 3, 40};
+/* Tribhagi: Vimshottari with each period a third as long (40 years). */
+static const dasha_system tribhagi = {
+    9,
+    {VV_KETU, VV_VENUS, VV_SUN, VV_MOON, VV_MARS, VV_RAHU, VV_JUPITER, VV_SATURN, VV_MERCURY},
+    {7.0 / 3, 20.0 / 3, 2, 10.0 / 3, 7.0 / 3, 6, 16.0 / 3, 19.0 / 3, 17.0 / 3},
+    40
+};
 static const dasha_system yogini = {
     8,
     {VV_MANGALA, VV_PINGALA, VV_DHANYA, VV_BHRAMARI, VV_BHADRIKA, VV_ULKA, VV_SIDDHA,
@@ -56,6 +63,7 @@ static int frame_at(double birth, int system, int mode, double year_days, dasha_
     if (system == VV_VIMSHOTTARI) f->sys = &vimshottari;
     else if (system == VV_YOGINI) f->sys = &yogini;
     else if (system == VV_ASHTOTTARI) f->sys = &ashtottari;
+    else if (system == VV_TRIBHAGI) f->sys = &tribhagi;
     else return VV_INVALID;
     if (year_days == 0) year_days = 365.25;
     if (!isfinite(birth) || !(year_days > 0)) return VV_INVALID;
@@ -76,7 +84,7 @@ static int frame_at(double birth, int system, int mode, double year_days, dasha_
                   ashtottari_span[f->first_index];
     } else {
         /* Ashwini begins Ketu's dasha and Bhramari's yogini. */
-        f->first_index = system == VV_VIMSHOTTARI ? nak % 9 : (nak + 3) % 8;
+        f->first_index = system == VV_YOGINI ? (nak + 3) % 8 : nak % 9;
     }
     f->year = year_days;
     f->first = birth - elapsed * f->sys->years[f->first_index] * year_days;
@@ -190,3 +198,24 @@ VV_EXPORT int vv_dasha_list(double birth, int system, int mode, double year_days
     }
     return VV_OK;
 }
+
+/* --- Sudarshan Chakra ---------------------------------------------------- */
+
+VV_EXPORT int vv_sudarshan(double birth, double lat, double lon, int mode, double jd,
+                           double out[6]) {
+    double c[17];
+    if (!out || !isfinite(jd) || jd < birth || vv_chart_ex(birth, lat, lon, mode, 0, c))
+        return VV_INVALID;
+    const double years = (jd - birth) / 365.2422;
+    const int year = (int)floor(years);
+    const int month = (int)floor((years - year) * 12);
+    const double from[3] = {c[0], c[3], c[1]}; /* lagna, Moon, Sun */
+    for (int i = 0; i < 3; ++i) {
+        const int base = (int)floor(vv_wrap(from[i]) / 30) % 12;
+        const int active = (base + year) % 12;
+        out[i] = active + 1;
+        out[3 + i] = (active + month) % 12 + 1;
+    }
+    return VV_OK;
+}
+
