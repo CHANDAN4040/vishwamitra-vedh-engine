@@ -40,7 +40,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v6
         with: { persist-credentials: false }
@@ -55,6 +55,10 @@ jobs:
           CIBW_BUILD: cp312-*
           CIBW_SKIP: '*-musllinux_*'
           CIBW_ARCHS: native
+          # Apple Silicon wheels are cross-built on the Intel runner (hosted
+          # Apple Silicon runners were often unavailable); their test is
+          # skipped there, the Apple Silicon engine is tested by CI.
+          CIBW_ARCHS_MACOS: x86_64 arm64
           CIBW_TEST_COMMAND: >-
             python -c "import vishwamitra_vedh as v; p = v.position(2451545.0, v.SUN).longitude;
             assert 279 < p < 282, p; print('ok', p)"
