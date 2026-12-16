@@ -1164,6 +1164,49 @@ VV_API int vv_yogas(double jd, double lat, double lon, int mode, double out[77])
 /* English transliteration of a yoga's name (enum vv_yoga). */
 VV_API int vv_yoga_name(int yoga, const char **name);
 
+/* --- Muhurta search ------------------------------------------------------- */
+
+/* Undertakings with a preset rule. */
+enum vv_muhurta_kind {
+    VV_MUHURTA_VIVAH = 1, VV_MUHURTA_GRIHA_PRAVESH, VV_MUHURTA_VAHAN, VV_MUHURTA_VYAPAR,
+    VV_MUHURTA_NAMKARAN, VV_MUHURTA_MUNDAN
+};
+/* Doshas a rule can avoid, and other conditions (flags). */
+enum vv_muhurta_flag {
+    VV_AVOID_BHADRA = 1,       /* Vishti karana */
+    VV_AVOID_RAHU_KAAL = 2,
+    VV_AVOID_PANCHAK = 4,      /* Moon in Kumbha or Meena */
+    VV_AVOID_KHARMAS = 8,      /* Sun in Dhanu or Meena */
+    VV_AVOID_ASTA = 16,        /* Jupiter within 11 degrees of the Sun, Venus within
+                                  10 (8 when retrograde) */
+    VV_AVOID_CHATURMAS = 32,   /* Devshayani to Prabodhini Ekadashi */
+    VV_LAGNA_SHUDDHI = 64,     /* no malefic in the 7th or 8th from the lagna, the
+                                  Moon not in the 6th, 8th or 12th */
+    VV_DAYTIME = 128,          /* between sunrise and sunset */
+    VV_AVOID_ADHIK = 256       /* adhik (mala) masa */
+};
+
+/* The preset rule of an undertaking (enum vv_muhurta_kind), as allowed
+ * nakshatras (bit n-1 for nakshatra n), tithis (bit t-1 for tithi 1-30),
+ * varas (bit v-1, 1 Ravivara), lagna signs (bit s-1) and flags. The
+ * presets follow Muhurta Chintamani as commonly applied: for example
+ * Vivah allows Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati,
+ * Anuradha, Mula, Uttara Ashadha, Uttara Bhadrapada and Revati, tithis 2,
+ * 3, 5, 7, 10, 11, 13 of either paksha, Monday, Wednesday, Thursday and
+ * Friday, and avoids Bhadra, Kharmas, the setting of Jupiter or Venus,
+ * Chaturmas and adhik masa, with lagna shuddhi. Traditions differ; pass a changed rule to
+ * vv_muhurta_search. */
+VV_API int vv_muhurta_preset(int kind, double out[5]);
+
+/* Windows between UT moments start and end (at most 400 days apart) at a
+ * site with an ayanamsa where every condition of the rule holds: up to 100
+ * windows as UT start and end, NaN after the last. Varas run from sunrise;
+ * the moment is sampled every 5 minutes and each change found to a second,
+ * so windows shorter than 5 minutes can be missed. */
+VV_API int vv_muhurta_search(double start, double end, double lat, double lon, int mode,
+                             int nakshatras, int tithis, int varas, int lagnas, int flags,
+                             double out[200]);
+
 #if defined(__cplusplus)
 }
 #endif

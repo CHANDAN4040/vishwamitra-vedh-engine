@@ -330,7 +330,22 @@
   "VV_YOGA_KEDARA": 73,
   "VV_YOGA_SHOOLA": 74,
   "VV_YOGA_YUGA": 75,
-  "VV_YOGA_GOLA": 76
+  "VV_YOGA_GOLA": 76,
+  "VV_MUHURTA_VIVAH": 1,
+  "VV_MUHURTA_GRIHA_PRAVESH": 2,
+  "VV_MUHURTA_VAHAN": 3,
+  "VV_MUHURTA_VYAPAR": 4,
+  "VV_MUHURTA_NAMKARAN": 5,
+  "VV_MUHURTA_MUNDAN": 6,
+  "VV_AVOID_BHADRA": 1,
+  "VV_AVOID_RAHU_KAAL": 2,
+  "VV_AVOID_PANCHAK": 4,
+  "VV_AVOID_KHARMAS": 8,
+  "VV_AVOID_ASTA": 16,
+  "VV_AVOID_CHATURMAS": 32,
+  "VV_LAGNA_SHUDDHI": 64,
+  "VV_DAYTIME": 128,
+  "VV_AVOID_ADHIK": 256
  },
  "functions": [
   {
@@ -4707,6 +4722,85 @@
      "name": "name",
      "type": "constchar**",
      "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_muhurta_preset",
+   "ret": "int",
+   "params": [
+    {
+     "name": "kind",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
+   "name": "vv_muhurta_search",
+   "ret": "int",
+   "params": [
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "nakshatras",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tithis",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "varas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lagnas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 200
     }
    ]
   }

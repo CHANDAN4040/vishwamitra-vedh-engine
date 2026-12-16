@@ -330,7 +330,22 @@ export const CONSTANTS = {
  "VV_YOGA_KEDARA": 73,
  "VV_YOGA_SHOOLA": 74,
  "VV_YOGA_YUGA": 75,
- "VV_YOGA_GOLA": 76
+ "VV_YOGA_GOLA": 76,
+ "VV_MUHURTA_VIVAH": 1,
+ "VV_MUHURTA_GRIHA_PRAVESH": 2,
+ "VV_MUHURTA_VAHAN": 3,
+ "VV_MUHURTA_VYAPAR": 4,
+ "VV_MUHURTA_NAMKARAN": 5,
+ "VV_MUHURTA_MUNDAN": 6,
+ "VV_AVOID_BHADRA": 1,
+ "VV_AVOID_RAHU_KAAL": 2,
+ "VV_AVOID_PANCHAK": 4,
+ "VV_AVOID_KHARMAS": 8,
+ "VV_AVOID_ASTA": 16,
+ "VV_AVOID_CHATURMAS": 32,
+ "VV_LAGNA_SHUDDHI": 64,
+ "VV_DAYTIME": 128,
+ "VV_AVOID_ADHIK": 256
 };
 export const SIGNATURES = {
  "vv_chart": {
@@ -5128,6 +5143,94 @@ export const SIGNATURES = {
     "out",
     "constchar**",
     null
+   ]
+  ]
+ },
+ "vv_muhurta_preset": {
+  "ret": "int",
+  "params": [
+   [
+    "kind",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    5
+   ]
+  ]
+ },
+ "vv_muhurta_search": {
+  "ret": "int",
+  "params": [
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "nakshatras",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tithis",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "varas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "lagnas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    200
    ]
   ]
  }

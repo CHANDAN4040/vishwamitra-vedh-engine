@@ -340,6 +340,21 @@ const int YOGA_KEDARA = 73;
 const int YOGA_SHOOLA = 74;
 const int YOGA_YUGA = 75;
 const int YOGA_GOLA = 76;
+const int MUHURTA_VIVAH = 1;
+const int MUHURTA_GRIHA_PRAVESH = 2;
+const int MUHURTA_VAHAN = 3;
+const int MUHURTA_VYAPAR = 4;
+const int MUHURTA_NAMKARAN = 5;
+const int MUHURTA_MUNDAN = 6;
+const int AVOID_BHADRA = 1;
+const int AVOID_RAHU_KAAL = 2;
+const int AVOID_PANCHAK = 4;
+const int AVOID_KHARMAS = 8;
+const int AVOID_ASTA = 16;
+const int AVOID_CHATURMAS = 32;
+const int LAGNA_SHUDDHI = 64;
+const int DAYTIME = 128;
+const int AVOID_ADHIK = 256;
 
 @Native<Int32 Function(Double, Double, Double, Pointer<Double>)>(symbol: 'vv_chart', assetId: _asset)
 external int _vv_chart(double jd, double lat, double lon, Pointer<Double> out);
@@ -802,6 +817,12 @@ external int _vv_varshphal(double birth, double birth_lat, double birth_lon, dou
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_yogas', assetId: _asset)
 external int _vv_yogas(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_muhurta_preset', assetId: _asset)
+external int _vv_muhurta_preset(int kind, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Double, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_muhurta_search', assetId: _asset)
+external int _vv_muhurta_search(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, Pointer<Double> out);
 
 List<double>? chart(double jd, double lat, double lon) {
   return using((arena) {
@@ -2283,5 +2304,25 @@ List<double>? yogas(double jd, double lat, double lon, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_yogas', r);
     return <double>[...o_out.asTypedList(77).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? muhurtaPreset(int kind) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_muhurta_preset(kind, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_muhurta_preset', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? muhurtaSearch(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags) {
+  return using((arena) {
+    final o_out = arena<Double>(200);
+    final r = _vv_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_muhurta_search', r);
+    return <double>[...o_out.asTypedList(200).map((v) => v.toDouble())];
   });
 }

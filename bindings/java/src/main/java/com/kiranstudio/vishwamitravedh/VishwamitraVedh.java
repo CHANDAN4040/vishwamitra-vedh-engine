@@ -337,6 +337,21 @@ public final class VishwamitraVedh {
     public static final int YOGA_SHOOLA = 74;
     public static final int YOGA_YUGA = 75;
     public static final int YOGA_GOLA = 76;
+    public static final int MUHURTA_VIVAH = 1;
+    public static final int MUHURTA_GRIHA_PRAVESH = 2;
+    public static final int MUHURTA_VAHAN = 3;
+    public static final int MUHURTA_VYAPAR = 4;
+    public static final int MUHURTA_NAMKARAN = 5;
+    public static final int MUHURTA_MUNDAN = 6;
+    public static final int AVOID_BHADRA = 1;
+    public static final int AVOID_RAHU_KAAL = 2;
+    public static final int AVOID_PANCHAK = 4;
+    public static final int AVOID_KHARMAS = 8;
+    public static final int AVOID_ASTA = 16;
+    public static final int AVOID_CHATURMAS = 32;
+    public static final int LAGNA_SHUDDHI = 64;
+    public static final int DAYTIME = 128;
+    public static final int AVOID_ADHIK = 256;
 
     /** Load a data pack file. */
     public static native void loadData(String path);
@@ -497,4 +512,6 @@ public final class VishwamitraVedh {
     public static native double[] charaDasha(double birth, double lat, double lon, int mode, double year_days);
     public static native double[] varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age);
     public static native double[] yogas(double jd, double lat, double lon, int mode);
+    public static native double[] muhurtaPreset(int kind);
+    public static native double[] muhurtaSearch(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags);
 }

@@ -1654,3 +1654,25 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     for (int i = 0; i < 77; ++i) all[k++] = o_out[i];
     return to_array(env, all, 77);
 }
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_muhurtaPreset(JNIEnv *env, jclass cls, jint kind) {
+    double o_out[5];
+    int r = vv_muhurta_preset(kind, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_muhurta_preset", r); return NULL; }
+    double all[5];
+    int k = 0;
+    for (int i = 0; i < 5; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 5);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_muhurtaSearch(JNIEnv *env, jclass cls, jdouble start, jdouble end, jdouble lat, jdouble lon, jint mode, jint nakshatras, jint tithis, jint varas, jint lagnas, jint flags) {
+    double o_out[200];
+    int r = vv_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_muhurta_search", r); return NULL; }
+    double all[200];
+    int k = 0;
+    for (int i = 0; i < 200; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 200);
+}

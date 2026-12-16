@@ -163,3 +163,5 @@ VV_EXPORT int bd_chara_dasha(double birth, double lat, double lon, int mode, dou
 VV_EXPORT int bd_varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age, double out[61]) { return vv_varshphal(birth, birth_lat, birth_lon, lat, lon, mode, age, out); }
 VV_EXPORT int bd_yogas(double jd, double lat, double lon, int mode, double out[77]) { return vv_yogas(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_yoga_name(int yoga, const char **name) { return vv_yoga_name(yoga, name); }
+VV_EXPORT int bd_muhurta_preset(int kind, double out[5]) { return vv_muhurta_preset(kind, out); }
+VV_EXPORT int bd_muhurta_search(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, double out[200]) { return vv_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, out); }

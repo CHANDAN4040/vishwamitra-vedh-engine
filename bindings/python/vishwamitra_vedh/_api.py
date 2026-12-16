@@ -344,6 +344,21 @@ CONSTANTS = {
     'VV_YOGA_SHOOLA': 74,
     'VV_YOGA_YUGA': 75,
     'VV_YOGA_GOLA': 76,
+    'VV_MUHURTA_VIVAH': 1,
+    'VV_MUHURTA_GRIHA_PRAVESH': 2,
+    'VV_MUHURTA_VAHAN': 3,
+    'VV_MUHURTA_VYAPAR': 4,
+    'VV_MUHURTA_NAMKARAN': 5,
+    'VV_MUHURTA_MUNDAN': 6,
+    'VV_AVOID_BHADRA': 1,
+    'VV_AVOID_RAHU_KAAL': 2,
+    'VV_AVOID_PANCHAK': 4,
+    'VV_AVOID_KHARMAS': 8,
+    'VV_AVOID_ASTA': 16,
+    'VV_AVOID_CHATURMAS': 32,
+    'VV_LAGNA_SHUDDHI': 64,
+    'VV_DAYTIME': 128,
+    'VV_AVOID_ADHIK': 256,
 }
 
 # name: (return type, [(parameter, kind, ctypes type, size)])
@@ -510,4 +525,6 @@ SIGNATURES = {
     'vv_varshphal': (I, [('birth', 'in', D, None), ('birth_lat', 'in', D, None), ('birth_lon', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('age', 'in', I, None), ('out', 'out_array', D, 61)]),
     'vv_yogas': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 77)]),
     'vv_yoga_name': (I, [('yoga', 'in', I, None), ('name', 'out', P(ct.c_char_p), None)]),
+    'vv_muhurta_preset': (I, [('kind', 'in', I, None), ('out', 'out_array', D, 5)]),
+    'vv_muhurta_search': (I, [('start', 'in', D, None), ('end', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('nakshatras', 'in', I, None), ('tithis', 'in', I, None), ('varas', 'in', I, None), ('lagnas', 'in', I, None), ('flags', 'in', I, None), ('out', 'out_array', D, 200)]),
 }
