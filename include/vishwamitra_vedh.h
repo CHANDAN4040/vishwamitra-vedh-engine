@@ -664,7 +664,7 @@ VV_API int vv_clear_user_orbit(int slot);
  * Functions that need missing data return VV_INVALID. Loading is not
  * thread-safe; do it before other threads use the library. */
 /* Library version, "MAJOR.MINOR.PATCH". */
-#define VV_VERSION_STRING "1.0.0"
+#define VV_VERSION_STRING "1.0.1"
 VV_API const char *vv_version(void);
 
 /* vv_load_data and vv_load_data_memory replace every loaded pack. */

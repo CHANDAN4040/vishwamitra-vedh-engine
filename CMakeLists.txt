@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(vishwamitra_vedh VERSION 1.0.0 LANGUAGES C)
+project(vishwamitra_vedh VERSION 1.0.1 LANGUAGES C)
 
 option(VV_EMBED_DATA "Compile the coefficient data pack into the library" OFF)
 option(VV_BD_COMPAT "Also export the pre-1.0 bd_ function names" ON)

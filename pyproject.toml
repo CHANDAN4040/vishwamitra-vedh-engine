@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "vishwamitra-vedh"
-version = "1.0.0"
+version = "1.0.1"
 description = "Vishwamitra Vedh: DE440 astronomy and Jyotish engine (positions, houses, ayanamsas, eclipses, rise/set, panchang building blocks)"
 readme = "bindings/python/README.md"
 license = "AGPL-3.0-or-later"

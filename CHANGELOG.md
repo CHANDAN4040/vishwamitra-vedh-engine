@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.1 (2026-12-17)
+
+- npm releases are published by trusted publishing (OIDC, with provenance);
+  no stored npm token.
+- Apple Silicon wheels are built on the Intel macOS runner.
+
+## 1.0.0 (2026-12-16)
 
 First release as a standalone engine.
 
