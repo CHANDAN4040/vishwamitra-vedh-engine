@@ -38,12 +38,14 @@ static double varga_points(int p, int s, const int rasi[7], int rasi_chart, doub
     const int house = (rasi[lord] - rasi[p] + 12) % 12 + 1;
     const int temporary = (house == 2 || house == 3 || house == 4 || house == 10 ||
                            house == 11 || house == 12) ? 1 : -1;
+    /* Raman's scale: adhimitra 22.5, mitra 15, sama 7.5, satru 3.75,
+     * adhisatru 1.875 virupas. */
     switch (vv_natural_relation[p][lord] + temporary) {
-    case 2: return 20;
+    case 2: return 22.5;
     case 1: return 15;
-    case 0: return 10;
-    case -1: return 4;
-    default: return 2;
+    case 0: return 7.5;
+    case -1: return 3.75;
+    default: return 1.875;
     }
 }
 
@@ -85,12 +87,12 @@ static int weekday_planet(double jd) {
 
 VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]) {
     if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT) return VV_INVALID;
-    double sid[17], trop[17], day[12], sandhi[12], angles[8], hora[72];
+    double sid[17], trop[17], day[12], angles[8], hora[72];
     int status = vv_hindu_day(jd, lat, lon, mode, day);
     if (status) return status;
     if (!isfinite(day[1])) return VV_NO_EVENT;
     if (vv_chart_ex(jd, lat, lon, mode, 0, sid) || vv_chart_ex(jd, lat, lon, VV_TROPICAL, 0, trop) ||
-        vv_houses(jd, lat, lon, VV_SRIPATI, mode, sandhi) || vv_angles(jd, lat, lon, mode, angles) ||
+        vv_angles(jd, lat, lon, mode, angles) ||
         vv_hora(jd, lat, lon, hora))
         return VV_INVALID;
     static const int chart_slot[7] = {0, 1, 4, 2, 5, 3, 6}; /* in vv_chart order */
@@ -113,9 +115,12 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
     const double hour_angle = fabs(vv_signed_angle(lst * 15 - eq[0]));
 
     /* Varsha and masa lords: weekday of the start of the current 360-day
-     * year and 30-day month counted from the Kali yuga epoch (JD 588465.5,
-     * a Friday). Vara: the Hindu day's; hora: the current hora's. */
-    const double kali = 588465.5;
+     * year and 30-day month counted from the Kali yuga epoch. Raman counts
+     * the ahargana from the civil day before the Kali midnight (JD 588465,
+     * a Thursday); with that count both worked examples of "Graha and
+     * Bhava Balas" and V. P. Jain's example give the printed lords.
+     * Vara: the Hindu day's; hora: the current hora's. */
+    const double kali = 588464.5;
     const double ahargana = floor(day[0] + 0.5 + lon / 360) - 0.5 - kali;
     const int year_lord = weekday_planet(kali + 360 * floor(ahargana / 360));
     const int month_lord = weekday_planet(kali + 30 * floor(ahargana / 30));
@@ -138,9 +143,24 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
     const double tt = (vv_terrestrial(jd) - VV_J2000) / 36525;
     const double mean_sun = mean_longitude(VV_SUN, tt);
 
+    /* Mercury takes the nature of the planets in its sign: a malefic when
+     * the malefics there (Sun, Mars, Saturn, Rahu, Ketu, the waning Moon)
+     * outnumber the benefics (Jupiter, Venus, the waxing Moon). */
+    int with_malefic = 0, with_benefic = 0;
+    for (int q = 0; q < 7; ++q) {
+        if (q == ME || rasi[q] != rasi[ME]) continue;
+        if (q == JU || q == VE || (q == MO && shukla)) ++with_benefic;
+        else ++with_malefic;
+    }
+    const int rahu = sign_of(sid[15]);  /* the node is the last pair of vv_chart */
+    if (rahu == rasi[ME]) ++with_malefic;
+    if ((rahu + 6) % 12 == rasi[ME]) ++with_malefic;  /* Ketu */
+    const int mercury_benefic = with_malefic <= with_benefic;
+
     double drik[7] = {0};
     for (int a = 0; a < 7; ++a) {      /* aspecting */
-        const int benefic = a == JU || a == VE || a == ME || (a == MO && shukla);
+        const int benefic = a == JU || a == VE || (a == ME && mercury_benefic) ||
+                            (a == MO && shukla);
         for (int b = 0; b < 7; ++b) {  /* aspected */
             if (a == b) continue;
             const double v = drishti(a, L[b] - L[a]);
@@ -165,11 +185,8 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
         const int female = p == MO || p == VE;
         const int odd_rasi = rasi[p] % 2 == 0, odd_nav = ((int)nav[0] - 1) % 2 == 0;
         const double ojha = 15 * ((female ? !odd_rasi : odd_rasi) + (female ? !odd_nav : odd_nav));
-        int house = 0;
-        for (int h = 0; h < 12; ++h) {
-            const double span = vv_wrap(sandhi[(h + 1) % 12] - sandhi[h]);
-            if (vv_wrap(L[p] - sandhi[h]) < span) house = h + 1;
-        }
+        /* Kendradi by sign from the lagna's sign, as Raman works it. */
+        const int house = (rasi[p] - sign_of(asc) + 12) % 12 + 1;
         const int k = (house - 1) % 3;
         const double kendra = k == 0 ? 60 : k == 1 ? 30 : 15;
         const int decanate = deg < 10 ? 0 : deg < 20 ? 1 : 2;
@@ -190,7 +207,7 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
         else if (p == MO || p == MA || p == SA) natonnata = 60 * hour_angle / 180;
         double paksha;
         if (p == MO) paksha = 2 * (shukla ? elong / 3 : 60 - elong / 3);
-        else if (p == JU || p == VE || p == ME) paksha = elong / 3;
+        else if (p == JU || p == VE || (p == ME && mercury_benefic)) paksha = elong / 3;
         else paksha = 60 - elong / 3;
         const double tribhaga = (p == JU || p == tribhaga_lord) ? 60 : 0;
         const double abda = p == year_lord ? 15 : 0;
@@ -204,16 +221,18 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
         if (p == ME) ayana = 30 * (e + fabs(kranti)) / e;
         else if (p == MO || p == SA) ayana = 30 * (e - kranti) / e;
         else ayana = 30 * (e + kranti) / e;
+        if (p == SU) ayana *= 2;  /* BPHS 27: the Sun's ayana bala is doubled */
         const double yuddha = 0;
         const double kala = natonnata + paksha + tribhaga + abda + masa + vara + hora_bala +
                             ayana + yuddha;
-        /* Chesta bala: the Sun's is its ayana bala, the Moon's its paksha
-         * bala; Mars to Saturn from the cheshta kendra, the seeghrochcha
-         * less the mean of the mean and true longitudes. */
-        double chesta;
-        if (p == SU) chesta = ayana;
-        else if (p == MO) chesta = paksha;
-        else {
+        /* Chesta bala of Mars to Saturn from the cheshta kendra, the
+         * seeghrochcha less the mean of the mean and true longitudes. The
+         * Sun and the Moon get none here: their motional strength is the
+         * doubled ayana and paksha balas already in kala bala, as in
+         * Raman's worked examples (counting them again would add them
+         * twice). */
+        double chesta = 0;
+        if (p != SU && p != MO) {
             const int inner = p == ME || p == VE;
             const double mean = inner ? mean_sun : mean_longitude(planet[p], tt);
             const double seeghra = inner ? mean_longitude(planet[p], tt) : mean_sun;
@@ -232,9 +251,11 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
     }
     /* Yuddha bala: Mars, Mercury, Jupiter, Venus or Saturn within a degree
      * of longitude of another are at war. The one further north in
-     * ecliptic latitude wins (Surya Siddhanta 7.18-23); the difference of
-     * the two planets' sthana, dig and kala balas is added to the winner
-     * and taken from the loser (BPHS 27). */
+     * ecliptic latitude wins (Surya Siddhanta 7.18-23). The difference of
+     * the two planets' sthana, dig and kala balas, divided by the
+     * difference of their disc diameters (Raman's values, in seconds of
+     * arc), is added to the winner and taken from the loser (BPHS 27). */
+    static const double disc[7] = {0, 0, 9.4, 6.6, 190.4, 16.6, 158.0};
     double pos[36], base[7], war[7] = {0};
     if (vv_positions(jd, mode, 0, pos)) return VV_INVALID;
     for (int p = 0; p < 7; ++p) base[p] = out[24 * p + 5] + out[24 * p + 6] + out[24 * p + 16];
@@ -245,7 +266,7 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
             if (fabs(vv_signed_angle(L[a] - L[b])) >= 1) continue;
             const int winner = pos[3 * planet[a] + 1] >= pos[3 * planet[b] + 1] ? a : b;
             const int loser = winner == a ? b : a;
-            const double diff = fabs(base[a] - base[b]);
+            const double diff = fabs(base[a] - base[b]) / fabs(disc[a] - disc[b]);
             war[winner] += diff;
             war[loser] -= diff;
         }
