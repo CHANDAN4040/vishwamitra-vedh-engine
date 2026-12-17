@@ -860,8 +860,9 @@ VV_API int vv_ashtakavarga(double jd, double lat, double lon, int mode, double o
  *    the difference of their disc diameters, the other loses it; else 0),
  *    16 kala bala total;
  *  17 chesta (Mars to Saturn from the cheshta kendra with modern mean
- *     longitudes; 0 for the Sun and Moon, whose doubled ayana and paksha
- *     balas stand for it), 18 naisargika,
+ *     longitudes, the seeghrochchas of Mercury and Venus set 13.0 and 2.74
+ *     degrees ahead as in Raman's tables; 0 for the Sun and Moon, whose
+ *     doubled ayana and paksha balas stand for it), 18 naisargika,
  *  19 drik (net sphuta drishti of benefics less malefics / 4, with the full
  *     special aspects of Mars, Jupiter and Saturn);
  *  20 total (virupas), 21 total in rupas, 22 required minimum in rupas

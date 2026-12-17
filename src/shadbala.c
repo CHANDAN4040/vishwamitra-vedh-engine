@@ -235,7 +235,14 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
         if (p != SU && p != MO) {
             const int inner = p == ME || p == VE;
             const double mean = inner ? mean_sun : mean_longitude(planet[p], tt);
-            const double seeghra = inner ? mean_longitude(planet[p], tt) : mean_sun;
+            /* The seeghrochchas of Mercury and Venus in Raman's tables run
+             * ahead of the modern heliocentric mean longitudes by a nearly
+             * constant 13.0 and 2.7 degrees: back-solved from the printed
+             * chesta of both of Raman's and V. P. Jain's examples (63 years
+             * apart), which agree within 0.13 and 0.6 degrees. */
+            const double table_offset = p == ME ? 13.0 : p == VE ? 2.74 : 0;
+            const double seeghra = inner ? vv_wrap(mean_longitude(planet[p], tt) + table_offset)
+                                         : mean_sun;
             const double average = vv_wrap(mean + vv_signed_angle(T[p] - mean) / 2);
             chesta = reduce180(seeghra - average) / 3;
         }

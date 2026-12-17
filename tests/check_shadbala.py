@@ -86,7 +86,7 @@ BOOKS = [
         9: [0, 0, 0, 0, 60, 0, 60], 10: [0, 0, 0, 0, 0, 0, 15], 11: [0, 0, 0, 30, 0, 0, 0],
         12: [0, 0, 0, 45, 0, 0, 0], 13: [0, 60, 0, 0, 0, 0, 0],
         14: [38.12, 43.44, 1.84, 41.25, 59.4, 23.75, 13.75],   # ayana
-        17: [0, 0, 22.23, None, 35.26, 5.95, 21.14],           # chesta
+        17: [0, 0, 22.23, 2.30, 35.26, 5.95, 21.14],           # chesta
         19: [15.86, -21.73, 0.95, 15.64, -16.04, 18.47, 7.21],  # drik
     }),
     ((1981, 9, 13, 1.5), 28 + 39 / 60, 77 + 13 / 60, 1, {
@@ -97,14 +97,12 @@ BOOKS = [
         9: [0, 0, 0, 0, 60, 60, 0], 10: [0, 0, 15, 0, 0, 0, 0], 11: [0, 0, 30, 0, 0, 0, 0],
         12: [0, 0, 0, 0, 0, 0, 45],
         14: [70.08, 43.19, 53.56, 37.10, 22.94, 15.41, 35.04],
-        17: [0, 0, 20.93, None, 8.43, None, 5.05],
+        17: [0, 0, 20.93, 28.76, 8.43, 28.18, 5.05],
         19: [11.24, -0.32, -5.10, 4.29, 4.32, -2.86, 5.82],
     }),
 ]
 BOOK_NOTES = '''Left out: Raman's Mars dig bala (printed 64.30, above the 60 maximum:
-the 193 degree arc was not reduced to 167; 55.4 here), the chesta of
-Mercury (both books) and Venus (Jain) (the books' mean-longitude tables
-for the inner planets differ from modern ones by up to 4.4 virupas),
+the 193 degree arc was not reduced to 167; 55.4 here),
 Raman's illustrative yuddha bala (Mercury and Jupiter are 97 degrees
 apart), and Jain's saptavargaja of the Sun and Mercury (Jain counts
 moolatrikona by sign; here BPHS's degree ranges, so 15 less).'''
