@@ -353,38 +353,49 @@ VV_EXPORT int vv_lunar_apogee(double jd, double *mean_apogee) {
  * orbit fitted to the Moon's geocentric position and velocity. */
 VV_EXPORT int vv_osculating_apogee(double jd, vv_position_result *out) {
     if (!out || !isfinite(jd)) return VV_INVALID;
-    const double h = 0.01;
-    vv_position_result a, b, c;
-    if (vv_position(jd - h, VV_MOON, &a) || vv_position(jd, VV_MOON, &b) ||
-        vv_position(jd + h, VV_MOON, &c))
-        return VV_INVALID;
-    double ra[3], rb[3], rc[3];
-    vector(&a, ra);
-    vector(&b, rb);
-    vector(&c, rc);
-    /* The distance channel is the light-time (apparent) distance, which
-     * differs from the geometric one by d (u . v_earth / c), about ±34 km.
-     * That error would turn the fitted apogee by several arcminutes, so the
-     * orbit is fitted to geometric distances. */
-    const double times[3] = {jd - h, jd, jd + h};
-    double *vectors[3] = {ra, rb, rc};
-    for (int k = 0; k < 3; ++k) {
-        vv_position_result sun;
-        if (vv_position(times[k], VV_SUN, &sun)) return VV_INVALID;
-        const double t = (vv_terrestrial(times[k]) - VV_J2000) / 36525;
+    /* Velocity from a five-point central difference: the error of the
+     * derivative falls as h^4, so a wider step can be used, which keeps the
+     * interpolation noise of the lunar coefficients small. */
+    const double h = 0.1;
+    const double offsets[5] = {-2 * h, -h, 0, h, 2 * h};
+    double pos[5][3];
+    for (int k = 0; k < 5; ++k) {
+        const double when = jd + offsets[k];
+        vv_position_result m, sun;
+        if (vv_position(when, VV_MOON, &m) || vv_position(when, VV_SUN, &sun))
+            return VV_INVALID;
+        double *x = pos[k];
+        vector(&m, x);
+        /* The distance channel is the light-time (apparent) distance, which
+         * differs from the geometric one by d (u . v_earth / c), about ±34 km.
+         * That error would turn the fitted apogee by several arcminutes, so the
+         * orbit is fitted to geometric distances. */
+        const double t = (vv_terrestrial(when) - VV_J2000) / 36525;
         const double kappa = 20.49552 / 3600 * VV_RAD;
         const double ecc = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
         const double peri = VV_RAD * (102.93735 + t * (1.71946 + 0.00046 * t));
         const double sl = sun.longitude * VV_RAD;
         const double w[2] = {kappa * (sin(sl) - ecc * sin(peri)),
                              kappa * (-cos(sl) + ecc * cos(peri))};
-        double *x = vectors[k];
         const double n = sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
         const double scale = 1 + (x[0] * w[0] + x[1] * w[1]) / n;
         for (int i = 0; i < 3; ++i) x[i] *= scale;
+        /* The channels are referred to the mean ecliptic and equinox of each
+         * date, a frame that turns by the general precession (about 50" a
+         * year). Osculating elements need an inertial frame, so bring every
+         * sample back to the frame of jd; otherwise the frame's rotation is
+         * read as velocity and turns the apogee by some 15". */
+        const double rate = (5028.796195 + 2 * 1.1054348 * t) / 3600 / 36525 * VV_RAD;
+        const double turn = -rate * offsets[k];
+        const double c = cos(turn), s = sin(turn), x0 = x[0];
+        x[0] = c * x0 - s * x[1];
+        x[1] = s * x0 + c * x[1];
     }
-    double v[3];
-    for (int i = 0; i < 3; ++i) v[i] = (rc[i] - ra[i]) / (2 * h);
+    double rb[3], v[3];
+    for (int i = 0; i < 3; ++i) {
+        rb[i] = pos[2][i];
+        v[i] = (pos[0][i] - 8 * pos[1][i] + 8 * pos[3][i] - pos[4][i]) / (12 * h);
+    }
     /* G (M_earth + M_moon) in AU^3 per day^2. */
     const double mu = 403503.2355 * 86400.0 * 86400.0 / (VV_AU_KM * VV_AU_KM * VV_AU_KM);
     const double r = sqrt(rb[0] * rb[0] + rb[1] * rb[1] + rb[2] * rb[2]);

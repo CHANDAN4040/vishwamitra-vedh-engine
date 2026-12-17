@@ -19,8 +19,8 @@ API reference: [docs/API.md](docs/API.md). Changes: [CHANGELOG.md](CHANGELOG.md)
 | Language | Install or build | Package |
 | --- | --- | --- |
 | C/C++ | `cmake -S . -B build && cmake --build build && cmake --install build` | `include/vishwamitra_vedh.h`, `libvishwamitra_vedh` |
-| Python | `pip install vishwamitra-vedh` after the first release, or `pip install .` (wheel includes library and data) | [bindings/python](bindings/python) |
-| JavaScript (browser, Node.js) | `npm install vishwamitra-vedh` after the first release, or `cd bindings/js && npm run build` (needs `pip install ziglang`) | [bindings/js](bindings/js) |
+| Python | `pip install vishwamitra-vedh` ([PyPI](https://pypi.org/project/vishwamitra-vedh/)), or `pip install .` from source (wheel includes library and data) | [bindings/python](bindings/python) |
+| JavaScript (browser, Node.js) | `npm install vishwamitra-vedh` ([npm](https://www.npmjs.com/package/vishwamitra-vedh)), or `cd bindings/js && npm run build` from source (needs `pip install ziglang`) | [bindings/js](bindings/js) |
 | Java, Kotlin, Android | `cmake -S bindings/java -B build-jni` or the Gradle module | [bindings/java](bindings/java) |
 | Dart, Flutter | `dart pub add vishwamitra_vedh --path bindings/dart` (native assets build hook) | [bindings/dart](bindings/dart) |
 
@@ -90,7 +90,7 @@ own error outside the modern era.
 | Rise, meridian transit, nautical twilight | 0.16 s |
 | Visual magnitude (vs Astronomy Engine) | 0.0003 mag |
 | Mean lunar apogee (Lilith) | 0.5″ |
-| Osculating apogee (true Lilith) | 108″ (the fitted orbit is very sensitive) |
+| Osculating apogee (true Lilith), against the Swiss .se1 files | 2.8″ (Moshier's own value is up to about 3′ off, so it is not used here) |
 | Lunar occultation, closest approach | 3.3 s |
 | Heliacal rising, Venus/Mars/Jupiter/Saturn, Indian sites | within 4.5 days |
 

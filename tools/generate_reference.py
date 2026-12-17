@@ -7,8 +7,14 @@ choice of Delta T model.
 
     python3 -m pip install pyswisseph==2.10.3.2 astronomy-engine==2.1.19
     python3 tools/generate_reference.py
+
+The true Lilith cases use Swiss Ephemeris's own files (DE431-based .se1),
+not Moshier: Moshier's osculating apogee is itself off by up to about 3'.
+Put semo_*.se1 and sepl_*.se1 (https://github.com/aloistr/swisseph, ephe/)
+in a folder and set SE_EPHE_PATH to it.
 """
 import json
+import os
 import random
 from pathlib import Path
 
@@ -26,6 +32,9 @@ AE_BODY = [ae.Body.Sun, ae.Body.Moon, ae.Body.Mercury, ae.Body.Venus, ae.Body.Ma
 
 
 def main():
+    if not os.environ.get('SE_EPHE_PATH'):
+        raise SystemExit('Set SE_EPHE_PATH to a folder with the Swiss .se1 files (see above).')
+    swe.set_ephe_path(os.environ['SE_EPHE_PATH'])
     rng = random.Random(20261214)
     cases = []
 
@@ -85,8 +94,8 @@ def main():
     for _ in range(20):
         jd, dt = moment(1950, 2050)
         cases.append({'kind': 'true_lilith', 'jd': jd, 'delta_t': dt,
-                      'longitude': swe.calc_ut(jd, swe.OSCU_APOG, MOSEPH | swe.FLG_NONUT)[0][0]})
-    OUT.write_text(json.dumps({'source': 'pyswisseph (Moshier) and Astronomy Engine',
+                      'longitude': swe.calc_ut(jd, swe.OSCU_APOG, swe.FLG_SWIEPH | swe.FLG_NONUT)[0][0]})
+    OUT.write_text(json.dumps({'source': 'pyswisseph (Moshier; true Lilith from the Swiss .se1 files) and Astronomy Engine',
                                'cases': cases}, indent=1) + '\n')
     print(f'{len(cases)} cases written to {OUT}')
 

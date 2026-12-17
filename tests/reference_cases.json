@@ -1,5 +1,5 @@
 {
- "source": "pyswisseph (Moshier) and Astronomy Engine",
+ "source": "pyswisseph (Moshier; true Lilith from the Swiss .se1 files) and Astronomy Engine",
  "cases": [
   {
    "kind": "chart",
@@ -2929,121 +2929,121 @@
    "kind": "true_lilith",
    "jd": 2433377.827542843,
    "delta_t": 29.031403683143832,
-   "longitude": 22.021860415840425
+   "longitude": 22.00517395418904
   },
   {
    "kind": "true_lilith",
    "jd": 2461418.6914505158,
    "delta_t": 68.8,
-   "longitude": 301.23950949996333
+   "longitude": 301.23241189346504
   },
   {
    "kind": "true_lilith",
    "jd": 2453100.1116269794,
    "delta_t": 64.60071734171247,
-   "longitude": 59.628294018380075
+   "longitude": 59.62787012338866
   },
   {
    "kind": "true_lilith",
    "jd": 2455632.4137187432,
    "delta_t": 66.37606419900307,
-   "longitude": 12.954420527735893
+   "longitude": 12.97820623902222
   },
   {
    "kind": "true_lilith",
    "jd": 2437605.6814274974,
    "delta_t": 33.93188631979523,
-   "longitude": 147.63676915225568
+   "longitude": 147.6421746605733
   },
   {
    "kind": "true_lilith",
    "jd": 2444611.855217505,
    "delta_t": 51.39641847445606,
-   "longitude": 199.90369272772602
+   "longitude": 199.9304371522781
   },
   {
    "kind": "true_lilith",
    "jd": 2445223.28117296,
    "delta_t": 52.70800936238157,
-   "longitude": 300.47077278504554
+   "longitude": 300.44792126984095
   },
   {
    "kind": "true_lilith",
    "jd": 2463325.992165507,
    "delta_t": 69.82422789814221,
-   "longitude": 163.40005633432958
+   "longitude": 163.37557727653927
   },
   {
    "kind": "true_lilith",
    "jd": 2469678.1121575837,
    "delta_t": 74.47758368919683,
-   "longitude": 118.13386719314985
+   "longitude": 118.14800208960611
   },
   {
    "kind": "true_lilith",
    "jd": 2468672.2497293637,
    "delta_t": 73.68753411144046,
-   "longitude": 39.50530521587745
+   "longitude": 39.519302356144216
   },
   {
    "kind": "true_lilith",
    "jd": 2464669.9931653244,
    "delta_t": 70.74445631298775,
-   "longitude": 292.0209314778177
+   "longitude": 292.04024018526604
   },
   {
    "kind": "true_lilith",
    "jd": 2468386.948938138,
    "delta_t": 73.4672437504278,
-   "longitude": 348.66247259116864
+   "longitude": 348.6739345293045
   },
   {
    "kind": "true_lilith",
    "jd": 2438933.7682309994,
    "delta_t": 36.100885916228016,
-   "longitude": 305.70877498620007
+   "longitude": 305.72818426985646
   },
   {
    "kind": "true_lilith",
    "jd": 2448960.273813503,
    "delta_t": 59.05825705109153,
-   "longitude": 332.6361075730569
+   "longitude": 332.64395739772317
   },
   {
    "kind": "true_lilith",
    "jd": 2465653.7984932046,
    "delta_t": 71.43919015985367,
-   "longitude": 40.68560775122881
+   "longitude": 40.69831433433543
   },
   {
    "kind": "true_lilith",
    "jd": 2443980.54988259,
    "delta_t": 49.87597112466419,
-   "longitude": 153.81020340656275
+   "longitude": 153.78744886810276
   },
   {
    "kind": "true_lilith",
    "jd": 2467186.9866546355,
    "delta_t": 72.55871910878214,
-   "longitude": 208.43078270882046
+   "longitude": 208.41209623577564
   },
   {
    "kind": "true_lilith",
    "jd": 2469583.0235076793,
    "delta_t": 74.4019953676606,
-   "longitude": 88.47213462142079
+   "longitude": 88.46531186111281
   },
   {
    "kind": "true_lilith",
    "jd": 2440018.953464429,
    "delta_t": 38.68576229194312,
-   "longitude": 66.46593278929383
+   "longitude": 66.45085664838149
   },
   {
    "kind": "true_lilith",
    "jd": 2462012.3927668403,
    "delta_t": 68.95597185448167,
-   "longitude": 330.2513881775683
+   "longitude": 330.24513838222435
   }
  ]
 }

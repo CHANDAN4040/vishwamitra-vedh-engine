@@ -12,7 +12,7 @@ D, P = ctypes.c_double, ctypes.POINTER
 TOLERANCE = {  # arcseconds, or seconds of time
     'body': 3.0, 'moon': 6.0, 'ascendant': 8.0, 'cusp': 8.0, 'ayanamsa': 2.0,
     'rise': 1.0, 'transit': 1.0, 'twilight': 1.0, 'elongation': 60.0,
-    'magnitude': 0.02, 'lilith': 2.0, 'true_lilith': 360.0,
+    'magnitude': 0.02, 'lilith': 2.0, 'true_lilith': 15.0,
     'occultation': 30.0, 'heliacal': 4.5,
 }
 
