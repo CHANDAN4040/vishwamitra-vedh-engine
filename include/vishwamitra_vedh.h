@@ -392,7 +392,9 @@ VV_API int vv_next_local_star_occultation(double ra, double dec, double pm_ra, d
  * (sunset) with Schaefer's naked-eye visibility model (see
  * vv_limiting_magnitude) for an observer at height metres, temperature
  * °C and relative humidity %. Returns the first moment the body is seen
- * that morning (evening). */
+ * that morning (evening). Planets are searched from their conjunction with
+ * the Sun (the inferior one for Mercury and Venus): the first morning seen
+ * after it, the last evening seen before it. */
 VV_API int vv_heliacal_event(int body, double lat, double lon, double height,
                              double temperature, double humidity, double start, double end,
                              int setting, double *event);

@@ -418,7 +418,7 @@ int vv_next_local_star_occultation(double ra, double dec, double pm_ra, double p
                                           double start, double end, double out[10]);
 ```
 
-Heliacal rising (setting = 0: first morning the body is seen) or heliacal setting (setting = 1: last evening it is seen) of Mercury to Pluto, or of a star given by its J2000 position, proper motion (mas/yr) and visual magnitude. Each morning (evening) is searched around sunrise (sunset) with Schaefer's naked-eye visibility model (see vv_limiting_magnitude) for an observer at height metres, temperature °C and relative humidity %. Returns the first moment the body is seen that morning (evening).
+Heliacal rising (setting = 0: first morning the body is seen) or heliacal setting (setting = 1: last evening it is seen) of Mercury to Pluto, or of a star given by its J2000 position, proper motion (mas/yr) and visual magnitude. Each morning (evening) is searched around sunrise (sunset) with Schaefer's naked-eye visibility model (see vv_limiting_magnitude) for an observer at height metres, temperature °C and relative humidity %. Returns the first moment the body is seen that morning (evening). Planets are searched from their conjunction with the Sun (the inferior one for Mercury and Venus): the first morning seen after it, the last evening seen before it.
 
 ```c
 int vv_heliacal_event(int body, double lat, double lon, double height,

@@ -799,6 +799,94 @@ static int heliacal_search(const target *t, double magnitude, double lat, double
     return VV_NO_EVENT;
 }
 
+/* Geocentric elongation in longitude of a planet from the Sun, in
+ * (-180, 180], and whether the planet is nearer than the Sun. */
+static int elongation_at(int body, double jd, double *d, int *nearer) {
+    vv_position_result p, sun;
+    if (vv_position(jd, body, &p) || vv_position(jd, VV_SUN, &sun)) return VV_INVALID;
+    *d = remainder(p.longitude - sun.longitude, 360.0);
+    *nearer = p.distance_au < sun.distance_au;
+    return VV_OK;
+}
+
+/* The conjunction with the Sun nearest after (dir 1) or before (dir -1)
+ * jd: for Mercury and Venus the inferior one, for the others the only
+ * one. Searched day by day over at most 1,200 days, then bisected. */
+static int conjunction(int body, double jd, int dir, double *out) {
+    const int inner = body == VV_MERCURY || body == VV_VENUS;
+    double a = jd, da;
+    int na;
+    if (elongation_at(body, a, &da, &na)) return VV_INVALID;
+    for (int i = 0; i < 1200; ++i) {
+        const double b = a + dir;
+        double db;
+        int nb;
+        if (elongation_at(body, b, &db, &nb)) return VV_INVALID;
+        if (fabs(da) < 90 && fabs(db) < 90 && (da <= 0) != (db <= 0) && (!inner || nb)) {
+            double lo = fmin(a, b), hi = fmax(a, b), dlo = dir > 0 ? da : db;
+            for (int k = 0; k < 40; ++k) {
+                const double mid = (lo + hi) / 2;
+                double dm;
+                int nm;
+                if (elongation_at(body, mid, &dm, &nm)) return VV_INVALID;
+                if ((dm <= 0) == (dlo <= 0)) { lo = mid; dlo = dm; } else hi = mid;
+            }
+            *out = (lo + hi) / 2;
+            return VV_OK;
+        }
+        a = b;
+        da = db;
+    }
+    return VV_NO_EVENT;
+}
+
+/* Heliacal rising and setting of a planet, tied to its conjunction with
+ * the Sun (the inferior one for Mercury and Venus): the first morning seen
+ * after the conjunction, or the last evening seen before it. Tying the
+ * search to the conjunction keeps a gap in visibility that has nothing to
+ * do with the Sun's glare (light summer nights at high latitudes, a
+ * planet too low in the sky for a few weeks) from being read as a
+ * heliacal event, as Swiss Ephemeris does. */
+static int planet_heliacal(const target *t, double lat, double lon, const atmosphere *a,
+                           double start, double end, int setting, double *event) {
+    double c;
+    if (conjunction(t->body, start, setting ? 1 : -1, &c)) return VV_NO_EVENT;
+    for (int cycle = 0; cycle < 8 && c - (setting ? 1200 : 0) < end; ++cycle) {
+        double next;
+        const int more = conjunction(t->body, c + 1, 1, &next);
+        double previous = c - 1200;
+        if (setting) {
+            double before;
+            if (!conjunction(t->body, c - 1, -1, &before)) previous = before;
+        }
+        int found = 0;
+        double when = 0;
+        if (!setting) {
+            const double stop = more ? end : fmin(end, c + 1200);
+            for (double day = floor(c - 0.5) + 0.5; day < fmin(stop, more ? next : stop); day += 1) {
+                int visible;
+                double w;
+                if (seen_in_twilight(day, lat, lon, a, t, 0, 0, &visible, &w)) return VV_INVALID;
+                if (visible) { found = 1; when = w; break; }
+            }
+            if (found && when >= start && when <= end) { *event = when; return VV_OK; }
+        } else {
+            for (double day = floor(c - 0.5) - 0.5; day > previous; day -= 1) {
+                int visible;
+                double w;
+                if (seen_in_twilight(day, lat, lon, a, t, 0, 1, &visible, &w)) return VV_INVALID;
+                if (visible) { found = 1; when = w; break; }
+            }
+            if (found && when > end) return VV_NO_EVENT;
+            if (found && when >= start) { *event = when; return VV_OK; }
+        }
+        if (more) return VV_NO_EVENT;
+        c = next;
+        if (!setting && c > end) break;
+    }
+    return VV_NO_EVENT;
+}
+
 static int valid_atmosphere(const atmosphere *a) {
     return isfinite(a->height) && a->height > -500 && a->height < 9000 &&
            isfinite(a->temperature) && a->temperature > -60 && a->temperature < 60 &&
@@ -835,7 +923,7 @@ VV_EXPORT int vv_heliacal_event(int body, double lat, double lon, double height,
         !valid_atmosphere(&a) || !isfinite(end) || start > end)
         return VV_INVALID;
     const target t = {body, 0, 0, 0, 0};
-    return heliacal_search(&t, 0, lat, lon, &a, start, end, setting, event);
+    return planet_heliacal(&t, lat, lon, &a, start, end, setting, event);
 }
 
 VV_EXPORT int vv_star_heliacal_event(double ra, double dec, double pm_ra, double pm_dec,

@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- True Lilith (`vv_osculating_apogee`): the orbit is fitted in an inertial
+  frame (the mean ecliptic of date turns by about 50" a year, which was
+  read as velocity) with a five-point velocity. Against the Swiss .se1
+  files the worst case falls from 108" to 2.8"; the reference cases now
+  come from those files instead of Moshier, whose own value is up to
+  about 3' off.
+- Shadbala (`vv_shadbala`) checked against the worked examples of B. V.
+  Raman's "Graha and Bhava Balas" and V. P. Jain's book: saptavargaja on
+  Raman's 22.5/15/7.5/3.75/1.875 scale, kendradi by sign from the lagna,
+  Mercury a malefic when malefics outnumber benefics in its sign, abda and
+  masa lords from the ahargana of JD 588465, the Sun's ayana bala doubled
+  and no separate chesta for the Sun and Moon (the Moon's paksha bala was
+  counted twice), and yuddha bala divided by the difference of the disc
+  diameters. Totals change; bhavadhipati bala follows.
+- Heliacal events of planets are searched from the conjunction with the
+  Sun, so light summer nights at high latitudes no longer produce false
+  risings and settings (Mars and Saturn were up to 11 days, and in some
+  years whole cycles, off at 52-60 N; now within 2 days of Swiss Ephemeris).
+- README: install from PyPI and npm.
+
 ## 1.0.1 (2026-12-17)
 
 - npm releases are published by trusted publishing (OIDC, with provenance);
