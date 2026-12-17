@@ -93,6 +93,41 @@ VV_EXPORT int vv_next_season(double longitude, double start, double end, double 
     return next_zero(season_angle, &longitude, start, end, 1, 1, event);
 }
 
+typedef struct {
+    int body, flags, mode;
+    double longitude;
+} crossing_query;
+
+static double crossing_angle(double jd, const void *context) {
+    const crossing_query *q = context;
+    double out[6];
+    if (vv_calc(jd, q->body, q->flags, q->mode, out)) return NAN;
+    return vv_signed_angle(out[0] - q->longitude);
+}
+
+VV_EXPORT int vv_next_crossing(int body, double longitude, int flags, int mode, double start,
+                               double end, double out[2]) {
+    const int not_longitude = VV_FLG_EQUATORIAL | VV_FLG_XYZ | VV_FLG_ICRF;
+    if (!out || !isfinite(longitude) || (flags & not_longitude) || !valid_span(start, end))
+        return VV_INVALID;
+    const crossing_query q = {body, flags & ~VV_FLG_SPEED, mode, vv_wrap(longitude)};
+    double probe[6];
+    if (vv_calc(start, body, q.flags, mode, probe)) return VV_INVALID;
+    /* Steps short enough that a retrograde loop cannot cross the target
+     * twice between two samples: the Moon moves up to 15 degrees a day,
+     * the rest at most 2 (geocentric Mercury) or less. */
+    const double step = (body == VV_MOON && !(flags & (VV_FLG_HELIOCENTRIC | VV_FLG_BARYCENTRIC)))
+                            ? 0.25 : 1;
+    double event;
+    const int status = next_zero(crossing_angle, &q, start, end, step, 1, &event);
+    if (status) return status;
+    double at[6];
+    if (vv_calc(event, body, q.flags | VV_FLG_SPEED, mode, at)) return VV_INVALID;
+    out[0] = event;
+    out[1] = at[3];
+    return VV_OK;
+}
+
 static double lunar_radial_rate(double jd, const void *unused) {
     (void)unused;
     vv_position_result a, b;

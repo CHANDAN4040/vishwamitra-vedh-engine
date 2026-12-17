@@ -458,6 +458,7 @@
 #define bd_equatorial_to_horizontal vv_equatorial_to_horizontal
 #define bd_cotrans vv_cotrans
 #define bd_calc vv_calc
+#define bd_next_crossing vv_next_crossing
 #define bd_add_asteroids vv_add_asteroids
 #define bd_add_asteroids_memory vv_add_asteroids_memory
 #define bd_asteroid_count vv_asteroid_count

@@ -738,6 +738,13 @@ Position of any body: longitude, latitude (or right ascension, declination, or x
 int vv_calc(double jd, int body, int flags, int mode, double out[6]);
 ```
 
+The first moment in [start, end] (UT) at which a body's longitude reaches a given value, as vv_calc gives it with the same body, flags and mode: for example a sankranti (VV_SUN, VV_FLG_SIDEREAL, VV_LAHIRI), Saturn at 15 degrees sidereal Aquarius, the Moon at a natal degree, or a heliocentric crossing (VV_FLG_HELIOCENTRIC). Equatorial, XYZ and ICRF output are refused. out: the UT moment and the body's daily motion in longitude there (negative while retrograde), so a retrograde planet that crosses a degree three times is found once per call; call again from just after the moment to get the next. VV_NO_EVENT if none.
+
+```c
+int vv_next_crossing(int body, double longitude, int flags, int mode, double start,
+                            double end, double out[2]);
+```
+
 
 ## Minor bodies
 
@@ -812,7 +819,7 @@ int vv_clear_user_orbit(int slot);
 Library version, "MAJOR.MINOR.PATCH".
 
 ```c
-#define VV_VERSION_STRING "1.0.1"
+#define VV_VERSION_STRING "1.1.0"
 const char *vv_version(void);
 ```
 

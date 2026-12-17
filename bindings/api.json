@@ -3044,6 +3044,48 @@
    ]
   },
   {
+   "name": "vv_next_crossing",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "longitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
    "name": "vv_load_asteroids",
    "ret": "int",
    "params": [

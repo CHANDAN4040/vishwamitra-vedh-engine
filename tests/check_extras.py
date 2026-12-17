@@ -168,6 +168,17 @@ def main(path):
     air = (D * 3)()
     assert lib.vv_atmosphere(0, air) == 0 and abs(air[0] - 101325) < 1e-6
     lib.vv_set_delta_t(float('nan'))
+    # Mars's 2020 retrograde loop crossed 20 Aries three times: direct
+    # (August), retrograde (October), direct again (January).
+    lib.vv_next_crossing.argtypes = [I, D, I, I, D, D, P(D)]
+    jd, out, signs = 2459000.5, (D * 2)(), []
+    for _ in range(3):
+        assert lib.vv_next_crossing(4, 20.0, 0, 0, jd, 2459400.5, out) == 0
+        signs.append(out[1] > 0)
+        jd = out[0] + 0.01
+    assert signs == [True, False, True], signs
+    assert lib.vv_next_crossing(4, 20.0, 0, 0, jd, 2459400.5, out) == -2
+    assert lib.vv_next_crossing(4, 20.0, 8, 0, 2459000.5, 2459400.5, out) == -1  # equatorial
     print('Extended API cases passed:', ', '.join(f'{k} {v}' for k, v in sorted(counts.items())))
 
 

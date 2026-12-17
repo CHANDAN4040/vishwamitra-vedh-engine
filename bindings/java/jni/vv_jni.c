@@ -1032,6 +1032,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 6);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextCrossing(JNIEnv *env, jclass cls, jint body, jdouble longitude, jint flags, jint mode, jdouble start, jdouble end) {
+    double o_out[2];
+    int r = vv_next_crossing(body, longitude, flags, mode, start, end, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_next_crossing", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_loadAsteroids(JNIEnv *env, jclass cls, jstring path) {
     const char *c_path = (*env)->GetStringUTFChars(env, path, NULL);
     int r = vv_load_asteroids(c_path);

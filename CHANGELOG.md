@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-17)
 
+- New `vv_next_crossing`: the moment a body reaches a longitude, with
+  any `vv_calc` flags (tropical or sidereal, geocentric or heliocentric),
+  and its daily motion there; like Swiss Ephemeris's `solcross`,
+  `mooncross` and `helio_cross`, for every body.
 - True Lilith (`vv_osculating_apogee`): the orbit is fitted in an inertial
   frame (the mean ecliptic of date turns by about 50" a year, which was
   read as velocity) with a five-point velocity. Against the Swiss .se1
