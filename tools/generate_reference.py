@@ -7,8 +7,14 @@ choice of Delta T model.
 
     python3 -m pip install pyswisseph==2.10.3.2 astronomy-engine==2.1.19
     python3 tools/generate_reference.py
+
+The true Lilith cases use Swiss Ephemeris's own files (DE431-based .se1),
+not Moshier: Moshier's osculating apogee is itself off by up to about 3'.
+Put semo_*.se1 and sepl_*.se1 (https://github.com/aloistr/swisseph, ephe/)
+in a folder and set SE_EPHE_PATH to it.
 """
 import json
+import os
 import random
 from pathlib import Path
 
@@ -26,6 +32,9 @@ AE_BODY = [ae.Body.Sun, ae.Body.Moon, ae.Body.Mercury, ae.Body.Venus, ae.Body.Ma
 
 
 def main():
+    if not os.environ.get('SE_EPHE_PATH'):
+        raise SystemExit('Set SE_EPHE_PATH to a folder with the Swiss .se1 files (see above).')
+    swe.set_ephe_path(os.environ['SE_EPHE_PATH'])
     rng = random.Random(20261214)
     cases = []
 
@@ -66,8 +75,13 @@ def main():
         body = rng.randint(1, 9)
         t = ae.Time(jd - 2451545)
         light = ae.Illumination(AE_BODY[body], t)
+        # Planets: Mallama and Hilton (2018) as Swiss Ephemeris gives it;
+        # the Moon and Pluto: Astronomy Engine.
+        mag = (swe.pheno_ut(jd, [0, 1, swe.MERCURY, swe.VENUS, swe.MARS, swe.JUPITER, swe.SATURN,
+                                 swe.URANUS, swe.NEPTUNE][body], swe.FLG_SWIEPH)[4]
+               if 2 <= body <= 8 else light.mag)
         cases.append({'kind': 'phenomena', 'jd': jd, 'delta_t': dt, 'body': body,
-                      'magnitude': light.mag, 'elongation': ae.AngleFromSun(AE_BODY[body], t),
+                      'magnitude': mag, 'elongation': ae.AngleFromSun(AE_BODY[body], t),
                       'lilith': swe.calc_ut(jd, swe.MEAN_APOG, MOSEPH | swe.FLG_NONUT)[0][0]})
     for body, name in [(3, 'Venus'), (4, 'Mars'), (6, 'Saturn')]:
         start = swe.julday(2024, 1, 1, 0)
@@ -85,8 +99,29 @@ def main():
     for _ in range(20):
         jd, dt = moment(1950, 2050)
         cases.append({'kind': 'true_lilith', 'jd': jd, 'delta_t': dt,
-                      'longitude': swe.calc_ut(jd, swe.OSCU_APOG, MOSEPH | swe.FLG_NONUT)[0][0]})
-    OUT.write_text(json.dumps({'source': 'pyswisseph (Moshier) and Astronomy Engine',
+                      'longitude': swe.calc_ut(jd, swe.OSCU_APOG, swe.FLG_SWIEPH | swe.FLG_NONUT)[0][0]})
+    # Heliacal rising and setting at 52 and 60 degrees north, where light
+    # summer nights interrupt visibility. Swiss Ephemeris skips a cycle when
+    # the first sighting after the conjunction comes months later (Mars
+    # from JD 2455756.78, Saturn from JD 2461186.45 at 60 N); the engine
+    # reports that first sighting, so those cases are left out.
+    hel = random.Random(20261217)
+    names = {3: 'Venus', 4: 'Mars', 5: 'Jupiter', 6: 'Saturn'}
+    for body in (3, 4, 5, 6):
+        for lat in (52.0, 60.0):
+            for setting in (0, 1):
+                for _ in range(2):
+                    start, lon = hel.uniform(2451545, 2469000), hel.uniform(-10, 40)
+                    kind = swe.HELIACAL_SETTING if setting else swe.HELIACAL_RISING
+                    event = swe.heliacal_ut(start, (lon, lat, 0), (1013.25, 15, 40, 0),
+                                            (36, 1, 0, 0, 0, 0), names[body], kind,
+                                            swe.FLG_SWIEPH | swe.HELFLAG_HIGH_PRECISION)[0]
+                    if any(abs(start - skip) < 0.5 for skip in (2455756.78, 2461186.45)):
+                        continue
+                    cases.append({'kind': 'heliacal_high', 'body': body, 'lat': lat, 'lon': lon,
+                                  'jd': start, 'setting': setting, 'event': event,
+                                  'delta_t': swe.deltat(start) * 86400})
+    OUT.write_text(json.dumps({'source': 'pyswisseph (Moshier; true Lilith from the Swiss .se1 files) and Astronomy Engine',
                                'cases': cases}, indent=1) + '\n')
     print(f'{len(cases)} cases written to {OUT}')
 

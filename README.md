@@ -19,8 +19,8 @@ API reference: [docs/API.md](docs/API.md). Changes: [CHANGELOG.md](CHANGELOG.md)
 | Language | Install or build | Package |
 | --- | --- | --- |
 | C/C++ | `cmake -S . -B build && cmake --build build && cmake --install build` | `include/vishwamitra_vedh.h`, `libvishwamitra_vedh` |
-| Python | `pip install vishwamitra-vedh` after the first release, or `pip install .` (wheel includes library and data) | [bindings/python](bindings/python) |
-| JavaScript (browser, Node.js) | `npm install vishwamitra-vedh` after the first release, or `cd bindings/js && npm run build` (needs `pip install ziglang`) | [bindings/js](bindings/js) |
+| Python | `pip install vishwamitra-vedh` ([PyPI](https://pypi.org/project/vishwamitra-vedh/)), or `pip install .` from source (wheel includes library and data) | [bindings/python](bindings/python) |
+| JavaScript (browser, Node.js) | `npm install vishwamitra-vedh` ([npm](https://www.npmjs.com/package/vishwamitra-vedh)), or `cd bindings/js && npm run build` from source (needs `pip install ziglang`) | [bindings/js](bindings/js) |
 | Java, Kotlin, Android | `cmake -S bindings/java -B build-jni` or the Gradle module | [bindings/java](bindings/java) |
 | Dart, Flutter | `dart pub add vishwamitra_vedh --path bindings/dart` (native assets build hook) | [bindings/dart](bindings/dart) |
 
@@ -88,11 +88,13 @@ own error outside the modern era.
 | Ascendant and 12 house systems | 5.8″ (high latitude after 2100), under 2″ today |
 | Ayanamsas | 0.04″ (fixed), 0.05″ (star-anchored) |
 | Rise, meridian transit, nautical twilight | 0.16 s |
-| Visual magnitude (vs Astronomy Engine) | 0.0003 mag |
+| Visual magnitude: Mercury to Jupiter (Mallama and Hilton 2018, vs Swiss Ephemeris) | 0.001 mag |
+| Visual magnitude: Saturn, Uranus, Neptune; the Moon (vs Astronomy Engine) | 0.05; 0.0003 mag |
 | Mean lunar apogee (Lilith) | 0.5″ |
-| Osculating apogee (true Lilith) | 108″ (the fitted orbit is very sensitive) |
+| Osculating apogee (true Lilith), against the Swiss .se1 files | 2.8″ (Moshier's own value is up to about 3′ off, so it is not used here) |
 | Lunar occultation, closest approach | 3.3 s |
-| Heliacal rising, Venus/Mars/Jupiter/Saturn, Indian sites | within 4.5 days |
+| Heliacal rising, Venus/Mars/Jupiter/Saturn, Indian sites | within 3 days |
+| Heliacal rising and setting, Venus to Saturn, 52° and 60° N | within 1 day (30 cases) |
 
 Without a fixed Delta T, the built-in Espenak–Meeus model and Swiss
 Ephemeris agree within seconds until about 2025 and drift apart later
@@ -118,7 +120,7 @@ variant.
 | Phase angle, illumination, elongation, apparent diameter, visual magnitude | `vv_phenomena` |
 | Mean lunar apogee (Lilith) and osculating apogee (true Lilith) | `vv_lunar_apogee`, `vv_osculating_apogee` |
 | Lunar occultations of planets and stars visible somewhere on Earth | `vv_next_occultation`, `vv_next_star_occultation` |
-| Heliacal rising and setting of Mercury to Saturn (per-planet arcus visionis from magnitude and Sun–planet azimuth, fitted to the Schaefer model; median within 1 day of Swiss Ephemeris; at Indian latitudes Mars within 4 days and the others within 2; at high latitudes in summer, where twilight stays shallow, Mars and Saturn can differ by up to 11 days) | `vv_next_heliacal` |
+| Heliacal rising and setting of Mercury to Saturn (Schaefer's visibility model, searched from the planet's conjunction with the Sun, the inferior one for Mercury and Venus: the first morning seen after it, the last evening seen before it; median within 1 day of Swiss Ephemeris, and within 2 days at 52° and 60° N for Venus to Saturn. Where light summer nights hide a planet for months after the conjunction, the engine gives the first sighting, while Swiss Ephemeris skips to the next cycle. Mercury apparitions within about 0.05 mag of the threshold, under 2% of them, can come out either way) | `vv_next_heliacal` |
 | Sidereal chart with any ayanamsa and mean or true node | `vv_chart_ex` |
 
 Fixed stars include IAU 2006 precession, proper motion, annual aberration
@@ -147,7 +149,7 @@ reference value.
 | Varga chart: ascendant, Sun to Saturn, Rahu and Ketu | `vv_varga_chart` | same |
 | Upagrahas: Gulika (start, middle and end of Saturn's part), Kerala Mandi, Dhuma, Vyatipata, Parivesha, Indrachapa, Upaketu, Kala, Mrityu, Ardhaprahara, Yamaghantaka | `vv_upagrahas` | by definition |
 | Ashtakavarga: bhinnashtakavarga of the Sun to Saturn and sarvashtakavarga by sign (BPHS) | `vv_ashtakavarga` | BPHS benefic places restated house by house, 200 charts; totals 48 to 56, 337 in all |
-| Shadbala: sthana (uchcha, saptavargaja, ojhayugma, kendradi, drekkana), dig, kala (natonnata, paksha, tribhaga, abda, masa, vara, hora, ayana, yuddha), chesta, naisargika and drik bala, totals and required minimums, after B. V. Raman | `vv_shadbala` | rules checked over 150 charts; programs differ in some rules, comparison with other programs pending |
+| Shadbala: sthana (uchcha, saptavargaja, ojhayugma, kendradi, drekkana), dig, kala (natonnata, paksha, tribhaga, abda, masa, vara, hora, ayana, yuddha), chesta, naisargika and drik bala, totals and required minimums, after B. V. Raman | `vv_shadbala` | B. V. Raman's and V. P. Jain's worked examples, component by component, within 1 virupa (known differences listed in tests/check_shadbala.py); rules checked over 150 charts |
 | Vimshottari, Yogini and Ashtottari dashas: running maha, antar, pratyantar, sookshma and prana dashas, and every period of a level, with a chosen dasha year | `vv_dasha`, `vv_dasha_list` | textbook arithmetic for 300 births |
 | Surya Siddhanta mode: true longitudes of the Sun, Moon, planets, Rahu and Ketu by the Siddhanta's own rules (mahayuga revolutions, ahargana from the Kali yuga, manda and shighra equations), its ayanamsa | `vv_surya_siddhanta` | the rules restated with exact fractions, 300 dates; sidereal year 365.258756 days and Mesha 30 d 22 h 26 min 48 s as the text |
 | Avakahada chakra: varna, vashya, yoni, gana, nadi, paya (by nakshatra and by house), tatva, rashi and nakshatra lords, name-syllable pada, lagna and Sun signs | `vv_avakahada` | a real chart as a commercial app shows it (private test), and the Moon's nakshatra, pada and sign checked in 120 charts |
@@ -156,7 +158,7 @@ reference value.
 | Prastharashtakavarga: which contributor gives each bindu | `vv_prastara_ashtakavarga` | the real chart's Sun and Moon tables; column sums equal `vv_ashtakavarga` in 120 charts |
 | Jaimini chara karakas (7 or 8), karakamsha | `vv_chara_karakas` | the real chart; order by degree in 120 charts |
 | Ishtakala in ghatikas, palas and vipalas; local mean time and the local time correction | `vv_ishtakala` | the real chart within 12 vipalas (sunrises differ by 2 s) |
-| Bhava bala after B. V. Raman: bhavadhipati, dig, drishti, occupation, rising-sign bonus | `vv_bhava_bala` | rules checked over 120 charts; comparison with other programs pending |
+| Bhava bala after B. V. Raman: bhavadhipati, dig, drishti, occupation, rising-sign bonus | `vv_bhava_bala` | V. P. Jain's worked example: 8 of 12 bhavas within 1 virupa (the rest explained in tests/check_shadbala.py); rules checked over 120 charts |
 | Aspects on the bhava madhyas with strengths (conjunction, opposition, sextile, semi-square, sesquiquadrate) | `vv_bhava_aspects` | the 10 aspects the reference app shows on houses 1 to 10, strengths within 0.03 |
 | Ashtakoota milan: varna, vashya, tara, yoni, graha maitri, gana, bhakoot and nadi points out of 36, nadi and bhakoot dosha | `vv_ashtakoota` | published examples; traditions differ in the vashya and yoni tables |
 | Manglik dosha: Mars from the lagna, Moon and Venus, with and without the 2nd house, own-sign cancellation | `vv_manglik` | the real chart; houses checked in 200 charts |

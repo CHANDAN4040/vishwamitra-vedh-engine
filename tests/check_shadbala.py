@@ -1,6 +1,6 @@
 """Check shadbala components against their definitions and fixed rules.
-Reference values from other programs will be added when available; until
-then these checks pin the rules, not a particular program's totals.
+The two worked examples printed in B. V. Raman's "Graha and Bhava Balas"
+and V. P. Jain's book are checked component by component at the end.
 No network or third-party modules."""
 import ctypes as ct
 import random
@@ -34,34 +34,119 @@ def main(path):
         for p, r in enumerate(rows):
             lon_p = chart[1 + 2 * slot[p]]
             assert abs(r[0] - reduce180(lon_p - EXALTATION[p] - 180) / 3) < 1e-9
-            assert 14 <= r[1] <= 7 * 45 and r[2] in (0, 15, 30) and r[3] in (15, 30, 60)
+            assert 7 * 1.875 <= r[1] <= 45 + 6 * 30 and r[2] in (0, 15, 30) and r[3] in (15, 30, 60)
             assert r[4] in (0, 15) and abs(r[5] - sum(r[0:5])) < 1e-9
             assert 0 <= r[6] <= 60 and 0 <= r[7] <= 60
             assert abs(r[16] - sum(r[7:16])) < 1e-9  # yuddha (r[15]): check_jyotish.py
             assert abs(r[18] - NAISARGIKA[p]) < 1e-9
             assert abs(r[20] - (r[5] + r[6] + r[16] + r[17] + r[18] + r[19])) < 1e-9
             assert abs(r[21] - r[20] / 60) < 1e-12 and r[22] == REQUIRED[p]
-            assert 0 <= r[14] <= 60 and 0 <= r[17] <= 120
+            assert 0 <= r[14] <= (120 if p == SU else 60) and 0 <= r[17] <= 60
         # Day and night strength are complementary; Mercury always 60.
         assert abs(rows[SU][7] + rows[MO][7] - 60) < 1e-9 and rows[ME][7] == 60
         assert rows[SU][7] == rows[JU][7] == rows[VE][7]
         assert rows[MO][7] == rows[MA][7] == rows[SA][7]
-        # Paksha: benefics and malefics complementary; the Moon doubled.
+        # Paksha: benefics and malefics complementary; the Moon doubled;
+        # Mercury takes the side of the planets in its sign.
         assert abs(rows[JU][8] + rows[SU][8] - 60) < 1e-9
-        assert rows[JU][8] == rows[VE][8] == rows[ME][8] and rows[SU][8] == rows[MA][8]
+        assert rows[JU][8] == rows[VE][8] and rows[SU][8] == rows[MA][8]
+        assert rows[ME][8] in (rows[JU][8], rows[SU][8])
         assert 0 <= rows[MO][8] <= 120
         # One lord each for the year, month, day and hora; tribhaga goes to
         # Jupiter and one other planet.
         for k, value in ((10, 15), (11, 30), (12, 45), (13, 60)):
             assert sorted(r[k] for r in rows) == [0] * 6 + [value], k
         assert rows[JU][9] == 60 and sum(r[9] for r in rows) == 120
-        # Chesta: the Sun's is its ayana bala, the Moon's its paksha bala.
-        assert rows[SU][17] == rows[SU][14] and rows[MO][17] == rows[MO][8]
+        # Chesta: none for the Sun and Moon (their doubled ayana and paksha
+        # balas stand for it, as in Raman).
+        assert rows[SU][17] == 0 and rows[MO][17] == 0
+        # Kendradi by sign from the lagna.
+        for p, r in enumerate(rows):
+            house = (int(chart[1 + 2 * slot[p]] // 30) - int(chart[0] // 30)) % 12
+            assert r[3] == (60, 30, 15)[house % 3]
         # Ayana: Mercury is never below the middle value.
         assert rows[ME][14] >= 30 - 1e-9
     # Polar day: no sunset, no shadbala.
     assert lib.vv_shadbala(2461212.5, 80, 0, 1, out) == -2
     print('150 charts: shadbala components follow their rules')
+    books(lib)
+
+
+# Worked examples, Sun Moon Mars Mercury Jupiter Venus Saturn, in virupas.
+# Raman: 16 Oct 1918, 14:22:16 IST, 13 N 77 35 E, Raman ayanamsa.
+# Jain: 13 Sep 1981, 01:30 IST, 28 39 N 77 13 E, Lahiri.
+# Values that differ for known reasons are left out and listed in BOOK_NOTES.
+BOOKS = [
+    ((1918, 10, 16, 14 + 22 / 60 + 16 / 3600), 13.0, 77 + 35 / 60, 3, {
+        1: [90, 48.75, 90, 135, 71.25, 116.25, 97.5],          # saptavargaja
+        2: [30, 15, 15, 30, 15, 30, 15], 3: [60, 30, 30, 60, 15, 15, 30],
+        4: [15, 0, 0, 0, 0, 15, 0],
+        5: [198, 126.5, 172.06, 279.5, 157.58, 178.2, 177.3],  # sthana
+        8: [16.54, 86.92, 16.54, 16.54, 43.46, 43.46, 16.54],  # paksha
+        9: [0, 0, 0, 0, 60, 0, 60], 10: [0, 0, 0, 0, 0, 0, 15], 11: [0, 0, 0, 30, 0, 0, 0],
+        12: [0, 0, 0, 45, 0, 0, 0], 13: [0, 60, 0, 0, 0, 0, 0],
+        14: [38.12, 43.44, 1.84, 41.25, 59.4, 23.75, 13.75],   # ayana
+        17: [0, 0, 22.23, 2.30, 35.26, 5.95, 21.14],           # chesta
+        19: [15.86, -21.73, 0.95, 15.64, -16.04, 18.47, 7.21],  # drik
+    }),
+    ((1981, 9, 13, 1.5), 28 + 39 / 60, 77 + 13 / 60, 1, {
+        2: [15, 0, 15, 0, 0, 15, 0],
+        6: [6.59, 12.22, 20.99, 31.97, 31.99, 53.29, 26.67],   # dig
+        7: [6.1, 53.9, 53.9, 60, 6.1, 6.1, 53.9],
+        8: [5.62, 108.76, 5.62, 54.38, 54.38, 54.38, 5.62],
+        9: [0, 0, 0, 0, 60, 60, 0], 10: [0, 0, 15, 0, 0, 0, 0], 11: [0, 0, 30, 0, 0, 0, 0],
+        12: [0, 0, 0, 0, 0, 0, 45],
+        14: [70.08, 43.19, 53.56, 37.10, 22.94, 15.41, 35.04],
+        17: [0, 0, 20.93, 28.76, 8.43, 28.18, 5.05],
+        19: [11.24, -0.32, -5.10, 4.29, 4.32, -2.86, 5.82],
+    }),
+]
+BOOK_NOTES = '''Left out: Raman's Mars dig bala (printed 64.30, above the 60 maximum:
+the 193 degree arc was not reduced to 167; 55.4 here),
+Raman's illustrative yuddha bala (Mercury and Jupiter are 97 degrees
+apart), and Jain's saptavargaja of the Sun and Mercury (Jain counts
+moolatrikona by sign; here BPHS's degree ranges, so 15 less).'''
+
+
+def books(lib):
+    lib.vv_julday.argtypes = [I, I, I, D, I, P(D)]
+    out, jd = (D * 168)(), D()
+    for (y, m, d, h), lat, lon, mode, expected in BOOKS:
+        assert lib.vv_julday(y, m, d, 0.0, 1, ct.byref(jd)) == 0
+        assert lib.vv_shadbala(jd.value + (h - 5.5) / 24, lat, lon, mode, out) == 0
+        for k, values in expected.items():
+            for p, want in enumerate(values):
+                if want is None:
+                    continue
+                got = out[24 * p + k]
+                assert abs(got - want) <= 1.0, (y, k, p, got, want)
+    print('2 worked examples (Raman, Jain): components within 1 virupa')
+    bhava_book(lib)
+
+
+# V. P. Jain's bhava bala of the same chart: bhavadhipati + dig + drishti
+# (he adds no occupation or rising-sign terms; those are separate here).
+# Left out: bhavas 1, 3 and 4 (their lords are Mercury and the Sun, whose
+# shadbala differs by Jain's moolatrikona by sign) and bhava 9 (printed
+# total 390.63, 30 below the sum of its own lord's shadbala, dig and
+# drishti; unexplained).
+JAIN_BHAVA = {2: (40, 8.41, 394.76), 5: (20, None, 464.20), 6: (50, None, 454.07),
+              7: (30, 68.73, 474.96), 8: (20, 73.67, 485.65), 10: (0, None, 450.12),
+              11: (50, None, 535.35), 12: (40, 95.35, 590.80)}
+
+
+def bhava_book(lib):
+    lib.vv_bhava_bala.argtypes = [D, D, D, I, P(D)]
+    jd, out = D(), (D * 72)()
+    assert lib.vv_julday(1981, 9, 13, 0.0, 1, ct.byref(jd)) == 0
+    assert lib.vv_bhava_bala(jd.value - 4 / 24, 28 + 39 / 60, 77 + 13 / 60, 1, out) == 0
+    for house, (dig, drishti, total) in JAIN_BHAVA.items():
+        r = out[6 * (house - 1):6 * house]
+        assert r[1] == dig, (house, r[1])
+        if drishti is not None:
+            assert abs(r[2] - drishti) <= 0.1, (house, r[2])
+        assert abs(r[0] + r[1] + r[2] - total) <= 1.0, (house, r[0] + r[1] + r[2])
+    print("Jain's bhava bala: 8 bhavas within 1 virupa")
 
 
 if __name__ == '__main__':

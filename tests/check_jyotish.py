@@ -258,7 +258,7 @@ def yuddha(lib):
         if abs((pos[3 * VE] - pos[3 * JU] + 180) % 360 - 180) < 1:
             base = [sb[24 * p + 5] + sb[24 * p + 6] + sb[24 * p + 16] - sb[24 * p + 15]
                     for p in range(7)]
-            diff = abs(base[ve] - base[ju])
+            diff = abs(base[ve] - base[ju]) / abs(16.6 - 190.4)  # over the disc diameters
             winner = ve if pos[3 * VE + 1] >= pos[3 * JU + 1] else ju
             loser = ju if winner == ve else ve
             assert abs(sb[24 * winner + 15] - diff) < 1e-9 and abs(sb[24 * loser + 15] + diff) < 1e-9

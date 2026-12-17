@@ -239,18 +239,39 @@ static double magnitude(int body, double phase_deg, double r, double delta,
         return -12.717 + 1.49 * fabs(p) + 0.0431 * pow(p, 4) +
                5 * log10(delta / moon_mean * r);
     }
+    /* Mallama and Hilton (2018), the Astronomical Almanac's model, which
+     * Swiss Ephemeris also uses. */
+    const double a = phase_deg, d = 5 * log10(r * delta);
+    switch (body) {
+    case VV_MERCURY:
+        return -0.613 + a * (6.3280e-02 + a * (-1.6336e-03 + a * (3.3644e-05 + a * (-3.4265e-07 +
+               a * (1.6893e-09 - 3.0334e-12 * a))))) + d;
+    case VV_VENUS:
+        if (a <= 163.7)
+            return -4.384 + a * (-1.044e-03 + a * (3.687e-04 + a * (-2.814e-06 + 8.938e-09 * a))) + d;
+        return 236.05828 + a * (-2.81914 + 8.39034e-03 * a) + d;
+    case VV_MARS:
+        if (a <= 50) return -1.601 + a * (2.267e-02 - 1.302e-04 * a) + d;
+        return -0.367 + a * (-0.02573 + 3.445e-04 * a) + d;
+    case VV_JUPITER:
+        if (a <= 12) return -9.395 + a * (-3.7e-04 + 6.16e-04 * a) + d;
+        {
+            const double x = a / 180;
+            return -9.428 - 2.5 * log10(1 - 1.507 * x - 0.363 * x * x - 0.062 * x * x * x +
+                                        2.809 * pow(x, 4) - 1.876 * pow(x, 5)) + d;
+        }
+    default: break;
+    }
     const double x = phase_deg / 100;
     double c0, c1 = 0, c2 = 0, c3 = 0;
     switch (body) {
-    case VV_MERCURY: c0 = -0.60; c1 = 4.98; c2 = -4.88; c3 = 3.02; break;
-    case VV_VENUS:
-        if (phase_deg < 163.6) { c0 = -4.47; c1 = 1.03; c2 = 0.57; c3 = 0.13; }
-        else { c0 = 0.98; c1 = -1.02; }
-        break;
-    case VV_MARS: c0 = -1.52; c1 = 1.60; break;
-    case VV_JUPITER: c0 = -9.40; c1 = 0.50; break;
-    case VV_URANUS: c0 = -7.19; c1 = 0.25; break;
-    case VV_NEPTUNE: c0 = -6.87; break;
+    case VV_URANUS:  /* Mallama and Hilton (2018), sub-latitude term left out */
+        return -7.110 + phase_deg * (6.587e-3 + 1.045e-4 * phase_deg) + 5 * log10(r * delta);
+    case VV_NEPTUNE: {  /* Mallama and Hilton (2018): brightened 1980-2000 */
+        const double year = 2000 + (tt - VV_J2000) / 365.25;
+        const double v0 = year < 1980 ? -6.89 : year < 2000 ? -6.89 - 0.0055 * (year - 1980) : -7.00;
+        return v0 + phase_deg * (7.944e-3 + 9.617e-5 * phase_deg) + 5 * log10(r * delta);
+    }
     case VV_PLUTO: c0 = -1.00; c1 = 4.00; break;
     case VV_SATURN: {
         const double t = (tt - VV_J2000) / 36525;
@@ -260,7 +281,9 @@ static double magnitude(int body, double phase_deg, double r, double delta,
         const double tilt = asin(fmax(-1, fmin(1, sin(incl) * cos(b) * sin(l - node) -
                                                      cos(incl) * sin(b))));
         const double s = sin(fabs(tilt));
-        return -9.0 + 0.044 * phase_deg + s * (-2.6 + 1.2 * s) + 5 * log10(r * delta);
+        /* Mallama and Hilton (2018), globe and rings. */
+        return -8.914 - 1.825 * s + 0.026 * phase_deg - 0.378 * s * exp(-2.25 * phase_deg) +
+               5 * log10(r * delta);
     }
     default: return NAN;
     }
@@ -353,38 +376,49 @@ VV_EXPORT int vv_lunar_apogee(double jd, double *mean_apogee) {
  * orbit fitted to the Moon's geocentric position and velocity. */
 VV_EXPORT int vv_osculating_apogee(double jd, vv_position_result *out) {
     if (!out || !isfinite(jd)) return VV_INVALID;
-    const double h = 0.01;
-    vv_position_result a, b, c;
-    if (vv_position(jd - h, VV_MOON, &a) || vv_position(jd, VV_MOON, &b) ||
-        vv_position(jd + h, VV_MOON, &c))
-        return VV_INVALID;
-    double ra[3], rb[3], rc[3];
-    vector(&a, ra);
-    vector(&b, rb);
-    vector(&c, rc);
-    /* The distance channel is the light-time (apparent) distance, which
-     * differs from the geometric one by d (u . v_earth / c), about ±34 km.
-     * That error would turn the fitted apogee by several arcminutes, so the
-     * orbit is fitted to geometric distances. */
-    const double times[3] = {jd - h, jd, jd + h};
-    double *vectors[3] = {ra, rb, rc};
-    for (int k = 0; k < 3; ++k) {
-        vv_position_result sun;
-        if (vv_position(times[k], VV_SUN, &sun)) return VV_INVALID;
-        const double t = (vv_terrestrial(times[k]) - VV_J2000) / 36525;
+    /* Velocity from a five-point central difference: the error of the
+     * derivative falls as h^4, so a wider step can be used, which keeps the
+     * interpolation noise of the lunar coefficients small. */
+    const double h = 0.1;
+    const double offsets[5] = {-2 * h, -h, 0, h, 2 * h};
+    double pos[5][3];
+    for (int k = 0; k < 5; ++k) {
+        const double when = jd + offsets[k];
+        vv_position_result m, sun;
+        if (vv_position(when, VV_MOON, &m) || vv_position(when, VV_SUN, &sun))
+            return VV_INVALID;
+        double *x = pos[k];
+        vector(&m, x);
+        /* The distance channel is the light-time (apparent) distance, which
+         * differs from the geometric one by d (u . v_earth / c), about ±34 km.
+         * That error would turn the fitted apogee by several arcminutes, so the
+         * orbit is fitted to geometric distances. */
+        const double t = (vv_terrestrial(when) - VV_J2000) / 36525;
         const double kappa = 20.49552 / 3600 * VV_RAD;
         const double ecc = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
         const double peri = VV_RAD * (102.93735 + t * (1.71946 + 0.00046 * t));
         const double sl = sun.longitude * VV_RAD;
         const double w[2] = {kappa * (sin(sl) - ecc * sin(peri)),
                              kappa * (-cos(sl) + ecc * cos(peri))};
-        double *x = vectors[k];
         const double n = sqrt(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]);
         const double scale = 1 + (x[0] * w[0] + x[1] * w[1]) / n;
         for (int i = 0; i < 3; ++i) x[i] *= scale;
+        /* The channels are referred to the mean ecliptic and equinox of each
+         * date, a frame that turns by the general precession (about 50" a
+         * year). Osculating elements need an inertial frame, so bring every
+         * sample back to the frame of jd; otherwise the frame's rotation is
+         * read as velocity and turns the apogee by some 15". */
+        const double rate = (5028.796195 + 2 * 1.1054348 * t) / 3600 / 36525 * VV_RAD;
+        const double turn = -rate * offsets[k];
+        const double c = cos(turn), s = sin(turn), x0 = x[0];
+        x[0] = c * x0 - s * x[1];
+        x[1] = s * x0 + c * x[1];
     }
-    double v[3];
-    for (int i = 0; i < 3; ++i) v[i] = (rc[i] - ra[i]) / (2 * h);
+    double rb[3], v[3];
+    for (int i = 0; i < 3; ++i) {
+        rb[i] = pos[2][i];
+        v[i] = (pos[0][i] - 8 * pos[1][i] + 8 * pos[3][i] - pos[4][i]) / (12 * h);
+    }
     /* G (M_earth + M_moon) in AU^3 per day^2. */
     const double mu = 403503.2355 * 86400.0 * 86400.0 / (VV_AU_KM * VV_AU_KM * VV_AU_KM);
     const double r = sqrt(rb[0] * rb[0] + rb[1] * rb[1] + rb[2] * rb[2]);
@@ -788,6 +822,94 @@ static int heliacal_search(const target *t, double magnitude, double lat, double
     return VV_NO_EVENT;
 }
 
+/* Geocentric elongation in longitude of a planet from the Sun, in
+ * (-180, 180], and whether the planet is nearer than the Sun. */
+static int elongation_at(int body, double jd, double *d, int *nearer) {
+    vv_position_result p, sun;
+    if (vv_position(jd, body, &p) || vv_position(jd, VV_SUN, &sun)) return VV_INVALID;
+    *d = remainder(p.longitude - sun.longitude, 360.0);
+    *nearer = p.distance_au < sun.distance_au;
+    return VV_OK;
+}
+
+/* The conjunction with the Sun nearest after (dir 1) or before (dir -1)
+ * jd: for Mercury and Venus the inferior one, for the others the only
+ * one. Searched day by day over at most 1,200 days, then bisected. */
+static int conjunction(int body, double jd, int dir, double *out) {
+    const int inner = body == VV_MERCURY || body == VV_VENUS;
+    double a = jd, da;
+    int na;
+    if (elongation_at(body, a, &da, &na)) return VV_INVALID;
+    for (int i = 0; i < 1200; ++i) {
+        const double b = a + dir;
+        double db;
+        int nb;
+        if (elongation_at(body, b, &db, &nb)) return VV_INVALID;
+        if (fabs(da) < 90 && fabs(db) < 90 && (da <= 0) != (db <= 0) && (!inner || nb)) {
+            double lo = fmin(a, b), hi = fmax(a, b), dlo = dir > 0 ? da : db;
+            for (int k = 0; k < 40; ++k) {
+                const double mid = (lo + hi) / 2;
+                double dm;
+                int nm;
+                if (elongation_at(body, mid, &dm, &nm)) return VV_INVALID;
+                if ((dm <= 0) == (dlo <= 0)) { lo = mid; dlo = dm; } else hi = mid;
+            }
+            *out = (lo + hi) / 2;
+            return VV_OK;
+        }
+        a = b;
+        da = db;
+    }
+    return VV_NO_EVENT;
+}
+
+/* Heliacal rising and setting of a planet, tied to its conjunction with
+ * the Sun (the inferior one for Mercury and Venus): the first morning seen
+ * after the conjunction, or the last evening seen before it. Tying the
+ * search to the conjunction keeps a gap in visibility that has nothing to
+ * do with the Sun's glare (light summer nights at high latitudes, a
+ * planet too low in the sky for a few weeks) from being read as a
+ * heliacal event, as Swiss Ephemeris does. */
+static int planet_heliacal(const target *t, double lat, double lon, const atmosphere *a,
+                           double start, double end, int setting, double *event) {
+    double c;
+    if (conjunction(t->body, start, setting ? 1 : -1, &c)) return VV_NO_EVENT;
+    for (int cycle = 0; cycle < 8 && c - (setting ? 1200 : 0) < end; ++cycle) {
+        double next;
+        const int more = conjunction(t->body, c + 1, 1, &next);
+        double previous = c - 1200;
+        if (setting) {
+            double before;
+            if (!conjunction(t->body, c - 1, -1, &before)) previous = before;
+        }
+        int found = 0;
+        double when = 0;
+        if (!setting) {
+            const double stop = more ? end : fmin(end, c + 1200);
+            for (double day = floor(c - 0.5) + 0.5; day < fmin(stop, more ? next : stop); day += 1) {
+                int visible;
+                double w;
+                if (seen_in_twilight(day, lat, lon, a, t, 0, 0, &visible, &w)) return VV_INVALID;
+                if (visible) { found = 1; when = w; break; }
+            }
+            if (found && when >= start && when <= end) { *event = when; return VV_OK; }
+        } else {
+            for (double day = floor(c - 0.5) - 0.5; day > previous; day -= 1) {
+                int visible;
+                double w;
+                if (seen_in_twilight(day, lat, lon, a, t, 0, 1, &visible, &w)) return VV_INVALID;
+                if (visible) { found = 1; when = w; break; }
+            }
+            if (found && when > end) return VV_NO_EVENT;
+            if (found && when >= start) { *event = when; return VV_OK; }
+        }
+        if (more) return VV_NO_EVENT;
+        c = next;
+        if (!setting && c > end) break;
+    }
+    return VV_NO_EVENT;
+}
+
 static int valid_atmosphere(const atmosphere *a) {
     return isfinite(a->height) && a->height > -500 && a->height < 9000 &&
            isfinite(a->temperature) && a->temperature > -60 && a->temperature < 60 &&
@@ -824,7 +946,7 @@ VV_EXPORT int vv_heliacal_event(int body, double lat, double lon, double height,
         !valid_atmosphere(&a) || !isfinite(end) || start > end)
         return VV_INVALID;
     const target t = {body, 0, 0, 0, 0};
-    return heliacal_search(&t, 0, lat, lon, &a, start, end, setting, event);
+    return planet_heliacal(&t, lat, lon, &a, start, end, setting, event);
 }
 
 VV_EXPORT int vv_star_heliacal_event(double ra, double dec, double pm_ra, double pm_dec,
