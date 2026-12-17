@@ -121,6 +121,27 @@ def main():
                     cases.append({'kind': 'heliacal_high', 'body': body, 'lat': lat, 'lon': lon,
                                   'jd': start, 'setting': setting, 'event': event,
                                   'delta_t': swe.deltat(start) * 86400})
+    # Longitude crossings (vv_next_crossing): Sun and Moon, tropical and
+    # Lahiri, and heliocentric Mars and Jupiter, mean equinox of date.
+    swe.set_sid_mode(swe.SIDM_LAHIRI)
+    flags = swe.FLG_SWIEPH | swe.FLG_NONUT
+    cross = random.Random(20261218)
+    for _ in range(12):
+        jd, lon = cross.uniform(2378496, 2524593), cross.uniform(0, 360)
+        dt = swe.deltat(jd) * 86400
+        for body, sid, event in (
+                (0, 0, swe.solcross_ut(lon, jd, flags)),
+                (0, 1, swe.solcross_ut(lon, jd, flags | swe.FLG_SIDEREAL)),
+                (1, 0, swe.mooncross_ut(lon, jd, flags)),
+                (1, 1, swe.mooncross_ut(lon, jd, flags | swe.FLG_SIDEREAL))):
+            cases.append({'kind': 'crossing', 'jd': jd, 'delta_t': dt, 'body': body,
+                          'longitude': lon, 'flags': 256 if sid else 0, 'mode': sid,
+                          'event': event})
+        for body, pid in ((4, swe.MARS), (5, swe.JUPITER)):
+            event = swe.helio_cross_ut(pid, lon, jd, flags, 0)
+            event = event[1] if isinstance(event, tuple) else event
+            cases.append({'kind': 'crossing', 'jd': jd, 'delta_t': dt, 'body': body,
+                          'longitude': lon, 'flags': 1, 'mode': 0, 'event': event})
     OUT.write_text(json.dumps({'source': 'pyswisseph (Moshier; true Lilith from the Swiss .se1 files) and Astronomy Engine',
                                'cases': cases}, indent=1) + '\n')
     print(f'{len(cases)} cases written to {OUT}')

@@ -461,6 +461,7 @@ SIGNATURES = {
     'vv_equatorial_to_horizontal': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('ra', 'in', D, None), ('dec', 'in', D, None), ('out', 'out_array', D, 2)]),
     'vv_cotrans': (I, [('lon', 'in', D, None), ('lat', 'in', D, None), ('eps', 'in', D, None), ('out', 'out_array', D, 2)]),
     'vv_calc': (I, [('jd', 'in', D, None), ('body', 'in', I, None), ('flags', 'in', I, None), ('mode', 'in', I, None), ('out', 'out_array', D, 6)]),
+    'vv_next_crossing': (I, [('body', 'in', I, None), ('longitude', 'in', D, None), ('flags', 'in', I, None), ('mode', 'in', I, None), ('start', 'in', D, None), ('end', 'in', D, None), ('out', 'out_array', D, 2)]),
     'vv_load_asteroids': (I, [('path', 'in', S, None)]),
     'vv_add_asteroids': (I, [('path', 'in', S, None)]),
     'vv_unload_asteroids': (None, []),

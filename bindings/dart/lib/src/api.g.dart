@@ -642,6 +642,9 @@ external int _vv_cotrans(double lon, double lat, double eps, Pointer<Double> out
 @Native<Int32 Function(Double, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_calc', assetId: _asset)
 external int _vv_calc(double jd, int body, int flags, int mode, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Double, Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_next_crossing', assetId: _asset)
+external int _vv_next_crossing(int body, double longitude, int flags, int mode, double start, double end, Pointer<Double> out);
+
 @Native<Int32 Function(Pointer<Utf8>)>(symbol: 'vv_load_asteroids', assetId: _asset)
 external int _vv_load_asteroids(Pointer<Utf8> path);
 
@@ -1770,6 +1773,16 @@ List<double>? calc(double jd, int body, int flags, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_calc', r);
     return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nextCrossing(int body, double longitude, int flags, int mode, double start, double end) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_next_crossing(body, longitude, flags, mode, start, end, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_next_crossing', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
   });
 }
 

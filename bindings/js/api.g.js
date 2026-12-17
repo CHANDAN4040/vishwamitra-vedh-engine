@@ -3321,6 +3321,53 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_next_crossing": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "longitude",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
+   ]
+  ]
+ },
  "vv_load_asteroids": {
   "ret": "int",
   "params": [

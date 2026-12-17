@@ -13,7 +13,7 @@ TOLERANCE = {  # arcseconds, or seconds of time
     'body': 3.0, 'moon': 6.0, 'ascendant': 8.0, 'cusp': 8.0, 'ayanamsa': 2.0,
     'rise': 1.0, 'transit': 1.0, 'twilight': 1.0, 'elongation': 60.0,
     'magnitude': 0.06, 'lilith': 2.0, 'true_lilith': 15.0,
-    'occultation': 30.0, 'heliacal': 4.5, 'heliacal_high': 2.5,
+    'occultation': 30.0, 'heliacal': 4.5, 'heliacal_high': 2.5, 'crossing': 30.0,
 }
 
 
@@ -85,6 +85,13 @@ def main(path):
                 assert lib.vv_next_heliacal(case['body'], case['lat'], case['lon'], case['jd'],
                                             case['jd'] + 900, case['setting'], ctypes.byref(out)) == 0
                 check('heliacal, 52-60 N (days)', abs(out.value - case['event']), 'heliacal_high')
+            elif case['kind'] == 'crossing':
+                lib.vv_next_crossing.argtypes = [ctypes.c_int, D, ctypes.c_int, ctypes.c_int, D, D,
+                                                 P(D)]
+                out = (D * 2)()
+                assert lib.vv_next_crossing(case['body'], case['longitude'], case['flags'],
+                                            case['mode'], case['jd'], case['jd'] + 5000, out) == 0
+                check('crossing (s)', abs(out[0] - case['event']) * 86400, 'crossing')
             elif case['kind'] == 'true_lilith':
                 where = Position()
                 assert lib.vv_osculating_apogee(jd, ctypes.byref(where)) == 0

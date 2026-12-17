@@ -454,6 +454,7 @@ public final class VishwamitraVedh {
     public static native double[] equatorialToHorizontal(double jd, double lat, double lon, double ra, double dec);
     public static native double[] cotrans(double lon, double lat, double eps);
     public static native double[] calc(double jd, int body, int flags, int mode);
+    public static native double[] nextCrossing(int body, double longitude, int flags, int mode, double start, double end);
     public static native int loadAsteroids(String path);
     public static native int addAsteroids(String path);
     public static native int asteroidCount();
