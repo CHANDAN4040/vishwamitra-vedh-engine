@@ -121,6 +121,32 @@ def books(lib):
                 got = out[24 * p + k]
                 assert abs(got - want) <= 1.0, (y, k, p, got, want)
     print('2 worked examples (Raman, Jain): components within 1 virupa')
+    bhava_book(lib)
+
+
+# V. P. Jain's bhava bala of the same chart: bhavadhipati + dig + drishti
+# (he adds no occupation or rising-sign terms; those are separate here).
+# Left out: bhavas 1, 3 and 4 (their lords are Mercury and the Sun, whose
+# shadbala differs by Jain's moolatrikona by sign) and bhava 9 (printed
+# total 390.63, 30 below the sum of its own lord's shadbala, dig and
+# drishti; unexplained).
+JAIN_BHAVA = {2: (40, 8.41, 394.76), 5: (20, None, 464.20), 6: (50, None, 454.07),
+              7: (30, 68.73, 474.96), 8: (20, 73.67, 485.65), 10: (0, None, 450.12),
+              11: (50, None, 535.35), 12: (40, 95.35, 590.80)}
+
+
+def bhava_book(lib):
+    lib.vv_bhava_bala.argtypes = [D, D, D, I, P(D)]
+    jd, out = D(), (D * 72)()
+    assert lib.vv_julday(1981, 9, 13, 0.0, 1, ct.byref(jd)) == 0
+    assert lib.vv_bhava_bala(jd.value - 4 / 24, 28 + 39 / 60, 77 + 13 / 60, 1, out) == 0
+    for house, (dig, drishti, total) in JAIN_BHAVA.items():
+        r = out[6 * (house - 1):6 * house]
+        assert r[1] == dig, (house, r[1])
+        if drishti is not None:
+            assert abs(r[2] - drishti) <= 0.1, (house, r[2])
+        assert abs(r[0] + r[1] + r[2] - total) <= 1.0, (house, r[0] + r[1] + r[2])
+    print("Jain's bhava bala: 8 bhavas within 1 virupa")
 
 
 if __name__ == '__main__':

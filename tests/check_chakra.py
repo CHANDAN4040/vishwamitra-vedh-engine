@@ -100,7 +100,7 @@ def rules(lib):
         for h in range(12):
             r = bb[6 * h:6 * h + 6]
             assert abs(r[5] - sum(r[:5])) < 1e-9 and round(r[0], 9) in totals
-            assert 0 <= r[1] <= 60 and r[4] in (0, 15) and r[3] % 60 == 0
+            assert r[1] in (0, 10, 20, 30, 40, 50, 60) and r[4] in (0, 15) and r[3] % 60 == 0
         asp = call(lib, 'vv_bhava_aspects', 168, site + [I], jd, lat, lon, mode, 0)
         for x in range(84):
             angle, s = asp[2 * x], asp[2 * x + 1]

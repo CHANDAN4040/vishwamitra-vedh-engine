@@ -16,6 +16,11 @@
   and no separate chesta for the Sun and Moon (the Moon's paksha bala was
   counted twice), and yuddha bala divided by the difference of the disc
   diameters. Totals change; bhavadhipati bala follows.
+- Shadbala chesta of Mercury and Venus: seeghrochchas 13.0 and 2.74 degrees
+  ahead of the modern mean longitudes, as Raman's tables put them; both
+  books' chesta values now within 0.5 virupa.
+- Bhava dig bala in steps of 10 per house from the strongest bhava (was a
+  continuous arc); checked against V. P. Jain's worked bhava bala.
 - Heliacal events of planets are searched from the conjunction with the
   Sun, so light summer nights at high latitudes no longer produce false
   risings and settings (Mars and Saturn were up to 11 days, and in some

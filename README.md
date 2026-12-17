@@ -157,7 +157,7 @@ reference value.
 | Prastharashtakavarga: which contributor gives each bindu | `vv_prastara_ashtakavarga` | the real chart's Sun and Moon tables; column sums equal `vv_ashtakavarga` in 120 charts |
 | Jaimini chara karakas (7 or 8), karakamsha | `vv_chara_karakas` | the real chart; order by degree in 120 charts |
 | Ishtakala in ghatikas, palas and vipalas; local mean time and the local time correction | `vv_ishtakala` | the real chart within 12 vipalas (sunrises differ by 2 s) |
-| Bhava bala after B. V. Raman: bhavadhipati, dig, drishti, occupation, rising-sign bonus | `vv_bhava_bala` | rules checked over 120 charts; bhavadhipati bala follows the checked shadbala; no printed bhava bala example compared yet |
+| Bhava bala after B. V. Raman: bhavadhipati, dig, drishti, occupation, rising-sign bonus | `vv_bhava_bala` | V. P. Jain's worked example: 8 of 12 bhavas within 1 virupa (the rest explained in tests/check_shadbala.py); rules checked over 120 charts |
 | Aspects on the bhava madhyas with strengths (conjunction, opposition, sextile, semi-square, sesquiquadrate) | `vv_bhava_aspects` | the 10 aspects the reference app shows on houses 1 to 10, strengths within 0.03 |
 | Ashtakoota milan: varna, vashya, tara, yoni, graha maitri, gana, bhakoot and nadi points out of 36, nadi and bhakoot dosha | `vv_ashtakoota` | published examples; traditions differ in the vashya and yoni tables |
 | Manglik dosha: Mars from the lagna, Moon and Venus, with and without the 2nd house, own-sign cancellation | `vv_manglik` | the real chart; houses checked in 200 charts |

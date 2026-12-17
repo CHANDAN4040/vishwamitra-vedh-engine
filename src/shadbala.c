@@ -5,6 +5,7 @@
 #include "internal.h"
 
 #include <math.h>
+#include <stdlib.h>
 
 /* Planets in the traditional order Sun, Moon, Mars, Mercury, Jupiter,
  * Venus, Saturn, as vv_body values. */
@@ -327,7 +328,12 @@ VV_EXPORT int vv_bhava_bala(double jd, double lat, double lon, int mode, double 
         int k = kind[s];
         if (s == 8) k = deg < 15 ? 0 : 3;
         if (s == 9) k = deg < 15 ? 3 : 1;
-        const double dig = reduce180(m - madhya[zero_house[k]]) / 3;
+        /* 60 in the house where the madhya's kind is strongest, 10 less for
+         * each house away, nil in the opposite one (Raman; V. P. Jain's
+         * worked example counts it so). */
+        const int strong = (zero_house[k] + 6) % 12;
+        const int away = abs(h - strong) > 6 ? 12 - abs(h - strong) : abs(h - strong);
+        const double dig = 60 - 10 * away;
         double drishti_bala = 0, occupation = 0;
         for (int p = 0; p < 7; ++p) {
             const double v = drishti(p, m - L[p]);
