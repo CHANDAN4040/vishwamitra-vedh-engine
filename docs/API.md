@@ -355,7 +355,7 @@ Next station of Mercury through Pluto: the moment the apparent geocentric longit
 int vv_next_station(int body, double start, double end, double *event, int *kind);
 ```
 
-Phase angle (deg), illuminated fraction, elongation from the Sun (deg), apparent diameter (arcsec) and visual magnitude.
+Phase angle (deg), illuminated fraction, elongation from the Sun (deg), apparent diameter (arcsec) and visual magnitude (planets: Mallama and Hilton 2018, as in the Astronomical Almanac and Swiss Ephemeris).
 
 ```c
 int vv_phenomena(double jd, int body, double out[5]);

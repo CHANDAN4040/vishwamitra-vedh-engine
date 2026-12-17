@@ -27,6 +27,24 @@ AE_BODY = {0: ae.Body.Sun, 1: ae.Body.Moon, 2: ae.Body.Mercury, 3: ae.Body.Venus
            8: ae.Body.Neptune, 9: ae.Body.Pluto, 10: ae.Body.Earth}
 
 
+
+def venus_peak(near):
+    """Greatest brilliancy of Venus with Mallama and Hilton (2018), the
+    magnitudes Swiss Ephemeris gives, found within 20 days of Astronomy
+    Engine's peak (which uses the older Hilton 2005 curve). Set SE_EPHE_PATH
+    to a folder with the Swiss .se1 files."""
+    def mag(t):
+        return swe.pheno_ut(t, swe.VENUS, swe.FLG_SWIEPH)[4]
+    best = min((near - 20 + i * 0.25 for i in range(161)), key=mag)
+    a, b, g = best - 0.5, best + 0.5, (5 ** 0.5 - 1) / 2
+    for _ in range(80):
+        c, e = b - g * (b - a), a + g * (b - a)
+        if mag(c) < mag(e):
+            b = e
+        else:
+            a = c
+    return (a + b) / 2
+
 def main():
     rng = random.Random(20261215)
     cases = []
@@ -100,7 +118,7 @@ def main():
             'constellation': ae.Constellation(ra / 15, dec).symbol,
             'max_elongation': ae.SearchMaxElongation(ae.Body.Venus, time).time.ut + 2451545.0,
             'moon_node': ae.SearchMoonNode(time).time.ut + 2451545.0,
-            'peak_venus': ae.SearchPeakMagnitude(ae.Body.Venus, time).time.ut + 2451545.0,
+            'peak_venus': venus_peak(ae.SearchPeakMagnitude(ae.Body.Venus, time).time.ut + 2451545.0),
             'site': [site.latitude, site.longitude],
             'hour_angle': ae.SearchHourAngle(ae.Body.Jupiter, site, 3.0, time).time.ut + 2451545.0,
             'sidereal': swe.sidtime(jd), 'eot': swe.time_equ(jd) * 1440})

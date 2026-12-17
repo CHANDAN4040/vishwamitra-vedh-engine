@@ -239,18 +239,39 @@ static double magnitude(int body, double phase_deg, double r, double delta,
         return -12.717 + 1.49 * fabs(p) + 0.0431 * pow(p, 4) +
                5 * log10(delta / moon_mean * r);
     }
+    /* Mallama and Hilton (2018), the Astronomical Almanac's model, which
+     * Swiss Ephemeris also uses. */
+    const double a = phase_deg, d = 5 * log10(r * delta);
+    switch (body) {
+    case VV_MERCURY:
+        return -0.613 + a * (6.3280e-02 + a * (-1.6336e-03 + a * (3.3644e-05 + a * (-3.4265e-07 +
+               a * (1.6893e-09 - 3.0334e-12 * a))))) + d;
+    case VV_VENUS:
+        if (a <= 163.7)
+            return -4.384 + a * (-1.044e-03 + a * (3.687e-04 + a * (-2.814e-06 + 8.938e-09 * a))) + d;
+        return 236.05828 + a * (-2.81914 + 8.39034e-03 * a) + d;
+    case VV_MARS:
+        if (a <= 50) return -1.601 + a * (2.267e-02 - 1.302e-04 * a) + d;
+        return -0.367 + a * (-0.02573 + 3.445e-04 * a) + d;
+    case VV_JUPITER:
+        if (a <= 12) return -9.395 + a * (-3.7e-04 + 6.16e-04 * a) + d;
+        {
+            const double x = a / 180;
+            return -9.428 - 2.5 * log10(1 - 1.507 * x - 0.363 * x * x - 0.062 * x * x * x +
+                                        2.809 * pow(x, 4) - 1.876 * pow(x, 5)) + d;
+        }
+    default: break;
+    }
     const double x = phase_deg / 100;
     double c0, c1 = 0, c2 = 0, c3 = 0;
     switch (body) {
-    case VV_MERCURY: c0 = -0.60; c1 = 4.98; c2 = -4.88; c3 = 3.02; break;
-    case VV_VENUS:
-        if (phase_deg < 163.6) { c0 = -4.47; c1 = 1.03; c2 = 0.57; c3 = 0.13; }
-        else { c0 = 0.98; c1 = -1.02; }
-        break;
-    case VV_MARS: c0 = -1.52; c1 = 1.60; break;
-    case VV_JUPITER: c0 = -9.40; c1 = 0.50; break;
-    case VV_URANUS: c0 = -7.19; c1 = 0.25; break;
-    case VV_NEPTUNE: c0 = -6.87; break;
+    case VV_URANUS:  /* Mallama and Hilton (2018), sub-latitude term left out */
+        return -7.110 + phase_deg * (6.587e-3 + 1.045e-4 * phase_deg) + 5 * log10(r * delta);
+    case VV_NEPTUNE: {  /* Mallama and Hilton (2018): brightened 1980-2000 */
+        const double year = 2000 + (tt - VV_J2000) / 365.25;
+        const double v0 = year < 1980 ? -6.89 : year < 2000 ? -6.89 - 0.0055 * (year - 1980) : -7.00;
+        return v0 + phase_deg * (7.944e-3 + 9.617e-5 * phase_deg) + 5 * log10(r * delta);
+    }
     case VV_PLUTO: c0 = -1.00; c1 = 4.00; break;
     case VV_SATURN: {
         const double t = (tt - VV_J2000) / 36525;
@@ -260,7 +281,9 @@ static double magnitude(int body, double phase_deg, double r, double delta,
         const double tilt = asin(fmax(-1, fmin(1, sin(incl) * cos(b) * sin(l - node) -
                                                      cos(incl) * sin(b))));
         const double s = sin(fabs(tilt));
-        return -9.0 + 0.044 * phase_deg + s * (-2.6 + 1.2 * s) + 5 * log10(r * delta);
+        /* Mallama and Hilton (2018), globe and rings. */
+        return -8.914 - 1.825 * s + 0.026 * phase_deg - 0.378 * s * exp(-2.25 * phase_deg) +
+               5 * log10(r * delta);
     }
     default: return NAN;
     }

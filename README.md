@@ -88,7 +88,8 @@ own error outside the modern era.
 | Ascendant and 12 house systems | 5.8″ (high latitude after 2100), under 2″ today |
 | Ayanamsas | 0.04″ (fixed), 0.05″ (star-anchored) |
 | Rise, meridian transit, nautical twilight | 0.16 s |
-| Visual magnitude (vs Astronomy Engine) | 0.0003 mag |
+| Visual magnitude: Mercury to Jupiter (Mallama and Hilton 2018, vs Swiss Ephemeris) | 0.001 mag |
+| Visual magnitude: Saturn, Uranus, Neptune; the Moon (vs Astronomy Engine) | 0.05; 0.0003 mag |
 | Mean lunar apogee (Lilith) | 0.5″ |
 | Osculating apogee (true Lilith), against the Swiss .se1 files | 2.8″ (Moshier's own value is up to about 3′ off, so it is not used here) |
 | Lunar occultation, closest approach | 3.3 s |
@@ -119,7 +120,7 @@ variant.
 | Phase angle, illumination, elongation, apparent diameter, visual magnitude | `vv_phenomena` |
 | Mean lunar apogee (Lilith) and osculating apogee (true Lilith) | `vv_lunar_apogee`, `vv_osculating_apogee` |
 | Lunar occultations of planets and stars visible somewhere on Earth | `vv_next_occultation`, `vv_next_star_occultation` |
-| Heliacal rising and setting of Mercury to Saturn (Schaefer's visibility model, searched from the planet's conjunction with the Sun, the inferior one for Mercury and Venus: the first morning seen after it, the last evening seen before it; median within 1 day of Swiss Ephemeris, and within 2 days at 52° and 60° N for Venus to Saturn. Where light summer nights hide a planet for months after the conjunction, the engine gives the first sighting, while Swiss Ephemeris skips to the next cycle. Some faint Mercury apparitions that Swiss Ephemeris passes over are reported) | `vv_next_heliacal` |
+| Heliacal rising and setting of Mercury to Saturn (Schaefer's visibility model, searched from the planet's conjunction with the Sun, the inferior one for Mercury and Venus: the first morning seen after it, the last evening seen before it; median within 1 day of Swiss Ephemeris, and within 2 days at 52° and 60° N for Venus to Saturn. Where light summer nights hide a planet for months after the conjunction, the engine gives the first sighting, while Swiss Ephemeris skips to the next cycle. Mercury apparitions within about 0.05 mag of the threshold, under 2% of them, can come out either way) | `vv_next_heliacal` |
 | Sidereal chart with any ayanamsa and mean or true node | `vv_chart_ex` |
 
 Fixed stars include IAU 2006 precession, proper motion, annual aberration

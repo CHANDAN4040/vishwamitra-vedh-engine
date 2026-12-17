@@ -21,6 +21,11 @@
   books' chesta values now within 0.5 virupa.
 - Bhava dig bala in steps of 10 per house from the strongest bhava (was a
   continuous arc); checked against V. P. Jain's worked bhava bala.
+- Planet magnitudes (`vv_phenomena`) follow Mallama and Hilton (2018), the
+  Astronomical Almanac's model that Swiss Ephemeris uses (was Hilton 2005,
+  up to 0.4 mag apart for Venus). Greatest brilliancy of Venus moves by
+  about 2 days; Mercury's heliacal events now disagree with Swiss
+  Ephemeris on whole apparitions about half as often.
 - Heliacal events of planets are searched from the conjunction with the
   Sun, so light summer nights at high latitudes no longer produce false
   risings and settings (Mars and Saturn were up to 11 days, and in some

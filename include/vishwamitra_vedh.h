@@ -323,7 +323,8 @@ enum vv_station_kind { VV_STATION_RETROGRADE = 1, VV_STATION_DIRECT = 2 };
 VV_API int vv_next_station(int body, double start, double end, double *event, int *kind);
 
 /* Phase angle (deg), illuminated fraction, elongation from the Sun (deg),
- * apparent diameter (arcsec) and visual magnitude. */
+ * apparent diameter (arcsec) and visual magnitude (planets: Mallama and
+ * Hilton 2018, as in the Astronomical Almanac and Swiss Ephemeris). */
 VV_API int vv_phenomena(double jd, int body, double out[5]);
 
 /* The next mutual occultation or transit of two planets (Mercury to Pluto)

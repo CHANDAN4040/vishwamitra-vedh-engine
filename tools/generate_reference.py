@@ -75,8 +75,13 @@ def main():
         body = rng.randint(1, 9)
         t = ae.Time(jd - 2451545)
         light = ae.Illumination(AE_BODY[body], t)
+        # Planets: Mallama and Hilton (2018) as Swiss Ephemeris gives it;
+        # the Moon and Pluto: Astronomy Engine.
+        mag = (swe.pheno_ut(jd, [0, 1, swe.MERCURY, swe.VENUS, swe.MARS, swe.JUPITER, swe.SATURN,
+                                 swe.URANUS, swe.NEPTUNE][body], swe.FLG_SWIEPH)[4]
+               if 2 <= body <= 8 else light.mag)
         cases.append({'kind': 'phenomena', 'jd': jd, 'delta_t': dt, 'body': body,
-                      'magnitude': light.mag, 'elongation': ae.AngleFromSun(AE_BODY[body], t),
+                      'magnitude': mag, 'elongation': ae.AngleFromSun(AE_BODY[body], t),
                       'lilith': swe.calc_ut(jd, swe.MEAN_APOG, MOSEPH | swe.FLG_NONUT)[0][0]})
     for body, name in [(3, 'Venus'), (4, 'Mars'), (6, 'Saturn')]:
         start = swe.julday(2024, 1, 1, 0)
