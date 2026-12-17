@@ -1,6 +1,6 @@
 {
   "name": "vishwamitra-vedh",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Vishwamitra Vedh DE440 astronomy and Jyotish engine on WebAssembly (browser and Node.js)",
   "type": "module",
   "main": "index.js",

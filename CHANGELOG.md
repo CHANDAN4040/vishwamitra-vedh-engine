@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-17)
 
 - New `vv_next_crossing`: the moment a body reaches a longitude, with
   any `vv_calc` flags (tropical or sidereal, geocentric or heliocentric),

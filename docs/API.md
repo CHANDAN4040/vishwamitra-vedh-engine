@@ -819,7 +819,7 @@ int vv_clear_user_orbit(int slot);
 Library version, "MAJOR.MINOR.PATCH".
 
 ```c
-#define VV_VERSION_STRING "1.0.1"
+#define VV_VERSION_STRING "1.1.0"
 const char *vv_version(void);
 ```
 
