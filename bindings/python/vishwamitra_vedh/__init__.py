@@ -15,7 +15,7 @@ import os
 import sys
 from pathlib import Path
 
-from ._api import CONSTANTS, SIGNATURES, Observer, Position
+from ._api import CONSTANTS, SIGNATURES, Observer, Position, Struct
 
 __all__ = ['VedhError', 'Position', 'Observer', 'EventResult', 'load_data', 'next_event',
            'event_contacts', 'solar_track_at', 'solar_coverage', 'lunar_visibility',
@@ -33,7 +33,7 @@ class VedhError(ValueError):
         self.status = status
 
 
-class EventResult(ct.Structure):
+class EventResult(Struct):
     _fields_ = [('start', ct.c_double), ('peak', ct.c_double), ('end', ct.c_double),
                 ('kind', ct.c_int), ('visible', ct.c_int)]
 

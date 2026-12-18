@@ -32,8 +32,10 @@ static int sign_of(double lon) { return (int)floor(vv_wrap(lon) / 30) % 12; }
 
 /* Points in one varga for planet p whose varga sign is s, given the rasi
  * signs of all planets (for temporary relationships). */
-static double varga_points(int p, int s, const int rasi[7], int rasi_chart, double deg) {
-    if (rasi_chart && s == mt_sign[p] && deg >= mt_from[p] && deg < mt_to[p]) return 45;
+static double varga_points(int p, int s, const int rasi[7], int rasi_chart, double deg,
+                           int mt_by_sign) {
+    if (rasi_chart && s == mt_sign[p] && (mt_by_sign || (deg >= mt_from[p] && deg < mt_to[p])))
+        return 45;
     const int lord = sign_lord[s];
     if (lord == p) return 30;
     const int house = (rasi[lord] - rasi[p] + 12) % 12 + 1;
@@ -87,6 +89,8 @@ static int weekday_planet(double jd) {
 }
 
 VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]) {
+    const int mt_by_sign = (mode & VV_MOOLATRIKONA_BY_SIGN) != 0;
+    mode &= ~VV_MOOLATRIKONA_BY_SIGN;
     if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT) return VV_INVALID;
     double sid[17], trop[17], day[12], angles[8], hora[72];
     int status = vv_hindu_day(jd, lat, lon, mode, day);
@@ -179,7 +183,7 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
         for (int v = 0; v < 7; ++v) {
             double vs[2];
             vv_varga(L[p], vargas[v], vs);
-            sapta += varga_points(p, (int)vs[0] - 1, rasi, v == 0, deg);
+            sapta += varga_points(p, (int)vs[0] - 1, rasi, v == 0, deg, mt_by_sign);
         }
         double nav[2];
         vv_varga(L[p], 9, nav);
@@ -293,9 +297,11 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
 /* --- Bhava bala ---------------------------------------------------------- */
 
 VV_EXPORT int vv_bhava_bala(double jd, double lat, double lon, int mode, double out[72]) {
+    const int option = mode & VV_MOOLATRIKONA_BY_SIGN;
+    mode &= ~VV_MOOLATRIKONA_BY_SIGN;
     if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT) return VV_INVALID;
     double sb[168], sid[17], madhya[12], sandhi[12], day[12];
-    int status = vv_shadbala(jd, lat, lon, mode, sb);
+    int status = vv_shadbala(jd, lat, lon, mode | option, sb);
     if (status) return status;
     if ((status = vv_hindu_day(jd, lat, lon, mode, day))) return status;
     if (vv_chart_ex(jd, lat, lon, mode, 0, sid) ||

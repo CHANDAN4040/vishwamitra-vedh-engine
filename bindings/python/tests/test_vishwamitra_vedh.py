@@ -35,3 +35,10 @@ def test_events_and_errors():
 def test_stars():
     assert vv.find_star('Sirius') == vv.find_star('HIP 32349')
     assert vv.named_star_position(2451545.0, 'Spica').longitude == pytest.approx(203.84, abs=0.05)
+
+
+def test_results_print_their_values():
+    jd = vv.julday(2000, 1, 1, 12.0, vv.GREGORIAN_CALENDAR)
+    p = vv.position(jd, vv.MARS)
+    assert repr(p).startswith('Position(longitude=') and 'distance_au=' in repr(p)
+    assert p == vv.position(jd, vv.MARS)

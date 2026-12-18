@@ -88,8 +88,8 @@ own error outside the modern era.
 | Ascendant and 12 house systems | 5.8″ (high latitude after 2100), under 2″ today |
 | Ayanamsas | 0.04″ (fixed), 0.05″ (star-anchored) |
 | Rise, meridian transit, nautical twilight | 0.16 s |
-| Visual magnitude: Mercury to Jupiter (Mallama and Hilton 2018, vs Swiss Ephemeris) | 0.001 mag |
-| Visual magnitude: Saturn, Uranus, Neptune; the Moon (vs Astronomy Engine) | 0.05; 0.0003 mag |
+| Visual magnitude: Mercury to Neptune (Mallama and Hilton 2018, vs Swiss Ephemeris) | 0.002 mag |
+| Visual magnitude: the Moon (vs Astronomy Engine) | 0.0003 mag |
 | Mean lunar apogee (Lilith) | 0.5″ |
 | Osculating apogee (true Lilith), against the Swiss .se1 files | 2.8″ (Moshier's own value is up to about 3′ off, so it is not used here) |
 | Lunar occultation, closest approach | 3.3 s |

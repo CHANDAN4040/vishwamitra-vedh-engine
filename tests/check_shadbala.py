@@ -89,7 +89,8 @@ BOOKS = [
         17: [0, 0, 22.23, 2.30, 35.26, 5.95, 21.14],           # chesta
         19: [15.86, -21.73, 0.95, 15.64, -16.04, 18.47, 7.21],  # drik
     }),
-    ((1981, 9, 13, 1.5), 28 + 39 / 60, 77 + 13 / 60, 1, {
+    ((1981, 9, 13, 1.5), 28 + 39 / 60, 77 + 13 / 60, 1 | 0x10000, {  # moolatrikona by sign
+        1: [127.5, 30, 135, 120, 58.13, 150, 82.5],
         2: [15, 0, 15, 0, 0, 15, 0],
         6: [6.59, 12.22, 20.99, 31.97, 31.99, 53.29, 26.67],   # dig
         7: [6.1, 53.9, 53.9, 60, 6.1, 6.1, 53.9],
@@ -99,13 +100,14 @@ BOOKS = [
         14: [70.08, 43.19, 53.56, 37.10, 22.94, 15.41, 35.04],
         17: [0, 0, 20.93, 28.76, 8.43, 28.18, 5.05],
         19: [11.24, -0.32, -5.10, 4.29, 4.32, -2.86, 5.82],
+        20: [331.67, 346.35, 396.98, 539.57, 376.23, 455.45, 391.98],  # totals
     }),
 ]
 BOOK_NOTES = '''Left out: Raman's Mars dig bala (printed 64.30, above the 60 maximum:
 the 193 degree arc was not reduced to 167; 55.4 here),
-Raman's illustrative yuddha bala (Mercury and Jupiter are 97 degrees
-apart), and Jain's saptavargaja of the Sun and Mercury (Jain counts
-moolatrikona by sign; here BPHS's degree ranges, so 15 less).'''
+and Raman's illustrative yuddha bala (Mercury and Jupiter are 97 degrees
+apart). Jain counts moolatrikona by the whole sign, so his example is run
+with VV_MOOLATRIKONA_BY_SIGN.'''
 
 
 def books(lib):
@@ -126,11 +128,11 @@ def books(lib):
 
 # V. P. Jain's bhava bala of the same chart: bhavadhipati + dig + drishti
 # (he adds no occupation or rising-sign terms; those are separate here).
-# Left out: bhavas 1, 3 and 4 (their lords are Mercury and the Sun, whose
-# shadbala differs by Jain's moolatrikona by sign) and bhava 9 (printed
-# total 390.63, 30 below the sum of its own lord's shadbala, dig and
-# drishti; unexplained).
-JAIN_BHAVA = {2: (40, 8.41, 394.76), 5: (20, None, 464.20), 6: (50, None, 454.07),
+# Run with VV_MOOLATRIKONA_BY_SIGN, as Jain counts it. Left out: bhava 9
+# (printed total 390.63, 30 below the sum of its own lord's shadbala, dig
+# and drishti; unexplained).
+JAIN_BHAVA = {1: (60, 18.56, 618.13), 2: (40, 8.41, 394.76), 3: (None, None, 354.61),
+              4: (30, None, 575.50), 5: (20, None, 464.20), 6: (50, None, 454.07),
               7: (30, 68.73, 474.96), 8: (20, 73.67, 485.65), 10: (0, None, 450.12),
               11: (50, None, 535.35), 12: (40, 95.35, 590.80)}
 
@@ -139,14 +141,21 @@ def bhava_book(lib):
     lib.vv_bhava_bala.argtypes = [D, D, D, I, P(D)]
     jd, out = D(), (D * 72)()
     assert lib.vv_julday(1981, 9, 13, 0.0, 1, ct.byref(jd)) == 0
-    assert lib.vv_bhava_bala(jd.value - 4 / 24, 28 + 39 / 60, 77 + 13 / 60, 1, out) == 0
+    assert lib.vv_bhava_bala(jd.value - 4 / 24, 28 + 39 / 60, 77 + 13 / 60, 1 | 0x10000, out) == 0
     for house, (dig, drishti, total) in JAIN_BHAVA.items():
         r = out[6 * (house - 1):6 * house]
-        assert r[1] == dig, (house, r[1])
+        assert dig is None or r[1] == dig, (house, r[1])
         if drishti is not None:
             assert abs(r[2] - drishti) <= 0.1, (house, r[2])
         assert abs(r[0] + r[1] + r[2] - total) <= 1.0, (house, r[0] + r[1] + r[2])
-    print("Jain's bhava bala: 8 bhavas within 1 virupa")
+    print("Jain's bhava bala: 11 bhavas within 1 virupa")
+    # The option changes only moolatrikona: BPHS's degrees give the Sun and
+    # Mercury (outside their ranges) 15 less saptavargaja here.
+    plain, by_sign = (D * 168)(), (D * 168)()
+    assert lib.vv_shadbala(jd.value - 4 / 24, 28.65, 77.2, 1, plain) == 0
+    assert lib.vv_shadbala(jd.value - 4 / 24, 28.65, 77.2, 1 | 0x10000, by_sign) == 0
+    assert [round(by_sign[24 * p + 1] - plain[24 * p + 1], 9) for p in range(7)] == \
+        [15, 0, 0, 15, 0, 0, 0]
 
 
 if __name__ == '__main__':

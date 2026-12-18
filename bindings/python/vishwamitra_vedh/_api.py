@@ -4,11 +4,27 @@ import ctypes as ct
 D, I, P, S = ct.c_double, ct.c_int, ct.POINTER, ct.c_char_p
 
 
-class Position(ct.Structure):
+class Struct(ct.Structure):
+    """A C struct that prints and compares by its fields."""
+
+    def _values(self):
+        return tuple(getattr(self, name) for name, _ in self._fields_)
+
+    def __repr__(self):
+        fields = ', '.join(f'{name}={getattr(self, name)!r}' for name, _ in self._fields_)
+        return f'{type(self).__name__}({fields})'
+
+    def __eq__(self, other):
+        return type(self) is type(other) and self._values() == other._values()
+
+    __hash__ = None
+
+
+class Position(Struct):
     _fields_ = [('longitude', D), ('latitude', D), ('distance_au', D)]
 
 
-class Observer(ct.Structure):
+class Observer(Struct):
     _fields_ = [('latitude', D), ('longitude', D)]
 
 
@@ -235,6 +251,7 @@ CONSTANTS = {
     'VV_KAAL': 5,
     'VV_SHUBH': 6,
     'VV_ROG': 7,
+    'VV_MOOLATRIKONA_BY_SIGN': 65536,
     'VV_VIMSHOTTARI': 0,
     'VV_YOGINI': 1,
     'VV_ASHTOTTARI': 2,

@@ -852,7 +852,8 @@ VV_API int vv_ashtakavarga(double jd, double lat, double lon, int mode, double o
  * tests/check_shadbala.py. Seven planets in the traditional order Sun,
  * Moon, Mars, Mercury, Jupiter, Venus, Saturn, 24 values each:
  *  0 uchcha, 1 saptavargaja (D1, D2, D3, D7, D9, D12, D30; moolatrikona
- *    45 in the rasi only, within BPHS's degree range, own 30, then by
+ *    45 in the rasi only, within BPHS's degree range (the whole sign with
+ *    VV_MOOLATRIKONA_BY_SIGN added to mode), own 30, then by
  *    compound relationship adhimitra 22.5, mitra 15, sama 7.5, satru
  *    3.75, adhisatru 1.875), 2 ojhayugma (rasi and navamsha), 3 kendradi
  *    (by sign from the lagna), 4 drekkana (male planets in the 1st,
@@ -883,6 +884,9 @@ VV_API int vv_ashtakavarga(double jd, double lat, double lon, int mode, double o
  * Programs differ in several of these rules; compare before relying on
  * small differences. */
 VV_API int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]);
+/* Add to the mode of vv_shadbala and vv_bhava_bala to count moolatrikona by
+ * the whole sign, as V. P. Jain does, instead of BPHS's degree ranges. */
+enum { VV_MOOLATRIKONA_BY_SIGN = 65536 };
 
 /* --- Surya Siddhanta ------------------------------------------------------ */
 
