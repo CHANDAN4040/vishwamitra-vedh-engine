@@ -145,3 +145,181 @@ VV_EXPORT int vv_chara_dasha(double birth, double lat, double lon, int mode, dou
         }
     return VV_OK;
 }
+
+/* --- Narayana dasha ------------------------------------------------------ */
+
+/* P. V. R. Narasimha Rao, "Vedic Astrology: An Integrated Approach", ch. 15
+ * and 18 (after Sanjay Rath and Jaimini). Rahu is exalted in Vrishabha and
+ * Mithuna and debilitated in Vrishchika and Dhanu; Ketu the reverse. */
+static int exalted(int p, int s) {
+    if (p == RA) return s == 1 || s == 2;
+    if (p == KE) return s == 7 || s == 8;
+    return s == exalted_in[p];
+}
+
+static int debilitated(int p, int s) {
+    if (p == RA) return s == 7 || s == 8;
+    if (p == KE) return s == 1 || s == 2;
+    return s == debilitated_in[p];
+}
+
+/* Degrees advanced in the sign; the nodes move backward. */
+static double advance(const jaimini_chart *c, int p) {
+    const double d = fmod(c->lon[p], 30);
+    return (p == RA || p == KE) ? 30 - d : d;
+}
+
+static int planets_in(const jaimini_chart *c, int s) {
+    int n = 0;
+    for (int q = 0; q < 9; ++q) n += c->sign[q] == s;
+    return n;
+}
+
+static int aspects_sign(const jaimini_chart *c, int p, int s) {
+    int t[3];
+    rashi_aspects(c->sign[p], t);
+    return t[0] == s || t[1] == s || t[2] == s;
+}
+
+/* Jupiter, Mercury and the given lord, counted when in sign s or aspecting
+ * it by rashi drishti. */
+static int jupiter_mercury_lord(const jaimini_chart *c, int s, int lord) {
+    const int who[3] = {JU, ME, lord};
+    int n = 0;
+    for (int i = 0; i < 3; ++i) n += c->sign[who[i]] == s || aspects_sign(c, who[i], s);
+    return n;
+}
+
+static int modality_rank(int s) { return s % 3 == 2 ? 3 : s % 3 == 1 ? 2 : 1; }
+
+static int narayana_years(const jaimini_chart *c, int s);
+
+/* Lord of sign s; for Vrishchika and Kumbha the stronger of the two lords:
+ * the one outside the sign when the other is in it; then more planets with
+ * it; then more of Jupiter, Mercury and its dispositor with or aspecting
+ * it; then exalted; then in the stronger kind of sign (dual, fixed,
+ * movable); then (for antardashas) the one giving the longer dasha to its
+ * sign; then the one further advanced in its sign. */
+static int pvr_lord(const jaimini_chart *c, int s, int during) {
+    int a, b;
+    if (s == 7) a = MA, b = KE;
+    else if (s == 10) a = SA, b = RA;
+    else return lord_of[s];
+    const int a_in = c->sign[a] == s, b_in = c->sign[b] == s;
+    if (a_in != b_in) return a_in ? b : a;
+    const int ca = company(c, a), cb = company(c, b);
+    if (ca != cb) return ca > cb ? a : b;
+    const int ja = jupiter_mercury_lord(c, c->sign[a], lord_of[c->sign[a]]);
+    const int jb = jupiter_mercury_lord(c, c->sign[b], lord_of[c->sign[b]]);
+    if (ja != jb) return ja > jb ? a : b;
+    const int ea = exalted(a, c->sign[a]), eb = exalted(b, c->sign[b]);
+    if (ea != eb) return ea ? a : b;
+    const int ma = modality_rank(c->sign[a]), mb = modality_rank(c->sign[b]);
+    if (ma != mb) return ma > mb ? a : b;
+    if (during) {
+        const int ya = narayana_years(c, c->sign[a]), yb = narayana_years(c, c->sign[b]);
+        if (ya != yb) return ya > yb ? a : b;
+    }
+    return advance(c, a) > advance(c, b) ? a : b;
+}
+
+/* The stronger of two signs: more planets; then more of Jupiter, Mercury
+ * and the sign's lord in or aspecting it; then holding an exalted planet;
+ * then its lord in a sign of the other parity; then dual over fixed over
+ * movable; then its lord further advanced in its sign. */
+static int stronger_sign(const jaimini_chart *c, int r1, int r2) {
+    const int n1 = planets_in(c, r1), n2 = planets_in(c, r2);
+    if (n1 != n2) return n1 > n2 ? r1 : r2;
+    const int j1 = jupiter_mercury_lord(c, r1, lord_of[r1]);
+    const int j2 = jupiter_mercury_lord(c, r2, lord_of[r2]);
+    if (j1 != j2) return j1 > j2 ? r1 : r2;
+    int e1 = 0, e2 = 0;
+    for (int q = 0; q < 9; ++q) {
+        if (c->sign[q] == r1 && exalted(q, r1)) e1 = 1;
+        if (c->sign[q] == r2 && exalted(q, r2)) e2 = 1;
+    }
+    if (e1 != e2) return e1 ? r1 : r2;
+    const int o1 = (r1 % 2) != (c->sign[lord_of[r1]] % 2);
+    const int o2 = (r2 % 2) != (c->sign[lord_of[r2]] % 2);
+    if (o1 != o2) return o1 ? r1 : r2;
+    const int m1 = modality_rank(r1), m2 = modality_rank(r2);
+    if (m1 != m2) return m1 > m2 ? r1 : r2;
+    return advance(c, pvr_lord(c, r1, 0)) > advance(c, pvr_lord(c, r2, 0)) ? r1 : r2;
+}
+
+/* Years of a Narayana dasha: signs from the dasha sign to its lord less
+ * one (forward for odd-footed signs, backward for even-footed), 12 when
+ * the lord is in the sign, one more when the lord is exalted and one less
+ * when debilitated. */
+static int narayana_years(const jaimini_chart *c, int s) {
+    const int lord = pvr_lord(c, s, 0);
+    const int ls = c->sign[lord];
+    int n = savya(s) ? (ls - s + 12) % 12 : (s - ls + 12) % 12;
+    if (n == 0) n = 12;
+    if (exalted(lord, ls)) n += 1;
+    else if (debilitated(lord, ls)) n -= 1;
+    return n;
+}
+
+/* Order of the 12 dashas from seed: movable signs one after another,
+ * fixed signs every 6th (8th backward), dual signs by trines; forward for
+ * odd-footed seeds, backward for even-footed ones, reversed when Ketu is
+ * in the seed; with Saturn there (and not Ketu), always one after another
+ * forward. */
+static void narayana_order(const jaimini_chart *c, int seed, int order[12]) {
+    int forward = savya(seed);
+    int consecutive = seed % 3 == 0;
+    if (c->sign[KE] == seed) forward = !forward;
+    else if (c->sign[SA] == seed) forward = 1, consecutive = 1;
+    int s = seed;
+    for (int k = 0; k < 12; ++k) {
+        order[k] = s;
+        int step;
+        if (consecutive) step = forward ? 1 : 11;
+        else if (seed % 3 == 1) step = forward ? 7 : 5;
+        else step = (k % 3 == 2) ? (forward ? 11 : 1) : (forward ? 8 : 4);
+        s = (s + step) % 12;
+    }
+}
+
+VV_EXPORT int vv_narayana_dasha(double birth, double lat, double lon, int mode, double year_days,
+                                double out[72]) {
+    jaimini_chart c;
+    if (year_days == 0) year_days = 365.25;
+    if (!out || !(year_days > 0) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+        return VV_INVALID;
+    int order[12];
+    narayana_order(&c, stronger_sign(&c, c.lagna, (c.lagna + 6) % 12), order);
+    double t = birth;
+    for (int cycle = 0; cycle < 2; ++cycle)
+        for (int k = 0; k < 12; ++k) {
+            const int first = narayana_years(&c, order[k]);
+            int years = cycle == 0 ? first : 12 - first;
+            if (years < 0) years = 0;
+            double *o = out + 3 * (12 * cycle + k);
+            if (years == 0) {
+                o[0] = o[1] = o[2] = NAN;
+                continue;
+            }
+            o[0] = order[k] + 1;
+            o[1] = t;
+            t += years * year_days;
+            o[2] = t;
+        }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_narayana_antardasha(double birth, double lat, double lon, int mode, int sign,
+                                     double out[12]) {
+    jaimini_chart c;
+    if (!out || sign < 1 || sign > 12 || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+        return VV_INVALID;
+    const int s = sign - 1;
+    const int seed = stronger_sign(&c, s, (s + 6) % 12);
+    const int start = c.sign[pvr_lord(&c, seed, 1)];
+    int step = start % 2 == 0 ? 1 : 11;  /* odd signs (Mesha, Mithuna, ...) forward */
+    if (c.sign[SA] == seed) step = 1;
+    if (c.sign[KE] == seed) step = 12 - step;
+    for (int k = 0; k < 12; ++k) out[k] = (start + step * k) % 12 + 1;
+    return VV_OK;
+}

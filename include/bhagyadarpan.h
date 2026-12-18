@@ -520,6 +520,10 @@
 #define bd_rashi_drishti vv_rashi_drishti
 #define bd_arudha vv_arudha
 #define bd_chara_dasha vv_chara_dasha
+#define bd_narayana_dasha vv_narayana_dasha
+#define bd_narayana_antardasha vv_narayana_antardasha
+#define bd_kalachakra_dasha vv_kalachakra_dasha
+#define bd_kalachakra_antardasha vv_kalachakra_antardasha
 #define bd_varshphal vv_varshphal
 #define bd_yogas vv_yogas
 #define bd_yoga_name vv_yoga_name

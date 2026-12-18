@@ -516,6 +516,10 @@ public final class VishwamitraVedh {
     public static native double[] rashiDrishti(int sign);
     public static native double[] arudha(double jd, double lat, double lon, int mode);
     public static native double[] charaDasha(double birth, double lat, double lon, int mode, double year_days);
+    public static native double[] narayanaDasha(double birth, double lat, double lon, int mode, double year_days);
+    public static native double[] narayanaAntardasha(double birth, double lat, double lon, int mode, int sign);
+    public static native double[] kalachakraDasha(double birth, int mode, double year_days);
+    public static native double[] kalachakraAntardasha(double birth, int mode, double year_days, int index);
     public static native double[] varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age);
     public static native double[] yogas(double jd, double lat, double lon, int mode);
     public static native double[] muhurtaPreset(int kind);

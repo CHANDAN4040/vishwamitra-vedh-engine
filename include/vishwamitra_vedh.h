@@ -1184,6 +1184,48 @@ VV_API int vv_arudha(double jd, double lat, double lon, int mode, double out[12]
 VV_API int vv_chara_dasha(double birth, double lat, double lon, int mode, double year_days,
                           double out[72]);
 
+/* Narayana dasha (Jaimini, as P. V. R. Narasimha Rao gives it after
+ * Sanjay Rath) for a birth at a UT moment and site with an ayanamsa. It
+ * starts from the stronger of the lagna and the 7th (more planets; more of
+ * Jupiter, Mercury and the sign's lord with or aspecting it; an exalted
+ * planet in it; its lord in a sign of the other parity; dual over fixed
+ * over movable; its lord further in its sign). Movable signs follow one
+ * another, fixed signs go every 6th and dual signs by trines, forward from
+ * an odd-footed sign (Mesha, Vrishabha, Mithuna, Tula, Vrishchika, Dhanu),
+ * backward from the others; Ketu in the first sign reverses this, Saturn
+ * there makes it one after another forward. Years: signs from the dasha
+ * sign to its lord less one (counted as the sign's footedness says), 12
+ * with the lord in the sign, one more when exalted, one less when
+ * debilitated; then a second cycle of 12 less those years. Vrishchika and
+ * Kumbha take the stronger of their two lords. Same layout as
+ * vv_chara_dasha: 24 periods as sign, UT start and end (NaN for 0 years);
+ * year_days 0 for 365.25. */
+VV_API int vv_narayana_dasha(double birth, double lat, double lon, int mode, double year_days,
+                             double out[72]);
+/* The 12 antardasha signs (1-12, in order, each a twelfth of the dasha)
+ * of the Narayana dasha of sign (1-12): from the sign holding the lord of
+ * the stronger of the dasha sign and its 7th, forward from an odd sign,
+ * backward from an even one; forward when Saturn is in that stronger sign,
+ * reversed when Ketu is. */
+VV_API int vv_narayana_antardasha(double birth, double lat, double lon, int mode, int sign,
+                                  double out[12]);
+
+/* Kalachakra dasha (BPHS 46, as P. V. R. Narasimha Rao works it) from the
+ * Moon's sidereal nakshatra pada at birth (UT) with the ayanamsa mode.
+ * Every pada names a run of nine signs; the savya nakshatras' padas form
+ * one cycle of eight runs and the apasavya nakshatras' another, and the
+ * dashas carry on through the cycle. Years: Mesha 7, Vrishabha 16,
+ * Mithuna 9, Karka 21, Simha 5, Kanya 9, Tula 16, Vrishchika 7, Dhanu 10,
+ * Makara 4, Kumbha 4, Meena 10. The first dasha starts before birth by the
+ * part of the run the Moon has crossed. 30 periods as sign (1-12), UT
+ * start and end; year_days 0 for 365.25. */
+VV_API int vv_kalachakra_dasha(double birth, int mode, double year_days, double out[90]);
+/* Antardashas of Kalachakra dasha number index (0-29, as vv_kalachakra_dasha
+ * lists them): the nine signs of the cycle from the dasha's own, each its
+ * share of the dasha by its years. Nine rows of sign, UT start and end. */
+VV_API int vv_kalachakra_antardasha(double birth, int mode, double year_days, int index,
+                                    double out[27]);
+
 /* Varshaphala (Tajika annual horoscope) for a birth at a UT moment and site
  * and the completed age (0-150), cast for the site lat, lon (the birth
  * place or the residence), with an ayanamsa: the UT moment of the sidereal

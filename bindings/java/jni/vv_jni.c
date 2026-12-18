@@ -1666,6 +1666,50 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 72);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_narayanaDasha(JNIEnv *env, jclass cls, jdouble birth, jdouble lat, jdouble lon, jint mode, jdouble year_days) {
+    double o_out[72];
+    int r = vv_narayana_dasha(birth, lat, lon, mode, year_days, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_narayana_dasha", r); return NULL; }
+    double all[72];
+    int k = 0;
+    for (int i = 0; i < 72; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 72);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_narayanaAntardasha(JNIEnv *env, jclass cls, jdouble birth, jdouble lat, jdouble lon, jint mode, jint sign) {
+    double o_out[12];
+    int r = vv_narayana_antardasha(birth, lat, lon, mode, sign, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_narayana_antardasha", r); return NULL; }
+    double all[12];
+    int k = 0;
+    for (int i = 0; i < 12; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 12);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kalachakraDasha(JNIEnv *env, jclass cls, jdouble birth, jint mode, jdouble year_days) {
+    double o_out[90];
+    int r = vv_kalachakra_dasha(birth, mode, year_days, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kalachakra_dasha", r); return NULL; }
+    double all[90];
+    int k = 0;
+    for (int i = 0; i < 90; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 90);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kalachakraAntardasha(JNIEnv *env, jclass cls, jdouble birth, jint mode, jdouble year_days, jint index) {
+    double o_out[27];
+    int r = vv_kalachakra_antardasha(birth, mode, year_days, index, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kalachakra_antardasha", r); return NULL; }
+    double all[27];
+    int k = 0;
+    for (int i = 0; i < 27; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 27);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_varshphal(JNIEnv *env, jclass cls, jdouble birth, jdouble birth_lat, jdouble birth_lon, jdouble lat, jdouble lon, jint mode, jint age) {
     double o_out[61];
     int r = vv_varshphal(birth, birth_lat, birth_lon, lat, lon, mode, age, o_out);
