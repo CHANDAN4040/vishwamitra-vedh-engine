@@ -342,3 +342,124 @@ VV_EXPORT int vv_manglik(double jd, double lat, double lon, int mode, double out
     out[9] = mars == 0 || mars == 7 || mars == 9;
     return VV_OK;
 }
+
+/* --- Nakshatra chakras: Sarvatobhadra, Kalanala, Shoola ----------------- */
+
+/* Nakshatra (1-28, Abhijit the 22nd) of a sidereal longitude: Uttara
+ * Ashadha ends at 276°40', Abhijit runs to 280°53'20" (the last pada of
+ * Uttara Ashadha and the first fifteenth of Shravana). */
+static int nakshatra28(double lon) {
+    const double span = 360.0 / 27;
+    lon = vv_wrap(lon);
+    if (lon < 20 * span + 10) return (int)floor(lon / span) + 1;
+    if (lon < 21 * span + span / 15) return 22;
+    return (int)floor(lon / span) + 2;
+}
+
+/* The nine grahas Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu,
+ * Ketu (mean nodes): sidereal longitudes. */
+static int graha_longitudes(double jd, int mode, double L[9]) {
+    double c[17];
+    if (mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT || vv_chart_ex(jd, 0, 0, mode, 0, c))
+        return VV_INVALID;
+    static const int slot[7] = {0, 1, 4, 2, 5, 3, 6};
+    for (int p = 0; p < 7; ++p) L[p] = vv_wrap(c[1 + 2 * slot[p]]);
+    L[7] = vv_wrap(c[15]);
+    L[8] = vv_wrap(c[15] + 180);
+    return VV_OK;
+}
+
+/* Cell of nakshatra n (1-28) on the outer ring of the 9 x 9 grid: Krittika
+ * to Ashlesha along the top (east), Magha to Vishakha down the right,
+ * Anuradha to Shravana leftwards along the bottom, Dhanishtha to Bharani
+ * up the left. */
+static void nakshatra_cell(int n, int *r, int *c) {
+    static const int order[28] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+                                  17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 1, 2};
+    int k = 0;
+    while (order[k] != n) ++k;
+    if (k < 7) *r = 0, *c = 1 + k;
+    else if (k < 14) *r = 1 + (k - 7), *c = 8;
+    else if (k < 21) *r = 8, *c = 7 - (k - 14);
+    else *r = 7 - (k - 21), *c = 0;
+}
+
+/* What a cell holds: nakshatra 1-28, or sign 101-112, or 0. */
+static int sbc_cell(int r, int c) {
+    if (r == 0 || r == 8 || c == 0 || c == 8) {
+        if ((r == 0 || r == 8) && (c == 0 || c == 8)) return 0;
+        for (int n = 1; n <= 28; ++n) {
+            int rr, cc;
+            nakshatra_cell(n, &rr, &cc);
+            if (rr == r && cc == c) return n;
+        }
+        return 0;
+    }
+    /* Signs on the ring two cells in, corners left for vowels. */
+    static const int ring2[12][2] = {{3, 2}, {2, 3}, {2, 4}, {2, 5}, {3, 6}, {4, 6},
+                                     {5, 6}, {6, 5}, {6, 4}, {6, 3}, {5, 2}, {4, 2}};
+    for (int s = 0; s < 12; ++s)
+        if (ring2[s][0] == r && ring2[s][1] == c) return 101 + s;
+    return 0;
+}
+
+VV_EXPORT int vv_sarvatobhadra(double jd, int mode, double out[49]) {
+    double L[9];
+    if (!out || graha_longitudes(jd, mode, L)) return VV_INVALID;
+    for (int i = 0; i < 49; ++i) out[i] = 0;
+    int hit[49] = {0};
+    for (int g = 0; g < 9; ++g) {
+        const int n = nakshatra28(L[g]);
+        out[40 + g] = n;
+        int r0, c0;
+        nakshatra_cell(n, &r0, &c0);
+        /* Straight across, and the two diagonals, from the planet's cell. */
+        const int dr = r0 == 0 ? 1 : r0 == 8 ? -1 : 0;
+        const int dc = c0 == 0 ? 1 : c0 == 8 ? -1 : 0;
+        const int dirs[3][2] = {{dr, dc}, {dr ? dr : -1, dc ? dc : -1}, {dr ? dr : 1, dc ? dc : 1}};
+        for (int d = 0; d < 3; ++d) {
+            int r = r0, c = c0;
+            while (r >= 0 && r < 9 && c >= 0 && c < 9) {
+                const int v = sbc_cell(r, c);
+                if (v >= 1 && v <= 28) hit[v - 1] |= 1 << g;
+                else if (v > 100) hit[28 + v - 101] |= 1 << g;
+                r += dirs[d][0];
+                c += dirs[d][1];
+            }
+        }
+    }
+    for (int i = 0; i < 40; ++i) out[i] = hit[i];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_kalanala(double jd, double birth, int mode, double out[5]) {
+    double L[9], B[9];
+    if (!out || graha_longitudes(jd, mode, L) || graha_longitudes(birth, mode, B))
+        return VV_INVALID;
+    const int sun = nakshatra28(L[0]), janma = nakshatra28(B[1]);
+    const int pos = (janma - sun + 28) % 28 + 1;
+    out[0] = sun;
+    out[1] = janma;
+    out[2] = pos;
+    if (pos <= 2 || pos == 28) out[3] = 1;                 /* fear */
+    else if (pos == 9 || pos == 21) out[3] = 3;            /* recovery */
+    else if (pos >= 11 && pos <= 19) out[3] = 4;           /* danger */
+    else out[3] = 2;                                       /* gains */
+    out[4] = pos == 1 || pos == 9 || pos == 15 || pos == 21;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_shoola_chakra(double jd, double birth, int mode, double out[10]) {
+    double L[9], B[9];
+    if (!out || graha_longitudes(jd, mode, L) || graha_longitudes(birth, mode, B))
+        return VV_INVALID;
+    const int janma = nakshatra28(B[1]);
+    int mask = 0;
+    for (int g = 0; g < 9; ++g) {
+        const int pos = (nakshatra28(L[g]) - janma + 28) % 28 + 1;
+        out[g] = pos;
+        if (pos == 1 || pos == 9 || pos == 15 || pos == 21) mask |= 1 << g;
+    }
+    out[9] = mask;
+    return VV_OK;
+}

@@ -984,6 +984,13 @@ Avasthas of the seven planets (BPHS 45) at a UT moment and site with an ayanamsa
 int vv_avasthas(double jd, double lat, double lon, int mode, double out[28]);
 ```
 
+Shayanadi avasthas (BPHS 45) at a birth moment and site: for Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu (numbers 1-9, mean nodes), pairs of avastha and sub-state. The avastha is (the graha's nakshatra 1-27 x its number x its navamsha within the sign 1-9) + the janma (Moon's) nakshatra + the running ghati from the Hindu sunrise + the lagna sign (1-12), mod 12: 1 Shayana, 2 Upaveshana, 3 Netrapani, 4 Prakashana, 5 Gamanechchha, 6 Gamana, 7 Sabha, 8 Agama, 9 Bhojana, 10 Nrityalipsa, 11 Kautuka, 12 Nidra (remainder 0). The sub-state is (avastha squared + name_value, the number of the first syllable of the native's name in the caller's table, 0 if not used) mod 12, plus the graha's dhruvanka (5, 2, 2, 3, 5, 3, 3, 4, 4), mod 3: 1 Drishti, 2 Cheshta, 3 Vicheshta (remainder 0). Translations differ on the navamsha (within the sign or from Mesha); this follows the worked examples, which count within the sign.
+
+```c
+int vv_shayanadi(double jd, double lat, double lon, int mode, int name_value,
+                        double out[18]);
+```
+
 Ashtakavarga (BPHS) at a UT moment and site with an ayanamsa: the bhinnashtakavarga bindus of the Sun, Moon, Mercury, Venus, Mars, Jupiter and Saturn (enum vv_body order), twelve signs each from Mesha, then the twelve sarvashtakavarga totals. Totals are always 48, 49, 54, 52, 39, 56 and 39, and 337 in all.
 
 ```c
@@ -994,6 +1001,12 @@ Shadbala at a UT moment and site with an ayanamsa, in virupas (60 to a rupa), af
 
 ```c
 int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]);
+```
+
+Ishta and Kashta phala of Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn (virupas, 0-60), pairs from vv_shadbala: ishta the square root of uchcha times chesta bala, kashta of their shortfalls from 60. The Sun's chesta is its ayana bala and the Moon's its paksha bala.
+
+```c
+int vv_ishta_kashta(double jd, double lat, double lon, int mode, double out[14]);
 ```
 
 Add to the mode of vv_shadbala and vv_bhava_bala to count moolatrikona by the whole sign, as V. P. Jain does, instead of BPHS's degree ranges.
@@ -1221,6 +1234,51 @@ int vv_narayana_antardasha(double birth, double lat, double lon, int mode, int s
                                   double out[12]);
 ```
 
+Sthira dasha (Jaimini, P. V. R. Narasimha Rao ch. 22): Brahma (enum vv_body: of the 6th, 8th and 12th lords from the stronger of the lagna and the 7th, the best placed in a friendly, own or exaltation sign, an odd sign and the first seven houses from that sign, ties to the stronger planet), then twelve rows of sign (1-12), UT start and end, zodiacally from Brahma's sign: 7 years for movable, 8 fixed, 9 dual signs (96 in all). Antardashas run as Narayana's (vv_narayana_antardasha), each a twelfth.
+
+```c
+int vv_sthira_dasha(double birth, double lat, double lon, int mode, double year_days,
+                           double out[37]);
+```
+
+Shoola dasha (ch. 23), for longevity: 9 years each, zodiacally from the stronger of the lagna and the 7th. Twelve rows of sign (1-12), UT start and end.
+
+```c
+int vv_shoola_dasha(double birth, double lat, double lon, int mode, double year_days,
+                           double out[36]);
+```
+
+Antardasha signs of a Shoola dasha sign (1-12): zodiacally from the stronger of the sign and its 7th, each a twelfth.
+
+```c
+int vv_shoola_antardasha(double birth, double lat, double lon, int mode, int sign,
+                                double out[12]);
+```
+
+Argala and virodhargala (BPHS 31) on each sign from Mesha: for the argala houses 2nd, 4th, 11th, 5th and 3rd (malefics only: Sun, Mars, Saturn, Rahu, Ketu) from the sign, obstructed by the 12th, 10th, 3rd, 9th and (for the 3rd) none, three values each: the planets causing it and those obstructing it as bit masks (1 Sun, 2 Moon, 4 Mars, 8 Mercury, 16 Jupiter, 32 Venus, 64 Saturn, 128 Rahu, 256 Ketu), then 1 when the argala stands (more planets causing than obstructing). 12 x 5 x 3 values; houses are counted zodiacally for every planet.
+
+```c
+int vv_argala(double jd, double lat, double lon, int mode, double out[180]);
+```
+
+Sarvatobhadra chakra (Narapati Jayacharya) for the grahas at a UT moment, with 28 nakshatras (Abhijit the 22nd: the last pada of Uttara Ashadha and the first fifteenth of Shravana, 276°40' to 280°53'20"): the 9 x 9 grid has Krittika to Ashlesha along its top, Magha to Vishakha down its right, Anuradha to Shravana along its bottom and Dhanishtha to Bharani up its left, and the signs on the ring two cells in. Each graha casts vedha from its nakshatra straight across the grid and along both diagonals. out: for the 28 nakshatras, then the 12 signs from Mesha, the grahas piercing them as a bit mask (1 Sun, 2 Moon, 4 Mars, 8 Mercury, 16 Jupiter, 32 Venus, 64 Saturn, 128 Rahu, 256 Ketu, mean nodes); then the nakshatra (1-28) of each of the nine grahas.
+
+```c
+int vv_sarvatobhadra(double jd, int mode, double out[49]);
+```
+
+Surya Kalanala chakra for a UT moment and a birth: the Sun's nakshatra (1-28, with Abhijit), the birth Moon's (janma) nakshatra, the janma nakshatra's place counted from the Sun's (1-28), the reading (1 fear for 1, 2 and 28; 3 recovery from disease for 9 and 21; 4 danger for 11 to 19; 2 gains otherwise), and 1 when it is a point of the trident (1, 9, 15, 21). Cast at each sankranti.
+
+```c
+int vv_kalanala(double jd, double birth, int mode, double out[5]);
+```
+
+Shoola (trishula) chakra: the nakshatra (1-28, with Abhijit) of each of the nine grahas at a UT moment, counted from the birth Moon's nakshatra (1 the handle; 9, 15 and 21 the three points), then a bit mask (as vv_sarvatobhadra) of the grahas on the handle or a point.
+
+```c
+int vv_shoola_chakra(double jd, double birth, int mode, double out[10]);
+```
+
 Kalachakra dasha (BPHS 46, as P. V. R. Narasimha Rao works it) from the Moon's sidereal nakshatra pada at birth (UT) with the ayanamsa mode. Every pada names a run of nine signs; the savya nakshatras' padas form one cycle of eight runs and the apasavya nakshatras' another, and the dashas carry on through the cycle. Years: Mesha 7, Vrishabha 16, Mithuna 9, Karka 21, Simha 5, Kanya 9, Tula 16, Vrishchika 7, Dhanu 10, Makara 4, Kumbha 4, Meena 10. The first dasha starts before birth by the part of the run the Moon has crossed. 30 periods as sign (1-12), UT start and end; year_days 0 for 365.25.
 
 ```c
@@ -1239,6 +1297,70 @@ Varshaphala (Tajika annual horoscope) for a birth at a UT moment and site and th
 ```c
 int vv_varshphal(double birth, double birth_lat, double birth_lon, double lat,
                         double lon, int mode, int age, double out[61]);
+```
+
+The 36 Tajika sahams (sensitive points) of the chart cast for a UT moment and site (the year's solar return from vv_varshphal), sidereal longitudes with the ayanamsa mode, in the order Punya, Vidya, Yasas, Mitra, Mahatmya, Asha, Samartha, Bhratri, Gaurava, Pitri, Rajya, Matri, Putra, Jeeva, Karma, Roga, Kali, Sastra, Bandhu, Mrityu, Paradesa, Artha, Paradara, Vanik, Karyasiddhi, Vivaha, Santapa, Sraddha, Preeti, Jadya, Vyapara, Satru, Jalapatana, Bandhana, Apamrityu, Labha. Each is A - B + C plus 30° when C does not fall from B onwards to A; most swap A and B in a night chart (Tajika Neelakanthi; P. V. R. Narasimha Rao ch. 28). House points are the ascendant degree carried to that sign.
+
+```c
+int vv_sahams(double jd, double lat, double lon, int mode, double out[36]);
+```
+
+Harsha bala of Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, 0-20: 5 each for the planet's house of joy (Sun 9, Moon 3, Mars 6, Mercury 1, Jupiter 11, Venus 5, Saturn 12), its own or exaltation sign, a female planet (Moon, Mercury, Venus, Saturn) in houses 1-3 or 7-9 or a male one in 4-6 or 10-12, and a male planet by day or a female one by night.
+
+```c
+int vv_harsha_bala(double jd, double lat, double lon, int mode, double out[7]);
+```
+
+Pancha-vargiya bala of Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn: seven rows of kshetra (30), uchcha (20, the distance from deep debilitation / 9), hadda (15, Egyptian terms), drekkana (10) and navamsha (5) bala and the total / 4 (0-20). A division gets its full share when the planet rules it, 3/4 when the ruler is a natural friend, 1/2 neutral and 1/4 enemy.
+
+```c
+int vv_pancha_vargiya_bala(double jd, double lat, double lon, int mode,
+                                  double out[42]);
+```
+
+Bits of vv_tajik_yogas, for a pair of planets.
+
+```c
+enum vv_tajik_yoga {
+    VV_ITHASALA = 1, VV_ISHARAPHA = 2, VV_NAKTA = 4, VV_YAMAYA = 8, VV_MANAHOO = 16,
+    VV_KAMBOOLA = 32, VV_GAIRI_KAMBOOLA = 64, VV_KHALLASARA = 128, VV_RADDA = 256,
+    VV_DUHPHALI_KUTTHA = 512, VV_DUTTHOTTHA_DAVIRA = 1024, VV_TAMBIRA = 2048,
+    VV_KUTTHA = 4096, VV_DURUPHA = 8192
+};
+```
+
+The sixteen Tajika yogas of a chart: 1 for Ikkavala (all seven planets in kendras and panapharas), 1 for Induvara (all in apoklimas), then a symmetric 7 x 7 table (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn) of enum vv_tajik_yoga bits for each pair. Ithasala and Isharapha as vv_varshphal; Nakta and Yamaya, a pair not in aspect joined by a faster or slower third planet in Ithasala with both; for an Ithasala pair, Manahoo (Mars or Saturn joined to the faster planet by sign or a 4, 7 or 10 aspect within orbs), Kamboola (the Moon in Ithasala with either), Gairi-kamboola (the Moon void of course in its last degree, in Ithasala with either from the next sign), Khallasara (the Moon void of course), Radda (either combust, retrograde or debilitated), Duhphali-kuttha (the slower in own or exaltation sign, the faster weak: debilitated, in an enemy's sign, combust or retrograde), Dutthottha-davira (both weak, one in Ithasala with a strong third), Kuttha (both strong or unafflicted in kendras or panapharas, one in own or exaltation sign) and Durupha (both weak or in houses 6, 8, 12); Tambira, no Ithasala yet but the faster planet in the last degree of its sign forms one from the next sign.
+
+```c
+int vv_tajik_yogas(double jd, double lat, double lon, int mode, double out[51]);
+```
+
+Mudda (varsha Vimshottari) dasha of the year starting at annual (the solar return from vv_varshphal) for a birth at UT moment birth: the Vimshottari periods squeezed into one year of year_days (0 for 365.25), from the natal Moon's nakshatra lord advanced one lord per completed year, starting before the return by the part of the natal nakshatra crossed. Nine rows of lord (enum vv_body, VV_RAHU, VV_KETU) and UT start and end.
+
+```c
+int vv_mudda_dasha(double birth, double annual, int mode, double year_days,
+                          double out[27]);
+```
+
+Antardashas of Mudda dasha number index (0-8): nine rows as above.
+
+```c
+int vv_mudda_antardasha(double birth, double annual, int mode, double year_days,
+                               int index, double out[27]);
+```
+
+Patyayini dasha of the annual chart cast for a UT moment and site: the seven planets and the ascendant (lord -1) ordered by their degrees in the sign, each running for its gap to the one before (patyamsha) as a share of the largest, over a year of year_days (0 for 365.25). Eight rows of lord (enum vv_body or -1) and UT start and end.
+
+```c
+int vv_patyayini_dasha(double jd, double lat, double lon, int mode, double year_days,
+                              double out[24]);
+```
+
+Antardashas of Patyayini dasha number index (0-7): the same eight lords from the dasha's own, each its share.
+
+```c
+int vv_patyayini_antardasha(double jd, double lat, double lon, int mode,
+                                   double year_days, int index, double out[24]);
 ```
 
 

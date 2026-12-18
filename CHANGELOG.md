@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Tajika annual chart: new `vv_sahams` (36 sahams, within 2' of
+  Jagannatha Hora), `vv_harsha_bala` and `vv_pancha_vargiya_bala`,
+  `vv_tajik_yogas` (Ikkavala and Induvara, and a pair table of the other
+  fourteen yogas as `enum vv_tajik_yoga` bits), `vv_mudda_dasha` and
+  `vv_patyayini_dasha` with their antardashas. PVR's examples 119 and 122
+  match.
+- New `vv_sthira_dasha`, `vv_shoola_dasha` and `vv_shoola_antardasha`
+  (Jaimini, PVR ch. 22-23).
+- New `vv_argala` (argala and virodhargala on each sign) and
+  `vv_ishta_kashta` (Ishta and Kashta phala from the shadbala).
+- New `vv_sarvatobhadra` (vedha on the 28 nakshatras and 12 signs),
+  `vv_kalanala` (Surya Kalanala chakra) and `vv_shoola_chakra`.
+- New `vv_shayanadi`: Shayanadi avasthas with their sub-states.
+
 - New `vv_narayana_dasha` and `vv_narayana_antardasha`: Jaimini Narayana
   dasha (PVR / Sanjay Rath rules: stronger of lagna and 7th, footedness,
   Saturn and Ketu exceptions, the stronger lord of Vrishchika and Kumbha).

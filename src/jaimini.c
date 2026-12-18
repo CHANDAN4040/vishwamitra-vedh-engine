@@ -193,6 +193,7 @@ static int jupiter_mercury_lord(const jaimini_chart *c, int s, int lord) {
 static int modality_rank(int s) { return s % 3 == 2 ? 3 : s % 3 == 1 ? 2 : 1; }
 
 static int narayana_years(const jaimini_chart *c, int s);
+static int stronger_planet(const jaimini_chart *c, int a, int b, int during);
 
 /* Lord of sign s; for Vrishchika and Kumbha the stronger of the two lords:
  * the one outside the sign when the other is in it; then more planets with
@@ -200,13 +201,8 @@ static int narayana_years(const jaimini_chart *c, int s);
  * it; then exalted; then in the stronger kind of sign (dual, fixed,
  * movable); then (for antardashas) the one giving the longer dasha to its
  * sign; then the one further advanced in its sign. */
-static int pvr_lord(const jaimini_chart *c, int s, int during) {
-    int a, b;
-    if (s == 7) a = MA, b = KE;
-    else if (s == 10) a = SA, b = RA;
-    else return lord_of[s];
-    const int a_in = c->sign[a] == s, b_in = c->sign[b] == s;
-    if (a_in != b_in) return a_in ? b : a;
+static int stronger_planet(const jaimini_chart *c, int a, int b, int during) {
+    if (a == b) return a;
     const int ca = company(c, a), cb = company(c, b);
     if (ca != cb) return ca > cb ? a : b;
     const int ja = jupiter_mercury_lord(c, c->sign[a], lord_of[c->sign[a]]);
@@ -221,6 +217,16 @@ static int pvr_lord(const jaimini_chart *c, int s, int during) {
         if (ya != yb) return ya > yb ? a : b;
     }
     return advance(c, a) > advance(c, b) ? a : b;
+}
+
+static int pvr_lord(const jaimini_chart *c, int s, int during) {
+    int a, b;
+    if (s == 7) a = MA, b = KE;
+    else if (s == 10) a = SA, b = RA;
+    else return lord_of[s];
+    const int a_in = c->sign[a] == s, b_in = c->sign[b] == s;
+    if (a_in != b_in) return a_in ? b : a;
+    return stronger_planet(c, a, b, during);
 }
 
 /* The stronger of two signs: more planets; then more of Jupiter, Mercury
@@ -321,5 +327,114 @@ VV_EXPORT int vv_narayana_antardasha(double birth, double lat, double lon, int m
     if (c.sign[SA] == seed) step = 1;
     if (c.sign[KE] == seed) step = 12 - step;
     for (int k = 0; k < 12; ++k) out[k] = (start + step * k) % 12 + 1;
+    return VV_OK;
+}
+
+/* --- Sthira and Shoola dashas ---------------------------------------- */
+
+static int jaimini_sign_dignity(int p, int s) {
+    const int lord = lord_of[s];
+    if (debilitated(p, s)) return 0;
+    return lord == p || exalted(p, s) || vv_natural_relation[p][lord] > 0;
+}
+
+/* Brahma: of the 6th, 8th and 12th lords from the stronger of the lagna
+ * and the 7th (nodes left out), score one each for standing in a friendly,
+ * own or exaltation sign, in an odd sign and in the first seven houses
+ * from that sign; the stronger of the two best scorers. */
+static int brahma(const jaimini_chart *c) {
+    const int ref = stronger_sign(c, c->lagna, (c->lagna + 6) % 12);
+    int cand[3], score[3], n = 0;
+    static const int offset[3] = {5, 7, 11};
+    for (int i = 0; i < 3; ++i) {
+        const int l = pvr_lord(c, (ref + offset[i]) % 12, 0);
+        if (l == RA || l == KE) continue;
+        int dup = 0;
+        for (int j = 0; j < n; ++j) dup |= cand[j] == l;
+        if (dup) continue;
+        const int s = c->sign[l];
+        cand[n] = l;
+        score[n] = jaimini_sign_dignity(l, s) + (s % 2 == 0) + ((s - ref + 12) % 12 <= 6);
+        ++n;
+    }
+    if (n == 0) return -1;
+    /* Stable sort by score, highest first. */
+    for (int i = 1; i < n; ++i)
+        for (int j = i; j > 0 && score[j] > score[j - 1]; --j) {
+            int t = score[j]; score[j] = score[j - 1]; score[j - 1] = t;
+            t = cand[j]; cand[j] = cand[j - 1]; cand[j - 1] = t;
+        }
+    return n == 1 ? cand[0] : stronger_planet(c, cand[0], cand[1], 0);
+}
+
+static const int body_of_place[7] = {VV_SUN, VV_MOON, VV_MARS, VV_MERCURY, VV_JUPITER, VV_VENUS,
+                                     VV_SATURN};
+
+VV_EXPORT int vv_sthira_dasha(double birth, double lat, double lon, int mode, double year_days,
+                              double out[37]) {
+    jaimini_chart c;
+    if (year_days == 0) year_days = 365.25;
+    if (!out || !(year_days > 0) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+        return VV_INVALID;
+    const int b = brahma(&c);
+    if (b < 0) return VV_INVALID;
+    out[0] = body_of_place[b];
+    double t = birth;
+    for (int k = 0; k < 12; ++k) {
+        const int s = (c.sign[b] + k) % 12;
+        out[1 + 3 * k] = s + 1;
+        out[2 + 3 * k] = t;
+        t += (7 + s % 3) * year_days;
+        out[3 + 3 * k] = t;
+    }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_shoola_dasha(double birth, double lat, double lon, int mode, double year_days,
+                              double out[36]) {
+    jaimini_chart c;
+    if (year_days == 0) year_days = 365.25;
+    if (!out || !(year_days > 0) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+        return VV_INVALID;
+    const int seed = stronger_sign(&c, c.lagna, (c.lagna + 6) % 12);
+    for (int k = 0; k < 12; ++k) {
+        out[3 * k] = (seed + k) % 12 + 1;
+        out[3 * k + 1] = birth + 9 * k * year_days;
+        out[3 * k + 2] = birth + 9 * (k + 1) * year_days;
+    }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_shoola_antardasha(double birth, double lat, double lon, int mode, int sign,
+                                   double out[12]) {
+    jaimini_chart c;
+    if (!out || sign < 1 || sign > 12 || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+        return VV_INVALID;
+    const int seed = stronger_sign(&c, sign - 1, (sign + 5) % 12);
+    for (int k = 0; k < 12; ++k) out[k] = (seed + k) % 12 + 1;
+    return VV_OK;
+}
+
+/* --- Argala ---------------------------------------------------------- */
+
+VV_EXPORT int vv_argala(double jd, double lat, double lon, int mode, double out[180]) {
+    /* Argala houses and the houses obstructing them (BPHS 31). */
+    static const int from[5] = {2, 4, 11, 5, 3}, against[5] = {12, 10, 3, 9, 0};
+    jaimini_chart c;
+    if (!out || !isfinite(jd) || load_chart(jd, lat, lon, mode, &c)) return VV_INVALID;
+    for (int s = 0; s < 12; ++s)
+        for (int k = 0; k < 5; ++k) {
+            int cause = 0, block = 0, n_cause = 0, n_block = 0;
+            for (int p = 0; p < 9; ++p) {
+                const int h = (c.sign[p] - s + 12) % 12 + 1;
+                const int malefic = p == SU || p == MA || p == SA || p == RA || p == KE;
+                if (h == from[k] && (k < 4 || malefic)) cause |= 1 << p, ++n_cause;
+                if (against[k] && h == against[k]) block |= 1 << p, ++n_block;
+            }
+            double *o = out + 15 * s + 3 * k;
+            o[0] = cause;
+            o[1] = block;
+            o[2] = n_cause > n_block;
+        }
     return VV_OK;
 }

@@ -266,6 +266,20 @@ const int MRIGA = 11;
 const int VANARA = 12;
 const int NAKULA = 13;
 const int SIMHA_YONI = 14;
+const int ITHASALA = 1;
+const int ISHARAPHA = 2;
+const int NAKTA = 4;
+const int YAMAYA = 8;
+const int MANAHOO = 16;
+const int KAMBOOLA = 32;
+const int GAIRI_KAMBOOLA = 64;
+const int KHALLASARA = 128;
+const int RADDA = 256;
+const int DUHPHALI_KUTTHA = 512;
+const int DUTTHOTTHA_DAVIRA = 1024;
+const int TAMBIRA = 2048;
+const int KUTTHA = 4096;
+const int DURUPHA = 8192;
 const int YOGA_RUCHAKA = 0;
 const int YOGA_BHADRA = 1;
 const int YOGA_HAMSA = 2;
@@ -740,11 +754,17 @@ external int _vv_special_lagnas(double jd, double lat, double lon, int mode, Poi
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_avasthas', assetId: _asset)
 external int _vv_avasthas(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_shayanadi', assetId: _asset)
+external int _vv_shayanadi(double jd, double lat, double lon, int mode, int name_value, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_ashtakavarga', assetId: _asset)
 external int _vv_ashtakavarga(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_shadbala', assetId: _asset)
 external int _vv_shadbala(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_ishta_kashta', assetId: _asset)
+external int _vv_ishta_kashta(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_surya_siddhanta', assetId: _asset)
 external int _vv_surya_siddhanta(double jd, Pointer<Double> out);
@@ -830,6 +850,27 @@ external int _vv_narayana_dasha(double birth, double lat, double lon, int mode, 
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_narayana_antardasha', assetId: _asset)
 external int _vv_narayana_antardasha(double birth, double lat, double lon, int mode, int sign, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Double, Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_sthira_dasha', assetId: _asset)
+external int _vv_sthira_dasha(double birth, double lat, double lon, int mode, double year_days, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_shoola_dasha', assetId: _asset)
+external int _vv_shoola_dasha(double birth, double lat, double lon, int mode, double year_days, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_shoola_antardasha', assetId: _asset)
+external int _vv_shoola_antardasha(double birth, double lat, double lon, int mode, int sign, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_argala', assetId: _asset)
+external int _vv_argala(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Int32, Pointer<Double>)>(symbol: 'vv_sarvatobhadra', assetId: _asset)
+external int _vv_sarvatobhadra(double jd, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_kalanala', assetId: _asset)
+external int _vv_kalanala(double jd, double birth, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_shoola_chakra', assetId: _asset)
+external int _vv_shoola_chakra(double jd, double birth, int mode, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_kalachakra_dasha', assetId: _asset)
 external int _vv_kalachakra_dasha(double birth, int mode, double year_days, Pointer<Double> out);
 
@@ -838,6 +879,30 @@ external int _vv_kalachakra_antardasha(double birth, int mode, double year_days,
 
 @Native<Int32 Function(Double, Double, Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_varshphal', assetId: _asset)
 external int _vv_varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_sahams', assetId: _asset)
+external int _vv_sahams(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_harsha_bala', assetId: _asset)
+external int _vv_harsha_bala(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_pancha_vargiya_bala', assetId: _asset)
+external int _vv_pancha_vargiya_bala(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_tajik_yogas', assetId: _asset)
+external int _vv_tajik_yogas(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_mudda_dasha', assetId: _asset)
+external int _vv_mudda_dasha(double birth, double annual, int mode, double year_days, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Int32, Double, Int32, Pointer<Double>)>(symbol: 'vv_mudda_antardasha', assetId: _asset)
+external int _vv_mudda_antardasha(double birth, double annual, int mode, double year_days, int index, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_patyayini_dasha', assetId: _asset)
+external int _vv_patyayini_dasha(double jd, double lat, double lon, int mode, double year_days, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Double, Int32, Pointer<Double>)>(symbol: 'vv_patyayini_antardasha', assetId: _asset)
+external int _vv_patyayini_antardasha(double jd, double lat, double lon, int mode, double year_days, int index, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_yogas', assetId: _asset)
 external int _vv_yogas(double jd, double lat, double lon, int mode, Pointer<Double> out);
@@ -2086,6 +2151,16 @@ List<double>? avasthas(double jd, double lat, double lon, int mode) {
   });
 }
 
+List<double>? shayanadi(double jd, double lat, double lon, int mode, int name_value) {
+  return using((arena) {
+    final o_out = arena<Double>(18);
+    final r = _vv_shayanadi(jd, lat, lon, mode, name_value, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_shayanadi', r);
+    return <double>[...o_out.asTypedList(18).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? ashtakavarga(double jd, double lat, double lon, int mode) {
   return using((arena) {
     final o_out = arena<Double>(96);
@@ -2103,6 +2178,16 @@ List<double>? shadbala(double jd, double lat, double lon, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_shadbala', r);
     return <double>[...o_out.asTypedList(168).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? ishtaKashta(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(14);
+    final r = _vv_ishta_kashta(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_ishta_kashta', r);
+    return <double>[...o_out.asTypedList(14).map((v) => v.toDouble())];
   });
 }
 
@@ -2394,6 +2479,76 @@ List<double>? narayanaAntardasha(double birth, double lat, double lon, int mode,
   });
 }
 
+List<double>? sthiraDasha(double birth, double lat, double lon, int mode, double year_days) {
+  return using((arena) {
+    final o_out = arena<Double>(37);
+    final r = _vv_sthira_dasha(birth, lat, lon, mode, year_days, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sthira_dasha', r);
+    return <double>[...o_out.asTypedList(37).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? shoolaDasha(double birth, double lat, double lon, int mode, double year_days) {
+  return using((arena) {
+    final o_out = arena<Double>(36);
+    final r = _vv_shoola_dasha(birth, lat, lon, mode, year_days, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_shoola_dasha', r);
+    return <double>[...o_out.asTypedList(36).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? shoolaAntardasha(double birth, double lat, double lon, int mode, int sign) {
+  return using((arena) {
+    final o_out = arena<Double>(12);
+    final r = _vv_shoola_antardasha(birth, lat, lon, mode, sign, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_shoola_antardasha', r);
+    return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? argala(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(180);
+    final r = _vv_argala(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_argala', r);
+    return <double>[...o_out.asTypedList(180).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? sarvatobhadra(double jd, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(49);
+    final r = _vv_sarvatobhadra(jd, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sarvatobhadra', r);
+    return <double>[...o_out.asTypedList(49).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? kalanala(double jd, double birth, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_kalanala(jd, birth, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_kalanala', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? shoolaChakra(double jd, double birth, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(10);
+    final r = _vv_shoola_chakra(jd, birth, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_shoola_chakra', r);
+    return <double>[...o_out.asTypedList(10).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? kalachakraDasha(double birth, int mode, double year_days) {
   return using((arena) {
     final o_out = arena<Double>(90);
@@ -2421,6 +2576,86 @@ List<double>? varshphal(double birth, double birth_lat, double birth_lon, double
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_varshphal', r);
     return <double>[...o_out.asTypedList(61).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? sahams(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(36);
+    final r = _vv_sahams(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sahams', r);
+    return <double>[...o_out.asTypedList(36).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? harshaBala(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(7);
+    final r = _vv_harsha_bala(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_harsha_bala', r);
+    return <double>[...o_out.asTypedList(7).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? panchaVargiyaBala(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(42);
+    final r = _vv_pancha_vargiya_bala(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_pancha_vargiya_bala', r);
+    return <double>[...o_out.asTypedList(42).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? tajikYogas(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(51);
+    final r = _vv_tajik_yogas(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_tajik_yogas', r);
+    return <double>[...o_out.asTypedList(51).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? muddaDasha(double birth, double annual, int mode, double year_days) {
+  return using((arena) {
+    final o_out = arena<Double>(27);
+    final r = _vv_mudda_dasha(birth, annual, mode, year_days, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_mudda_dasha', r);
+    return <double>[...o_out.asTypedList(27).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? muddaAntardasha(double birth, double annual, int mode, double year_days, int index) {
+  return using((arena) {
+    final o_out = arena<Double>(27);
+    final r = _vv_mudda_antardasha(birth, annual, mode, year_days, index, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_mudda_antardasha', r);
+    return <double>[...o_out.asTypedList(27).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? patyayiniDasha(double jd, double lat, double lon, int mode, double year_days) {
+  return using((arena) {
+    final o_out = arena<Double>(24);
+    final r = _vv_patyayini_dasha(jd, lat, lon, mode, year_days, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_patyayini_dasha', r);
+    return <double>[...o_out.asTypedList(24).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? patyayiniAntardasha(double jd, double lat, double lon, int mode, double year_days, int index) {
+  return using((arena) {
+    final o_out = arena<Double>(24);
+    final r = _vv_patyayini_antardasha(jd, lat, lon, mode, year_days, index, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_patyayini_antardasha', r);
+    return <double>[...o_out.asTypedList(24).map((v) => v.toDouble())];
   });
 }
 

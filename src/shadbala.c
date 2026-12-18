@@ -363,3 +363,26 @@ VV_EXPORT int vv_bhava_bala(double jd, double lat, double lon, int mode, double 
     }
     return VV_OK;
 }
+
+/* Ishta and Kashta phala (BPHS 27, as Raman works them): the geometric
+ * mean of uchcha and chesta bala, and of their shortfalls from 60. The
+ * Sun's chesta is its ayana bala, the Moon's its paksha bala (vv_shadbala
+ * gives both doubled). */
+VV_EXPORT int vv_ishta_kashta(double jd, double lat, double lon, int mode, double out[14]) {
+    double sb[168];
+    if (!out) return VV_INVALID;
+    const int status = vv_shadbala(jd, lat, lon, mode, sb);
+    if (status) return status;
+    for (int p = 0; p < 7; ++p) {
+        const double *r = sb + 24 * p;
+        const double u = r[0];
+        double c = r[17];
+        if (p == 0) c = r[14] / 2;
+        else if (p == 1) c = r[8] / 2;
+        if (c > 60) c = 60;
+        if (c < 0) c = 0;
+        out[2 * p] = sqrt(u * c);
+        out[2 * p + 1] = sqrt((60 - u) * (60 - c));
+    }
+    return VV_OK;
+}
