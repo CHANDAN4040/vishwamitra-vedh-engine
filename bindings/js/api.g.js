@@ -257,6 +257,20 @@ export const CONSTANTS = {
  "VV_VANARA": 12,
  "VV_NAKULA": 13,
  "VV_SIMHA_YONI": 14,
+ "VV_ITHASALA": 1,
+ "VV_ISHARAPHA": 2,
+ "VV_NAKTA": 4,
+ "VV_YAMAYA": 8,
+ "VV_MANAHOO": 16,
+ "VV_KAMBOOLA": 32,
+ "VV_GAIRI_KAMBOOLA": 64,
+ "VV_KHALLASARA": 128,
+ "VV_RADDA": 256,
+ "VV_DUHPHALI_KUTTHA": 512,
+ "VV_DUTTHOTTHA_DAVIRA": 1024,
+ "VV_TAMBIRA": 2048,
+ "VV_KUTTHA": 4096,
+ "VV_DURUPHA": 8192,
  "VV_YOGA_RUCHAKA": 0,
  "VV_YOGA_BHADRA": 1,
  "VV_YOGA_HAMSA": 2,
@@ -4205,6 +4219,47 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_shayanadi": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "name_value",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    18
+   ]
+  ]
+ },
  "vv_ashtakavarga": {
   "ret": "int",
   "params": [
@@ -4272,6 +4327,41 @@ export const SIGNATURES = {
     "out_array",
     "double",
     168
+   ]
+  ]
+ },
+ "vv_ishta_kashta": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    14
    ]
   ]
  },
@@ -5243,6 +5333,245 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_sthira_dasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    37
+   ]
+  ]
+ },
+ "vv_shoola_dasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    36
+   ]
+  ]
+ },
+ "vv_shoola_antardasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sign",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    12
+   ]
+  ]
+ },
+ "vv_argala": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    180
+   ]
+  ]
+ },
+ "vv_sarvatobhadra": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    49
+   ]
+  ]
+ },
+ "vv_kalanala": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    5
+   ]
+  ]
+ },
+ "vv_shoola_chakra": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    10
+   ]
+  ]
+ },
  "vv_kalachakra_dasha": {
   "ret": "int",
   "params": [
@@ -5357,6 +5686,310 @@ export const SIGNATURES = {
     "out_array",
     "double",
     61
+   ]
+  ]
+ },
+ "vv_sahams": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    36
+   ]
+  ]
+ },
+ "vv_harsha_bala": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    7
+   ]
+  ]
+ },
+ "vv_pancha_vargiya_bala": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    42
+   ]
+  ]
+ },
+ "vv_tajik_yogas": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    51
+   ]
+  ]
+ },
+ "vv_mudda_dasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "annual",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    27
+   ]
+  ]
+ },
+ "vv_mudda_antardasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "annual",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "index",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    27
+   ]
+  ]
+ },
+ "vv_patyayini_dasha": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    24
+   ]
+  ]
+ },
+ "vv_patyayini_antardasha": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "index",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    24
    ]
   ]
  },

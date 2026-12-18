@@ -42,3 +42,17 @@ def test_results_print_their_values():
     p = vv.position(jd, vv.MARS)
     assert repr(p).startswith('Position(longitude=') and 'distance_au=' in repr(p)
     assert p == vv.position(jd, vv.MARS)
+
+
+def test_annual_chart_and_chakras():
+    birth = vv.julday(1996, 12, 7, 5 + 4 / 60, vv.GREGORIAN_CALENDAR)
+    year = vv.varshphal(birth, 13.0878, 80.2785, 13.0878, 80.2785, vv.LAHIRI, 25)
+    annual = year[0]
+    assert all(0 <= s < 360 for s in vv.sahams(annual, 13.0878, 80.2785, vv.LAHIRI))
+    assert all(v in (0, 5, 10, 15, 20) for v in vv.harsha_bala(annual, 13.0878, 80.2785, vv.LAHIRI))
+    mudda = vv.mudda_dasha(birth, annual, vv.LAHIRI, 0.0)
+    assert mudda[1] <= annual < mudda[2] and mudda[26] - mudda[1] == pytest.approx(365.25)
+    sthira = vv.sthira_dasha(birth, 13.0878, 80.2785, vv.LAHIRI, 0.0)
+    assert sthira[1] == 9                     # Dhanu, from Brahma's sign
+    sbc = vv.sarvatobhadra(birth, vv.LAHIRI)
+    assert len(sbc) == 49 and all(1 <= n <= 28 for n in sbc[40:])

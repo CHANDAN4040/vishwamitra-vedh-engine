@@ -125,3 +125,37 @@ VV_EXPORT int vv_avasthas(double jd, double lat, double lon, int mode, double ou
     }
     return VV_OK;
 }
+
+/* Shayanadi avasthas (BPHS 45): for each graha, (its nakshatra x its
+ * number x its navamsha in the sign) + the janma nakshatra + the running
+ * ghati of birth from sunrise + the lagna sign, mod 12 (0 read as 12);
+ * the sub-state from (avastha^2 + the name syllable's value) mod 12 plus
+ * the graha's dhruvanka, mod 3. */
+VV_EXPORT int vv_shayanadi(double jd, double lat, double lon, int mode, int name_value,
+                           double out[18]) {
+    static const int dhruva[9] = {5, 2, 2, 3, 5, 3, 3, 4, 4};
+    static const int slot[7] = {0, 1, 4, 2, 5, 3, 6};
+    double c[17], day[12], L[9];
+    if (!out || name_value < 0 || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
+        vv_chart_ex(jd, lat, lon, mode, 0, c))
+        return VV_INVALID;
+    const int status = vv_hindu_day(jd, lat, lon, mode, day);
+    if (status) return status;
+    for (int p = 0; p < 7; ++p) L[p] = vv_wrap(c[1 + 2 * slot[p]]);
+    L[7] = vv_wrap(c[15]);
+    L[8] = vv_wrap(c[15] + 180);
+    const double span = 360.0 / 27;
+    const int janma = (int)floor(L[1] / span) + 1;
+    const int ghati = (int)floor((jd - day[0]) * 60) + 1;
+    const int lagna = (int)floor(vv_wrap(c[0]) / 30) + 1;
+    for (int g = 0; g < 9; ++g) {
+        const int nak = (int)floor(L[g] / span) + 1;
+        const int amsa = (int)floor(fmod(L[g], 30) / (30.0 / 9)) + 1;
+        int a = (nak * (g + 1) * amsa + janma + ghati + lagna) % 12;
+        if (a == 0) a = 12;
+        int sub = ((a * a + name_value) % 12 + dhruva[g]) % 3;
+        out[2 * g] = a;
+        out[2 * g + 1] = sub == 0 ? 3 : sub;
+    }
+    return VV_OK;
+}

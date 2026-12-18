@@ -54,7 +54,7 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-  foreach(check ephemeris reference_cases extended_api events_and_objects panchang varga dasha shadbala suryasiddhanta satellite sky_extras threads batch fallback chakra jyotish yoga muhurta_search kp jyotish2 names_json lagnas dashas2 tajik)
+  foreach(check ephemeris reference_cases extended_api events_and_objects panchang varga dasha shadbala suryasiddhanta satellite sky_extras threads batch fallback chakra jyotish yoga muhurta_search kp jyotish2 names_json lagnas dashas2 tajik chakras2)
     set(script_ephemeris check_ephemeris.py)
     set(script_reference_cases check_reference.py)
     set(script_extended_api check_extras.py)
@@ -79,6 +79,7 @@ if(BUILD_TESTING)
     set(script_lagnas check_lagnas.py)
     set(script_dashas2 check_dashas2.py)
     set(script_tajik check_tajik.py)
+    set(script_chakras2 check_chakras2.py)
     add_test(NAME ${check}
       COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${script_${check}}"
               "$<TARGET_FILE:vishwamitra_vedh>")

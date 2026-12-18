@@ -881,6 +881,23 @@ VV_API int vv_special_lagnas(double jd, double lat, double lon, int mode, double
  * mode. The Shayanadi avasthas are not given. */
 VV_API int vv_avasthas(double jd, double lat, double lon, int mode, double out[28]);
 
+/* Shayanadi avasthas (BPHS 45) at a birth moment and site: for Sun, Moon,
+ * Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu (numbers 1-9, mean
+ * nodes), pairs of avastha and sub-state. The avastha is (the graha's
+ * nakshatra 1-27 x its number x its navamsha within the sign 1-9) + the
+ * janma (Moon's) nakshatra + the running ghati from the Hindu sunrise +
+ * the lagna sign (1-12), mod 12: 1 Shayana, 2 Upaveshana, 3 Netrapani,
+ * 4 Prakashana, 5 Gamanechchha, 6 Gamana, 7 Sabha, 8 Agama, 9 Bhojana,
+ * 10 Nrityalipsa, 11 Kautuka, 12 Nidra (remainder 0). The sub-state is
+ * (avastha squared + name_value, the number of the first syllable of the
+ * native's name in the caller's table, 0 if not used) mod 12, plus the
+ * graha's dhruvanka (5, 2, 2, 3, 5, 3, 3, 4, 4), mod 3: 1 Drishti,
+ * 2 Cheshta, 3 Vicheshta (remainder 0). Translations differ on the
+ * navamsha (within the sign or from Mesha); this follows the worked
+ * examples, which count within the sign. */
+VV_API int vv_shayanadi(double jd, double lat, double lon, int mode, int name_value,
+                        double out[18]);
+
 /* Ashtakavarga (BPHS) at a UT moment and site with an ayanamsa: the
  * bhinnashtakavarga bindus of the Sun, Moon, Mercury, Venus, Mars, Jupiter
  * and Saturn (enum vv_body order), twelve signs each from Mesha, then the
@@ -926,6 +943,12 @@ VV_API int vv_ashtakavarga(double jd, double lat, double lon, int mode, double o
  * Programs differ in several of these rules; compare before relying on
  * small differences. */
 VV_API int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]);
+
+/* Ishta and Kashta phala of Sun, Moon, Mars, Mercury, Jupiter, Venus,
+ * Saturn (virupas, 0-60), pairs from vv_shadbala: ishta the square root of
+ * uchcha times chesta bala, kashta of their shortfalls from 60. The Sun's
+ * chesta is its ayana bala and the Moon's its paksha bala. */
+VV_API int vv_ishta_kashta(double jd, double lat, double lon, int mode, double out[14]);
 /* Add to the mode of vv_shadbala and vv_bhava_bala to count moolatrikona by
  * the whole sign, as V. P. Jain does, instead of BPHS's degree ranges. */
 enum { VV_MOOLATRIKONA_BY_SIGN = 65536 };
@@ -1209,6 +1232,64 @@ VV_API int vv_narayana_dasha(double birth, double lat, double lon, int mode, dou
  * reversed when Ketu is. */
 VV_API int vv_narayana_antardasha(double birth, double lat, double lon, int mode, int sign,
                                   double out[12]);
+
+/* Sthira dasha (Jaimini, P. V. R. Narasimha Rao ch. 22): Brahma (enum
+ * vv_body: of the 6th, 8th and 12th lords from the stronger of the lagna
+ * and the 7th, the best placed in a friendly, own or exaltation sign, an
+ * odd sign and the first seven houses from that sign, ties to the stronger
+ * planet), then twelve rows of sign (1-12), UT start and end, zodiacally
+ * from Brahma's sign: 7 years for movable, 8 fixed, 9 dual signs (96 in
+ * all). Antardashas run as Narayana's (vv_narayana_antardasha), each a
+ * twelfth. */
+VV_API int vv_sthira_dasha(double birth, double lat, double lon, int mode, double year_days,
+                           double out[37]);
+
+/* Shoola dasha (ch. 23), for longevity: 9 years each, zodiacally from the
+ * stronger of the lagna and the 7th. Twelve rows of sign (1-12), UT start
+ * and end. */
+VV_API int vv_shoola_dasha(double birth, double lat, double lon, int mode, double year_days,
+                           double out[36]);
+/* Antardasha signs of a Shoola dasha sign (1-12): zodiacally from the
+ * stronger of the sign and its 7th, each a twelfth. */
+VV_API int vv_shoola_antardasha(double birth, double lat, double lon, int mode, int sign,
+                                double out[12]);
+
+/* Argala and virodhargala (BPHS 31) on each sign from Mesha: for the
+ * argala houses 2nd, 4th, 11th, 5th and 3rd (malefics only: Sun, Mars,
+ * Saturn, Rahu, Ketu) from the sign, obstructed by the 12th, 10th, 3rd,
+ * 9th and (for the 3rd) none, three values each: the planets causing it
+ * and those obstructing it as bit masks (1 Sun, 2 Moon, 4 Mars, 8 Mercury,
+ * 16 Jupiter, 32 Venus, 64 Saturn, 128 Rahu, 256 Ketu), then 1 when the
+ * argala stands (more planets causing than obstructing). 12 x 5 x 3
+ * values; houses are counted zodiacally for every planet. */
+VV_API int vv_argala(double jd, double lat, double lon, int mode, double out[180]);
+
+/* Sarvatobhadra chakra (Narapati Jayacharya) for the grahas at a UT
+ * moment, with 28 nakshatras (Abhijit the 22nd: the last pada of Uttara
+ * Ashadha and the first fifteenth of Shravana, 276°40' to 280°53'20"):
+ * the 9 x 9 grid has Krittika to Ashlesha along its top, Magha to Vishakha
+ * down its right, Anuradha to Shravana along its bottom and Dhanishtha to
+ * Bharani up its left, and the signs on the ring two cells in. Each graha
+ * casts vedha from its nakshatra straight across the grid and along both
+ * diagonals. out: for the 28 nakshatras, then the 12 signs from Mesha, the
+ * grahas piercing them as a bit mask (1 Sun, 2 Moon, 4 Mars, 8 Mercury, 16
+ * Jupiter, 32 Venus, 64 Saturn, 128 Rahu, 256 Ketu, mean nodes); then the
+ * nakshatra (1-28) of each of the nine grahas. */
+VV_API int vv_sarvatobhadra(double jd, int mode, double out[49]);
+
+/* Surya Kalanala chakra for a UT moment and a birth: the Sun's nakshatra
+ * (1-28, with Abhijit), the birth Moon's (janma) nakshatra, the janma
+ * nakshatra's place counted from the Sun's (1-28), the reading (1 fear for
+ * 1, 2 and 28; 3 recovery from disease for 9 and 21; 4 danger for 11 to 19;
+ * 2 gains otherwise), and 1 when it is a point of the trident (1, 9, 15,
+ * 21). Cast at each sankranti. */
+VV_API int vv_kalanala(double jd, double birth, int mode, double out[5]);
+
+/* Shoola (trishula) chakra: the nakshatra (1-28, with Abhijit) of each of
+ * the nine grahas at a UT moment, counted from the birth Moon's nakshatra
+ * (1 the handle; 9, 15 and 21 the three points), then a bit mask (as
+ * vv_sarvatobhadra) of the grahas on the handle or a point. */
+VV_API int vv_shoola_chakra(double jd, double birth, int mode, double out[10]);
 
 /* Kalachakra dasha (BPHS 46, as P. V. R. Narasimha Rao works it) from the
  * Moon's sidereal nakshatra pada at birth (UT) with the ayanamsa mode.
