@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- `VV_MOOLATRIKONA_BY_SIGN`: added to the mode of `vv_shadbala` and
+  `vv_bhava_bala`, counts moolatrikona by the whole sign as V. P. Jain
+  does; his worked example now matches in saptavargaja, totals and 11 of
+  12 bhava balas.
+- Saturn, Uranus and Neptune magnitudes as Swiss Ephemeris gives them
+  (Saturn's ring tilt the mean of the tilts to Earth and Sun, Uranus
+  -7.16, Neptune's phase curve only beyond 2 degrees): Mercury to Neptune
+  now within 0.002 mag (Saturn and Uranus were 0.05 off).
+- Python: result objects print their values (`Position(longitude=...)`)
+  and compare by value.
+
 ## 1.1.0 (2026-12-17)
 
 - New `vv_next_crossing`: the moment a body reaches a longitude, with

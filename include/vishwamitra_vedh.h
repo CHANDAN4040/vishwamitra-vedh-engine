@@ -886,7 +886,7 @@ VV_API int vv_ashtakavarga(double jd, double lat, double lon, int mode, double o
 VV_API int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]);
 /* Add to the mode of vv_shadbala and vv_bhava_bala to count moolatrikona by
  * the whole sign, as V. P. Jain does, instead of BPHS's degree ranges. */
-enum { VV_MOOLATRIKONA_BY_SIGN = 0x10000 };
+enum { VV_MOOLATRIKONA_BY_SIGN = 65536 };
 
 /* --- Surya Siddhanta ------------------------------------------------------ */
 

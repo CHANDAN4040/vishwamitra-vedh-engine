@@ -228,6 +228,7 @@ public final class VishwamitraVedh {
     public static final int KAAL = 5;
     public static final int SHUBH = 6;
     public static final int ROG = 7;
+    public static final int MOOLATRIKONA_BY_SIGN = 65536;
     public static final int VIMSHOTTARI = 0;
     public static final int YOGINI = 1;
     public static final int ASHTOTTARI = 2;

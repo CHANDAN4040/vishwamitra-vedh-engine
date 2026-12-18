@@ -231,6 +231,7 @@ const int AMRIT = 4;
 const int KAAL = 5;
 const int SHUBH = 6;
 const int ROG = 7;
+const int MOOLATRIKONA_BY_SIGN = 65536;
 const int VIMSHOTTARI = 0;
 const int YOGINI = 1;
 const int ASHTOTTARI = 2;
