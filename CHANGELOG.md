@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New `vv_narayana_dasha` and `vv_narayana_antardasha`: Jaimini Narayana
+  dasha (PVR / Sanjay Rath rules: stronger of lagna and 7th, footedness,
+  Saturn and Ketu exceptions, the stronger lord of Vrishchika and Kumbha).
+  Matches both worked examples of PVR's book and Jagannatha Hora.
+- New `vv_kalachakra_dasha` and `vv_kalachakra_antardasha`: Kalachakra
+  dasha from the Moon's nakshatra pada. Matches PVR's book examples.
 - New `vv_special_lagnas`: bhava, hora, ghati and vighati lagnas,
   pranapada, sree, indu and varnada lagnas, Bhrigu bindu, yogi and
   avayogi points and planets. Matches Jagannatha Hora within 2'.

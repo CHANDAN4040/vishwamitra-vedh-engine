@@ -5161,6 +5161,152 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_narayana_dasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    72
+   ]
+  ]
+ },
+ "vv_narayana_antardasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sign",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    12
+   ]
+  ]
+ },
+ "vv_kalachakra_dasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    90
+   ]
+  ]
+ },
+ "vv_kalachakra_antardasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "index",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    27
+   ]
+  ]
+ },
  "vv_varshphal": {
   "ret": "int",
   "params": [

@@ -163,6 +163,10 @@ VV_EXPORT int bd_sade_sati(int moon_sign, int mode, double start, double end, do
 VV_EXPORT int bd_rashi_drishti(int sign, double out[3]) { return vv_rashi_drishti(sign, out); }
 VV_EXPORT int bd_arudha(double jd, double lat, double lon, int mode, double out[12]) { return vv_arudha(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_chara_dasha(double birth, double lat, double lon, int mode, double year_days, double out[72]) { return vv_chara_dasha(birth, lat, lon, mode, year_days, out); }
+VV_EXPORT int bd_narayana_dasha(double birth, double lat, double lon, int mode, double year_days, double out[72]) { return vv_narayana_dasha(birth, lat, lon, mode, year_days, out); }
+VV_EXPORT int bd_narayana_antardasha(double birth, double lat, double lon, int mode, int sign, double out[12]) { return vv_narayana_antardasha(birth, lat, lon, mode, sign, out); }
+VV_EXPORT int bd_kalachakra_dasha(double birth, int mode, double year_days, double out[90]) { return vv_kalachakra_dasha(birth, mode, year_days, out); }
+VV_EXPORT int bd_kalachakra_antardasha(double birth, int mode, double year_days, int index, double out[27]) { return vv_kalachakra_antardasha(birth, mode, year_days, index, out); }
 VV_EXPORT int bd_varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age, double out[61]) { return vv_varshphal(birth, birth_lat, birth_lon, lat, lon, mode, age, out); }
 VV_EXPORT int bd_yogas(double jd, double lat, double lon, int mode, double out[77]) { return vv_yogas(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_yoga_name(int yoga, const char **name) { return vv_yoga_name(yoga, name); }
