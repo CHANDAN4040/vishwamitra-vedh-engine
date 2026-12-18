@@ -1245,6 +1245,86 @@ VV_API int vv_kalachakra_antardasha(double birth, int mode, double year_days, in
 VV_API int vv_varshphal(double birth, double birth_lat, double birth_lon, double lat,
                         double lon, int mode, int age, double out[61]);
 
+/* The 36 Tajika sahams (sensitive points) of the chart cast for a UT
+ * moment and site (the year's solar return from vv_varshphal), sidereal
+ * longitudes with the ayanamsa mode, in the order Punya, Vidya, Yasas,
+ * Mitra, Mahatmya, Asha, Samartha, Bhratri, Gaurava, Pitri, Rajya, Matri,
+ * Putra, Jeeva, Karma, Roga, Kali, Sastra, Bandhu, Mrityu, Paradesa, Artha,
+ * Paradara, Vanik, Karyasiddhi, Vivaha, Santapa, Sraddha, Preeti, Jadya,
+ * Vyapara, Satru, Jalapatana, Bandhana, Apamrityu, Labha. Each is A - B + C
+ * plus 30° when C does not fall from B onwards to A; most swap A and B in
+ * a night chart (Tajika Neelakanthi; P. V. R. Narasimha Rao ch. 28). House
+ * points are the ascendant degree carried to that sign. */
+VV_API int vv_sahams(double jd, double lat, double lon, int mode, double out[36]);
+
+/* Harsha bala of Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, 0-20: 5 each for
+ * the planet's house of joy (Sun 9, Moon 3, Mars 6, Mercury 1, Jupiter 11,
+ * Venus 5, Saturn 12), its own or exaltation sign, a female planet (Moon,
+ * Mercury, Venus, Saturn) in houses 1-3 or 7-9 or a male one in 4-6 or
+ * 10-12, and a male planet by day or a female one by night. */
+VV_API int vv_harsha_bala(double jd, double lat, double lon, int mode, double out[7]);
+
+/* Pancha-vargiya bala of Sun, Moon, Mars, Mercury, Jupiter, Venus,
+ * Saturn: seven rows of kshetra (30), uchcha (20, the distance from deep
+ * debilitation / 9), hadda (15, Egyptian terms), drekkana (10) and
+ * navamsha (5) bala and the total / 4 (0-20). A division gets its full
+ * share when the planet rules it, 3/4 when the ruler is a natural friend,
+ * 1/2 neutral and 1/4 enemy. */
+VV_API int vv_pancha_vargiya_bala(double jd, double lat, double lon, int mode,
+                                  double out[42]);
+
+/* Bits of vv_tajik_yogas, for a pair of planets. */
+enum vv_tajik_yoga {
+    VV_ITHASALA = 1, VV_ISHARAPHA = 2, VV_NAKTA = 4, VV_YAMAYA = 8, VV_MANAHOO = 16,
+    VV_KAMBOOLA = 32, VV_GAIRI_KAMBOOLA = 64, VV_KHALLASARA = 128, VV_RADDA = 256,
+    VV_DUHPHALI_KUTTHA = 512, VV_DUTTHOTTHA_DAVIRA = 1024, VV_TAMBIRA = 2048,
+    VV_KUTTHA = 4096, VV_DURUPHA = 8192
+};
+
+/* The sixteen Tajika yogas of a chart: 1 for Ikkavala (all seven planets
+ * in kendras and panapharas), 1 for Induvara (all in apoklimas), then a
+ * symmetric 7 x 7 table (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn)
+ * of enum vv_tajik_yoga bits for each pair. Ithasala and Isharapha as
+ * vv_varshphal; Nakta and Yamaya, a pair not in aspect joined by a faster
+ * or slower third planet in Ithasala with both; for an Ithasala pair,
+ * Manahoo (Mars or Saturn joined to the faster planet by sign or a 4, 7 or
+ * 10 aspect within orbs), Kamboola (the Moon in Ithasala with either),
+ * Gairi-kamboola (the Moon void of course in its last degree, in Ithasala
+ * with either from the next sign), Khallasara (the Moon void of course),
+ * Radda (either combust, retrograde or debilitated), Duhphali-kuttha (the
+ * slower in own or exaltation sign, the faster weak: debilitated, in an
+ * enemy's sign, combust or retrograde), Dutthottha-davira (both weak, one
+ * in Ithasala with a strong third), Kuttha (both strong or unafflicted in
+ * kendras or panapharas, one in own or exaltation sign) and Durupha (both
+ * weak or in houses 6, 8, 12); Tambira, no Ithasala yet but the faster
+ * planet in the last degree of its sign forms one from the next sign. */
+VV_API int vv_tajik_yogas(double jd, double lat, double lon, int mode, double out[51]);
+
+/* Mudda (varsha Vimshottari) dasha of the year starting at annual (the
+ * solar return from vv_varshphal) for a birth at UT moment birth: the
+ * Vimshottari periods squeezed into one year of year_days (0 for 365.25),
+ * from the natal Moon's nakshatra lord advanced one lord per completed
+ * year, starting before the return by the part of the natal nakshatra
+ * crossed. Nine rows of lord (enum vv_body, VV_RAHU, VV_KETU) and UT start
+ * and end. */
+VV_API int vv_mudda_dasha(double birth, double annual, int mode, double year_days,
+                          double out[27]);
+/* Antardashas of Mudda dasha number index (0-8): nine rows as above. */
+VV_API int vv_mudda_antardasha(double birth, double annual, int mode, double year_days,
+                               int index, double out[27]);
+
+/* Patyayini dasha of the annual chart cast for a UT moment and site: the
+ * seven planets and the ascendant (lord -1) ordered by their degrees in the
+ * sign, each running for its gap to the one before (patyamsha) as a share
+ * of the largest, over a year of year_days (0 for 365.25). Eight rows of
+ * lord (enum vv_body or -1) and UT start and end. */
+VV_API int vv_patyayini_dasha(double jd, double lat, double lon, int mode, double year_days,
+                              double out[24]);
+/* Antardashas of Patyayini dasha number index (0-7): the same eight lords
+ * from the dasha's own, each its share. */
+VV_API int vv_patyayini_antardasha(double jd, double lat, double lon, int mode,
+                                   double year_days, int index, double out[24]);
+
 /* --- Yogas --------------------------------------------------------------- */
 
 /* Yogas of a chart at a UT moment and site with an ayanamsa, one value per
