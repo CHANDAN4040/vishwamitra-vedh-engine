@@ -222,6 +222,7 @@ export const CONSTANTS = {
  "VV_KAAL": 5,
  "VV_SHUBH": 6,
  "VV_ROG": 7,
+ "VV_SUN_AT_BIRTH": 131072,
  "VV_MOOLATRIKONA_BY_SIGN": 65536,
  "VV_VIMSHOTTARI": 0,
  "VV_YOGINI": 1,
@@ -4131,6 +4132,76 @@ export const SIGNATURES = {
     "out_array",
     "double",
     13
+   ]
+  ]
+ },
+ "vv_special_lagnas": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    15
+   ]
+  ]
+ },
+ "vv_avasthas": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    28
    ]
   ]
  },

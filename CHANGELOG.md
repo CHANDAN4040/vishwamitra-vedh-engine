@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New `vv_special_lagnas`: bhava, hora, ghati and vighati lagnas,
+  pranapada, sree, indu and varnada lagnas, Bhrigu bindu, yogi and
+  avayogi points and planets. Matches Jagannatha Hora within 2'.
+- New `vv_avasthas`: Baladi, Jagradadi, Deeptadi and Lajjitadi avasthas
+  of the seven planets (BPHS 45), the last two as bit sets.
 - `VV_MOOLATRIKONA_BY_SIGN`: added to the mode of `vv_shadbala` and
   `vv_bhava_bala`, counts moolatrikona by the whole sign as V. P. Jain
   does; his worked example now matches in saptavargaja, totals and 11 of

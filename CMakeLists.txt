@@ -20,7 +20,7 @@ add_custom_target(vv_data_pack ALL DEPENDS "${DATA_PACK}")
 set(ENGINE_SOURCES
   src/ephemeris.c src/events.c src/stars.c src/objects.c src/sky.c src/calendar.c
   src/houses.c src/orbits.c src/astro.c src/data.c src/calc.c
-  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/mutual.c src/meteors.c src/eop.c src/batch.c src/fallback.c src/chakra.c src/jaimini.c src/yogas.c src/tajik.c src/yoga.c src/muhurta_search.c src/kp.c src/vimshopaka.c src/gochar.c src/naming.c src/json.c)
+  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/mutual.c src/meteors.c src/eop.c src/batch.c src/fallback.c src/chakra.c src/jaimini.c src/yogas.c src/tajik.c src/yoga.c src/muhurta_search.c src/kp.c src/vimshopaka.c src/gochar.c src/naming.c src/json.c src/lagnas.c src/avastha.c)
 if(VV_BD_COMPAT)
   list(APPEND ENGINE_SOURCES src/compat.c)
 endif()
@@ -54,7 +54,7 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
-  foreach(check ephemeris reference_cases extended_api events_and_objects panchang varga dasha shadbala suryasiddhanta satellite sky_extras threads batch fallback chakra jyotish yoga muhurta_search kp jyotish2 names_json)
+  foreach(check ephemeris reference_cases extended_api events_and_objects panchang varga dasha shadbala suryasiddhanta satellite sky_extras threads batch fallback chakra jyotish yoga muhurta_search kp jyotish2 names_json lagnas)
     set(script_ephemeris check_ephemeris.py)
     set(script_reference_cases check_reference.py)
     set(script_extended_api check_extras.py)
@@ -76,6 +76,7 @@ if(BUILD_TESTING)
     set(script_kp check_kp.py)
     set(script_jyotish2 check_jyotish2.py)
     set(script_names_json check_names_json.py)
+    set(script_lagnas check_lagnas.py)
     add_test(NAME ${check}
       COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${script_${check}}"
               "$<TARGET_FILE:vishwamitra_vedh>")

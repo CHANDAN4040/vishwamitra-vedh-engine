@@ -231,6 +231,7 @@ const int AMRIT = 4;
 const int KAAL = 5;
 const int SHUBH = 6;
 const int ROG = 7;
+const int SUN_AT_BIRTH = 131072;
 const int MOOLATRIKONA_BY_SIGN = 65536;
 const int VIMSHOTTARI = 0;
 const int YOGINI = 1;
@@ -732,6 +733,12 @@ external int _vv_varga_chart(double jd, double lat, double lon, int mode, int tr
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_upagrahas', assetId: _asset)
 external int _vv_upagrahas(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_special_lagnas', assetId: _asset)
+external int _vv_special_lagnas(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_avasthas', assetId: _asset)
+external int _vv_avasthas(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_ashtakavarga', assetId: _asset)
 external int _vv_ashtakavarga(double jd, double lat, double lon, int mode, Pointer<Double> out);
@@ -2044,6 +2051,26 @@ List<double>? upagrahas(double jd, double lat, double lon, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_upagrahas', r);
     return <double>[...o_out.asTypedList(13).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? specialLagnas(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(15);
+    final r = _vv_special_lagnas(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_special_lagnas', r);
+    return <double>[...o_out.asTypedList(15).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? avasthas(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(28);
+    final r = _vv_avasthas(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_avasthas', r);
+    return <double>[...o_out.asTypedList(28).map((v) => v.toDouble())];
   });
 }
 

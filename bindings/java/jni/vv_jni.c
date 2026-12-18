@@ -1320,6 +1320,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 13);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_specialLagnas(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[15];
+    int r = vv_special_lagnas(jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_special_lagnas", r); return NULL; }
+    double all[15];
+    int k = 0;
+    for (int i = 0; i < 15; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 15);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_avasthas(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[28];
+    int r = vv_avasthas(jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_avasthas", r); return NULL; }
+    double all[28];
+    int k = 0;
+    for (int i = 0; i < 28; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 28);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_ashtakavarga(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
     double o_out[96];
     int r = vv_ashtakavarga(jd, lat, lon, mode, o_out);

@@ -233,6 +233,7 @@
 #define BD_STATION_RETROGRADE VV_STATION_RETROGRADE
 #define BD_SUN VV_SUN
 #define BD_SUNSHINE VV_SUNSHINE
+#define BD_SUN_AT_BIRTH VV_SUN_AT_BIRTH
 #define BD_SURYASIDDHANTA VV_SURYASIDDHANTA
 #define BD_SURYASIDDHANTA_MSUN VV_SURYASIDDHANTA_MSUN
 #define BD_TAITILA VV_TAITILA
@@ -489,6 +490,8 @@
 #define bd_varga vv_varga
 #define bd_varga_chart vv_varga_chart
 #define bd_upagrahas vv_upagrahas
+#define bd_special_lagnas vv_special_lagnas
+#define bd_avasthas vv_avasthas
 #define bd_ashtakavarga vv_ashtakavarga
 #define bd_shadbala vv_shadbala
 #define bd_surya_siddhanta vv_surya_siddhanta

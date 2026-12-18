@@ -228,6 +228,7 @@ public final class VishwamitraVedh {
     public static final int KAAL = 5;
     public static final int SHUBH = 6;
     public static final int ROG = 7;
+    public static final int SUN_AT_BIRTH = 131072;
     public static final int MOOLATRIKONA_BY_SIGN = 65536;
     public static final int VIMSHOTTARI = 0;
     public static final int YOGINI = 1;
@@ -485,6 +486,8 @@ public final class VishwamitraVedh {
     public static native double[] varga(double longitude, int division);
     public static native double[] vargaChart(double jd, double lat, double lon, int mode, int true_node, int division);
     public static native double[] upagrahas(double jd, double lat, double lon, int mode);
+    public static native double[] specialLagnas(double jd, double lat, double lon, int mode);
+    public static native double[] avasthas(double jd, double lat, double lon, int mode);
     public static native double[] ashtakavarga(double jd, double lat, double lon, int mode);
     public static native double[] shadbala(double jd, double lat, double lon, int mode);
     public static native double[] suryaSiddhanta(double jd);

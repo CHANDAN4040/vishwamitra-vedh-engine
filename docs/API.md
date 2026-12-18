@@ -971,6 +971,19 @@ Upagrahas at a UT moment and site, sidereal longitudes in degrees. Time-based on
 int vv_upagrahas(double jd, double lat, double lon, int mode, double out[13]);
 ```
 
+Special lagnas and sphutas at a UT moment and site, sidereal degrees with the ayanamsa mode: 0 bhava lagna, 1 hora lagna, 2 ghati lagna, 3 vighati lagna (a sign every 5 ghatis, 2.5 ghatis, ghati and 6 vighatis after sunrise, counted from the Sun), 4 pranapada (BPHS 3: vighatis over 15 as signs from the Sun, its 9th or its 5th for a movable, fixed or dual Sun sign), 5 sree lagna, 6 indu lagna (sign from the kalas of the 9th lords, the Moon's degree), 7 varnada lagna (B. V. Raman's count), 8 bhrigu bindu (midway from the mean Rahu to the Moon), 9 yogi point (Sun + Moon + 93 deg 20'), 10 avayogi point; then 11 the yogi planet, 12 the duplicate yogi and 13 the avayogi planet (enum vv_body, VV_RAHU or VV_KETU), 14 the sunrise used (UT: the Hindu sunrise, disc centre with no refraction). The time-based lagnas start from the Sun's longitude at that sunrise, as BPHS and P. V. R. Narasimha Rao's book give it; add VV_SUN_AT_BIRTH to mode to start from the Sun at the moment instead, as Jagannatha Hora does. VV_NO_EVENT where the Sun does not rise.
+
+```c
+enum { VV_SUN_AT_BIRTH = 131072 };
+int vv_special_lagnas(double jd, double lat, double lon, int mode, double out[15]);
+```
+
+Avasthas of the seven planets (BPHS 45) at a UT moment and site with an ayanamsa, in the order Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, four values each:  0 Baladi: 1 bala, 2 kumara, 3 yuva, 4 vriddha, 5 mrita (6-degree    spans, forward in odd signs, backward in even ones);  1 Jagradadi: 1 jagrat (own or exaltation sign), 2 swapna, 3 sushupti    (debilitated or in a natural enemy's sign);  2 Deeptadi, every state that applies, as bits: 1 deepta (exalted),    2 svastha (own sign), 4 mudita, 8 shanta, 16 deena, 32 duhkhita    (great friend's, friend's, neutral's, enemy's sign, by compound    friendship), 64 vikala (with Mars, Saturn, Rahu or Ketu), 128 khala    (great enemy's sign), 256 kopi (with the Sun);  3 Lajjitadi, as bits: 1 lajjita (5th from the lagna, or with Rahu,    Ketu, the Sun, Saturn or Mars), 2 garvita (exalted or moolatrikona),    4 kshudhita (in an enemy's sign, with or aspected by an enemy, or with    Saturn), 8 trishita (watery sign, aspected by an enemy and by no    benefic), 16 mudita (in a friend's sign, with or aspected by a friend,    or with Jupiter), 32 kshobhita (with the Sun and aspected by a    malefic or an enemy); natural friendship, full graha drishti. "With" means in the same sign. VV_MOOLATRIKONA_BY_SIGN may be added to mode. The Shayanadi avasthas are not given.
+
+```c
+int vv_avasthas(double jd, double lat, double lon, int mode, double out[28]);
+```
+
 Ashtakavarga (BPHS) at a UT moment and site with an ayanamsa: the bhinnashtakavarga bindus of the Sun, Moon, Mercury, Venus, Mars, Jupiter and Saturn (enum vv_body order), twelve signs each from Mesha, then the twelve sarvashtakavarga totals. Totals are always 48, 49, 54, 52, 39, 56 and 39, and 337 in all.
 
 ```c
