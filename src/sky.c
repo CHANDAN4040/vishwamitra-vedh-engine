@@ -228,10 +228,11 @@ static void vector(const vv_position_result *p, double v[3]) {
     v[2] = p->distance_au * sin(b);
 }
 
-/* Visual magnitude models as used by Astronomy Engine (Explanatory
- * Supplement 1992 style), with Saturn's ring tilt (Meeus 45). */
+/* Visual magnitudes: planets after Mallama and Hilton (2018), Saturn's
+ * ring tilt from Meeus 45; the Sun, Moon and Pluto as Astronomy Engine. */
 static double magnitude(int body, double phase_deg, double r, double delta,
-                        const vv_position_result *geo, double tt) {
+                        const vv_position_result *geo, const vv_position_result *helio,
+                        double tt) {
     if (body == VV_SUN) return -26.832 + 5 * log10(delta);
     if (body == VV_MOON) {
         const double p = phase_deg * VV_RAD;
@@ -265,23 +266,34 @@ static double magnitude(int body, double phase_deg, double r, double delta,
     const double x = phase_deg / 100;
     double c0, c1 = 0, c2 = 0, c3 = 0;
     switch (body) {
-    case VV_URANUS:  /* Mallama and Hilton (2018), sub-latitude term left out */
-        return -7.110 + phase_deg * (6.587e-3 + 1.045e-4 * phase_deg) + 5 * log10(r * delta);
+    case VV_URANUS:
+        /* Mallama and Hilton (2018) with the sub-latitude term taken at a
+         * constant, as Swiss Ephemeris does (V(1,0) -7.16). */
+        return -7.160 + phase_deg * (6.587e-3 + 1.045e-4 * phase_deg) + 5 * log10(r * delta);
     case VV_NEPTUNE: {  /* Mallama and Hilton (2018): brightened 1980-2000 */
         const double year = 2000 + (tt - VV_J2000) / 365.25;
         const double v0 = year < 1980 ? -6.89 : year < 2000 ? -6.89 - 0.0055 * (year - 1980) : -7.00;
-        return v0 + phase_deg * (7.944e-3 + 9.617e-5 * phase_deg) + 5 * log10(r * delta);
+        /* The phase curve is for angles beyond Earth's reach (Mallama and
+         * Hilton fit it to spacecraft views; from Earth, under 2 degrees). */
+        const double curve = phase_deg > 2.0 ? phase_deg * (7.944e-3 + 9.617e-5 * phase_deg) : 0;
+        return v0 + curve + 5 * log10(r * delta);
     }
     case VV_PLUTO: c0 = -1.00; c1 = 4.00; break;
     case VV_SATURN: {
         const double t = (tt - VV_J2000) / 36525;
         const double incl = VV_RAD * (28.075216 - 0.012998 * t + 0.000004 * t * t);
         const double node = VV_RAD * (169.508470 + 1.394681 * t + 0.000412 * t * t);
-        const double l = geo->longitude * VV_RAD, b = geo->latitude * VV_RAD;
-        const double tilt = asin(fmax(-1, fmin(1, sin(incl) * cos(b) * sin(l - node) -
-                                                     cos(incl) * sin(b))));
-        const double s = sin(fabs(tilt));
-        /* Mallama and Hilton (2018), globe and rings. */
+        double sum = 0;  /* sines of the ring tilt to Earth and to the Sun */
+        for (int k = 0; k < 2; ++k) {
+            const vv_position_result *from = k ? helio : geo;
+            const double l = from->longitude * VV_RAD, b = from->latitude * VV_RAD;
+            sum += fmax(-1, fmin(1, sin(incl) * cos(b) * sin(l - node) - cos(incl) * sin(b)));
+        }
+        /* Mallama and Hilton (2018), globe and rings, with the ring tilt
+         * as the mean of the tilts to Earth and to the Sun: near zero when
+         * the two see opposite faces (the dark side), as Swiss Ephemeris
+         * has it. */
+        const double s = fabs(sum) / 2;
         return -8.914 - 1.825 * s + 0.026 * phase_deg - 0.378 * s * exp(-2.25 * phase_deg) +
                5 * log10(r * delta);
     }
@@ -312,7 +324,14 @@ VV_EXPORT int vv_phenomena(double jd, int body, double out[5]) {
     out[1] = (1 + cos(phase * VV_RAD)) / 2;
     out[2] = elongation;
     out[3] = 2 * asin(fmin(1, radius_km[body] / (delta * VV_AU_KM))) / VV_RAD * 3600;
-    out[4] = magnitude(body, phase, r, delta, &p, vv_terrestrial(jd));
+    vv_position_result helio = p;
+    if (body != VV_SUN) {
+        const double h[3] = {g[0] - s[0], g[1] - s[1], g[2] - s[2]};
+        helio.longitude = vv_wrap(atan2(h[1], h[0]) / VV_RAD);
+        helio.latitude = asin(fmax(-1, fmin(1, h[2] / r))) / VV_RAD;
+        helio.distance_au = r;
+    }
+    out[4] = magnitude(body, phase, r, delta, &p, &helio, vv_terrestrial(jd));
     return VV_OK;
 }
 
