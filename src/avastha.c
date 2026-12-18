@@ -1,0 +1,127 @@
+/* Avasthas (states) of the seven planets, BPHS ch. 45: Baladi (age),
+ * Jagradadi (alertness), Deeptadi (vv. 7-9) and Lajjitadi (vv. 11-17). */
+#include "internal.h"
+
+#include <math.h>
+
+enum { SU, MO, MA, ME, JU, VE, SA };  /* traditional order, as vv_natural_relation */
+
+static const int chart_slot[7] = {0, 1, 4, 2, 5, 3, 6};  /* traditional -> vv_chart order */
+static const int sign_lord[12] = {MA, VE, ME, MO, SU, ME, VE, MA, JU, SA, SA, JU};
+static const int exalted_sign[7] = {0, 1, 9, 5, 3, 11, 6};
+static const int mt_sign[7] = {4, 1, 0, 5, 8, 6, 10};
+static const double mt_from[7] = {0, 3, 0, 15, 0, 0, 0};
+static const double mt_to[7] = {20, 30, 12, 20, 10, 15, 20};
+
+static int sign_of(double lon) { return (int)floor(vv_wrap(lon) / 30) % 12; }
+
+/* Whether planet a, in sign from, casts a full aspect on sign to: the 7th
+ * for all, also the 4th and 8th for Mars, the 5th and 9th for Jupiter and
+ * the 3rd and 10th for Saturn. */
+static int aspects(int a, int from, int to) {
+    const int h = (to - from + 12) % 12 + 1;
+    return h == 7 || (a == MA && (h == 4 || h == 8)) || (a == JU && (h == 5 || h == 9)) ||
+           (a == SA && (h == 3 || h == 10));
+}
+
+VV_EXPORT int vv_avasthas(double jd, double lat, double lon, int mode, double out[28]) {
+    const int mt_by_sign = (mode & VV_MOOLATRIKONA_BY_SIGN) != 0;
+    mode &= ~VV_MOOLATRIKONA_BY_SIGN;
+    if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT) return VV_INVALID;
+    double chart[17];
+    if (vv_chart_ex(jd, lat, lon, mode, 0, chart)) return VV_INVALID;
+    double L[7];
+    int rasi[7];
+    for (int p = 0; p < 7; ++p) {
+        L[p] = vv_wrap(chart[1 + 2 * chart_slot[p]]);
+        rasi[p] = sign_of(L[p]);
+    }
+    const int lagna = sign_of(chart[0]);
+    const int rahu = sign_of(chart[15]), ketu = (rahu + 6) % 12;
+    const int waxing = vv_wrap(L[MO] - L[SU]) < 180;
+    for (int p = 0; p < 7; ++p) {
+        const int s = rasi[p], lord = sign_lord[s];
+        const double deg = L[p] - 30 * s;
+        double *o = out + 4 * p;
+
+        /* Baladi: bala, kumara, yuva, vriddha, mrita over 6-degree spans,
+         * forward in odd signs and backward in even ones. */
+        const int span = (int)(deg / 6) > 4 ? 4 : (int)(deg / 6);
+        o[0] = 1 + (s % 2 == 0 ? span : 4 - span);
+
+        /* Jagradadi: jagrat in its own or exaltation sign, sushupti when
+         * debilitated or in an enemy's sign, swapna otherwise. */
+        const int own = lord == p, exalted = s == exalted_sign[p];
+        const int debilitated = s == (exalted_sign[p] + 6) % 12;
+        if (own || exalted) o[1] = 1;
+        else if (debilitated || vv_natural_relation[p][lord] < 0) o[1] = 3;
+        else o[1] = 2;
+
+        /* Deeptadi (BPHS 45.8-9), every state that applies, as bits:
+         * 1 deepta (exalted), 2 svastha (own sign), 4 mudita (great
+         * friend's sign), 8 shanta (friend's), 16 deena (neutral's),
+         * 32 duhkhita (enemy's), 64 vikala (with Mars, Saturn, Rahu or
+         * Ketu), 128 khala (great enemy's sign), 256 kopi (with the Sun).
+         * Friendship is compound: natural plus temporary. */
+        int deepta = 0;
+        if (exalted) deepta |= 1;
+        if (own) {
+            deepta |= 2;
+        } else {
+            const int house = (rasi[lord] - s + 12) % 12 + 1;
+            const int temporary = (house == 2 || house == 3 || house == 4 || house == 10 ||
+                                   house == 11 || house == 12) ? 1 : -1;
+            static const int bit[5] = {128, 32, 16, 8, 4};  /* -2 .. 2 */
+            deepta |= bit[vv_natural_relation[p][lord] + temporary + 2];
+        }
+        if ((p != MA && rasi[MA] == s) || (p != SA && rasi[SA] == s) || rahu == s || ketu == s)
+            deepta |= 64;
+        if (p != SU && rasi[SU] == s) deepta |= 256;
+        o[2] = deepta;
+
+        /* Lajjitadi (BPHS 45.12-17), as bits, natural friendship: 1 lajjita
+         * (5th from the lagna, or with Rahu, Ketu, the Sun, Saturn or
+         * Mars), 2 garvita (exalted or in moolatrikona), 4 kshudhita (in an
+         * enemy's sign, with or aspected by an enemy, or with Saturn),
+         * 8 trishita (in a watery sign, aspected by an enemy and by no
+         * benefic), 16 mudita (in a friend's sign, with or aspected by a
+         * friend, or with Jupiter), 32 kshobhita (with the Sun and aspected
+         * by a malefic or an enemy). Benefics: Jupiter, Venus, Mercury and
+         * the waxing Moon; malefics: the Sun, Mars, Saturn and the waning
+         * Moon. */
+        int with_enemy = 0, with_friend = 0, seen_enemy = 0, seen_friend = 0;
+        int seen_benefic = 0, seen_malefic = 0;
+        for (int q = 0; q < 7; ++q) {
+            if (q == p) continue;
+            const int rel = vv_natural_relation[p][q];
+            if (rasi[q] == s) {
+                if (rel < 0) with_enemy = 1;
+                if (rel > 0) with_friend = 1;
+            }
+            if (aspects(q, rasi[q], s)) {
+                if (rel < 0) seen_enemy = 1;
+                if (rel > 0) seen_friend = 1;
+                const int benefic = q == JU || q == VE || q == ME || (q == MO && waxing);
+                if (benefic) seen_benefic = 1;
+                else seen_malefic = 1;
+            }
+        }
+        const int with_sun = p != SU && rasi[SU] == s;
+        int lajja = 0;
+        if ((s - lagna + 12) % 12 == 4 || rahu == s || ketu == s || with_sun ||
+            (p != SA && rasi[SA] == s) || (p != MA && rasi[MA] == s))
+            lajja |= 1;
+        const int in_mt = s == mt_sign[p] && (mt_by_sign || (deg >= mt_from[p] && deg < mt_to[p]));
+        if (exalted || in_mt) lajja |= 2;
+        if ((!own && vv_natural_relation[p][lord] < 0) || with_enemy || seen_enemy ||
+            (p != SA && rasi[SA] == s))
+            lajja |= 4;
+        if ((s == 3 || s == 7 || s == 11) && seen_enemy && !seen_benefic) lajja |= 8;
+        if ((!own && vv_natural_relation[p][lord] > 0) || with_friend || seen_friend ||
+            (p != JU && rasi[JU] == s))
+            lajja |= 16;
+        if (with_sun && (seen_malefic || seen_enemy)) lajja |= 32;
+        o[3] = lajja;
+    }
+    return VV_OK;
+}
