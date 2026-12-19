@@ -3537,6 +3537,52 @@
    ]
   },
   {
+   "name": "vv_set_user_barycentric_state",
+   "ret": "int",
+   "params": [
+    {
+     "name": "slot",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "epoch",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "x",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "y",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "z",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "vx",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "vy",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "vz",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
    "name": "vv_clear_user_orbit",
    "ret": "int",
    "params": [

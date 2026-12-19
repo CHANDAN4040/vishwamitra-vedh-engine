@@ -62,6 +62,24 @@ ctest --test-dir build --output-on-failure
 
 Neither installation nor calculation fetches astronomical data. The checks run without a server or a third-party ephemeris library.
 
+### Binding parity and runtime measurements
+
+The Python, Node/WASM, Java/JNI and Dart smoke tests compare the same
+ephemeris, panchang, local eclipse and batch results in
+`tests/binding_parity.tsv`. The two variable-count batches keep their
+fixed-size return buffers in these bindings and zero-pad unused entries.
+
+Run the native runtime benchmark with the full or modern data pack:
+
+```sh
+python tools/benchmark_runtime.py build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd
+```
+
+The JSON reports the pack size, first file-load time, median and p95 file
+load and batch times, and Linux process resident memory before loading,
+after loading, after using the data and after unloading. Run each build
+or pack in a separate process on the same machine for comparison.
+
 ## Calculation profile
 
 - User dates are 1550-01-01 to 2649-12-31 (proleptic Gregorian civil dates). The data pack spans the whole JPL DE440 range, JD 2287184.8 to 2688975.5 UT-equivalent, so the first and last civil days resolve in every time zone. The 100-year Saturn transit report stops at the end of 2649 for births after 2549.
@@ -395,6 +413,37 @@ engine-loadable data.
 - [Park et al. 2021, The JPL Planetary and Lunar Ephemerides DE440 and DE441](https://doi.org/10.3847/1538-3881/abd414)
 - [USNO Circular 179, IAU reference systems and precession](https://aa.usno.navy.mil/downloads/Circular_179.pdf)
 - [Espenak and Meeus, ΔT polynomials](https://eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html)
+
+### Benchmark asteroid and comet orbits
+
+The offline minor-body benchmark uses frozen geometric ICRF vectors
+from JPL Horizons for Ceres, Vesta, Encke, Halley and Apophis around the
+2029 encounter. Build the numbered asteroid and comet element packs from
+the JPL sources before running it:
+
+```sh
+python tools/make_asteroid_pack.py asteroids.vva ELEMENTS.NUMBR --numbers 1,2,4,10,704,99942
+python tools/make_asteroid_pack.py comets.vva ELEMENTS.COMET
+python tools/check_minor_horizons.py build/libvishwamitra_vedh.so \
+  build/vishwamitra-vedh-de440.vvd asteroids.vva comets.vva --json minor-benchmark.json
+```
+
+The report records input checksums and orbital element epochs. By default
+each sample starts from the loaded elements. Use `--reuse-cache` to measure
+sequential requests instead. Vedh evaluates the same numeric dynamical
+day as Horizons. Its planetary pack and force model can differ from the
+reference. In particular, errors can grow through close planetary encounters
+and over long comet arcs. The benchmark reports those differences for its
+sample dates and orbital element inputs.
+
+For a close encounter, `vv_set_user_barycentric_state` can start the
+perturbed calculation from a recent geometric ICRF state supplied by a
+reference ephemeris. Use Horizons center `500@0`, frame ICRF, geometric
+vectors and AU/day. The setter takes the numerical dynamical epoch as a
+TT Julian day. Run the benchmark with `--compare-seeds` to measure the
+Apophis example against the same dated references as the catalogue run.
+A seed improves the starting state. Errors in the underlying planetary
+ephemeris and force model can still grow through the encounter.
 
 ## Extended astronomy API
 

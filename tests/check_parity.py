@@ -239,6 +239,28 @@ def main(path, pack):
             check(lib.vv_set_user_comet(1, 2451545.0, 1.0, 1.0, 0, 0, 0, 2451545.0, 0) == 0)
             lib.vv_calc(2451545.0, 61, 1 | 32 | 16 | 4 | 2048, 0, a)
             check(abs(math.hypot(a[3], a[4]) - math.sqrt(2) * 0.01720209895) < 1e-7, 'speed', list(a))
+            # A short-perihelion conic requires the orbital velocity itself.
+            # A central difference of 0.05 day smears the rapidly turning vector.
+            perihelion = 0.02
+            check(lib.vv_set_user_comet(1, 2451545.0, perihelion, 1.0, 0, 0, 0, 2451545.0, 0) == 0)
+            check(lib.vv_calc(2451545.0, 61, 1 | 32 | 16 | 4 | 2048, 0, a) == 0)
+            expected_speed = math.sqrt(2 / perihelion) * 0.01720209895
+            check(abs(a[0] - perihelion) < 1e-12 and abs(a[4] - expected_speed) < 1e-10,
+                  'short-perihelion inertial velocity', list(a))
+            seed = (-0.933419056584825, -0.347820993544053, -0.152720131556783,
+                    0.008588248529142, -0.013056996001953, -0.004623337190233)
+            epoch, seed_slot = 2462238.5, 2
+            lib.vv_set_user_barycentric_state.argtypes = [I] + [D] * 7
+            lib.vv_clear_user_orbit.argtypes = [I]
+            flags = 4096 | 32 | 16 | 2 | 2048
+            check(lib.vv_set_user_barycentric_state(seed_slot, epoch, *seed) == 0)
+            check(lib.vv_set_user_barycentric_state(seed_slot, epoch, *seed[:5], math.nan) == -1)
+            check(lib.vv_calc(epoch, 60 + seed_slot, flags, 0, a) == 0)
+            check(math.dist(a, seed) < 1e-13, 'ICRF seed identity', list(a), seed)
+            check(lib.vv_calc(epoch + 1, 60 + seed_slot, flags, 0, a) == 0)
+            check(math.dist(a[:3], seed[:3]) > 0.01, 'ICRF seed propagation', list(a))
+            check(lib.vv_clear_user_orbit(seed_slot) == 0)
+            check(lib.vv_calc(epoch, 60 + seed_slot, flags, 0, a) == -1)
             number = I()
             check(lib.vv_find_minor(b'ceres', ct.byref(number)) == 0 and number.value == 10001)
     lib.vv_set_delta_t(math.nan)

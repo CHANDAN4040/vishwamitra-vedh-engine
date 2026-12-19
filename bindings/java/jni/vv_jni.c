@@ -19,20 +19,38 @@ static jdoubleArray to_array(JNIEnv *env, const double *values, int n) {
     return result;
 }
 
+/* The native loader borrows bytes until a replacement or unload. */
+static void *loaded_bytes;
+
 JNIEXPORT void JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_loadData(JNIEnv *env, jclass cls, jstring path) {
+    if (!path) { fail(env, "vv_load_data", -1); return; }
     const char *p = (*env)->GetStringUTFChars(env, path, NULL);
+    if (!p) return;
     int status = vv_load_data(p);
     (*env)->ReleaseStringUTFChars(env, path, p);
-    if (status) fail(env, "vv_load_data", status);
+    if (status) { fail(env, "vv_load_data", status); return; }
+    free(loaded_bytes);
+    loaded_bytes = NULL;
 }
 
 JNIEXPORT void JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_loadDataBytes(JNIEnv *env, jclass cls, jbyteArray pack) {
+    if (!pack) { fail(env, "vv_load_data_memory", -1); return; }
     jsize n = (*env)->GetArrayLength(env, pack);
+    if (!n) { fail(env, "vv_load_data_memory", -1); return; }
     void *copy = malloc((size_t)n);
     if (!copy) { fail(env, "vv_load_data_memory", -1); return; }
     (*env)->GetByteArrayRegion(env, pack, 0, n, copy);
-    int status = vv_load_data_memory(copy, (size_t)n);
-    if (status) { free(copy); fail(env, "vv_load_data_memory", status); }
+    if ((*env)->ExceptionCheck(env)) { free(copy); return; }
+    int status = vv_load_data_memory(copy, n);
+    if (status) { free(copy); fail(env, "vv_load_data_memory", status); return; }
+    free(loaded_bytes);
+    loaded_bytes = copy;
+}
+
+JNIEXPORT void JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_unloadData(JNIEnv *env, jclass cls) {
+    vv_unload_data();
+    free(loaded_bytes);
+    loaded_bytes = NULL;
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_chart(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon) {
@@ -1164,6 +1182,11 @@ JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setU
     return r;
 }
 
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setUserBarycentricState(JNIEnv *env, jclass cls, jint slot, jdouble epoch, jdouble x, jdouble y, jdouble z, jdouble vx, jdouble vy, jdouble vz) {
+    int r = vv_set_user_barycentric_state(slot, epoch, x, y, z, vx, vy, vz);
+    return r;
+}
+
 JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_clearUserOrbit(JNIEnv *env, jclass cls, jint slot) {
     int r = vv_clear_user_orbit(slot);
     return r;
@@ -1453,7 +1476,7 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_longitudeSeries(JNIEnv *env, jclass cls, jint body, jint mode, jdouble start, jdouble step, jint count) {
-    double o_out[400];
+    double o_out[400] = {0};
     int r = vv_longitude_series(body, mode, start, step, count, o_out);
     if (r == VV_NO_EVENT) return NULL;
     if (r < 0) { fail(env, "vv_longitude_series", r); return NULL; }
@@ -1464,7 +1487,7 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_hinduDays(JNIEnv *env, jclass cls, jdouble start, jdouble lat, jdouble lon, jint mode, jint count) {
-    double o_out[372];
+    double o_out[372] = {0};
     int r = vv_hindu_days(start, lat, lon, mode, count, o_out);
     if (r == VV_NO_EVENT) return NULL;
     if (r < 0) { fail(env, "vv_hindu_days", r); return NULL; }

@@ -57,12 +57,14 @@ void vv_nutation_deg(double tt, double *dpsi, double *deps);
 void vv_precess_icrs(double t, double ux, double uy, double uz,
                      double *lambda_out, double *beta_out);
 void vv_precession_matrix(double t, double m[3][3]);
+void vv_icrf_to_j2000_ecliptic(double v[3]);
 int vv_jovian_moon_l12(double tt, int moon, double out[3]);
 int vv_apparent_geocentric(double tt, int body, double *lon, double *lat, double *dist);
 enum { VV_GEO_LIGHT_TIME = 1, VV_GEO_ABERRATION = 2 };
 int vv_geocentric_j2000(double tt, int body, int options, double out[3]);
 int vv_centred_j2000(double tt, int body, int barycentric, int light_time, double out[3]);
 int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]);
+int vv_sun_barycentric_rate_j2000(double tt, double out[3]);
 int vv_moon_j2000(double tt, int mode, double out[3]);
 double vv_true_node_at(double tt);
 void vv_user_ayanamsa_epoch(double *t0, double *value);
@@ -76,9 +78,9 @@ int vv_more_houses(double jd, int system, double theta, double lat, double eps,
  * Pluto, Moon (barycentric, J2000 ecliptic). */
 #define VV_PERTURBERS 11
 int vv_perturbers_j2000(double tt, double pos[VV_PERTURBERS][3], double gm[VV_PERTURBERS]);
-/* Heliocentric J2000 ecliptic position (AU) of a minor body: an asteroid
- * number from the loaded pack (body >= VV_AST_OFFSET) or a user orbit. */
-int vv_minor_helio_j2000(double tt, int body, double out[3]);
+/* Heliocentric J2000 ecliptic position (AU) and velocity (AU/day)
+ * of a packed minor body or user orbit. Either output can be NULL. */
+int vv_minor_helio_j2000(double tt, int body, double position[3], double rate[3]);
 /* Long-term precession (src/longterm.c); t in Julian centuries from J2000. */
 double vv_longterm_weight(double t);
 void vv_longterm_precession(double t, double m[3][3]);

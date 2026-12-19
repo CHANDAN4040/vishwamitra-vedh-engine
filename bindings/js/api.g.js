@@ -3864,6 +3864,59 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_set_user_barycentric_state": {
+  "ret": "int",
+  "params": [
+   [
+    "slot",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "epoch",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "x",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "y",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "z",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "vx",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "vy",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "vz",
+    "in",
+    "double",
+    null
+   ]
+  ]
+ },
  "vv_clear_user_orbit": {
   "ret": "int",
   "params": [

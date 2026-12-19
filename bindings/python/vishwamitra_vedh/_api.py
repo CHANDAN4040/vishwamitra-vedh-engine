@@ -510,6 +510,7 @@ SIGNATURES = {
     'vv_find_asteroid': (I, [('name', 'in', S, None), ('number', 'out', P(I), None)]),
     'vv_set_user_orbit': (I, [('slot', 'in', I, None), ('epoch', 'in', D, None), ('a', 'in', D, None), ('e', 'in', D, None), ('inclination', 'in', D, None), ('perihelion', 'in', D, None), ('node', 'in', D, None), ('mean_anomaly', 'in', D, None), ('perturbed', 'in', I, None)]),
     'vv_set_user_comet': (I, [('slot', 'in', I, None), ('epoch', 'in', D, None), ('q', 'in', D, None), ('e', 'in', D, None), ('inclination', 'in', D, None), ('perihelion', 'in', D, None), ('node', 'in', D, None), ('tp', 'in', D, None), ('perturbed', 'in', I, None)]),
+    'vv_set_user_barycentric_state': (I, [('slot', 'in', I, None), ('epoch', 'in', D, None), ('x', 'in', D, None), ('y', 'in', D, None), ('z', 'in', D, None), ('vx', 'in', D, None), ('vy', 'in', D, None), ('vz', 'in', D, None)]),
     'vv_clear_user_orbit': (I, [('slot', 'in', I, None)]),
     'vv_version': (S, []),
     'vv_load_data': (I, [('path', 'in', S, None)]),

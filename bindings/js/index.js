@@ -97,6 +97,9 @@ export async function createVedh(options = {}) {
           const ptr = x.malloc(bytes);
           freeList.push(ptr);
           values.push(ptr);
+          if (kind === 'out_array' && (name === 'vv_longitude_series' || name === 'vv_hindu_days')) {
+            new Float64Array(memory.buffer, ptr, size).fill(0);
+          }
           outputs.push([pname, kind, type, size, ptr]);
         }
       }
@@ -143,13 +146,26 @@ export async function createVedh(options = {}) {
     }
   };
 
-  // The data pack must stay in wasm memory for the engine's lifetime.
+  // The engine borrows this buffer until it installs a replacement or unloads.
+  let dataPtr = 0;
   api.loadData = async (source) => {
-    const bytes = new Uint8Array(await bytesOf(source, new URL('./vishwamitra-vedh-de440.vvd', import.meta.url)));
+    const input = await bytesOf(source, new URL('./vishwamitra-vedh-de440.vvd', import.meta.url));
+    const bytes = ArrayBuffer.isView(input)
+      ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+      : new Uint8Array(input);
+    if (!bytes.length) throw new VedhError('vv_load_data_memory', -1);
     const ptr = x.malloc(bytes.length);
+    if (!ptr) throw new VedhError('vv_load_data_memory', -1);
     new Uint8Array(memory.buffer, ptr, bytes.length).set(bytes);
     const status = x.vv_load_data_memory(ptr, bytes.length);
     if (status) { x.free(ptr); throw new VedhError('vv_load_data_memory', status); }
+    if (dataPtr) x.free(dataPtr);
+    dataPtr = ptr;
+  };
+  api.unload_data = () => {
+    x.vv_unload_data();
+    if (dataPtr) x.free(dataPtr);
+    dataPtr = 0;
   };
   if (options.data !== false) await api.loadData(options.data);
   return api;

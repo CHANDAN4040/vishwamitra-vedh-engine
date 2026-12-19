@@ -78,7 +78,7 @@ static int attach(const unsigned char *data, size_t size, int owned, int replace
     if (!replace && pack_count == MAX_PACKS) return VV_INVALID;
     const uint32_t count = read_u32le(data + 8);
     const uint64_t directory_end = 16 + (uint64_t)count * 64;
-    if (count > 100000 || directory_end > size) return VV_INVALID;
+    if (!count || count > 100000 || directory_end > size) return VV_INVALID;
     const unsigned char *found[CH_COUNT] = {0};
     for (uint32_t i = 0; i < count; ++i) {
         const unsigned char *entry = data + 16 + (size_t)i * 64;

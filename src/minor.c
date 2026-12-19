@@ -300,7 +300,12 @@ VV_EXPORT int vv_find_asteroid(const char *name, int *number) {
 
 /* --- User orbits ------------------------------------------------------ */
 
-static struct { int set, perturbed; vv_orbit orbit; } user_orbits[VV_USER_ORBIT_COUNT];
+enum { USER_UNSET, USER_ELEMENTS, USER_STATE };
+static struct {
+    int type, perturbed;
+    vv_orbit orbit;
+    double state[6];
+} user_orbits[VV_USER_ORBIT_COUNT];
 
 static int valid_orbit(const vv_orbit *o) {
     return isfinite(o->epoch) && isfinite(o->q) && o->q > 0 && isfinite(o->e) && o->e >= 0 &&
@@ -312,7 +317,7 @@ VV_EXPORT int vv_set_user_comet(int slot, double epoch, double q, double e, doub
                                 double perihelion, double node, double tp, int perturbed) {
     const vv_orbit o = {epoch, q, e, inclination, perihelion, node, tp};
     if (slot < 0 || slot >= VV_USER_ORBIT_COUNT || !valid_orbit(&o)) return VV_INVALID;
-    user_orbits[slot].set = 1;
+    user_orbits[slot].type = USER_ELEMENTS;
     user_orbits[slot].perturbed = perturbed != 0;
     user_orbits[slot].orbit = o;
     ++generation;
@@ -329,9 +334,25 @@ VV_EXPORT int vv_set_user_orbit(int slot, double epoch, double a, double e, doub
                              epoch - mean_anomaly * VV_RAD / n, perturbed);
 }
 
+VV_EXPORT int vv_set_user_barycentric_state(int slot, double epoch, double x, double y,
+                                           double z, double vx, double vy, double vz) {
+    const double state[6] = {x, y, z, vx, vy, vz};
+    if (slot < 0 || slot >= VV_USER_ORBIT_COUNT || !isfinite(epoch)) return VV_INVALID;
+    for (int i = 0; i < 6; ++i)
+        if (!isfinite(state[i])) return VV_INVALID;
+    user_orbits[slot].type = USER_STATE;
+    user_orbits[slot].perturbed = 1;
+    user_orbits[slot].orbit = (vv_orbit){.epoch = epoch};
+    memcpy(user_orbits[slot].state, state, sizeof state);
+    vv_icrf_to_j2000_ecliptic(user_orbits[slot].state);
+    vv_icrf_to_j2000_ecliptic(user_orbits[slot].state + 3);
+    ++generation;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_clear_user_orbit(int slot) {
     if (slot < 0 || slot >= VV_USER_ORBIT_COUNT) return VV_INVALID;
-    user_orbits[slot].set = 0;
+    user_orbits[slot].type = USER_UNSET;
     ++generation;
     return VV_OK;
 }
@@ -527,7 +548,8 @@ static int sun_state(double tt, double state[6]) {
     return VV_OK;
 }
 
-static int elements_of(int body, vv_orbit *orbit, int *perturbed) {
+static int elements_of(int body, vv_orbit *orbit, int *perturbed, const double **state) {
+    *state = NULL;
     if (body > VV_AST_OFFSET) {
         const unsigned char *r = record_of(body);
         if (!r) return VV_INVALID;
@@ -536,9 +558,10 @@ static int elements_of(int body, vv_orbit *orbit, int *perturbed) {
         return valid_orbit(orbit) ? VV_OK : VV_INVALID;
     }
     const int slot = body - VV_USER_ORBIT;
-    if (slot < 0 || slot >= VV_USER_ORBIT_COUNT || !user_orbits[slot].set) return VV_INVALID;
+    if (slot < 0 || slot >= VV_USER_ORBIT_COUNT || user_orbits[slot].type == USER_UNSET) return VV_INVALID;
     *orbit = user_orbits[slot].orbit;
     *perturbed = user_orbits[slot].perturbed;
+    if (user_orbits[slot].type == USER_STATE) *state = user_orbits[slot].state;
     return VV_OK;
 }
 
@@ -553,10 +576,12 @@ static int initial_state(const vv_orbit *o, double y[6]) {
 
 /* Set up the system for a body: the body, then each big asteroid the
  * packs hold (other than itself), all at the body's epoch. */
-static int start_system(int body, const vv_orbit *orbit, system_state *sys, double *y) {
+static int start_system(int body, const vv_orbit *orbit, const double *state,
+                        system_state *sys, double *y) {
     sys->count = 1;
     sys->gm[0] = 0;
-    if (initial_state(orbit, y)) return VV_INVALID;
+    if (state) memcpy(y, state, 6 * sizeof(double));
+    else if (initial_state(orbit, y)) return VV_INVALID;
     for (int b = 0; b < BIG; ++b) {
         const int id = VV_AST_OFFSET + big_asteroids[b].number;
         const unsigned char *r = id == body ? NULL : record_of(id);
@@ -574,14 +599,16 @@ static int start_system(int body, const vv_orbit *orbit, system_state *sys, doub
     return VV_OK;
 }
 
-int vv_minor_helio_j2000(double tt, int body, double out[3]) {
+int vv_minor_helio_j2000(double tt, int body, double position[3], double rate[3]) {
     vv_orbit orbit;
     int perturbed;
-    if (!isfinite(tt) || elements_of(body, &orbit, &perturbed)) return VV_INVALID;
+    const double *seed;
+    if (!isfinite(tt) || elements_of(body, &orbit, &perturbed, &seed)) return VV_INVALID;
     if (!perturbed) {
         double state[6];
         kepler_state(&orbit, tt, state);
-        for (int i = 0; i < 3; ++i) out[i] = state[i];
+        if (position) memcpy(position, state, 3 * sizeof(double));
+        if (rate) memcpy(rate, state + 3, 3 * sizeof(double));
         return VV_OK;
     }
     /* Start from the nearest cached state of this body, else the epoch. */
@@ -599,7 +626,7 @@ int vv_minor_helio_j2000(double tt, int body, double out[3]) {
         memcpy(sys.gm, best->gm, sizeof(double) * (size_t)best->count);
     } else {
         t0 = orbit.epoch;
-        if (start_system(body, &orbit, &sys, y)) return VV_INVALID;
+        if (start_system(body, &orbit, seed, &sys, y)) return VV_INVALID;
     }
     if (t0 != tt && integrate(&sys, t0, y, tt)) return VV_INVALID;
     struct cache_entry *slot = best && fabs(best->tt - tt) < 1 ? best : &cache[cache_next++ % 8];
@@ -609,8 +636,16 @@ int vv_minor_helio_j2000(double tt, int body, double out[3]) {
     slot->generation = generation;
     slot->tt = tt;
     memcpy(slot->state, y, sizeof(double) * 6 * (size_t)sys.count);
-    double pos[VV_PERTURBERS][3];
-    if (vv_perturbers_j2000(tt, pos, NULL)) return VV_INVALID;
-    for (int i = 0; i < 3; ++i) out[i] = y[i] - pos[0][i];
+    if (position) {
+        double pos[VV_PERTURBERS][3];
+        if (vv_perturbers_j2000(tt, pos, NULL)) return VV_INVALID;
+        for (int i = 0; i < 3; ++i) position[i] = y[i] - pos[0][i];
+    }
+    if (rate) {
+        double sun_rate[3];
+        if (vv_sun_barycentric_rate_j2000(tt, sun_rate))
+            return VV_INVALID;
+        for (int i = 0; i < 3; ++i) rate[i] = y[i + 3] - sun_rate[i];
+    }
     return VV_OK;
 }

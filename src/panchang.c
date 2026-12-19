@@ -51,6 +51,40 @@ static int angle_at(double jd, int limb, int mode, double *out) {
     return VV_OK;
 }
 
+/* Signed difference with no loss of precision from adding 180 degrees
+ * when the two angles are already close. */
+static double boundary_difference(double angle, double target) {
+    const double difference = angle - target;
+    if (difference >= 180) return difference - 360;
+    if (difference < -180) return difference + 360;
+    return difference;
+}
+
+static int refine_crossing(int limb, int mode, double target, double jd, double *out) {
+    /* Pick the first representable Julian day on the new side. Both adjacent
+     * spans then report the same endpoint and the end of a span is exclusive. */
+    double half_width = 1e-7;
+    for (int attempt = 0; attempt < 4; ++attempt, half_width *= 10) {
+        double lo = jd - half_width, hi = jd + half_width, before, after;
+        if (angle_at(lo, limb, mode, &before) || angle_at(hi, limb, mode, &after))
+            return VV_INVALID;
+        if (boundary_difference(before, target) >= 0 || boundary_difference(after, target) < 0)
+            continue;
+        for (;;) {
+            const double mid = lo + (hi - lo) / 2;
+            if (mid == lo || mid == hi) {
+                *out = hi;
+                return VV_OK;
+            }
+            double angle;
+            if (angle_at(mid, limb, mode, &angle)) return VV_INVALID;
+            if (boundary_difference(angle, target) < 0) lo = mid;
+            else hi = mid;
+        }
+    }
+    return VV_INVALID;
+}
+
 /* The moment the limb's angle reaches target, starting from guess. */
 static int crossing(int limb, int mode, double target, double guess, double *out) {
     double jd = guess;
@@ -62,16 +96,14 @@ static int crossing(int limb, int mode, double target, double guess, double *out
             return VV_INVALID;
         const double rate = vv_signed_angle(after - before) / (2 * h);
         if (!(rate > 0)) return VV_INVALID;
-        double step = vv_signed_angle(a - target) / rate;
+        double step = boundary_difference(a, target) / rate;
         /* Keep each step inside one part, so Newton cannot jump a boundary. */
         const double limit = 0.5 * limb_width[limb] / limb_rate[limb];
         if (step > limit) step = limit;
         if (step < -limit) step = -limit;
         jd -= step;
-        if (fabs(step) < 1e-8) {
-            *out = jd;
-            return VV_OK;
-        }
+        if (fabs(step) < 1e-8)
+            return refine_crossing(limb, mode, target, jd, out);
     }
     return VV_INVALID;
 }
@@ -124,11 +156,7 @@ VV_EXPORT int vv_panchang_span(double jd, int limb, int mode, double out[3]) {
     if (crossing(limb, mode, index * w, jd - fmod(a, w) / rate, &start) ||
         crossing(limb, mode, vv_wrap((index + 1) * w), jd + (w - fmod(a, w)) / rate, &end))
         return VV_INVALID;
-    /* Near a boundary the angle and the search can sit on either side. */
-    if (start > jd + 1e-7 || end <= jd - 1e-7) {
-        const double probe = start > jd ? start - 1e-4 : end + 1e-4;
-        return vv_panchang_span(probe, limb, mode, out);
-    }
+    if (start > jd || end <= jd) return VV_INVALID;
     out[0] = limb == VV_LIMB_KARANA ? karana_of(index) : index + 1;
     out[1] = start;
     out[2] = end;

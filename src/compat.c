@@ -119,6 +119,7 @@ VV_EXPORT int bd_asteroid_name(int number, const char **name) { return vv_astero
 VV_EXPORT int bd_find_asteroid(const char *name, int *number) { return vv_find_asteroid(name, number); }
 VV_EXPORT int bd_set_user_orbit(int slot, double epoch, double a, double e, double inclination, double perihelion, double node, double mean_anomaly, int perturbed) { return vv_set_user_orbit(slot, epoch, a, e, inclination, perihelion, node, mean_anomaly, perturbed); }
 VV_EXPORT int bd_set_user_comet(int slot, double epoch, double q, double e, double inclination, double perihelion, double node, double tp, int perturbed) { return vv_set_user_comet(slot, epoch, q, e, inclination, perihelion, node, tp, perturbed); }
+VV_EXPORT int bd_set_user_barycentric_state(int slot, double epoch, double x, double y, double z, double vx, double vy, double vz) { return vv_set_user_barycentric_state(slot, epoch, x, y, z, vx, vy, vz); }
 VV_EXPORT int bd_clear_user_orbit(int slot) { return vv_clear_user_orbit(slot); }
 VV_EXPORT int bd_add_data(const char *path) { return vv_add_data(path); }
 VV_EXPORT int bd_add_data_memory(const void *data, size_t size) { return vv_add_data_memory(data, size); }
