@@ -59,7 +59,8 @@ def apparent_position(kernel, target, dates):
     for _ in range(3):
         ray = barycentric(dates - np.linalg.norm(ray, axis=0) / C_KM_DAY) - earth
     distance = np.linalg.norm(ray, axis=0)
-    # First-order stellar aberration. Deflection and TDB minus TT are omitted.
+    # First-order stellar aberration; deflection is omitted. The dates are the
+    # kernel's own argument, TDB: the engine reads these coefficients at TDB.
     direction = ray / distance
     beta = velocity / C_KM_DAY
     direction += beta - direction * np.sum(direction * beta, axis=0)

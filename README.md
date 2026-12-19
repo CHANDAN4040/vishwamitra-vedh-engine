@@ -392,8 +392,10 @@ the DLL or dylib from your build.
 `--compare-engines` also runs Astronomy Engine and Swiss Ephemeris on
 the modern sample. Astronomy Engine's mean J2000 axes are converted to
 ICRF. Swiss uses the embedded DE441 from the pinned package and refuses
-fallback to another model. The comparison uses the same numeric dynamical
-Julian days, without a TT–TDB correction. These residuals describe
+fallback to another model. The engine is called with TT (Delta T set to 0) and
+DE440 is read at the matching TDB (ERFA `dtdb`), as the engine itself
+does when it reads its coefficients. Astronomy Engine and Swiss
+Ephemeris get the same numeric Julian days. These residuals describe
 geometric states relative to DE440. Apparent positions, observer event
 timing and ancient-date accuracy require separate reference cases.
 

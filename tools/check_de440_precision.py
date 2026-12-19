@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Compare geometric geocentric position and velocity with the original DE440."""
+"""Compare geometric geocentric position and velocity with the original DE440,
+read at TDB (the engine takes TT and looks its coefficients up at TDB)."""
 
 import argparse
 import ctypes as ct
@@ -132,13 +133,21 @@ def residuals(actual, expected, epochs):
             'velocity_m_s': summarize(speed, epochs)}
 
 
+def tdb(epochs):
+    """TT Julian days (the engine's argument, with Delta T 0) to TDB, the
+    SPK's own time argument (ERFA dtdb, geocentric)."""
+    import erfa
+    return epochs + np.array([erfa.dtdb(jd, 0.0, 0.0, 0.0, 0.0, 0.0) for jd in epochs]) / 86400
+
+
 def compare(kernel, epochs, engines):
-    earth_relative = packed_states(kernel[3, 399], epochs)
-    earth = packed_states(kernel[0, 3], epochs) + earth_relative
+    at = tdb(epochs)
+    earth_relative = packed_states(kernel[3, 399], at)
+    earth = packed_states(kernel[0, 3], at) + earth_relative
     metrics = {}
     for body, (name, target) in enumerate(BODIES):
-        expected = (packed_states(kernel[3, 301], epochs) - earth_relative if body == 1
-                    else packed_states(kernel[0, target], epochs) - earth)
+        expected = (packed_states(kernel[3, 301], at) - earth_relative if body == 1
+                    else packed_states(kernel[0, target], at) - earth)
         metrics[name] = {}
         for label, states in engines.items():
             results = residuals(states(body, name), expected, epochs)
