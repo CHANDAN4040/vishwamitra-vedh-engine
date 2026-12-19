@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Apparent positions of the planets, Pluto and minor bodies now include
+  the Sun's gravitational light deflection (IERS Conventions, as SOFA
+  `ld`), as Swiss Ephemeris applies by default. It moves a body by up to
+  1.75" at the solar limb and a few mas at quadrature; near conjunction
+  the error against an independent reference falls from up to 0.49" to
+  under 0.05". Astrometric places (`VV_FLG_NOABERR`) and the Moon are
+  unchanged. `vv_positions` takes about 0.012 ms longer.
+- New end-to-end check against JPL Horizons, `tests/check_horizons.py`
+  (`tools/generate_horizons_reference.py`): 10 bodies at 42 TT dates
+  1600-2600, astrometric ICRF and apparent places of date (built the SOFA
+  way from Horizons' astrometric ones, since Horizons' own apparent places
+  use IAU 1976/1980 precession, up to 2" off at 1600 and 2600).
+
 - Earth orientation by the IAU 2006/2000A conventions (CIO based), new and
   separate from the chart pipeline, which still uses IAU 2000B nutation
   and equinox-based sidereal time and does not change:

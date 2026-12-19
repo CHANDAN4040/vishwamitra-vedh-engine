@@ -490,10 +490,26 @@ int vv_perturbers_j2000(double tt, double pos[VV_PERTURBERS][3], double gm[VV_PE
     return VV_OK;
 }
 
+/* Gravitational deflection of light by the Sun (IERS Conventions, as SOFA
+ * ld): p the unit vector from the observer to the body, q from the Sun to
+ * the body (at emission) and e from the Sun to the observer, both unit
+ * vectors, em the Sun-observer distance in AU. Up to 1.75" at the solar
+ * limb, 4 mas at 90 degrees from the Sun. Changes p in place. */
+void vv_deflect(double p[3], const double q[3], const double e[3], double em) {
+    static const double srs = 1.97412574336e-8;   /* Sun's Schwarzschild radius, AU */
+    const double qpe = q[0] * (q[0] + e[0]) + q[1] * (q[1] + e[1]) + q[2] * (q[2] + e[2]);
+    const double w = srs / em / (qpe > 1e-9 ? qpe : 1e-9);
+    const double eq[3] = {e[1] * q[2] - e[2] * q[1], e[2] * q[0] - e[0] * q[2],
+                          e[0] * q[1] - e[1] * q[0]};
+    const double peq[3] = {p[1] * eq[2] - p[2] * eq[1], p[2] * eq[0] - p[0] * eq[2],
+                           p[0] * eq[1] - p[1] * eq[0]};
+    for (int i = 0; i < 3; ++i) p[i] += w * peq[i];
+}
+
 /* Geocentric position of the Sun or Mercury to Pluto in the J2000
- * ecliptic (AU): with light time (three iterations) and first-order
- * annual aberration as options. Deflection and TDB - TT are omitted, as in
- * the original geocentric fits. */
+ * ecliptic (AU): with light time (three iterations) and, for apparent
+ * positions, the Sun's light deflection and first-order annual
+ * aberration as options. */
 int vv_geocentric_j2000(double tt, int body, int options, double out[3]) {
     const int r = body == VV_SUN ? -1 : row(body);
     if (body != VV_SUN && r < 1) return VV_INVALID;
@@ -509,6 +525,20 @@ int vv_geocentric_j2000(double tt, int body, int options, double out[3]) {
     }
     const double distance = norm(ray);
     vec u = {ray.x / distance, ray.y / distance, ray.z / distance};
+    if ((options & VV_GEO_ABERRATION) && body != VV_SUN) {
+        /* The Sun at observation (for the observer) and at emission. */
+        vec sun_now, sun_then;
+        if (barycentric_j2000(-1, tt, &sun_now) ||
+            barycentric_j2000(-1, tt - distance / light_day_au, &sun_then))
+            return VV_INVALID;
+        const vec e = {earth.x - sun_now.x, earth.y - sun_now.y, earth.z - sun_now.z};
+        const vec q = {target.x - sun_then.x, target.y - sun_then.y, target.z - sun_then.z};
+        const double em = norm(e), qm = norm(q);
+        double pv[3] = {u.x, u.y, u.z};
+        const double qv[3] = {q.x / qm, q.y / qm, q.z / qm}, ev[3] = {e.x / em, e.y / em, e.z / em};
+        vv_deflect(pv, qv, ev, em);
+        u = (vec){pv[0], pv[1], pv[2]};
+    }
     if (options & VV_GEO_ABERRATION) {
         if (barycentric_j2000(0, tt - h, &before) || barycentric_j2000(0, tt + h, &after))
             return VV_INVALID;

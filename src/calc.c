@@ -213,7 +213,17 @@ static int body_vector(double tt, int body, int flags, double v[3]) {
             if (helio_of(body, tt - norm3(ray) / light_day_au, v)) return VV_INVALID;
             for (int j = 0; j < 3; ++j) ray[j] = v[j] - earth[j];
         }
-        if (aberration) aberrate(ray, beta);
+        if (aberration) {
+            /* The Sun's light deflection: v is heliocentric at emission,
+             * earth heliocentric at observation. */
+            const double em = norm3(earth), qm = norm3(v), rm = norm3(ray);
+            double p[3] = {ray[0] / rm, ray[1] / rm, ray[2] / rm};
+            const double q[3] = {v[0] / qm, v[1] / qm, v[2] / qm};
+            const double e[3] = {earth[0] / em, earth[1] / em, earth[2] / em};
+            vv_deflect(p, q, e, em);
+            for (int i = 0; i < 3; ++i) ray[i] = rm * p[i];
+            aberrate(ray, beta);
+        }
         for (int i = 0; i < 3; ++i) v[i] = ray[i];
         return VV_OK;
     }
