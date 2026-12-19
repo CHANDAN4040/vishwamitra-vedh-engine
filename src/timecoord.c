@@ -5,6 +5,23 @@
 #include <math.h>
 #include <stddef.h>
 
+/* Geocentric TDB-TT approximation in seconds, using the seven-term
+ * periodic expression in USNO Circular 179, equation 2.6.
+ * Not a full Fairhead-Bretagnon model; no observer-dependent terms.
+ * Keep the correction in seconds to avoid single-JD cancellation.
+ * Internal only until the data-pack time scale is verified. */
+double vv_tdb_minus_tt(double tt) {
+    if (!isfinite(tt)) return NAN;
+    const double t = (tt - VV_J2000) / 36525.0;
+    return 0.001657 * sin(628.3076 * t + 6.2401)
+         + 0.000022 * sin(575.3385 * t + 4.2970)
+         + 0.000014 * sin(1256.6152 * t + 6.1969)
+         + 0.000005 * sin(606.9777 * t + 4.0212)
+         + 0.000005 * sin(52.9691 * t + 0.4444)
+         + 0.000002 * sin(21.3299 * t + 5.5431)
+         + 0.000010 * t * sin(628.3076 * t + 4.2490);
+}
+
 /* TAI - UTC from 1972 (IERS Bulletin C). Each row is the UTC Julian day
  * at which the offset begins. Update when the IERS announces a new leap
  * second; none has been inserted since 2017. */
