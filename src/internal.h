@@ -50,6 +50,7 @@ extern const int vv_natural_relation[7][7];
 int vv_tajik_relation(const double L[7], const double v[7], int a, int b);
 double vv_signed_angle(double degree);
 double vv_terrestrial(double jd);
+double vv_tdb_minus_tt(double tt);
 double vv_obliquity(double tt);
 double vv_local_sidereal_time(double jd, double lon);
 double vv_apparent_sidereal_time(double jd, double lon);
