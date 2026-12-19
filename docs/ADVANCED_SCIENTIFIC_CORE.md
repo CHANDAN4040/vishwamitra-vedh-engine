@@ -99,8 +99,8 @@ Done (`develop/reference-validation`):
 
 Findings:
 - Fixed: the Sun's light deflection was missing from apparent planetary
-  positions (errors up to 0.49" near conjunction, 0.15" at 30 degrees for
-  Saturn). Now worst 46 mas (Venus), outer planets 17-21 mas.
+  positions (errors up to 0.49" near conjunction, and up to 0.15" in
+  1900-2100). Now worst 46 mas (Venus), outer planets 17-21 mas.
 - Not a defect: geocentric planetary distances differ from DE440 by about 20 km
   (p95). The heliocentric distance coefficients are stored as int32 in steps of
   1e-7 AU (15 km) with a 5e-7 AU fit budget; angles in steps of 1e-6 degree
