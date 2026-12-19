@@ -1017,6 +1017,30 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 6);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_timeConvert(JNIEnv *env, jclass cls, jdouble jd1, jdouble jd2, jint from_scale, jint to_scale) {
+    double o_out[2];
+    int o_flags;
+    int r = vv_time_convert(jd1, jd2, from_scale, to_scale, o_out, &o_flags);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_time_convert", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_tdbMinusTtAt(JNIEnv *env, jclass cls, jdouble jd1, jdouble jd2, jdouble lat, jdouble lon, jdouble height) {
+    double o_seconds;
+    int r = vv_tdb_minus_tt_at(jd1, jd2, lat, lon, height, &o_seconds);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_tdb_minus_tt_at", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_seconds;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lmtToLat(JNIEnv *env, jclass cls, jdouble jd_lmt, jdouble lon) {
     double o_jd_lat;
     int r = vv_lmt_to_lat(jd_lmt, lon, &o_jd_lat);

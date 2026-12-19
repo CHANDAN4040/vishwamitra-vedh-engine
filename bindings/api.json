@@ -147,6 +147,14 @@
   "VV_EARTH": 10,
   "VV_MEAN_ELEMENTS": 0,
   "VV_OSCULATING_ELEMENTS": 1,
+  "VV_SCALE_UTC": 0,
+  "VV_SCALE_TAI": 1,
+  "VV_SCALE_TT": 2,
+  "VV_SCALE_TDB": 3,
+  "VV_SCALE_UT1": 4,
+  "VV_TIME_UT1_MODEL": 1,
+  "VV_TIME_UTC_AS_UT1": 2,
+  "VV_TIME_LEAP_UNKNOWN": 4,
   "VV_TRUE_TO_APPARENT": 0,
   "VV_APPARENT_TO_TRUE": 1,
   "VV_MEAN_NODE": 11,
@@ -3051,6 +3059,79 @@
     },
     {
      "name": "second",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_time_convert",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jd2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "from_scale",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "to_scale",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_tdb_minus_tt_at",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jd2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "seconds",
      "type": "double*",
      "kind": "out"
     }

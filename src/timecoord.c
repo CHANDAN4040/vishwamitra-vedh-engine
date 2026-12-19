@@ -5,21 +5,54 @@
 #include <math.h>
 #include <stddef.h>
 
-/* Geocentric TDB-TT approximation in seconds, using the seven-term
- * periodic expression in USNO Circular 179, equation 2.6.
- * Not a full Fairhead-Bretagnon model; no observer-dependent terms.
- * Keep the correction in seconds to avoid single-JD cancellation.
- * Internal only until the data-pack time scale is verified. */
+#include "tdb_series.h"
+
+/* Sum of one group of Fairhead-Bretagnon terms, smallest first. */
+static double tdb_group(int first, int count, double t) {
+    double w = 0;
+    for (int j = first + count - 1; j >= first; --j)
+        w += tdb_terms[j][0] * sin(tdb_terms[j][1] * t + tdb_terms[j][2]);
+    return w;
+}
+
+/* Geocentric TDB - TT in seconds at t Julian millennia from J2000 (TDB;
+ * TT serves equally): Fairhead and Bretagnon (1990), 787 terms, with the
+ * adjustment to JPL planetary masses. Bit-for-bit the value of ERFA dtdb
+ * (tests/check_time.py); the series itself sets the accuracy. */
+static double tdb_geocentric(double t) {
+    const int t1 = TDB_T0, t2 = t1 + TDB_T1, t3 = t2 + TDB_T2, t4 = t3 + TDB_T3;
+    const double wf = t * (t * (t * (t * tdb_group(t4, TDB_T4, t) + tdb_group(t3, TDB_T3, t)) +
+                                tdb_group(t2, TDB_T2, t)) + tdb_group(t1, TDB_T1, t)) +
+                      tdb_group(0, TDB_T0, t);
+    const double wj = 0.00065e-6 * sin(6069.776754 * t + 4.021194) +
+                      0.00033e-6 * sin(213.299095 * t + 5.543132) -
+                      0.00196e-6 * sin(6208.294251 * t + 5.696701) -
+                      0.00173e-6 * sin(74.781599 * t + 2.435900) + 0.03638e-6 * t * t;
+    return wf + wj;
+}
+
+/* Observer terms (Moyer 1981, Murray 1983), up to about 2 microseconds:
+ * ut the UT1 fraction of the day from 0h, elong east longitude (rad), u
+ * and v the distances from the Earth's axis and equatorial plane (km). */
+static double tdb_topocentric(double t, double ut, double elong, double u, double v) {
+    const double tsol = fmod(ut, 1.0) * 360 * VV_RAD + elong, w = t / 3600.0;
+    const double deg = VV_RAD;
+    const double elsun = fmod(280.46645683 + 1296027711.03429 * w, 360.0) * deg;
+    const double emsun = fmod(357.52910918 + 1295965810.481 * w, 360.0) * deg;
+    const double d = fmod(297.85019547 + 16029616012.090 * w, 360.0) * deg;
+    const double elj = fmod(34.35151874 + 109306899.89453 * w, 360.0) * deg;
+    const double els = fmod(50.07744430 + 44046398.47038 * w, 360.0) * deg;
+    return 0.00029e-10 * u * sin(tsol + elsun - els) + 0.00100e-10 * u * sin(tsol - 2 * emsun) +
+           0.00133e-10 * u * sin(tsol - d) + 0.00133e-10 * u * sin(tsol + elsun - elj) -
+           0.00229e-10 * u * sin(tsol + 2 * elsun + emsun) - 0.02200e-10 * v * cos(elsun + emsun) +
+           0.05312e-10 * u * sin(tsol - emsun) - 0.13677e-10 * u * sin(tsol + 2 * elsun) -
+           1.31840e-10 * v * cos(elsun) + 3.17679e-10 * u * sin(tsol);
+}
+
+/* Geocentric TDB - TT in seconds at a TT (or TDB) Julian day. */
 double vv_tdb_minus_tt(double tt) {
     if (!isfinite(tt)) return NAN;
-    const double t = (tt - VV_J2000) / 36525.0;
-    return 0.001657 * sin(628.3076 * t + 6.2401)
-         + 0.000022 * sin(575.3385 * t + 4.2970)
-         + 0.000014 * sin(1256.6152 * t + 6.1969)
-         + 0.000005 * sin(606.9777 * t + 4.0212)
-         + 0.000005 * sin(52.9691 * t + 0.4444)
-         + 0.000002 * sin(21.3299 * t + 5.5431)
-         + 0.000010 * t * sin(628.3076 * t + 4.2490);
+    return tdb_geocentric((tt - VV_J2000) / 365250.0);
 }
 
 /* TAI - UTC from 1972 (IERS Bulletin C). Each row is the UTC Julian day
@@ -58,6 +91,247 @@ static double ut_of_tt(double tt) {
         ut = tt - dt / 86400;
     }
     return ut;
+}
+
+/* --- Time scales on two-part Julian days -------------------------- */
+
+/* UTC 1960-1971, before leap seconds: TAI - UTC = offset + (MJD - ref)
+ * * rate seconds from each start (UTC MJD), from the USNO tai-utc.dat
+ * table, with the 5 ms step of 1961 January 1 (Explanatory Supplement
+ * 1992, 2.58.1), as in SOFA/ERFA dat. */
+static const struct { double mjd, offset, ref, rate; } drift_utc[] = {
+    {36934, 1.4178180, 37300, 0.0012960}, {37300, 1.4228180, 37300, 0.0012960},
+    {37512, 1.3728180, 37300, 0.0012960}, {37665, 1.8458580, 37665, 0.0011232},
+    {38334, 1.9458580, 37665, 0.0011232}, {38395, 3.2401300, 38761, 0.0012960},
+    {38486, 3.3401300, 38761, 0.0012960}, {38639, 3.4401300, 38761, 0.0012960},
+    {38761, 3.5401300, 38761, 0.0012960}, {38820, 3.6401300, 38761, 0.0012960},
+    {38942, 3.7401300, 38761, 0.0012960}, {39004, 3.8401300, 38761, 0.0012960},
+    {39126, 4.3131700, 39126, 0.0025920}, {39887, 4.2131700, 39126, 0.0025920},
+};
+enum { DRIFT_COUNT = sizeof drift_utc / sizeof drift_utc[0] };
+
+/* TAI - UTC is known (IERS Bulletin C 72: no leap second at the end of
+ * December 2026) for UTC before this MJD, 2027 July 1; later dates keep
+ * the last value and are flagged. */
+static const double leap_known_until = 61587;
+
+/* TAI - UTC in seconds at UTC MJD day (0h) plus fraction fd, or -1 when
+ * UTC is not defined (before 1960). */
+static int tai_minus_utc(double day, double fd, double *seconds) {
+    if (day < drift_utc[0].mjd) return -1;
+    if (day < leap_seconds[0].jd - 2400000.5) {
+        int i = DRIFT_COUNT - 1;
+        while (day < drift_utc[i].mjd) --i;
+        *seconds = drift_utc[i].offset + (day + fd - drift_utc[i].ref) * drift_utc[i].rate;
+    } else {
+        *seconds = leap_seconds[leap_index(day + 2400000.5)].offset;
+    }
+    return 0;
+}
+
+/* Split a two-part UTC Julian day (in SOFA's convention, where the day
+ * containing a leap second has 86401 SI seconds) into MJD day and
+ * fraction, larger part first. */
+static void utc_day(double u1, double u2, double *d1, double *day, double *fd) {
+    *d1 = u1 - 2400000.5;
+    *day = floor(*d1 + u2);
+    *fd = (*d1 - *day) + u2;
+    if (*fd < 0) { *day -= 1; *fd += 1; }
+    if (*fd >= 1) { *day += 1; *fd -= 1; }
+}
+
+/* UTC to TAI on two-part Julian days (same algorithm as SOFA utctai).
+ * Returns -1 before 1960, else a bit set of vv_time_flag. */
+static int utc_to_tai(double u1, double u2, double *a1, double *a2) {
+    const int swap = fabs(u2) > fabs(u1);
+    if (swap) { const double w = u1; u1 = u2; u2 = w; }
+    double d1, day, fd, dat0, dat12, dat24;
+    utc_day(u1, u2, &d1, &day, &fd);
+    if (tai_minus_utc(day, 0, &dat0) || tai_minus_utc(day, 0.5, &dat12) ||
+        tai_minus_utc(day + 1, 0, &dat24))
+        return -1;
+    /* Per-day drift (before 1972) and any step at the end of the day. */
+    const double dlod = 2 * (dat12 - dat0), dleap = dat24 - (dat0 + dlod);
+    fd *= (86400 + dleap) / 86400;
+    fd *= (86400 + dlod) / 86400;
+    const double r2 = (day - d1) + fd + dat0 / 86400;
+    *a1 = swap ? r2 : u1;
+    *a2 = swap ? u1 : r2;
+    return day + 1 >= leap_known_until ? VV_TIME_LEAP_UNKNOWN : 0;
+}
+
+/* TAI to UTC by iterating utc_to_tai (as SOFA taiutc). */
+static int tai_to_utc(double a1, double a2, double *u1, double *u2) {
+    const int swap = fabs(a2) > fabs(a1);
+    if (swap) { const double w = a1; a1 = a2; a2 = w; }
+    /* UTC began at 1960 January 1 0h, TAI 0.943482 s later. */
+    const double start = drift_utc[0].mjd + 2400000.5;
+    double dat;
+    tai_minus_utc(drift_utc[0].mjd, 0, &dat);
+    if ((a1 - start) + a2 < dat / 86400 - 1e-12) return -1;   /* 0.1 microsecond */
+    double w1 = a1, w2 = a2, g1, g2;
+    int status = 0;
+    for (int i = 0; i < 3; ++i) {
+        /* A guess rounding to just before the start is held at it. */
+        if ((w1 - start) + w2 < 0) w2 = start - w1;
+        status = utc_to_tai(w1, w2, &g1, &g2);
+        if (status < 0) return status;
+        w2 += a1 - g1;
+        w2 += a2 - g2;
+    }
+    *u1 = swap ? w2 : w1;
+    *u2 = swap ? w1 : w2;
+    return status;
+}
+
+/* UT1 - UTC (s) and TAI - UTC (s) from a loaded IERS table at a UTC
+ * Julian day, or non-zero where the table does not cover it. */
+static int observed_ut1(double jd_utc, double *dut1, double *dat) {
+    double e[4];
+    if (vv_eop(jd_utc, e) != VV_OK) return -1;
+    double day = floor(jd_utc - 2400000.5);
+    if (tai_minus_utc(day, jd_utc - 2400000.5 - day, dat)) return -1;
+    *dut1 = e[2];
+    return 0;
+}
+
+/* TT to UT1: IERS UT1 - UTC where loaded, else the Delta T model. */
+static int tt_to_ut1(double t1, double t2, double *r1, double *r2) {
+    double a1 = t1, a2 = t2 - 32.184 / 86400, u1, u2, dut1, dat;
+    if (tai_to_utc(a1, a2, &u1, &u2) >= 0 && observed_ut1(u1 + u2, &dut1, &dat) == 0) {
+        *r1 = t1;
+        *r2 = t2 - (32.184 + dat - dut1) / 86400;
+        return 0;
+    }
+    double dt, ut = t1 + t2;
+    for (int i = 0; i < 3; ++i) {
+        vv_delta_t(ut, &dt);
+        ut = t1 + t2 - dt / 86400;
+    }
+    *r1 = t1;
+    *r2 = t2 - dt / 86400;
+    return VV_TIME_UT1_MODEL;
+}
+
+/* UT1 to TT, the inverse of tt_to_ut1. */
+static int ut1_to_tt(double u1, double u2, double *r1, double *r2) {
+    double utc = u1 + u2, dut1 = 0, dat = 0;
+    int observed = 1;
+    for (int i = 0; i < 3 && observed; ++i) {
+        if (observed_ut1(utc, &dut1, &dat)) observed = 0;
+        else utc = u1 + u2 - dut1 / 86400;
+    }
+    if (observed) {
+        *r1 = u1;
+        *r2 = u2 + (32.184 + dat - dut1) / 86400;
+        return 0;
+    }
+    double dt;
+    vv_delta_t(u1 + u2, &dt);
+    *r1 = u1;
+    *r2 = u2 + dt / 86400;
+    return VV_TIME_UT1_MODEL;
+}
+
+/* Geocentric TDB - TT on a two-part day. */
+static double tdb_tt_2(double j1, double j2) {
+    return tdb_geocentric(((j1 - VV_J2000) + j2) / 365250.0);
+}
+
+/* Any scale to TT; flags as vv_time_convert. */
+static int to_tt(int scale, double j1, double j2, double *t1, double *t2) {
+    switch (scale) {
+    case VV_SCALE_TT:
+        *t1 = j1; *t2 = j2;
+        return 0;
+    case VV_SCALE_TAI:
+        *t1 = j1; *t2 = j2 + 32.184 / 86400;
+        return 0;
+    case VV_SCALE_TDB: {
+        double w = j2;
+        for (int i = 0; i < 3; ++i) w = j2 - tdb_tt_2(j1, w) / 86400;
+        *t1 = j1; *t2 = w;
+        return 0;
+    }
+    case VV_SCALE_UT1:
+        return ut1_to_tt(j1, j2, t1, t2);
+    case VV_SCALE_UTC: {
+        double a1, a2;
+        const int status = utc_to_tai(j1, j2, &a1, &a2);
+        if (status < 0) {   /* before 1960: UTC taken as UT1 */
+            return ut1_to_tt(j1, j2, t1, t2) | VV_TIME_UTC_AS_UT1;
+        }
+        *t1 = a1; *t2 = a2 + 32.184 / 86400;
+        return status;
+    }
+    }
+    return -1;
+}
+
+/* TT to any scale. */
+static int from_tt(int scale, double t1, double t2, double *j1, double *j2) {
+    switch (scale) {
+    case VV_SCALE_TT:
+        *j1 = t1; *j2 = t2;
+        return 0;
+    case VV_SCALE_TAI:
+        *j1 = t1; *j2 = t2 - 32.184 / 86400;
+        return 0;
+    case VV_SCALE_TDB:
+        *j1 = t1; *j2 = t2 + tdb_tt_2(t1, t2) / 86400;
+        return 0;
+    case VV_SCALE_UT1:
+        return tt_to_ut1(t1, t2, j1, j2);
+    case VV_SCALE_UTC: {
+        const int status = tai_to_utc(t1, t2 - 32.184 / 86400, j1, j2);
+        if (status < 0) return tt_to_ut1(t1, t2, j1, j2) | VV_TIME_UTC_AS_UT1;
+        return status;
+    }
+    }
+    return -1;
+}
+
+VV_EXPORT int vv_time_convert(double jd1, double jd2, int from_scale, int to_scale, double out[2],
+                              int *flags) {
+    if (!out || !isfinite(jd1) || !isfinite(jd2) || from_scale < VV_SCALE_UTC ||
+        from_scale > VV_SCALE_UT1 || to_scale < VV_SCALE_UTC || to_scale > VV_SCALE_UT1)
+        return VV_INVALID;
+    int f = 0;
+    if (from_scale == to_scale) {
+        out[0] = jd1;
+        out[1] = jd2;
+    } else {
+        double t1, t2;
+        const int a = to_tt(from_scale, jd1, jd2, &t1, &t2);
+        const int b = a < 0 ? -1 : from_tt(to_scale, t1, t2, &out[0], &out[1]);
+        if (a < 0 || b < 0) return VV_INVALID;
+        f = a | b;
+    }
+    if (flags) *flags = f;
+    return isfinite(out[0]) && isfinite(out[1]) ? VV_OK : VV_INVALID;
+}
+
+VV_EXPORT int vv_tdb_minus_tt_at(double jd1, double jd2, double lat, double lon,
+                                 double height, double *seconds) {
+    if (!seconds || !isfinite(jd1) || !isfinite(jd2)) return VV_INVALID;
+    const double t = ((jd1 - VV_J2000) + jd2) / 365250.0;
+    double w = tdb_geocentric(t);
+    if (!isnan(lat)) {
+        if (!isfinite(lat) || fabs(lat) > 90 || !isfinite(lon) || fabs(lon) > 180 ||
+            !isfinite(height))
+            return VV_INVALID;
+        /* WGS84 geodetic position to distances from the axis and equator. */
+        const double a = 6378.137, f = 1 / 298.257223563, e2 = f * (2 - f);
+        const double phi = lat * VV_RAD, h = height / 1000;
+        const double n = a / sqrt(1 - e2 * sin(phi) * sin(phi));
+        double u1, u2;
+        tt_to_ut1(jd1, jd2, &u1, &u2);
+        const double x = (u1 - 0.5 - floor(u1 - 0.5)) + u2;   /* UT1 days from 0h */
+        w += tdb_topocentric(t, x - floor(x), lon * VV_RAD, (n + h) * cos(phi),
+                             (n * (1 - e2) + h) * sin(phi));
+    }
+    *seconds = w;
+    return isfinite(w) ? VV_OK : VV_INVALID;
 }
 
 VV_EXPORT int vv_utc_to_jd(int year, int month, int day, int hour, int minute,

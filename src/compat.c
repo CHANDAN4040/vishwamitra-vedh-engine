@@ -100,6 +100,8 @@ VV_EXPORT int bd_equation_of_time(double jd, double *minutes) { return vv_equati
 VV_EXPORT int bd_leap_seconds(double jd_utc, int *tai_minus_utc) { return vv_leap_seconds(jd_utc, tai_minus_utc); }
 VV_EXPORT int bd_utc_to_jd(int year, int month, int day, int hour, int minute, double second, int calendar, double out[2]) { return vv_utc_to_jd(year, month, day, hour, minute, second, calendar, out); }
 VV_EXPORT int bd_jd_to_utc(double jd_tt, int calendar, int *year, int *month, int *day, int *hour, int *minute, double *second) { return vv_jd_to_utc(jd_tt, calendar, year, month, day, hour, minute, second); }
+VV_EXPORT int bd_time_convert(double jd1, double jd2, int from_scale, int to_scale, double out[2], int *flags) { return vv_time_convert(jd1, jd2, from_scale, to_scale, out, flags); }
+VV_EXPORT int bd_tdb_minus_tt_at(double jd1, double jd2, double lat, double lon, double height, double *seconds) { return vv_tdb_minus_tt_at(jd1, jd2, lat, lon, height, seconds); }
 VV_EXPORT int bd_lmt_to_lat(double jd_lmt, double lon, double *jd_lat) { return vv_lmt_to_lat(jd_lmt, lon, jd_lat); }
 VV_EXPORT int bd_lat_to_lmt(double jd_lat, double lon, double *jd_lmt) { return vv_lat_to_lmt(jd_lat, lon, jd_lmt); }
 VV_EXPORT int bd_refraction(double altitude, double pressure_hpa, double temperature_c, int direction, double *out) { return vv_refraction(altitude, pressure_hpa, temperature_c, direction, out); }

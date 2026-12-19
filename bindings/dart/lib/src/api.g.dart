@@ -156,6 +156,14 @@ const int STATION_DIRECT = 2;
 const int EARTH = 10;
 const int MEAN_ELEMENTS = 0;
 const int OSCULATING_ELEMENTS = 1;
+const int SCALE_UTC = 0;
+const int SCALE_TAI = 1;
+const int SCALE_TT = 2;
+const int SCALE_TDB = 3;
+const int SCALE_UT1 = 4;
+const int TIME_UT1_MODEL = 1;
+const int TIME_UTC_AS_UT1 = 2;
+const int TIME_LEAP_UNKNOWN = 4;
 const int TRUE_TO_APPARENT = 0;
 const int APPARENT_TO_TRUE = 1;
 const int MEAN_NODE = 11;
@@ -648,6 +656,12 @@ external int _vv_utc_to_jd(int year, int month, int day, int hour, int minute, d
 
 @Native<Int32 Function(Double, Int32, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Double>)>(symbol: 'vv_jd_to_utc', assetId: _asset)
 external int _vv_jd_to_utc(double jd_tt, int calendar, Pointer<Int32> year, Pointer<Int32> month, Pointer<Int32> day, Pointer<Int32> hour, Pointer<Int32> minute, Pointer<Double> second);
+
+@Native<Int32 Function(Double, Double, Int32, Int32, Pointer<Double>, Pointer<Int32>)>(symbol: 'vv_time_convert', assetId: _asset)
+external int _vv_time_convert(double jd1, double jd2, int from_scale, int to_scale, Pointer<Double> out, Pointer<Int32> flags);
+
+@Native<Int32 Function(Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_tdb_minus_tt_at', assetId: _asset)
+external int _vv_tdb_minus_tt_at(double jd1, double jd2, double lat, double lon, double height, Pointer<Double> seconds);
 
 @Native<Int32 Function(Double, Double, Pointer<Double>)>(symbol: 'vv_lmt_to_lat', assetId: _asset)
 external int _vv_lmt_to_lat(double jd_lmt, double lon, Pointer<Double> jd_lat);
@@ -1843,6 +1857,27 @@ List<double>? jdToUtc(double jd_tt, int calendar) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_jd_to_utc', r);
     return <double>[...o_year.asTypedList(1).map((v) => v.toDouble()), ...o_month.asTypedList(1).map((v) => v.toDouble()), ...o_day.asTypedList(1).map((v) => v.toDouble()), ...o_hour.asTypedList(1).map((v) => v.toDouble()), ...o_minute.asTypedList(1).map((v) => v.toDouble()), ...o_second.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? timeConvert(double jd1, double jd2, int from_scale, int to_scale) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final o_flags = arena<Int32>(1);
+    final r = _vv_time_convert(jd1, jd2, from_scale, to_scale, o_out, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_time_convert', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble()), ...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? tdbMinusTtAt(double jd1, double jd2, double lat, double lon, double height) {
+  return using((arena) {
+    final o_seconds = arena<Double>(1);
+    final r = _vv_tdb_minus_tt_at(jd1, jd2, lat, lon, height, o_seconds);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_tdb_minus_tt_at', r);
+    return <double>[...o_seconds.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

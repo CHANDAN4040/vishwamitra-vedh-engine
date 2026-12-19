@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- New `vv_time_convert`: two-part Julian days between UTC, TAI, TT, TDB
+  and UT1, as SOFA/ERFA do it: UTC with the 1960-1971 drift rates and
+  every leap second (known through June 2027, IERS Bulletin C 72), TDB
+  from the full Fairhead-Bretagnon series, UT1 from a loaded IERS table
+  or the Delta T model. Flags say when a result rests on the Delta T
+  model, on UTC taken as UT1 before 1960, or on an unannounced leap
+  second. Against ERFA: UTC/TAI/TT within 1e-14 s, TAI to UTC 1e-10 s,
+  TDB exact to the last bit.
+- New `vv_tdb_minus_tt_at`: TDB - TT with the 787-term series and the
+  observer terms at a site (within 4 ns of ERFA `dtdb` with the model's
+  UT1). The internal geocentric TDB - TT replaces the seven-term USNO
+  Circular 179 expression (10 microseconds) with the same series; it is
+  still not applied to ephemeris lookups, whose data packs were fitted
+  with TT as the argument.
+- `vv_utc_to_jd` and `vv_jd_to_utc` keep their behaviour (UTC before 1972
+  taken as UT1).
+
 - Tajika annual chart: new `vv_sahams` (36 sahams, within 2' of
   Jagannatha Hora), `vv_harsha_bala` and `vv_pancha_vargiya_bala`,
   `vv_tajik_yogas` (Ikkavala and Induvara, and a pair table of the other

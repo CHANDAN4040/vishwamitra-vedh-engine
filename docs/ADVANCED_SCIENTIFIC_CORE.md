@@ -27,10 +27,31 @@ No release or main merge until explicitly approved. Preserve C99 ABI, offline op
 Reviewed CMakeLists.txt, src/eop.c, src/timecoord.c and portions of src/satellite.c.
 - Existing SGP4/SDP4 and IERS EOP loader must be extended, not duplicated.
 - Existing CTest suite includes satellite, threads, batch, compact packs and Swiss parity.
-- EOP parser accepts nonfinite values via strtod; validate mandatory fields and add malformed input tests.
+- EOP parser: fields already require finite values (`field()` checks `isfinite`); malformed input is rejected in tests/check_sky_extras.py.
 - EOP loader uses global mutable storage; audit lifecycle and concurrent access before changes.
 - Time conversion approximates pre-1972 UTC as UT1; distinguish historical conventions and test the 1972 transition.
 - Satellite observer transform currently documents omission of polar motion.
 - Full audit and baseline execution remain pending. No numerical accuracy or CI pass claim is made.
 
 Each phase requires regression tests, documented units/frames/time scales, provenance, compatibility review and measured results before completion.
+
+## Phase 02: time scales (in progress)
+Done on `develop/time-scales`:
+- `vv_time_convert` (UTC, TAI, TT, TDB, UT1; two-part Julian days; SOFA's UTC
+  convention, drift rates 1960-1971, leap seconds through Bulletin C 72) and
+  `vv_tdb_minus_tt_at` (787-term Fairhead-Bretagnon plus observer terms).
+- `tests/check_time.py` against pyerfa 2.0.1.5 (`tools/generate_time_reference.py`):
+  every leap boundary 1972-2017 including 23:59:60, the 1960 start and drift
+  years, TDB 1550-2650, three sites. Measured: UTC to TAI 5e-15 s, TAI to UTC
+  9e-11 s, TT/TDB 0, site TDB - TT 4e-9 s, all-pairs round trips 1e-11 s.
+- Flags for model-dependent results (UT1 from Delta T, UTC before 1960, after
+  the last announced leap second).
+
+Open:
+- Ephemeris lookups use TT; the data packs were fitted with TT as argument, so
+  switching to TDB needs refitted packs (DE440 TDB argument) and new parity
+  references. Effect at most 1.7 ms of time (about 40 m for Mars).
+- `vv_utc_to_jd`/`vv_jd_to_utc` still take UTC before 1972 as UT1 (kept for
+  compatibility); `vv_time_convert` is the precise path.
+- EOP interpolation is linear; IERS recommends 4-point Lagrange with the
+  tidal UT1 terms (phase 03).
