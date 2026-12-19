@@ -156,6 +156,11 @@ export const CONSTANTS = {
  "VV_TIME_UTC_AS_UT1": 2,
  "VV_TIME_LEAP_UNKNOWN": 4,
  "VV_TIME_POLE_MODEL": 8,
+ "VV_UNC_DELTA_T_OBSERVED": 1,
+ "VV_UNC_DELTA_T_FIXED": 2,
+ "VV_UNC_DELTA_T_PREDICTED": 4,
+ "VV_UNC_NO_DATA": 8,
+ "VV_UNC_NOT_CHARACTERISED": 16,
  "VV_TRUE_TO_APPARENT": 0,
  "VV_APPARENT_TO_TRUE": 1,
  "VV_MEAN_NODE": 11,
@@ -3637,6 +3642,35 @@ export const SIGNATURES = {
     "out_array",
     "double",
     9
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_uncertainty_ex": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
    ],
    [
     "flags",

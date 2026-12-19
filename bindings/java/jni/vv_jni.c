@@ -1122,6 +1122,19 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 10);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_uncertaintyEx(JNIEnv *env, jclass cls, jdouble jd, jint body) {
+    double o_out[6];
+    int o_flags;
+    int r = vv_uncertainty_ex(jd, body, o_out, &o_flags);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_uncertainty_ex", r); return NULL; }
+    double all[7];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 7);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lmtToLat(JNIEnv *env, jclass cls, jdouble jd_lmt, jdouble lon) {
     double o_jd_lat;
     int r = vv_lmt_to_lat(jd_lmt, lon, &o_jd_lat);

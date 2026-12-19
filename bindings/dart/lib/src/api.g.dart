@@ -165,6 +165,11 @@ const int TIME_UT1_MODEL = 1;
 const int TIME_UTC_AS_UT1 = 2;
 const int TIME_LEAP_UNKNOWN = 4;
 const int TIME_POLE_MODEL = 8;
+const int UNC_DELTA_T_OBSERVED = 1;
+const int UNC_DELTA_T_FIXED = 2;
+const int UNC_DELTA_T_PREDICTED = 4;
+const int UNC_NO_DATA = 8;
+const int UNC_NOT_CHARACTERISED = 16;
 const int TRUE_TO_APPARENT = 0;
 const int APPARENT_TO_TRUE = 1;
 const int MEAN_NODE = 11;
@@ -684,6 +689,9 @@ external int _vv_celestial_to_terrestrial(double tt1, double tt2, double ut1_1, 
 
 @Native<Int32 Function(Double, Double, Pointer<Double>, Pointer<Int32>)>(symbol: 'vv_celestial_to_terrestrial_utc', assetId: _asset)
 external int _vv_celestial_to_terrestrial_utc(double utc1, double utc2, Pointer<Double> out, Pointer<Int32> flags);
+
+@Native<Int32 Function(Double, Int32, Pointer<Double>, Pointer<Int32>)>(symbol: 'vv_uncertainty_ex', assetId: _asset)
+external int _vv_uncertainty_ex(double jd, int body, Pointer<Double> out, Pointer<Int32> flags);
 
 @Native<Int32 Function(Double, Double, Pointer<Double>)>(symbol: 'vv_lmt_to_lat', assetId: _asset)
 external int _vv_lmt_to_lat(double jd_lmt, double lon, Pointer<Double> jd_lat);
@@ -1972,6 +1980,17 @@ List<double>? celestialToTerrestrialUtc(double utc1, double utc2) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_celestial_to_terrestrial_utc', r);
     return <double>[...o_out.asTypedList(9).map((v) => v.toDouble()), ...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? uncertaintyEx(double jd, int body) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final o_flags = arena<Int32>(1);
+    final r = _vv_uncertainty_ex(jd, body, o_out, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_uncertainty_ex', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble()), ...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- New `vv_uncertainty_ex`: the error budget of a geocentric position, each
+  term measured or published and NaN otherwise: data pack against DE440
+  and apparent place against JPL Horizons (measured maxima), the standard
+  error of Delta T, and its effect on the body and on Earth's rotation
+  (houses, ascendant, rise and set), with flags for observed, fixed and
+  predicted Delta T and for cases without a measured limit.
+- `vv_uncertainty` keeps its signature but now uses the same sources: the
+  fit term is the measured maximum per body (was a flat 0.1"); the Delta T
+  term follows Morrison and Stephenson (2004) to 1950 (about 20 s in
+  1300-1600; the old 0.8 t^2 rule, valid for 1000 BCE-1200 CE, gave 2.5 s
+  for 1650) and Huber's prediction error from 2005 (4.9 s in 2026, 48 s in
+  2100; it was 1.5 s and about 110 s). The Espenak-Meeus model itself gives
+  75.1 s for 2026 and the SMH 2016 one 71.4 s.
+
 - Apparent positions of the planets, Pluto and minor bodies now include
   the Sun's gravitational light deflection (IERS Conventions, as SOFA
   `ld`), as Swiss Ephemeris applies by default. It moves a body by up to

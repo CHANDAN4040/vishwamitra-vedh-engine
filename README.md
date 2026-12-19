@@ -242,6 +242,7 @@ verification output and, for every case of his verification file
 | Thread safety: the default pack loads once even when threads race to make the first call; Delta T, its model and the user ayanamsa can be set per thread | `vv_set_thread_delta_t`, `vv_set_thread_delta_t_model`, `vv_set_thread_user_ayanamsa` | `tests/check_threads.py`: eight real threads, 400 charts equal to serial results, settings isolated |
 | Batch calls: all twelve grahas with speeds, a series of up to 400 longitudes, a month of Hindu days | `vv_positions`, `vv_longitude_series`, `vv_hindu_days` | `tests/check_batch.py`: equal to the single calls |
 | Uncertainty of a position from the fit and from Delta T (an IERS table makes it tiny; minutes in antiquity and the far future) | `vv_uncertainty` | grows away from the present |
+| Full error budget: measured data-pack and reduction errors, the published standard error of Delta T (Morrison and Stephenson 2004 to 1950; Huber's prediction error from 2005), its effect on the body and on houses, with flags for observed, fixed or predicted Delta T and uncharacterised cases | `vv_uncertainty_ex` | every term measured or published; NaN otherwise |
 | Fallback ephemeris with no data pack (Schlyter's elements and perturbations; JPL approximate elements for Pluto): charts, panchang, muhurta, dashas and vargas still work | `vv_set_fallback` | `tests/check_fallback.py`: 1800-2100, Sun 0.5', planets under 3', Moon under 4'; tithi identical in 300 of 300 cases |
 
 Loading data and the process-wide settings are not synchronised: do them

@@ -81,38 +81,22 @@ VV_EXPORT int vv_hindu_days(double start, double lat, double lon, int mode, int 
 
 /* --- Uncertainty ------------------------------------------------------ */
 
-/* One-sigma Delta T uncertainty (seconds): from an IERS table where loaded;
- * before 1955 the Morrison-Stephenson estimate 0.8 t^2 (t in centuries from
- * 1825, at least 0.5 s); 1955-2026, the model's misfit to observed Earth
- * rotation (about 1.5 s for Espenak-Meeus, 0.1 s for the 2016 splines to
- * 2019); after 2026, a prediction growing with the square of the years. */
-static double delta_t_sigma(double jd) {
-    double e[4];
-    if (!vv_eop(jd, e)) return 0.0001;
-    const double year = 2000 + (jd - VV_J2000) / 365.25;
-    if (year < 1955) {
-        const double t = (year - 1825) / 100;
-        return fmax(0.5, 0.8 * t * t);
-    }
-    const double now = vv_thread_delta_t_model() == VV_DELTA_T_SMH2016 && year < 2019 ? 0.1 : 1.5;
-    if (year <= 2026) return now;
-    const double y = year - 2026;
-    return now + 0.02 * y * y;
-}
-
-/* Fitted-ephemeris error (arcsec) inside the data, as measured against
- * JPL DE440 (README): under 0.1" for the Sun to Pluto and the Moon. */
+/* The fit term is the measured maximum against DE440 and the Delta T term
+ * the published standard error, both from src/uncertainty.c (see
+ * vv_uncertainty_ex for the full budget and its sources). */
 VV_EXPORT int vv_uncertainty(double jd, int body, double out[4]) {
     if (!out || !isfinite(jd) || body < VV_SUN || body > VV_PLUTO) return VV_INVALID;
     vv_position_result a, b;
     if (vv_position(jd - 0.005, body, &a) || vv_position(jd + 0.005, body, &b)) return VV_INVALID;
     const double rate = fabs(vv_signed_angle(b.longitude - a.longitude)) / 0.01 * 3600; /* "/day */
-    const double sigma = delta_t_sigma(jd);
+    double observed;
+    const double sigma = vv_eop_delta_t(jd, &observed) == VV_OK
+        ? 0 : vv_delta_t_sigma(2000 + (jd - VV_J2000) / 365.25);
     /* Without data the fallback ephemeris serves: its largest errors over
      * 1800-2100 against the fitted ephemeris with a margin, Sun to Pluto
      * (arcsec). */
     static const double fallback[10] = {48, 480, 120, 150, 240, 150, 240, 210, 180, 120};
-    out[0] = vv_channel_data(CH_moon, vv_terrestrial(jd)) ? 0.1 : fallback[body];
+    out[0] = vv_channel_data(CH_moon, vv_terrestrial(jd)) ? vv_fit_max[body] : fallback[body];
     out[1] = sigma;
     out[2] = sigma / 86400 * rate;
     out[3] = sqrt(out[0] * out[0] + out[2] * out[2]);

@@ -109,6 +109,7 @@ VV_EXPORT int bd_earth_rotation_angle(double ut1_1, double ut1_2, double *degree
 VV_EXPORT int bd_gast_iau2006a(double ut1_1, double ut1_2, double tt1, double tt2, double *degrees) { return vv_gast_iau2006a(ut1_1, ut1_2, tt1, tt2, degrees); }
 VV_EXPORT int bd_celestial_to_terrestrial(double tt1, double tt2, double ut1_1, double ut1_2, double xp, double yp, double dx, double dy, double out[9]) { return vv_celestial_to_terrestrial(tt1, tt2, ut1_1, ut1_2, xp, yp, dx, dy, out); }
 VV_EXPORT int bd_celestial_to_terrestrial_utc(double utc1, double utc2, double out[9], int *flags) { return vv_celestial_to_terrestrial_utc(utc1, utc2, out, flags); }
+VV_EXPORT int bd_uncertainty_ex(double jd, int body, double out[6], int *flags) { return vv_uncertainty_ex(jd, body, out, flags); }
 VV_EXPORT int bd_lmt_to_lat(double jd_lmt, double lon, double *jd_lat) { return vv_lmt_to_lat(jd_lmt, lon, jd_lat); }
 VV_EXPORT int bd_lat_to_lmt(double jd_lat, double lon, double *jd_lmt) { return vv_lat_to_lmt(jd_lat, lon, jd_lmt); }
 VV_EXPORT int bd_refraction(double altitude, double pressure_hpa, double temperature_c, int direction, double *out) { return vv_refraction(altitude, pressure_hpa, temperature_c, direction, out); }
