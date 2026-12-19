@@ -51,10 +51,18 @@ VV_EXPORT int vv_longitude_series(int body, int mode, double start, double step,
         return VV_INVALID;
     for (int i = 0; i < count; ++i) {
         const double jd = start + i * step;
-        double ayan, s[3];
-        if (vv_get_ayanamsa(jd, mode, &ayan) || body_state(jd, body, 0, ayan, s))
-            return VV_INVALID;
-        out[i] = s[0];
+        double ayan, longitude;
+        if (vv_get_ayanamsa(jd, mode, &ayan)) return VV_INVALID;
+        if (body == VV_RAHU || body == VV_KETU) {
+            double true_node;
+            if (vv_lunar_nodes(jd, &longitude, &true_node)) return VV_INVALID;
+            if (body == VV_KETU) longitude += 180;
+        } else {
+            vv_position_result position;
+            if (vv_position(jd, body, &position)) return VV_INVALID;
+            longitude = position.longitude;
+        }
+        out[i] = vv_wrap(longitude - ayan);
     }
     return VV_OK;
 }

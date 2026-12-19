@@ -31,15 +31,23 @@ static void rotate_z(double v[3], double angle) {
 
 /* Mean equator and equinox of J2000 to ICRF: transpose of the IAU 2006
  * frame-bias matrix (ERFA pmat06 at JD 2451545.0 TT). */
+static const double j2000_bias[3][3] = {
+    {0.999999999999994116,  7.078368694637675e-8, -8.056214211620056e-8},
+    {-7.078368960971557e-8, 0.999999999999996780, -3.305943168846477e-8},
+    {8.056213977613186e-8,  3.305943733930155e-8,  0.999999999999996225}
+};
+
 static void j2000_to_icrf(double v[3]) {
-    static const double bias[3][3] = {
-        {0.999999999999994116,  7.078368694637675e-8, -8.056214211620056e-8},
-        {-7.078368960971557e-8, 0.999999999999996780, -3.305943168846477e-8},
-        {8.056213977613186e-8,  3.305943733930155e-8,  0.999999999999996225}
-    };
     const double x = v[0], y = v[1], z = v[2];
     for (int i = 0; i < 3; ++i)
-        v[i] = bias[i][0] * x + bias[i][1] * y + bias[i][2] * z;
+        v[i] = j2000_bias[i][0] * x + j2000_bias[i][1] * y + j2000_bias[i][2] * z;
+}
+
+void vv_icrf_to_j2000_ecliptic(double v[3]) {
+    const double x = v[0], y = v[1], z = v[2];
+    for (int i = 0; i < 3; ++i)
+        v[i] = j2000_bias[0][i] * x + j2000_bias[1][i] * y + j2000_bias[2][i] * z;
+    rotate_x(v, -eps_j2000);
 }
 
 /* J2000 ecliptic to the mean ecliptic of date at tt, and back. */
@@ -92,7 +100,7 @@ static int helio_of(int body, double tt, double v[3]) {
         fictitious_helio(body - VV_CUPIDO, tt, v);
         return VV_OK;
     }
-    return vv_minor_helio_j2000(tt, body, v);
+    return vv_minor_helio_j2000(tt, body, v, NULL);
 }
 
 /* Earth's heliocentric and barycentric J2000 position and its barycentric

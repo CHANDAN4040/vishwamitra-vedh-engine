@@ -1,5 +1,6 @@
 """Smoke tests of the Python bindings (pip install . then pytest)."""
 import math
+from pathlib import Path
 
 import pytest
 
@@ -56,3 +57,37 @@ def test_annual_chart_and_chakras():
     assert sthira[1] == 9                     # Dhanu, from Brahma's sign
     sbc = vv.sarvatobhadra(birth, vv.LAHIRI)
     assert len(sbc) == 49 and all(1 <= n <= 28 for n in sbc[40:])
+
+def test_binding_parity_and_failed_reload(tmp_path):
+    jd = 2451545.0
+    day = vv.julday(2024, 4, 8, 0, vv.GREGORIAN_CALENDAR)
+    span = vv.panchang_span(2460744.58, vv.LIMB_TITHI, vv.LAHIRI)
+    after = vv.panchang_span(span[2], vv.LIMB_TITHI, vv.LAHIRI)
+    series = vv.longitude_series(vv.MOON, vv.LAHIRI, jd, .25, 4)
+    days = vv.hindu_days(jd, 28.6139, 77.209, vv.LAHIRI, 2)
+    assert span[2] == after[1]
+    assert len(series) == 400 and not any(series[4:])
+    assert len(days) == 372 and not any(days[24:])
+    results = {
+        'mars_state': vv.calc(jd, vv.MARS, vv.FLG_TRUEPOS | vv.FLG_ICRF | vv.FLG_XYZ | vv.FLG_SPEED, vv.TROPICAL),
+        'tithi_boundary': [span[0], span[2], after[0], after[1]],
+        'local_eclipse': vv.next_event_at_site(vv.SOLAR_ECLIPSE, vv.MOON, day, day + 1,
+                                               32.78306, -96.80667, 131, 0),
+        'positions_batch': vv.positions(jd, vv.LAHIRI, 1),
+        'longitude_series': series[:4],
+        'hindu_days': days[:24],
+    }
+    fixture = Path(__file__).resolve().parents[3] / 'tests' / 'binding_parity.tsv'
+    for row in fixture.read_text(encoding='ascii').splitlines():
+        if row.startswith('#'):
+            continue
+        key, tolerance, *values = row.split('\t')
+        assert results[key] == pytest.approx([float(x) for x in values], rel=0, abs=float(tolerance)), key
+
+    invalid = tmp_path / 'invalid.vvd'
+    invalid.write_bytes(b'VVDATA01' + bytes(8))
+    first = vv.data_range()
+    with pytest.raises(vv.VedhError):
+        vv.load_data(invalid)
+    assert vv.data_range() == first
+    assert vv.positions(jd, vv.LAHIRI, 1) == results['positions_batch']

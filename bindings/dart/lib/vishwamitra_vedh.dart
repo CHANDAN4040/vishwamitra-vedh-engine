@@ -45,6 +45,9 @@ void loadData(String path) {
   try {
     final status = _loadData(native);
     if (status != 0) throw VedhException('vv_load_data', status);
+    final previous = _pack;
+    _pack = null;
+    if (previous != null) malloc.free(previous);
   } finally {
     malloc.free(native);
   }

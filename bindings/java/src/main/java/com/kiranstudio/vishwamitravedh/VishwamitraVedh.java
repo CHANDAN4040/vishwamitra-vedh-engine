@@ -374,6 +374,8 @@ public final class VishwamitraVedh {
     public static native void loadData(String path);
     /** Load a data pack from bytes (copied into native memory). */
     public static native void loadDataBytes(byte[] pack);
+    /** Unload the active data pack. */
+    public static native void unloadData();
 
     public static native double[] chart(double jd, double lat, double lon);
     public static native double[] day(double jd, double lat, double lon);
@@ -484,6 +486,7 @@ public final class VishwamitraVedh {
     public static native double[] findAsteroid(String name);
     public static native int setUserOrbit(int slot, double epoch, double a, double e, double inclination, double perihelion, double node, double mean_anomaly, int perturbed);
     public static native int setUserComet(int slot, double epoch, double q, double e, double inclination, double perihelion, double node, double tp, int perturbed);
+    public static native int setUserBarycentricState(int slot, double epoch, double x, double y, double z, double vx, double vy, double vz);
     public static native int clearUserOrbit(int slot);
     public static native String version();
     public static native int addData(String path);

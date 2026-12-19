@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createVedh } from './index.js';
 
 const vv = await createVedh();
@@ -33,4 +34,44 @@ test('general calculation, time and eclipses', () => {
   assert.equal(lunar[5], 129);
   vv.set_user_orbit(0, jd, 2.77, 0.08, 10.6, 73, 80, 0, 0);
   assert.ok(vv.calc(jd, vv.USER_ORBIT, 1, vv.TROPICAL)[2] > 2);
+});
+
+test('cross-platform values, zero-padded batches and pack replacement', async () => {
+  const jd = 2451545;
+  const day = vv.julday(2024, 4, 8, 0, vv.GREGORIAN_CALENDAR);
+  const span = vv.panchang_span(2460744.58, vv.LIMB_TITHI, vv.LAHIRI);
+  const after = vv.panchang_span(span[2], vv.LIMB_TITHI, vv.LAHIRI);
+  const series = vv.longitude_series(vv.MOON, vv.LAHIRI, jd, .25, 4);
+  const days = vv.hindu_days(jd, 28.6139, 77.209, vv.LAHIRI, 2);
+  assert.equal(span[2], after[1]);
+  assert.equal(series.length, 400);
+  assert.ok(series.slice(4).every((v) => v === 0));
+  assert.equal(days.length, 372);
+  assert.ok(days.slice(24).every((v) => v === 0));
+  const results = {
+    mars_state: vv.calc(jd, vv.MARS, vv.FLG_TRUEPOS | vv.FLG_ICRF | vv.FLG_XYZ | vv.FLG_SPEED, vv.TROPICAL),
+    tithi_boundary: [span[0], span[2], after[0], after[1]],
+    local_eclipse: vv.next_event_at_site(vv.SOLAR_ECLIPSE, vv.MOON, day, day + 1, 32.78306, -96.80667, 131, 0),
+    positions_batch: vv.positions(jd, vv.LAHIRI, 1),
+    longitude_series: series.slice(0, 4),
+    hindu_days: days.slice(0, 24),
+  };
+  const fixture = await readFile(new URL('../../tests/binding_parity.tsv', import.meta.url), 'ascii');
+  for (const row of fixture.trimEnd().split(/\r?\n/)) {
+    if (row.startsWith('#')) continue;
+    const [key, tol, ...values] = row.split('\t');
+    assert.equal(results[key].length, values.length, key);
+    for (const [i, value] of values.entries()) {
+      assert.ok(Math.abs(results[key][i] - Number(value)) <= Number(tol), key + '[' + i + ']');
+    }
+  }
+  const before = vv.data_range();
+  const invalid = new Uint8Array(16);
+  invalid.set(new TextEncoder().encode('VVDATA01'));
+  await assert.rejects(vv.loadData(invalid), vv.VedhError);
+  assert.deepEqual(vv.data_range(), before);
+  vv.unload_data();
+  assert.equal(vv.data_range(), null);
+  await vv.loadData();
+  assert.deepEqual(vv.positions(jd, vv.LAHIRI, 1), results.positions_batch);
 });

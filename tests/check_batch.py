@@ -55,6 +55,15 @@ def main(path):
         lib.vv_get_ayanamsa(2461000.5 + 0.25 * i, 1, ct.byref(ayan))
         assert near(series[i], p.longitude - ayan.value, 1e-12)
     assert lib.vv_longitude_series(1, 1, 2461000.5, 1, 401, series) != 0
+    # Mean Rahu and Ketu series use the same longitude as the single-node call.
+    for body, shift in ((101, 0), (102, 180)):
+        assert lib.vv_longitude_series(body, 1, 2461000.5, -0.25, 4, series) == 0
+        for i in range(4):
+            jd = 2461000.5 - .25 * i
+            assert lib.vv_lunar_nodes(jd, ct.byref(mean), ct.byref(true)) == 0
+            assert lib.vv_get_ayanamsa(jd, 1, ct.byref(ayan)) == 0
+            assert near(series[i], mean.value + shift - ayan.value, 1e-12)
+
     days, day = (D * 372)(), (D * 12)()
     assert lib.vv_hindu_days(2461375.5, 28.61, 77.21, 1, 31, days) == 0
     t = 2461375.5

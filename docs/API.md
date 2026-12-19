@@ -837,6 +837,13 @@ int vv_set_user_orbit(int slot, double epoch, double a, double e, double inclina
                              double perihelion, double node, double mean_anomaly, int perturbed);
 int vv_set_user_comet(int slot, double epoch, double q, double e, double inclination,
                              double perihelion, double node, double tp, int perturbed);
+```
+
+Seed the perturbed integrator with a geometric solar-system barycentric ICRF position (AU) and velocity (AU/day), at the given TT Julian day. Query VV_USER_ORBIT + slot with vv_calc. A loaded planetary ephemeris must cover both the epoch and the calculation. Updates the same slot as vv_set_user_orbit or vv_set_user_comet.
+
+```c
+int vv_set_user_barycentric_state(int slot, double epoch, double x, double y,
+                                        double z, double vx, double vy, double vz);
 int vv_clear_user_orbit(int slot);
 ```
 
@@ -923,7 +930,7 @@ Panchang at a UT moment with an ayanamsa (vv_get_ayanamsa modes): tithi (1-30), 
 int vv_panchang(double jd, int mode, double out[12]);
 ```
 
-The span of a limb that contains jd: its number (as in vv_panchang, pada 1-108 counted from 0° Ashwini), and the UT start and end.
+The span of a limb that contains jd: its number (as in vv_panchang, pada 1-108 counted from 0° Ashwini), and the UT start and end. A span includes its start and excludes its end.
 
 ```c
 int vv_panchang_span(double jd, int limb, int mode, double out[3]);

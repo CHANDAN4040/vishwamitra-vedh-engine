@@ -4,6 +4,7 @@ their start and end times) against stored Swiss Ephemeris values
 third-party modules."""
 import ctypes as ct
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -98,6 +99,62 @@ def main(path):
           ', '.join(f'{n} {w:.1f}' for n, w in zip(NAMES, worst)))
     check_calendar(lib)
     check_muhurta(lib)
+    check_exact_boundaries(lib)
+    check_published_days(lib)
+
+
+def check_exact_boundaries(lib):
+    # Tropical, Lahiri, Raman and Lahiri VP285. For all seven limbs, the
+    # immediately preceding representable JD must still be in the old span.
+    span, before, after = (D * 3)(), (D * 3)(), (D * 3)()
+    found = (D * 2)()
+    for mode in (0, 1, 3, 17):
+        for limb in range(7):
+            for month in range(1, 13):
+                jd = date_jd(lib, 2025, month, 10, 7)
+                assert lib.vv_panchang_span(jd, limb, mode, span) == 0
+                edge = span[2]
+                assert lib.vv_panchang_span(math.nextafter(edge, -math.inf), limb, mode, before) == 0
+                assert before[:] == span[:], (mode, NAMES[limb], month, before[:], span[:])
+                assert lib.vv_panchang_span(edge, limb, mode, after) == 0
+                assert after[1] == edge < after[2] and after[0] != span[0], (mode, NAMES[limb], month)
+                assert lib.vv_next_panchang(limb, int(after[0]), mode, edge, edge, found) == 0
+                assert found[:] == after[1:]
+                next_instant = math.nextafter(edge, math.inf)
+                assert lib.vv_next_panchang(limb, int(after[0]), mode,
+                                            next_instant, next_instant, found) == -2
+
+
+def check_published_days(lib):
+    # Drik Panchang, New Delhi and Arni, 10 March 2025 (Lahiri).
+    # Compare printed IST times with a two-minute allowance for rounding
+    # and differences in the ephemeris and sunrise models.
+    # https://www.drikpanchang.com/panchang/day-panchang.html?date=10%2F03%2F2025
+    # https://www.drikpanchang.com/telugu/panchanga/telugu-day-panchanga.html?date=10%2F03%2F2025&lang=en
+    mode = 1
+    moment = date_jd(lib, 2025, 3, 10, 1.5)
+    day, span = (D * 12)(), (D * 3)()
+
+    def reference(y, m, d, hour, minute):
+        return date_jd(lib, y, m, d, 0) + (hour + minute / 60 - 5.5) / 24
+
+    for lat, lon, sunrise, sunset in ((28.6139, 77.209, (6, 36), (18, 27)),
+                                      (12.66771, 79.28529, (6, 23), (18, 23))):
+        assert lib.vv_hindu_day(moment, lat, lon, mode, day) == 0
+        assert (day[4], day[7]) == (11, 8), list(day)
+        assert abs(day[0] - reference(2025, 3, 10, *sunrise)) < 120 * SECOND
+        assert abs(day[1] - reference(2025, 3, 10, *sunset)) < 120 * SECOND
+
+    for limb, value, date in ((0, 11, (10, 7, 44)), (1, 8, (11, 0, 51)),
+                              (3, 5, (10, 13, 57)), (4, 7, (10, 7, 44))):
+        assert lib.vv_panchang_span(moment, limb, mode, span) == 0
+        assert span[0] == value and abs(span[2] - reference(2025, 3, *date)) < 120 * SECOND, date
+
+    for ayanamsa in (mode, 17):
+        # Krishna Dwitiya has different published Amanta and Purnimanta names.
+        # https://www.drikpanchang.com/panchang/month-panchang.html?date=16%2F03%2F2025&time-format=24hour
+        assert lib.vv_lunar_month(date_jd(lib, 2025, 3, 16, 2.5), ayanamsa, day) == 0
+        assert (day[0], day[5]) == (12, 1), list(day)  # Phalguna and Chaitra.
 
 
 def ist_minutes(jd):

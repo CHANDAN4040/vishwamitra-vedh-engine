@@ -490,6 +490,7 @@
 #define bd_find_asteroid vv_find_asteroid
 #define bd_set_user_orbit vv_set_user_orbit
 #define bd_set_user_comet vv_set_user_comet
+#define bd_set_user_barycentric_state vv_set_user_barycentric_state
 #define bd_clear_user_orbit vv_clear_user_orbit
 #define bd_add_data vv_add_data
 #define bd_add_data_memory vv_add_data_memory

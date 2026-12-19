@@ -700,6 +700,9 @@ external int _vv_set_user_orbit(int slot, double epoch, double a, double e, doub
 @Native<Int32 Function(Int32, Double, Double, Double, Double, Double, Double, Double, Int32)>(symbol: 'vv_set_user_comet', assetId: _asset)
 external int _vv_set_user_comet(int slot, double epoch, double q, double e, double inclination, double perihelion, double node, double tp, int perturbed);
 
+@Native<Int32 Function(Int32, Double, Double, Double, Double, Double, Double, Double)>(symbol: 'vv_set_user_barycentric_state', assetId: _asset)
+external int _vv_set_user_barycentric_state(int slot, double epoch, double x, double y, double z, double vx, double vy, double vz);
+
 @Native<Int32 Function(Int32)>(symbol: 'vv_clear_user_orbit', assetId: _asset)
 external int _vv_clear_user_orbit(int slot);
 
@@ -1994,6 +1997,12 @@ int setUserOrbit(int slot, double epoch, double a, double e, double inclination,
 int setUserComet(int slot, double epoch, double q, double e, double inclination, double perihelion, double node, double tp, int perturbed) {
   return using((arena) {
     return _vv_set_user_comet(slot, epoch, q, e, inclination, perihelion, node, tp, perturbed);
+  });
+}
+
+int setUserBarycentricState(int slot, double epoch, double x, double y, double z, double vx, double vy, double vz) {
+  return using((arena) {
+    return _vv_set_user_barycentric_state(slot, epoch, x, y, z, vx, vy, vz);
   });
 }
 

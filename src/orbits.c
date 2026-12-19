@@ -95,25 +95,36 @@ static int heliocentric_rate(int r, double tt, vec *rate) {
     return VV_OK;
 }
 
-static int sun_barycentric_rate(double tt, vec *rate) {
+int vv_sun_barycentric_rate_j2000(double tt, double out[3]) {
     vec v = {0, 0, 0};
     const double x = vv_curve_with_rate(CH_sun_barycentre_x, tt, 1e10, &v.x);
     const double y = vv_curve_with_rate(CH_sun_barycentre_y, tt, 1e10, &v.y);
     const double z = vv_curve_with_rate(CH_sun_barycentre_z, tt, 1e10, &v.z);
     if (!isfinite(x) || !isfinite(y) || !isfinite(z)) return VV_INVALID;
-    *rate = rate_to_j2000(tt, (vec){x, y, z}, v);
+    const vec rate = rate_to_j2000(tt, (vec){x, y, z}, v);
+    out[0] = rate.x;
+    out[1] = rate.y;
+    out[2] = rate.z;
     return VV_OK;
 }
 
-/* Sun, Earth and planets from the fitted channels. The Moon's geometric
- * reconstruction and other bodies use their own position algorithms. */
+/* Use fitted planetary rates and the integrated or Keplerian state of
+ * minor bodies. The Moon's geometric reconstruction is differentiated by
+ * the caller. */
 int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]) {
     const int r = row(body);
-    if (r < 0 && body != VV_SUN) return VV_INVALID;
     vec target = {0, 0, 0}, correction = {0, 0, 0};
-    if (r >= 0 && heliocentric_rate(r, tt, &target)) return VV_INVALID;
+    if (r >= 0) {
+        if (heliocentric_rate(r, tt, &target)) return VV_INVALID;
+    } else if (body != VV_SUN) {
+        double minor[3];
+        if (vv_minor_helio_j2000(tt, body, NULL, minor)) return VV_INVALID;
+        target = (vec){minor[0], minor[1], minor[2]};
+    }
     if (flags & VV_FLG_BARYCENTRIC) {
-        if (sun_barycentric_rate(tt, &correction)) return VV_INVALID;
+        double sun[3];
+        if (vv_sun_barycentric_rate_j2000(tt, sun)) return VV_INVALID;
+        correction = (vec){sun[0], sun[1], sun[2]};
     } else if (!(flags & VV_FLG_HELIOCENTRIC)) {
         vec earth;
         if (heliocentric_rate(0, tt, &earth)) return VV_INVALID;
