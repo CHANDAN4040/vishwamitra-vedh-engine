@@ -189,6 +189,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 8);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_besselianElements(JNIEnv *env, jclass cls, jdouble tt) {
+    double o_out[9];
+    int r = vv_besselian_elements(tt, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_besselian_elements", r); return NULL; }
+    double all[9];
+    int k = 0;
+    for (int i = 0; i < 9; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 9);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_solarTrackAt(JNIEnv *env, jclass cls, jdouble jd) {
     double o_out[6];
     int r = vv_solar_track_at(jd, o_out);

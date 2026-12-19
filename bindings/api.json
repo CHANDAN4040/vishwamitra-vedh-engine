@@ -749,6 +749,23 @@
    ]
   },
   {
+   "name": "vv_besselian_elements",
+   "ret": "int",
+   "params": [
+    {
+     "name": "tt",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
    "name": "vv_solar_track_at",
    "ret": "int",
    "params": [

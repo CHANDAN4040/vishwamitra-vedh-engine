@@ -17,6 +17,7 @@ VV_EXPORT int bd_event_contacts(int type, int body, double peak, const vv_observ
 VV_EXPORT int bd_next_event_at_site(int type, int body, double start, double end, double lat, double lon, double height, double horizon, double out[5]) { return vv_next_event_at_site(type, body, start, end, lat, lon, height, horizon, out); }
 VV_EXPORT int bd_event_contacts_at_site(int type, int body, double peak, double lat, double lon, double height, double out[6]) { return vv_event_contacts_at_site(type, body, peak, lat, lon, height, out); }
 VV_EXPORT int bd_eclipse_attributes(int type, double jd, double lat, double lon, double out[8]) { return vv_eclipse_attributes(type, jd, lat, lon, out); }
+VV_EXPORT int bd_besselian_elements(double tt, double out[9]) { return vv_besselian_elements(tt, out); }
 VV_EXPORT int bd_solar_track_at(double jd, double out[6]) { return vv_solar_track_at(jd, out); }
 VV_EXPORT int bd_solar_coverage(double jd, int columns, int rows, double out[]) { return vv_solar_coverage(jd, columns, rows, out); }
 VV_EXPORT int bd_lunar_visibility(double jd, int columns, int rows, double out[]) { return vv_lunar_visibility(jd, columns, rows, out); }

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- New `vv_besselian_elements`: Besselian elements of a solar eclipse at any
+  TT instant (x, y, d, l1, l2, mu on the ephemeris meridian, tan f1, tan
+  f2) with NASA's lunar radii k1 = 0.272488 and k2 = 0.272281. Against
+  NASA's published elements for 2017 August 21, 2024 April 8 and 2026
+  August 12 (t0 +- 2 h): x within 9.5e-5 Earth radii, y 2.6e-5, d 1.7e-5
+  degrees, l1 1.7e-5, l2 5e-6, mu 4.4e-5 degrees.
+
 - Minor bodies: non-gravitational forces (`vv_set_nongrav` with the
   comets' water-ice g(r), `vv_set_nongrav_law` with any Marsden g(r), as
   for Yarkovsky drift), close approaches (`vv_next_close_approach`: time,

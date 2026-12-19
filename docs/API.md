@@ -101,6 +101,12 @@ Circumstances of a solar eclipse at a site, or of a lunar eclipse, at a UT momen
 int vv_eclipse_attributes(int type, double jd, double lat, double lon, double out[8]);
 ```
 
+Besselian elements of a solar eclipse at a TT Julian day (Explanatory Supplement 1992, ch. 8): out[0] x, out[1] y (Earth equatorial radii, on the fundamental plane, east and north), out[2] d (declination of the shadow axis, degrees), out[3] l1 and out[4] l2 (radii of the penumbra and umbra on the plane; l2 < 0 for a total eclipse), out[5] mu (the axis's hour angle on the ephemeris meridian, degrees, as NASA tabulates it: subtract 1.002738 * 15 * Delta T arcsec for Greenwich), out[6] tan f1, out[7] tan f2, out[8] the UT of the instant (TT - Delta T). Lunar radii as NASA uses them, k1 = 0.272488 and k2 = 0.272281; the Sun's 959.63" at 1 AU; apparent positions with light deflection and aberration.
+
+```c
+int vv_besselian_elements(double tt, double out[9]);
+```
+
 The geometric solar shadow on the WGS84 ellipsoid at UT. Each of the three outputs is latitude then east longitude: centerline, left margin, right margin (facing the direction of travel). Unavailable margins are NaN. Returns VV_TOTAL or VV_ANNULAR, or a negative status.
 
 ```c
