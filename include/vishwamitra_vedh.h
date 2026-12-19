@@ -747,8 +747,8 @@ VV_API int vv_next_crossing(int body, double longitude, int flags, int mode, dou
  * ("Halley" or "1P/Halley", "2014 MU69"). Positions are integrated from
  * the osculating elements under the Sun, planets, Pluto, the Moon, the
  * largest asteroids (when a loaded pack holds Ceres, Pallas, Vesta, Hygiea
- * and Interamnia) and the Sun's relativistic term; comets' outgassing
- * forces are not modelled. A first call far from the element epoch takes
+ * and Interamnia) and the Sun's relativistic term, plus non-gravitational
+ * forces where set (vv_set_nongrav). A first call far from the element epoch takes
  * longer; nearby times reuse the last state. The cache is per thread. */
 enum vv_minor_bodies { VV_AST_OFFSET = 10000, VV_MINOR_OFFSET = 100000000 };
 /* vv_load_asteroids replaces every loaded element pack; vv_add_asteroids
@@ -797,6 +797,37 @@ VV_API int vv_set_user_comet(int slot, double epoch, double q, double e, double 
 VV_API int vv_set_user_barycentric_state(int slot, double epoch, double x, double y,
                                         double z, double vx, double vy, double vz);
 VV_API int vv_clear_user_orbit(int slot);
+
+/* Non-gravitational forces for a minor body or user orbit (body id as in
+ * vv_calc): Marsden's A1, A2, A3 (AU/day^2, radial, transverse, normal, as
+ * in JPL's small-body database) times g(r) = alpha (r/r0)^-m (1 +
+ * (r/r0)^n)^-k. vv_set_nongrav uses the comets' water-ice law (0.1112620426,
+ * 2.808 AU, 2.15, 5.093, 4.6142); vv_set_nongrav_law takes JPL's ALN, R0,
+ * NM, NN, NK (an asteroid's Yarkovsky drift: 1, 1, 2, 5.093, 0). All A zero
+ * removes them. Up to 16 bodies, process-wide; no delay term (DT). */
+VV_API int vv_set_nongrav(int body, double a1, double a2, double a3);
+VV_API int vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0,
+                       double m, double n, double k);
+
+/* Orbit uncertainty: the covariance of a body's cometary elements at
+ * their epoch, set entry by entry (symmetric), in JPL small-body database
+ * order and units: 0 e, 1 q (AU), 2 tp (TT Julian day), 3 node, 4 argument
+ * of perihelion, 5 inclination (degrees, J2000 ecliptic). Up to 16 bodies,
+ * process-wide.
+ * vv_orbit_covariance_at propagates it linearly (numerical Jacobian of the
+ * integrated orbit) to a TT Julian day: out is the upper triangle, row by
+ * row, of the 6x6 covariance of the heliocentric J2000 ecliptic state x, y,
+ * z (AU), vx, vy, vz (AU/day). Not for orbits seeded with a state. */
+VV_API int vv_set_orbit_covariance(int body, int row, int column, double value);
+VV_API int vv_clear_orbit_covariance(int body);
+VV_API int vv_orbit_covariance_at(int body, double tt, double out[21]);
+
+/* The first closest approach of a minor body or user orbit to the Sun, the
+ * Moon, Mercury to Pluto or VV_EARTH between two TT Julian days (geometric,
+ * centre to centre): out[0] its TT Julian day, out[1] the distance (AU),
+ * out[2] the relative speed (km/s). VV_NO_EVENT if the distance only
+ * shrinks or grows over the interval. */
+VV_API int vv_next_close_approach(int body, int target, double start, double end, double out[3]);
 
 /* --- Data ------------------------------------------------------------- */
 

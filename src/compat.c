@@ -131,6 +131,12 @@ VV_EXPORT int bd_set_user_orbit(int slot, double epoch, double a, double e, doub
 VV_EXPORT int bd_set_user_comet(int slot, double epoch, double q, double e, double inclination, double perihelion, double node, double tp, int perturbed) { return vv_set_user_comet(slot, epoch, q, e, inclination, perihelion, node, tp, perturbed); }
 VV_EXPORT int bd_set_user_barycentric_state(int slot, double epoch, double x, double y, double z, double vx, double vy, double vz) { return vv_set_user_barycentric_state(slot, epoch, x, y, z, vx, vy, vz); }
 VV_EXPORT int bd_clear_user_orbit(int slot) { return vv_clear_user_orbit(slot); }
+VV_EXPORT int bd_set_nongrav(int body, double a1, double a2, double a3) { return vv_set_nongrav(body, a1, a2, a3); }
+VV_EXPORT int bd_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k) { return vv_set_nongrav_law(body, a1, a2, a3, alpha, r0, m, n, k); }
+VV_EXPORT int bd_set_orbit_covariance(int body, int row, int column, double value) { return vv_set_orbit_covariance(body, row, column, value); }
+VV_EXPORT int bd_clear_orbit_covariance(int body) { return vv_clear_orbit_covariance(body); }
+VV_EXPORT int bd_orbit_covariance_at(int body, double tt, double out[21]) { return vv_orbit_covariance_at(body, tt, out); }
+VV_EXPORT int bd_next_close_approach(int body, int target, double start, double end, double out[3]) { return vv_next_close_approach(body, target, start, end, out); }
 VV_EXPORT int bd_add_data(const char *path) { return vv_add_data(path); }
 VV_EXPORT int bd_add_data_memory(const void *data, size_t size) { return vv_add_data_memory(data, size); }
 VV_EXPORT int bd_set_fallback(int on) { return vv_set_fallback(on); }

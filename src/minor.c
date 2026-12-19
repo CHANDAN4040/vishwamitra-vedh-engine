@@ -429,7 +429,59 @@ typedef struct {
     int count;              /* objects: [0] the target, then perturbers */
     double gm[MAX_OBJECTS]; /* AU^3/day^2, 0 for a massless target */
     int status;
+    double ng[3];           /* the target's A1, A2, A3 (AU/day^2) */
+    double law[5];          /* its g(r): alpha, r0, m, n, k */
 } system_state;
+
+/* Non-gravitational accelerations (Marsden, Sekanina and Yeomans 1973):
+ * A1, A2, A3 (AU/day^2, as JPL's small-body database gives them) along the
+ * radial, transverse and normal directions, scaled by g(r) = alpha
+ * (r/r0)^-m (1 + (r/r0)^n)^-k: by default the water-ice law (alpha =
+ * 0.1112620426, r0 = 2.808 AU, m = 2.15, n = 5.093, k = 4.6142), or as
+ * given (JPL's ALN, R0, NM, NN, NK; Yarkovsky drift uses 1, 1, 2, 5.093,
+ * 0, that is 1/r^2). Up to 16 bodies; no delay (DT). */
+enum { NONGRAV_MAX = 16 };
+static const double water_ice[5] = {0.1112620426, 2.808, 2.15, 5.093, 4.6142};
+static struct { int body; double a[3], law[5]; } nongrav[NONGRAV_MAX];
+
+static void nongrav_of(int body, double a[3], double law[5]) {
+    a[0] = a[1] = a[2] = 0;
+    for (int k = 0; k < 5; ++k) law[k] = water_ice[k];
+    for (int i = 0; i < NONGRAV_MAX; ++i)
+        if (nongrav[i].body == body && body != 0) {
+            for (int k = 0; k < 3; ++k) a[k] = nongrav[i].a[k];
+            for (int k = 0; k < 5; ++k) law[k] = nongrav[i].law[k];
+            return;
+        }
+}
+
+VV_EXPORT int vv_set_nongrav(int body, double a1, double a2, double a3) {
+    return vv_set_nongrav_law(body, a1, a2, a3, water_ice[0], water_ice[1], water_ice[2],
+                              water_ice[3], water_ice[4]);
+}
+
+VV_EXPORT int vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha,
+                                 double r0, double m, double n, double k) {
+    const double law[5] = {alpha, r0, m, n, k};
+    if (!isfinite(a1) || !isfinite(a2) || !isfinite(a3) || body < VV_USER_ORBIT) return VV_INVALID;
+    for (int i = 0; i < 5; ++i)
+        if (!isfinite(law[i])) return VV_INVALID;
+    if (r0 <= 0) return VV_INVALID;
+    int free_slot = -1;
+    for (int i = 0; i < NONGRAV_MAX; ++i) {
+        if (nongrav[i].body == body) { free_slot = i; break; }
+        if (nongrav[i].body == 0 && free_slot < 0) free_slot = i;
+    }
+    const int clear = a1 == 0 && a2 == 0 && a3 == 0;
+    if (free_slot < 0) return clear ? VV_OK : VV_INVALID;
+    nongrav[free_slot].body = clear ? 0 : body;
+    nongrav[free_slot].a[0] = a1;
+    nongrav[free_slot].a[1] = a2;
+    nongrav[free_slot].a[2] = a3;
+    for (int i = 0; i < 5; ++i) nongrav[free_slot].law[i] = law[i];
+    ++generation;
+    return VV_OK;
+}
 
 /* Accelerations on every object from the Sun, planets, Pluto, Moon, the
  * other objects, and the Sun's relativistic (Schwarzschild) term. */
@@ -468,6 +520,22 @@ static void derivative(system_state *sys, double t, const double *y, double *dy)
         const double k = gm[0] / (c_au_day * c_au_day * hr * hr * hr);
         for (int i = 0; i < 3; ++i)
             acc[i] += k * ((4 * gm[0] / hr - v2) * h[i] + 4 * rv * v[i]);
+        if (o == 0 && (sys->ng[0] != 0 || sys->ng[1] != 0 || sys->ng[2] != 0)) {
+            /* Radial, transverse and normal unit vectors of the heliocentric
+             * orbit (the Sun's barycentric velocity, metres a second, is
+             * neglected beside the comet's). */
+            const double *w = sys->law, x = hr / w[1];
+            const double g = w[0] * pow(x, -w[2]) * pow(1 + pow(x, w[3]), -w[4]);
+            double n[3] = {h[1] * v[2] - h[2] * v[1], h[2] * v[0] - h[0] * v[2],
+                           h[0] * v[1] - h[1] * v[0]};
+            const double nn = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+            for (int i = 0; i < 3; ++i) n[i] /= nn;
+            const double rh[3] = {h[0] / hr, h[1] / hr, h[2] / hr};
+            const double t[3] = {n[1] * rh[2] - n[2] * rh[1], n[2] * rh[0] - n[0] * rh[2],
+                                 n[0] * rh[1] - n[1] * rh[0]};
+            for (int i = 0; i < 3; ++i)
+                acc[i] += g * (sys->ng[0] * rh[i] + sys->ng[1] * t[i] + sys->ng[2] * n[i]);
+        }
         for (int i = 0; i < 3; ++i) {
             dy[6 * o + i] = v[i];
             dy[6 * o + 3 + i] = acc[i];
@@ -580,6 +648,7 @@ static int start_system(int body, const vv_orbit *orbit, const double *state,
                         system_state *sys, double *y) {
     sys->count = 1;
     sys->gm[0] = 0;
+    nongrav_of(body, sys->ng, sys->law);
     if (state) memcpy(y, state, 6 * sizeof(double));
     else if (initial_state(orbit, y)) return VV_INVALID;
     for (int b = 0; b < BIG; ++b) {
@@ -591,7 +660,7 @@ static int start_system(int body, const vv_orbit *orbit, const double *state,
         double *z = y + 6 * sys->count;
         if (!valid_orbit(&o) || initial_state(&o, z)) continue;
         if (o.epoch != orbit->epoch) {
-            system_state alone = {1, {0}, VV_OK};
+            system_state alone = {1, {0}, VV_OK, {0, 0, 0}, {1, 1, 0, 0, 0}};
             if (integrate(&alone, o.epoch, z, orbit->epoch)) continue;
         }
         sys->gm[sys->count++] = gauss * gauss * big_asteroids[b].mass;
@@ -624,6 +693,8 @@ int vv_minor_helio_j2000(double tt, int body, double position[3], double rate[3]
         sys.count = best->count;
         memcpy(y, best->state, sizeof(double) * 6 * (size_t)best->count);
         memcpy(sys.gm, best->gm, sizeof(double) * (size_t)best->count);
+        sys.status = VV_OK;
+        nongrav_of(body, sys.ng, sys.law);
     } else {
         t0 = orbit.epoch;
         if (start_system(body, &orbit, seed, &sys, y)) return VV_INVALID;
@@ -648,4 +719,176 @@ int vv_minor_helio_j2000(double tt, int body, double position[3], double rate[3]
         for (int i = 0; i < 3; ++i) rate[i] = y[i + 3] - sun_rate[i];
     }
     return VV_OK;
+}
+
+/* --- Orbit covariance --------------------------------------------------- */
+
+/* Covariance of a body's cometary elements at their epoch, in JPL small-
+ * body database order and units: e, q (AU), tp (TT Julian day), node,
+ * argument of perihelion, inclination (degrees, J2000 ecliptic). */
+enum { COVARIANCE_MAX = 16 };
+static struct { int body; double c[6][6]; } covariances[COVARIANCE_MAX];
+
+static int covariance_slot(int body, int create) {
+    int free_slot = -1;
+    for (int i = 0; i < COVARIANCE_MAX; ++i) {
+        if (covariances[i].body == body) return i;
+        if (covariances[i].body == 0 && free_slot < 0) free_slot = i;
+    }
+    if (!create || free_slot < 0) return -1;
+    covariances[free_slot].body = body;
+    memset(covariances[free_slot].c, 0, sizeof covariances[free_slot].c);
+    return free_slot;
+}
+
+VV_EXPORT int vv_set_orbit_covariance(int body, int row, int column, double value) {
+    if (body < VV_USER_ORBIT || row < 0 || row > 5 || column < 0 || column > 5 ||
+        !isfinite(value))
+        return VV_INVALID;
+    const int slot = covariance_slot(body, 1);
+    if (slot < 0) return VV_INVALID;
+    covariances[slot].c[row][column] = covariances[slot].c[column][row] = value;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_clear_orbit_covariance(int body) {
+    const int slot = covariance_slot(body, 0);
+    if (slot >= 0) covariances[slot].body = 0;
+    return VV_OK;
+}
+
+/* Heliocentric J2000 ecliptic state at tt of an orbit given by elements,
+ * integrated as the body is (or on its fixed conic), without the cache. */
+static int state_of_orbit(int body, const vv_orbit *o, int perturbed, double tt, double out[6]) {
+    if (!perturbed) {
+        kepler_state(o, tt, out);
+        return VV_OK;
+    }
+    system_state sys;
+    double y[6 * MAX_OBJECTS], sun[6];
+    if (start_system(body, o, NULL, &sys, y)) return VV_INVALID;
+    if (tt != o->epoch && integrate(&sys, o->epoch, y, tt)) return VV_INVALID;
+    if (sun_state(tt, sun)) return VV_INVALID;
+    for (int i = 0; i < 6; ++i) out[i] = y[i] - sun[i];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_orbit_covariance_at(int body, double tt, double out[21]) {
+    vv_orbit orbit;
+    int perturbed;
+    const double *seed;
+    const int slot = covariance_slot(body, 0);
+    if (!out || !isfinite(tt) || slot < 0 || elements_of(body, &orbit, &perturbed, &seed) ||
+        seed)
+        return VV_INVALID;
+    /* Jacobian of the state at tt with respect to the six elements, by
+     * central differences; steps small against any real uncertainty. */
+    static const double steps[6] = {1e-7, 1e-7, 1e-4, 1e-5, 1e-5, 1e-5};
+    double jac[6][6];
+    for (int k = 0; k < 6; ++k) {
+        double plus[6], minus[6];
+        for (int sign = -1; sign <= 1; sign += 2) {
+            vv_orbit o = orbit;
+            double *field = k == 0 ? &o.e : k == 1 ? &o.q : k == 2 ? &o.tp
+                          : k == 3 ? &o.node : k == 4 ? &o.perihelion : &o.inclination;
+            *field += sign * steps[k];
+            if (!valid_orbit(&o) || state_of_orbit(body, &o, perturbed, tt, sign > 0 ? plus : minus))
+                return VV_INVALID;
+        }
+        for (int i = 0; i < 6; ++i) jac[i][k] = (plus[i] - minus[i]) / (2 * steps[k]);
+    }
+    /* P = J C J^T, upper triangle row by row. */
+    double jc[6][6];
+    for (int i = 0; i < 6; ++i)
+        for (int j = 0; j < 6; ++j) {
+            double sum = 0;
+            for (int k = 0; k < 6; ++k) sum += jac[i][k] * covariances[slot].c[k][j];
+            jc[i][j] = sum;
+        }
+    int n = 0;
+    for (int i = 0; i < 6; ++i)
+        for (int j = i; j < 6; ++j) {
+            double sum = 0;
+            for (int k = 0; k < 6; ++k) sum += jc[i][k] * jac[j][k];
+            out[n++] = sum;
+        }
+    for (int i = 0; i < 21; ++i)
+        if (!isfinite(out[i])) return VV_INVALID;
+    return VV_OK;
+}
+
+/* --- Close approaches --------------------------------------------------- */
+
+/* Heliocentric J2000 ecliptic position of a major body (AU); the Moon via
+ * the Earth and its geometric geocentric position. */
+static int major_position(int target, double tt, double out[3]) {
+    if (target == VV_MOON) {
+        double earth[3], moon[3];
+        if (vv_centred_j2000(tt, VV_EARTH, 0, 0, earth) || vv_moon_j2000(tt, 2, moon))
+            return VV_INVALID;
+        for (int i = 0; i < 3; ++i) out[i] = earth[i] + moon[i];
+        return VV_OK;
+    }
+    if (target == VV_SUN) {
+        out[0] = out[1] = out[2] = 0;
+        return VV_OK;
+    }
+    return vv_centred_j2000(tt, target, 0, 0, out);
+}
+
+/* Distance (AU) and its rate (AU/day) between a minor body and a target. */
+static int approach_at(int body, int target, double tt, double *distance, double *rate,
+                       double *speed) {
+    double p[3], v[3], a[3], b[3];
+    const double h = 1.0 / 1440;
+    if (vv_minor_helio_j2000(tt, body, p, v) || major_position(target, tt, a) ||
+        major_position(target, tt + h, b))
+        return VV_INVALID;
+    double d[3], w[3];
+    for (int i = 0; i < 3; ++i) {
+        d[i] = p[i] - a[i];
+        w[i] = v[i] - (b[i] - a[i]) / h;
+    }
+    *distance = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    *rate = (d[0] * w[0] + d[1] * w[1] + d[2] * w[2]) / *distance;
+    *speed = sqrt(w[0] * w[0] + w[1] * w[1] + w[2] * w[2]);
+    return VV_OK;
+}
+
+VV_EXPORT int vv_next_close_approach(int body, int target, double start, double end,
+                                     double out[3]) {
+    if (!out || !isfinite(start) || !isfinite(end) || end <= start ||
+        !(target == VV_EARTH || (target >= VV_SUN && target <= VV_PLUTO)))
+        return VV_INVALID;
+    double t = start, d, r, v;
+    if (approach_at(body, target, t, &d, &r, &v)) return VV_INVALID;
+    while (t < end) {
+        /* Steps short against the time to the closest point and the orbit. */
+        const double step = fmin(2.0, fmax(1.0 / 1440, 0.05 * d / fmax(v, 1e-9)));
+        const double t2 = fmin(end, t + step);
+        double d2, r2, v2;
+        if (approach_at(body, target, t2, &d2, &r2, &v2)) return VV_INVALID;
+        if (r < 0 && r2 >= 0) {
+            /* The range rate changes sign: bisect to about 0.1 s. */
+            double lo = t, hi = t2;
+            while (hi - lo > 1e-6) {
+                const double mid = 0.5 * (lo + hi);
+                double dm, rm, vm;
+                if (approach_at(body, target, mid, &dm, &rm, &vm)) return VV_INVALID;
+                if (rm < 0) lo = mid;
+                else hi = mid;
+            }
+            const double tc = 0.5 * (lo + hi);
+            if (approach_at(body, target, tc, &d, &r, &v)) return VV_INVALID;
+            out[0] = tc;
+            out[1] = d;
+            out[2] = v * VV_AU_KM / 86400;
+            return VV_OK;
+        }
+        t = t2;
+        d = d2;
+        r = r2;
+        v = v2;
+    }
+    return VV_NO_EVENT;
 }

@@ -516,6 +516,12 @@
 #define bd_set_user_comet vv_set_user_comet
 #define bd_set_user_barycentric_state vv_set_user_barycentric_state
 #define bd_clear_user_orbit vv_clear_user_orbit
+#define bd_set_nongrav vv_set_nongrav
+#define bd_set_nongrav_law vv_set_nongrav_law
+#define bd_set_orbit_covariance vv_set_orbit_covariance
+#define bd_clear_orbit_covariance vv_clear_orbit_covariance
+#define bd_orbit_covariance_at vv_orbit_covariance_at
+#define bd_next_close_approach vv_next_close_approach
 #define bd_add_data vv_add_data
 #define bd_add_data_memory vv_add_data_memory
 #define bd_set_fallback vv_set_fallback
