@@ -50,6 +50,11 @@ void vv_icrf_to_j2000_ecliptic(double v[3]) {
     rotate_x(v, -eps_j2000);
 }
 
+void vv_j2000_ecliptic_to_icrf(double v[3]) {
+    rotate_x(v, eps_j2000);
+    j2000_to_icrf(v);
+}
+
 /* J2000 ecliptic to the mean ecliptic of date at tt, and back. */
 static void to_date(double tt, double v[3]) {
     double m[3][3], r[3];

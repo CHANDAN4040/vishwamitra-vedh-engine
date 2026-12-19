@@ -427,9 +427,11 @@ public final class VishwamitraVedh {
     public static native double[] gauquelinSectorRise(double jd, double lat, double lon, int body, int method);
     public static native double[] starPosition(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec);
     public static native double[] starPositionFull(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity);
+    public static native double[] starPositionEpoch(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, double epoch);
     public static native double[] namedStarPosition(double jd, String name);
     public static native int starCatalogueCount();
     public static native int findStar(String name);
+    public static native double[] starCatalogueMotion(int index);
     public static native double[] jovianMoonPosition(double jd, int moon);
     public static native double[] planetMoonPosition(double jd, int moon);
     public static native double[] asteroidPosition(double jd, int asteroid);

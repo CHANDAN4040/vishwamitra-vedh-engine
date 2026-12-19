@@ -175,3 +175,25 @@ Not done, for want of data rather than code:
   Besselian elements.
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
+
+## Phase 08: stars
+Done (`develop/stars`):
+- Found against SOFA: stars were 25-40 mas off at all dates. Causes: no frame
+  bias in `vv_precess_icrs` (about 23 mas; also affected star-anchored
+  ayanamsas), and classical aberration with eccentricity terms. Now SOFA's chain
+  (ld with the Earth's distance, ab with the barycentric velocity, bias, IAU
+  2006 precession): 0.2 mas.
+- Rigorous space motion (starpv/starpm port): 0.16 mas against SOFA for
+  Barnard's star at 2600 (straight-line motion was 42 mas off).
+- `vv_star_position_epoch` for Gaia DR3 (J2016.0) and other epochs.
+- HYG v4.1 parallax and radial velocity in the catalogue
+  (`tools/generate_star_catalog.py --from-header --hyg`), applied by name.
+- Tests: `tests/check_gaia.py` (new), `tests/star_cases.json` regenerated with
+  pyerfa and DE440 (limit 1 mas, was 12 mas).
+
+Open:
+- No Gaia catalogue is bundled (DR3 to magnitude 6 would need a licence review
+  and a data pack); the epoch API takes any Gaia row.
+- The seven bundled stars used for star-anchored ayanamsas keep proper motion
+  only (no parallax or radial velocity), to keep those ayanamsas comparable with
+  Swiss Ephemeris; against Swiss, ayanamsa 26 moved from 0.046" to 0.052".

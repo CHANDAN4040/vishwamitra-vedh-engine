@@ -1403,6 +1403,65 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_star_position_epoch": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "ra",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "dec",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "pm_ra_cos_dec",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "pm_dec",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "parallax",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "radial_velocity",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "epoch",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out",
+    "vv_position_result*",
+    null
+   ]
+  ]
+ },
  "vv_named_star_position": {
   "ret": "int",
   "params": [
@@ -1438,6 +1497,23 @@ export const SIGNATURES = {
     "in",
     "const char *",
     null
+   ]
+  ]
+ },
+ "vv_star_catalogue_motion": {
+  "ret": "int",
+  "params": [
+   [
+    "index",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
    ]
   ]
  },

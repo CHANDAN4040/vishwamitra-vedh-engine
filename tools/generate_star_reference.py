@@ -1,17 +1,22 @@
 """Generate tests/star_cases.json: geocentric astrometric ICRS directions of
-nearby high-proper-motion stars with their parallax and radial velocity,
-computed independently with straight-line space motion and the Earth taken
-as the negative of the Moshier geocentric Sun (pyswisseph), which leaves the
-barycentric offset of the Sun (under 10 mas at Proxima). Requires pyswisseph.
+nearby high-proper-motion stars with their parallax and radial velocity, as
+SOFA computes them (pyerfa, pinned in tools/requirements.txt): rigorous space
+motion from J2000 with the Doppler and light-time terms (pmsafe), then the
+annual parallax from the Earth's barycentric position (DE440, pmpx). Dates
+are TT; the test sets Delta T to 0. Usage:
+generate_star_reference.py /path/to/de440.bsp
 """
+import sys
 import json
 import math
 from pathlib import Path
 
-import swisseph as swe
+import erfa
+from jplephem.spk import SPK
+
+KERNEL = None
 
 ROOT = Path(__file__).resolve().parents[1]
-AU = 149597870.7
 MAS = math.radians(1 / 3600000)
 # ICRS J2000 RA, Dec (deg), pm RA*cos(Dec), pm Dec (mas/yr), parallax (mas),
 # radial velocity (km/s): Hipparcos/SIMBAD.
@@ -23,31 +28,25 @@ STARS = {
 }
 
 
-def direction(jd_ut, ra, dec, pm_ra, pm_dec, plx, rv):
-    tt = jd_ut + swe.deltat(jd_ut)
-    days = tt - 2451545.0
+def direction(tt, ra, dec, pm_ra, pm_dec, plx, rv):
     a, d = math.radians(ra), math.radians(dec)
-    dist = 1 / (plx * MAS)
-    u = (math.cos(d) * math.cos(a), math.cos(d) * math.sin(a), math.sin(d))
-    e = (-math.sin(a), math.cos(a), 0.0)
-    n = (-math.sin(d) * math.cos(a), -math.sin(d) * math.sin(a), math.cos(d))
-    vte, vtn = pm_ra * MAS * dist / 365.25, pm_dec * MAS * dist / 365.25
-    vr = rv * 86400 / AU
-    r = [dist * u[i] + (vte * e[i] + vtn * n[i] + vr * u[i]) * days for i in range(3)]
-    flags = (swe.FLG_MOSEPH | swe.FLG_J2000 | swe.FLG_EQUATORIAL | swe.FLG_XYZ | swe.FLG_TRUEPOS |
-             swe.FLG_NONUT | swe.FLG_ICRS)
-    sun = swe.calc(tt, swe.SUN, flags)[0][:3]
-    g = [r[i] + sun[i] for i in range(3)]
-    norm = math.sqrt(sum(x * x for x in g))
-    return math.degrees(math.atan2(g[1], g[0])) % 360, math.degrees(math.asin(g[2] / norm))
+    r2, d2, _, _, px2, _ = erfa.pmsafe(a, d, pm_ra * MAS / math.cos(d), pm_dec * MAS,
+                                       plx / 1000, rv, 2451545.0, 0.0, tt, 0.0)
+    tdb = tt + erfa.dtdb(tt, 0.0, 0.0, 0.0, 0.0, 0.0) / 86400
+    pb = (KERNEL[0, 3].compute(tdb) + KERNEL[3, 399].compute(tdb)) / 149597870.7
+    p = erfa.pmpx(r2, d2, 0.0, 0.0, px2, 0.0, 0.0, pb)
+    ra2, dec2 = erfa.c2s(p)
+    return math.degrees(ra2) % 360, math.degrees(dec2)
 
 
 def main():
+    global KERNEL
+    KERNEL = SPK.open(sys.argv[1])
     cases = []
     for name, star in STARS.items():
         for year in (1600, 1800, 1900, 2000, 2026, 2100, 2300, 2600):
             for month in (1, 4, 7, 10):
-                jd = swe.julday(year, month, 1, 0)
+                jd = erfa.cal2jd(year, month, 1)[0] + erfa.cal2jd(year, month, 1)[1]
                 ra, dec = direction(jd, *star)
                 cases.append({'star': name, 'jd': jd, 'catalogue': star, 'ra': ra, 'dec': dec})
     path = ROOT / 'tests' / 'star_cases.json'

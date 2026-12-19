@@ -427,10 +427,12 @@
 #define bd_gauquelin_sector_rise vv_gauquelin_sector_rise
 #define bd_star_position vv_star_position
 #define bd_star_position_full vv_star_position_full
+#define bd_star_position_epoch vv_star_position_epoch
 #define bd_named_star_position vv_named_star_position
 #define bd_star_catalogue_count vv_star_catalogue_count
 #define bd_find_star vv_find_star
 #define bd_star_catalogue_entry vv_star_catalogue_entry
+#define bd_star_catalogue_motion vv_star_catalogue_motion
 #define bd_jovian_moon_position vv_jovian_moon_position
 #define bd_planet_moon_position vv_planet_moon_position
 #define bd_asteroid_position vv_asteroid_position

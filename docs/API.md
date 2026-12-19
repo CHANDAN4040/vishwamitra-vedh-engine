@@ -289,7 +289,15 @@ int vv_star_position_full(double jd, double ra, double dec, double pm_ra_cos_dec
                                  vv_position_result *out);
 ```
 
-By name: the seven bundled stars, then the catalogue of 5,070 stars to magnitude 6 (HYG v4.1) by name in any case ("Sirius"; Bayer/Flamsteed names such as "Bet Ori" where HYG has no proper name), "HR 2491" or "HIP 32349".
+The same for a catalogue at another epoch (TT Julian day): Gaia DR3 and DR2 give ICRS places at J2016.0 and J2015.5 (JD 2457389.0 and 2457206.375), Hipparcos at J1991.25.
+
+```c
+int vv_star_position_epoch(double jd, double ra, double dec, double pm_ra_cos_dec,
+                                  double pm_dec, double parallax, double radial_velocity,
+                                  double epoch, vv_position_result *out);
+```
+
+By name: the seven bundled stars, then the catalogue of 5,070 stars to magnitude 6 (HYG v4.1, with parallax and radial velocity) by name in any case ("Sirius"; Bayer/Flamsteed names such as "Bet Ori" where HYG has no proper name), "HR 2491" or "HIP 32349".
 
 ```c
 int vv_named_star_position(double jd, const char *name, vv_position_result *out);
@@ -301,6 +309,12 @@ The catalogue: entries sorted by magnitude; out is right ascension, declination 
 int vv_star_catalogue_count(void);
 int vv_find_star(const char *name);
 int vv_star_catalogue_entry(int index, double out[5], int ids[2], const char **name);
+```
+
+The catalogue entry's parallax (mas, 0 where HYG gives no distance) and radial velocity (km/s), which vv_named_star_position applies.
+
+```c
+int vv_star_catalogue_motion(int index, double out[2]);
 
 enum vv_jovian_moon { VV_IO, VV_EUROPA, VV_GANYMEDE, VV_CALLISTO };
 enum vv_asteroid {

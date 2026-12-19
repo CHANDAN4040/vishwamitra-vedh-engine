@@ -29,8 +29,9 @@ static const catalogue_star catalogue[] = {
  * t is TT Julian centuries from J2000. */
 void vv_precess_icrs(double t, double ux, double uy, double uz,
                      double *lambda_out, double *beta_out) {
-    const double eps0 = 84381.406 / 3600 * VV_RAD;
-    const double e[3] = {ux, uy * cos(eps0) + uz * sin(eps0), -uy * sin(eps0) + uz * cos(eps0)};
+    /* ICRS to the J2000 mean ecliptic, frame bias included (IAU 2006). */
+    double e[3] = {ux, uy, uz};
+    vv_icrf_to_j2000_ecliptic(e);
     double m[3][3], v[3];
     vv_precession_matrix(t, m);
     for (int i = 0; i < 3; ++i) v[i] = m[i][0] * e[0] + m[i][1] * e[1] + m[i][2] * e[2];
@@ -95,49 +96,44 @@ double vv_precession_longitude_correction(double t) {
 }
 
 /* Apparent place in the mean ecliptic of date of a geocentric ICRS
- * direction (x, y, z, any length): precession, light deflection by the
- * Sun and annual aberration. */
+ * direction (x, y, z, any length), as SOFA's ICRS-to-apparent chain: light
+ * deflection by the Sun (ld with the star at infinity), relativistic
+ * aberration from the Earth's barycentric velocity (ab), then IAU 2006
+ * precession to the ecliptic of date. */
 static int star_apparent(double jd, double x, double y, double z, vv_position_result *out) {
-    vv_position_result sun;
-    if (vv_position(jd, VV_SUN, &sun)) return VV_INVALID;
-    const double t = (vv_terrestrial(jd) - VV_J2000) / 36525;
+    const double tt = vv_terrestrial(jd), t = (tt - VV_J2000) / 36525;
     const double norm = sqrt(x*x + y*y + z*z);
     if (!isfinite(norm) || norm == 0) return VV_INVALID;
-
-    double lambda, beta;
-    vv_precess_icrs(t, x / norm, y / norm, z / norm, &lambda, &beta);
-    double ex = cos(beta) * cos(lambda);
-    double ey = cos(beta) * sin(lambda);
-    double ez = sin(beta);
-    /* Light deflection by the Sun (IERS Conventions): the star moves away
-     * from the Sun by 0.00407" cot(elongation/2) at 1 AU. */
-    {
-        const double sl = sun.longitude * VV_RAD, sb = sun.latitude * VV_RAD;
-        const double qx = -cos(sb) * cos(sl), qy = -cos(sb) * sin(sl), qz = -sin(sb);
-        const double pq = ex * qx + ey * qy + ez * qz;
-        if (pq > -0.99999) {
-            const double g = 1.97412574336e-8 / sun.distance_au / (1 + pq);
-            ex += g * (qx - pq * ex);
-            ey += g * (qy - pq * ey);
-            ez += g * (qz - pq * ez);
-            const double n = sqrt(ex * ex + ey * ey + ez * ez);
-            ex /= n; ey /= n; ez /= n;
-        }
+    double p[3] = {x / norm, y / norm, z / norm};
+    /* The Earth from the Sun (AU) and its barycentric velocity (AU/day),
+     * from the ephemeris, in ICRS axes. */
+    const double h = 0.01;
+    double e[3], before[3], after[3], v[3];
+    if (vv_centred_j2000(tt, VV_EARTH, 0, 0, e) || vv_centred_j2000(tt - h, VV_EARTH, 1, 0, before) ||
+        vv_centred_j2000(tt + h, VV_EARTH, 1, 0, after))
+        return VV_INVALID;
+    for (int i = 0; i < 3; ++i) v[i] = (after[i] - before[i]) / (2 * h);
+    vv_j2000_ecliptic_to_icrf(e);
+    vv_j2000_ecliptic_to_icrf(v);
+    const double em = sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+    const double eu[3] = {e[0] / em, e[1] / em, e[2] / em};
+    const double q[3] = {p[0], p[1], p[2]};
+    vv_deflect(p, q, eu, em);
+    /* Aberration, special relativity included (SOFA ab). */
+    static const double c = 173.1446326742403, srs = 1.97412574336e-8;   /* AU/day; AU */
+    const double b[3] = {v[0] / c, v[1] / c, v[2] / c};
+    const double bm1 = sqrt(1 - (b[0] * b[0] + b[1] * b[1] + b[2] * b[2]));
+    const double pdv = p[0] * b[0] + p[1] * b[1] + p[2] * b[2];
+    const double w1 = 1 + pdv / (1 + bm1), w2 = srs / em;
+    double r[3], rn = 0;
+    for (int i = 0; i < 3; ++i) {
+        r[i] = p[i] * bm1 + w1 * b[i] + w2 * (b[i] - pdv * p[i]);
+        rn += r[i] * r[i];
     }
-    /* Annual aberration with the eccentricity of Earth's orbit: the
-     * velocity points 90° behind the Sun, minus the perihelion term. */
-    const double kappa = 20.49552 * VV_RAD / 3600;
-    const double e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
-    const double perihelion = VV_RAD * (102.93735 + t * (1.71946 + 0.00046 * t));
-    const double sun_lon = sun.longitude * VV_RAD;
-    const double v_x = kappa * (sin(sun_lon) - e * sin(perihelion));
-    const double v_y = kappa * (-cos(sun_lon) + e * cos(perihelion));
-    const double projection = ex * v_x + ey * v_y;
-    const double px = ex + v_x - projection * ex;
-    const double py = ey + v_y - projection * ey;
-    const double pz = ez - projection * ez;
-    *out = (vv_position_result){vv_wrap(atan2(py, px) / VV_RAD),
-                                atan2(pz, hypot(px, py)) / VV_RAD, 0};
+    rn = sqrt(rn);
+    double lambda, beta;
+    vv_precess_icrs(t, r[0] / rn, r[1] / rn, r[2] / rn, &lambda, &beta);
+    *out = (vv_position_result){vv_wrap(lambda / VV_RAD), beta / VV_RAD, 0};
     return VV_OK;
 }
 
@@ -163,9 +159,16 @@ VV_EXPORT int vv_star_position(double jd, double ra, double dec,
 VV_EXPORT int vv_star_position_full(double jd, double ra, double dec, double pm_ra,
                                     double pm_dec, double parallax, double radial_velocity,
                                     vv_position_result *out) {
+    return vv_star_position_epoch(jd, ra, dec, pm_ra, pm_dec, parallax, radial_velocity,
+                                  VV_J2000, out);
+}
+
+VV_EXPORT int vv_star_position_epoch(double jd, double ra, double dec, double pm_ra,
+                                     double pm_dec, double parallax, double radial_velocity,
+                                     double epoch, vv_position_result *out) {
     if (!out || !isfinite(jd) || !isfinite(ra) || !isfinite(dec) || fabs(dec) > 90 ||
         !isfinite(pm_ra) || !isfinite(pm_dec) || !isfinite(parallax) ||
-        !isfinite(radial_velocity))
+        !isfinite(radial_velocity) || !isfinite(epoch))
         return VV_INVALID;
     /* Unknown or negative parallax: treat as 1 microarcsecond away, where
      * the annual parallax and the radial term vanish. */
@@ -180,10 +183,39 @@ VV_EXPORT int vv_star_position_full(double jd, double ra, double dec, double pm_
     const double year = 365.25;
     const double vt_e = pm_ra * mas * distance / year, vt_n = pm_dec * mas * distance / year;
     const double vr = parallax > 1e-3 ? radial_velocity * 86400 / VV_AU_KM : 0;
-    const double vx = vt_e * ex + vt_n * nx + vr * ux;
-    const double vy = vt_e * ey + vt_n * ny + vr * uy;
-    const double vz = vt_n * nz + vr * uz;
-    const double tt = vv_terrestrial(jd), days = tt - VV_J2000;
+    const double vx_obs = vt_e * ex + vt_n * nx + vr * ux;
+    const double vy_obs = vt_e * ey + vt_n * ny + vr * uy;
+    const double vz_obs = vt_n * nz + vr * uz;
+    /* Rigorous space motion as SOFA starpv and starpm: the catalogue's
+     * motion is as observed; Doppler terms (special relativity) turn it into
+     * the inertial velocity, and the star moves along it for the interval
+     * between the two observations, corrected for the change in light time. */
+    const double tt = vv_terrestrial(jd), c = 173.1446326742403;
+    double vx = vx_obs, vy = vy_obs, vz = vz_obs, days = tt - epoch;
+    if (parallax > 1e-3) {
+        const double vsr = vx * ux + vy * uy + vz * uz;
+        const double st[3] = {vx - vsr * ux, vy - vsr * uy, vz - vsr * uz};
+        const double betsr = vsr / c, betst = sqrt(st[0] * st[0] + st[1] * st[1] + st[2] * st[2]) / c;
+        double betr = betsr, bett = betst, d = 1, del = 0;
+        for (int i = 0; i < 20; ++i) {
+            d = 1 + betr;
+            const double w = betr * betr + bett * bett;
+            del = -w / (sqrt(1 - w) + 1);
+            betr = d * betsr + del;
+            bett = d * betst;
+        }
+        const double radial = c * (d * betsr + del);
+        vx = d * st[0] + radial * ux;
+        vy = d * st[1] + radial * uy;
+        vz = d * st[2] + radial * uz;
+        const double tl1 = distance / c;
+        const double gx = distance * ux + vx * (days + tl1), gy = distance * uy + vy * (days + tl1);
+        const double gz = distance * uz + vz * (days + tl1);
+        const double r2 = gx * gx + gy * gy + gz * gz, rdv = gx * vx + gy * vy + gz * vz;
+        const double v2 = vx * vx + vy * vy + vz * vz, c2mv2 = c * c - v2;
+        const double tl2 = (-rdv + sqrt(rdv * rdv + c2mv2 * r2)) / c2mv2;
+        days += tl1 - tl2;
+    }
     double x = distance * ux + vx * days, y = distance * uy + vy * days;
     double z = distance * uz + vz * days;
     /* Earth relative to the barycentre, J2000 ecliptic to ICRS equator. */
@@ -240,7 +272,12 @@ VV_EXPORT int vv_named_star_position(double jd, const char *name, vv_position_re
     const int i = find_star(name);
     if (i < 0) return VV_INVALID;
     const vv_catalogue_entry *s = &star_catalogue[i];
-    return vv_star_position(jd, s->ra, s->dec, s->pm_ra, s->pm_dec, out);
+    /* With HYG's parallax and radial velocity where known: full space
+     * motion and annual parallax. distance_au stays 0, as before. */
+    const int status = vv_star_position_full(jd, s->ra, s->dec, s->pm_ra, s->pm_dec,
+                                             s->parallax, s->rv, out);
+    if (status == VV_OK) out->distance_au = 0;
+    return status;
 }
 
 VV_EXPORT int vv_star_catalogue_count(void) {
@@ -259,5 +296,12 @@ VV_EXPORT int vv_star_catalogue_entry(int index, double out[5], int ids[2], cons
     }
     if (ids) { ids[0] = s->hr; ids[1] = s->hip; }
     if (name) *name = s->name;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_star_catalogue_motion(int index, double out[2]) {
+    if (!out || index < 0 || index >= CATALOGUE_SIZE) return VV_INVALID;
+    out[0] = star_catalogue[index].parallax;
+    out[1] = star_catalogue[index].rv;
     return VV_OK;
 }

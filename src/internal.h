@@ -60,6 +60,7 @@ void vv_precess_icrs(double t, double ux, double uy, double uz,
                      double *lambda_out, double *beta_out);
 void vv_precession_matrix(double t, double m[3][3]);
 void vv_icrf_to_j2000_ecliptic(double v[3]);
+void vv_j2000_ecliptic_to_icrf(double v[3]);
 int vv_jovian_moon_l12(double tt, int moon, double out[3]);
 int vv_apparent_geocentric(double tt, int body, double *lon, double *lat, double *dist);
 enum { VV_GEO_LIGHT_TIME = 1, VV_GEO_ABERRATION = 2 };   /* aberration: with deflection */

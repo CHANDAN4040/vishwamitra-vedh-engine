@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Stars follow SOFA's ICRS-to-apparent chain: the missing IAU 2006 frame
+  bias (about 23 mas) is now applied in `vv_precess_icrs`, aberration is
+  relativistic from the Earth's barycentric velocity (was the classical
+  formula with eccentricity terms), and the Sun's deflection uses the
+  Earth's actual heliocentric distance. Space motion is SOFA's rigorous
+  one (Doppler and light-time terms, as starpm). Apparent places now agree
+  with SOFA within 0.2 mas over 1600-2600 (were 25-40 mas off). Star-
+  anchored ayanamsas move by the same few mas.
+- New `vv_star_position_epoch` for catalogues at other epochs (Gaia DR3
+  J2016.0, DR2 J2015.5, Hipparcos J1991.25), within 0.19 mas of SOFA.
+- The star catalogue now carries HYG v4.1 parallaxes and radial velocities
+  (`vv_star_catalogue_motion`); `vv_named_star_position` applies them.
+- tests/star_cases.json is regenerated with SOFA (pyerfa and DE440) in
+  place of the earlier straight-line model with Moshier's Sun.
+
 - New `vv_besselian_elements`: Besselian elements of a solar eclipse at any
   TT instant (x, y, d, l1, l2, mu on the ephemeris meridian, tan f1, tan
   f2) with NASA's lunar radii k1 = 0.272488 and k2 = 0.272281. Against
