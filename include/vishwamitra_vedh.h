@@ -77,6 +77,20 @@ VV_API int vv_next_event(int type, int body, double start, double end,
 VV_API int vv_event_contacts(int type, int body, double peak,
                       const vv_observer *observer, double out[6]);
 
+/* Local eclipse or transit with a WGS84 ellipsoidal height in metres.
+ * The angular horizon is measured in degrees from the local horizontal.
+ * Visibility uses the Sun's or Moon's upper limb and 34 arcminutes of
+ * standard refraction. Contact times use geometric spherical limbs.
+ * out: first contact, peak, last contact (UT), event kind, visible (0 or 1). */
+VV_API int vv_next_event_at_site(int type, int body, double start, double end,
+                                double lat, double lon, double height, double horizon,
+                                double out[5]);
+
+/* Six contact slots as in vv_event_contacts, for the local event at
+ * a WGS84 ellipsoidal height in metres. Lunar shadow contacts are geocentric. */
+VV_API int vv_event_contacts_at_site(int type, int body, double peak, double lat,
+                                    double lon, double height, double out[6]);
+
 /* Circumstances of a solar eclipse at a site, or of a lunar eclipse, at a
  * UT moment (for example the peak from vv_next_event). lat and lon (degrees)
  * name the site; a solar eclipse needs one, a lunar one takes NaN for none.
@@ -385,6 +399,17 @@ VV_API int vv_next_local_occultation(int body, double lat, double lon, double he
 VV_API int vv_next_local_star_occultation(double ra, double dec, double pm_ra, double pm_dec,
                                           double lat, double lon, double height,
                                           double start, double end, double out[10]);
+
+/* Same local occultation geometry, with a geometric horizon in degrees
+ * from the local horizontal for the three target-centre visibility bits. */
+VV_API int vv_next_local_occultation_at_horizon(int body, double lat, double lon, double height,
+                                              double horizon, double start, double end,
+                                              double out[10]);
+VV_API int vv_next_local_star_occultation_at_horizon(double ra, double dec, double pm_ra,
+                                                   double pm_dec, double lat, double lon,
+                                                   double height, double horizon,
+                                                   double start, double end, double out[10]);
+
 
 /* Heliacal rising (setting = 0: first morning the body is seen) or
  * heliacal setting (setting = 1: last evening it is seen) of Mercury to

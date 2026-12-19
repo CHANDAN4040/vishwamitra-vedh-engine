@@ -385,6 +385,8 @@
 #define bd_next_lunar_apsis vv_next_lunar_apsis
 #define bd_next_event vv_next_event
 #define bd_event_contacts vv_event_contacts
+#define bd_next_event_at_site vv_next_event_at_site
+#define bd_event_contacts_at_site vv_event_contacts_at_site
 #define bd_eclipse_attributes vv_eclipse_attributes
 #define bd_solar_track_at vv_solar_track_at
 #define bd_solar_coverage vv_solar_coverage
@@ -436,6 +438,8 @@
 #define bd_next_star_occultation vv_next_star_occultation
 #define bd_next_local_occultation vv_next_local_occultation
 #define bd_next_local_star_occultation vv_next_local_star_occultation
+#define bd_next_local_occultation_at_horizon vv_next_local_occultation_at_horizon
+#define bd_next_local_star_occultation_at_horizon vv_next_local_star_occultation_at_horizon
 #define bd_heliacal_event vv_heliacal_event
 #define bd_star_heliacal_event vv_star_heliacal_event
 #define bd_next_heliacal vv_next_heliacal

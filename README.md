@@ -428,6 +428,15 @@ Its fixed-star picker works without a network connection.
   pairs. Solar eclipse contacts are site-specific, lunar contacts are
   geocentric, and Mercury/Venus transit contacts can be geocentric or
   site-specific. Missing phases are represented as NaN.
+- `vv_next_event_at_site` and `vv_event_contacts_at_site` calculate local
+  circumstances at a WGS84 ellipsoidal height in metres. Pass an angular
+  horizon in degrees to the search to account for an obstruction or a
+  depressed horizon. The horizon affects visibility. Contact times use
+  geometric spherical limbs.
+- The `vv_next_local_occultation_at_horizon` and
+  `vv_next_local_star_occultation_at_horizon` functions apply an angular
+  horizon to the visibility flags for first contact, maximum and last
+  contact, using the geometric altitude of the target centre.
 - `vv_solar_track_at` intersects the lunar shadow axis with WGS84 and finds
   approximate cross-track umbral or antumbral edges. A hybrid event has both
   total and annular sections. Partial solar eclipses have no centerline.
