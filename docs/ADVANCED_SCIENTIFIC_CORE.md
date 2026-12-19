@@ -35,8 +35,8 @@ Reviewed CMakeLists.txt, src/eop.c, src/timecoord.c and portions of src/satellit
 
 Each phase requires regression tests, documented units/frames/time scales, provenance, compatibility review and measured results before completion.
 
-## Phase 02: time scales (in progress)
-Done on `develop/time-scales`:
+## Phase 02: time scales
+Done (`develop/time-scales`, PR #12):
 - `vv_time_convert` (UTC, TAI, TT, TDB, UT1; two-part Julian days; SOFA's UTC
   convention, drift rates 1960-1971, leap seconds through Bulletin C 72) and
   `vv_tdb_minus_tt_at` (787-term Fairhead-Bretagnon plus observer terms).
@@ -47,10 +47,18 @@ Done on `develop/time-scales`:
 - Flags for model-dependent results (UT1 from Delta T, UTC before 1960, after
   the last announced leap second).
 
+- Ephemeris lookups at TDB (`develop/tdb-ephemeris`): the packs were already
+  fitted as functions of DE440's own argument (TDB) but read at TT. `curve()`
+  now adds TDB - TT (`vv_tdb_lookup_offset`, 8 terms, < 9 microseconds,
+  continuous daily-node interpolation, per-thread cache). Verified: the change
+  in Earth, Mars and Jupiter barycentric states equals DE440's TT-to-TDB shift
+  within 1.2 m; `tools/check_de440_precision.py` now reads DE440 at TDB.
+  Binding parity references regenerated. Cost: positions_12 0.069 -> 0.084 ms,
+  longitude_series_400 0.042 -> 0.069 ms, hindu_days_31 88 -> 94 ms.
+
+Phase 02 is complete apart from the items below, which belong to later phases.
+
 Open:
-- Ephemeris lookups use TT; the data packs were fitted with TT as argument, so
-  switching to TDB needs refitted packs (DE440 TDB argument) and new parity
-  references. Effect at most 1.7 ms of time (about 40 m for Mars).
 - `vv_utc_to_jd`/`vv_jd_to_utc` still take UTC before 1972 as UT1 (kept for
   compatibility); `vv_time_convert` is the precise path.
 - EOP interpolation is linear; IERS recommends 4-point Lagrange with the

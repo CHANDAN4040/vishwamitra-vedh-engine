@@ -49,6 +49,36 @@ static double tdb_topocentric(double t, double ut, double elong, double u, doubl
            1.31840e-10 * v * cos(elsun) + 3.17679e-10 * u * sin(tsol);
 }
 
+/* TDB - TT for ephemeris lookups. The eight largest terms of the series
+ * (six of T^0, two of T^1) come within 10 microseconds of the full
+ * series over 1550-2650, which moves no body by more than about a metre
+ * (Earth's barycentric speed is 30 km/s), far below the fit residuals.
+ * They are evaluated at whole TT days and interpolated linearly between
+ * (adding under 0.1 microsecond), so the many coefficient reads of one
+ * day share two evaluations; the result is continuous in tt, as root
+ * searches need. Each thread keeps its own four days, and a day next to
+ * a kept one reuses their shared node. */
+static double tdb_lookup_node(double days) {
+    const double t = days / 365250.0;
+    return t * tdb_group(TDB_T0, 2, t) + tdb_group(0, 6, t);
+}
+
+double vv_tdb_lookup_offset(double tt) {
+    enum { SLOTS = 4 };
+    static VV_THREAD_LOCAL struct { double key[SLOTS], lo[SLOTS], hi[SLOTS]; } c = {
+        {NAN, NAN, NAN, NAN}, {0}, {0}};
+    const double u = tt - VV_J2000, k = floor(u);
+    if (!(fabs(k) < 1e7)) return isfinite(tt) ? tdb_lookup_node(u) : 0;
+    const int slot = (int)k & (SLOTS - 1);
+    if (c.key[slot] != k) {
+        const int before = (slot + SLOTS - 1) & (SLOTS - 1), after = (slot + 1) & (SLOTS - 1);
+        c.lo[slot] = c.key[before] == k - 1 ? c.hi[before] : tdb_lookup_node(k);
+        c.hi[slot] = c.key[after] == k + 1 ? c.lo[after] : tdb_lookup_node(k + 1);
+        c.key[slot] = k;
+    }
+    return c.lo[slot] + (u - k) * (c.hi[slot] - c.lo[slot]);
+}
+
 /* Geocentric TDB - TT in seconds at a TT (or TDB) Julian day. */
 double vv_tdb_minus_tt(double tt) {
     if (!isfinite(tt)) return NAN;

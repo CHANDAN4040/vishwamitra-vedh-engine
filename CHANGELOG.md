@@ -13,9 +13,18 @@
 - New `vv_tdb_minus_tt_at`: TDB - TT with the 787-term series and the
   observer terms at a site (within 4 ns of ERFA `dtdb` with the model's
   UT1). The internal geocentric TDB - TT replaces the seven-term USNO
-  Circular 179 expression (10 microseconds) with the same series; it is
-  still not applied to ephemeris lookups, whose data packs were fitted
-  with TT as the argument.
+  Circular 179 expression (10 microseconds) with the same series.
+- Ephemeris lookups now use TDB. The data pack's coefficients are fitted
+  against the JPL ephemerides' own time argument, TDB, but were read at
+  TT, up to 1.7 ms early or late (about 50 m for the Earth's barycentric
+  position, 1.7 m for the Moon's geocentric one). Every coefficient read
+  now adds TDB - TT (eight largest series terms, within 10 microseconds,
+  interpolated between daily nodes). The pack is unchanged. Against
+  DE440 read at TDB, the Moon's p95 angle error falls from 0.0062" to
+  0.0060"; other bodies change below 0.0001". Positions shift by up to
+  about 1 mas; tests/binding_parity.tsv is regenerated (tithi and eclipse
+  times move by up to 2.9e-8 day). `vv_positions` takes about 0.015 ms
+  longer per call.
 - `vv_utc_to_jd` and `vv_jd_to_utc` keep their behaviour (UTC before 1972
   taken as UT1).
 

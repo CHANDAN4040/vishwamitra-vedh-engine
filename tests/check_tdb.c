@@ -13,6 +13,20 @@ int main(void) {
     double apr = vv_tdb_minus_tt(VV_J2000 + 92);
     double oct = vv_tdb_minus_tt(VV_J2000 + 275);
     if (fabs(jan) > 0.0002 || apr < 0.0014 || oct > -0.0014) return 3;
-    puts("TDB correction sanity checks passed");
+    /* The lookup offset: within 10 microseconds of the full series over
+     * 1550-2650 and continuous across its daily nodes, in any order. */
+    double worst = 0;
+    for (double tt = 2287184.5; tt < 2688976.5; tt += 3.7) {
+        const double d = fabs(vv_tdb_lookup_offset(tt) - vv_tdb_minus_tt(tt));
+        if (!(d < 1e-5)) { printf("lookup offset %.3g s at %.1f\n", d, tt); return 4; }
+        if (d > worst) worst = d;
+    }
+    for (double day = 2460000.5; day < 2460010.5; day += 1) {
+        const double before = vv_tdb_lookup_offset(day - 1e-9), after = vv_tdb_lookup_offset(day);
+        const double back = vv_tdb_lookup_offset(day - 1e-9);
+        if (fabs(after - before) > 1e-12 || back != before) return 5;
+    }
+    if (vv_tdb_lookup_offset(NAN) != 0) return 6;
+    printf("TDB correction checks passed; lookup offset within %.2g s\n", worst);
     return 0;
 }

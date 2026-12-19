@@ -33,13 +33,17 @@ static double read_i32(const unsigned char *p) {
     return bits <= INT32_MAX ? (double)bits : (double)bits - 4294967296.0;
 }
 
-static double curve(int channel, double jd, double scale, double *slope) {
+/* A channel at a TT Julian day. The coefficients are fitted against the
+ * JPL ephemerides' own time argument, TDB, so the lookup is made at
+ * TDB = TT + (TDB - TT); without a table the fallback theories take TT. */
+static double curve(int channel, double tt, double scale, double *slope) {
+    const double jd = tt + vv_tdb_lookup_offset(tt) / 86400;
     const unsigned char *table = vv_channel_data(channel, jd);
     if (!table) {
         if (slope) return NAN;
         double lon, lat, dist;
         if ((channel == CH_moon || channel == CH_moon_latitude || channel == CH_moon_distance) &&
-            vv_fallback_enabled() && !vv_fallback_geocentric(jd, VV_MOON, &lon, &lat, &dist))
+            vv_fallback_enabled() && !vv_fallback_geocentric(tt, VV_MOON, &lon, &lat, &dist))
             return channel == CH_moon ? lon : channel == CH_moon_latitude ? lat : dist;
         return NAN;
     }
