@@ -787,6 +787,23 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_besselian_elements": {
+  "ret": "int",
+  "params": [
+   [
+    "tt",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    9
+   ]
+  ]
+ },
  "vv_solar_track_at": {
   "ret": "int",
   "params": [

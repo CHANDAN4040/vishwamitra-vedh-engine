@@ -156,3 +156,22 @@ Open:
 - Covariance propagation is linear (no Monte Carlo); covariance of orbits seeded
   with a state vector is not supported.
 - Non-grav and covariance settings are process-wide, like the user orbits.
+
+## Phase 07: eclipses
+Done (`develop/eclipse`):
+- `vv_besselian_elements` (Explanatory Supplement 1992 ch. 8; NASA k1, k2; Sun
+  959.63" at 1 AU; mu on the ephemeris meridian as NASA tabulates it).
+- `tests/check_besselian.py` against NASA's bulletins for 2017, 2024 and 2026
+  (`tests/besselian_cases.json`).
+
+Measured: x 9.5e-5 (about 600 m, 2024 and 2026; 6.6e-6 for 2017), y 2.6e-5,
+d 1.7e-5 degrees, l1 1.7e-5, l2 5e-6, mu 4.4e-5 degrees, tan f 1.5e-7. The x
+difference has not been traced; NASA's bulletins predate DE440.
+
+Not done, for want of data rather than code:
+- Lunar limb profile (Watts, Kaguya or LRO topography): needs an external
+  dataset of the Moon's limb heights (megabytes; licensing to check). Contacts use
+  a spherical Moon of 1737.4 km; NASA's k2 (valley radius) is used only in the
+  Besselian elements.
+- Terrain: the observer's ellipsoidal height is already used; a local horizon
+  (mountains) needs a digital elevation model.

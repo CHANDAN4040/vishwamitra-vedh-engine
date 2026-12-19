@@ -403,6 +403,7 @@ public final class VishwamitraVedh {
     public static native double[] nextEventAtSite(int type, int body, double start, double end, double lat, double lon, double height, double horizon);
     public static native double[] eventContactsAtSite(int type, int body, double peak, double lat, double lon, double height);
     public static native double[] eclipseAttributes(int type, double jd, double lat, double lon);
+    public static native double[] besselianElements(double tt);
     public static native double[] solarTrackAt(double jd);
     public static native double[] deltaT(double jd);
     public static native int setDeltaT(double seconds);

@@ -732,3 +732,60 @@ VV_EXPORT int vv_eclipse_attributes(int type, double jd, double lat, double lon,
     out[4] = observer ? g.altitude : NAN;
     return VV_OK;
 }
+
+/* --- Besselian elements ------------------------------------------------- */
+
+/* Lunar radius in Earth equatorial radii for the penumbra and the umbra,
+ * as NASA's eclipse bulletins use them (Espenak): k1 for the mean limb,
+ * the smaller k2 for the valleys that let the last of the Sun through. */
+static const double bessel_k1 = 0.272488, bessel_k2 = 0.272281;
+
+VV_EXPORT int vv_besselian_elements(double tt, double out[9]) {
+    if (!out || !isfinite(tt)) return VV_INVALID;
+    /* The UT of this TT instant, for the vv_calc calls and for mu. */
+    double dt, ut = tt;
+    for (int i = 0; i < 3; ++i) {
+        if (vv_delta_t(ut, &dt)) return VV_INVALID;
+        ut = tt - dt / 86400;
+    }
+    /* Apparent geocentric Sun and Moon, true equator and equinox of date,
+     * in Earth equatorial radii. */
+    double s[6], m[6];
+    const int flags = VV_FLG_EQUATORIAL | VV_FLG_NUTATION | VV_FLG_XYZ;
+    if (vv_calc(ut, VV_SUN, flags, 0, s) || vv_calc(ut, VV_MOON, flags, 0, m))
+        return VV_INVALID;
+    const double scale = VV_AU_KM / earth_radius;
+    for (int i = 0; i < 3; ++i) {
+        s[i] *= scale;
+        m[i] *= scale;
+    }
+    /* The shadow axis, from the Moon away from the Sun's direction. */
+    const double g[3] = {s[0] - m[0], s[1] - m[1], s[2] - m[2]};
+    const double gn = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+    const double a = atan2(g[1], g[0]), d = asin(g[2] / gn);
+    const double ca = cos(a), sa = sin(a), cd = cos(d), sd = sin(d);
+    /* The Moon on the fundamental plane: x east, y north, z along the axis. */
+    const double x = -sa * m[0] + ca * m[1];
+    const double y = -sd * ca * m[0] - sd * sa * m[1] + cd * m[2];
+    const double z = cd * ca * m[0] + cd * sa * m[1] + sd * m[2];
+    /* The Sun's radius: 959.63 arcsec at 1 AU, in Earth radii. */
+    const double sun = tan(959.63 / 3600 * VV_RAD) * scale;
+    const double f1 = asin((sun + bessel_k1) / gn), f2 = asin((sun - bessel_k2) / gn);
+    const double l1 = (z + bessel_k1 / sin(f1)) * tan(f1);
+    const double l2 = (z - bessel_k2 / sin(f2)) * tan(f2);
+    /* mu on the ephemeris meridian, as the Explanatory Supplement and NASA
+     * tabulate it: sidereal time at UT = TT. A site's longitude enters as
+     * lambda + 1.002738 * 15 * Delta T (arcsec per second of Delta T). */
+    double gast;
+    if (vv_sidereal_time(tt, 0, 1, &gast)) return VV_INVALID;
+    out[0] = x;
+    out[1] = y;
+    out[2] = d / VV_RAD;
+    out[3] = l1;
+    out[4] = l2;
+    out[5] = vv_wrap(gast * 15 - a / VV_RAD);
+    out[6] = tan(f1);
+    out[7] = tan(f2);
+    out[8] = ut;
+    return VV_OK;
+}

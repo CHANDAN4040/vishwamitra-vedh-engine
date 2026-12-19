@@ -422,6 +422,7 @@ SIGNATURES = {
     'vv_next_event_at_site': (I, [('type', 'in', I, None), ('body', 'in', I, None), ('start', 'in', D, None), ('end', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('height', 'in', D, None), ('horizon', 'in', D, None), ('out', 'out_array', D, 5)]),
     'vv_event_contacts_at_site': (I, [('type', 'in', I, None), ('body', 'in', I, None), ('peak', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('height', 'in', D, None), ('out', 'out_array', D, 6)]),
     'vv_eclipse_attributes': (I, [('type', 'in', I, None), ('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('out', 'out_array', D, 8)]),
+    'vv_besselian_elements': (I, [('tt', 'in', D, None), ('out', 'out_array', D, 9)]),
     'vv_solar_track_at': (I, [('jd', 'in', D, None), ('out', 'out_array', D, 6)]),
     'vv_delta_t': (I, [('jd', 'in', D, None), ('seconds', 'out', P(D), None)]),
     'vv_set_delta_t': (I, [('seconds', 'in', D, None)]),

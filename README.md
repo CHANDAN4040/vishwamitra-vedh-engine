@@ -293,6 +293,7 @@ reference value.
 | User orbits (like `seorbel.txt`), perturbed or Kepler, any conic | `vv_set_user_orbit`, `vv_set_user_comet`, `vv_clear_user_orbit`, bodies `VV_USER_ORBIT + slot` | |
 | Comets and unnumbered asteroids (JPL `ELEMENTS.COMET`, `ELEMENTS.UNNUM`); perturbations by the five largest asteroids and relativity | `vv_find_minor`, `vv_minor_info`, `vv_minor_name`, `vv_add_asteroids` | Horizons: Encke 0.2″, 1P/Halley 2.7″, Ceres 0.9″ in 1800, Vesta 6″ by 2300 |
 | Saros member number | `vv_eclipse_attributes` out[6] | ten NASA cases exact |
+| Besselian elements of a solar eclipse: x, y, d, l1, l2, mu (ephemeris meridian, as NASA), tan f1, tan f2, with NASA's lunar radii k1, k2 | `vv_besselian_elements` | NASA bulletins 2017, 2024, 2026: x within 1e-4 Earth radii, mu 5e-5° |
 | Gauquelin sector from rising and setting (Swiss methods 2-5) | `vv_gauquelin_sector_rise` | 0.00005 sector, 0.003 with refraction |
 | Naked-eye limiting magnitude and heliacal events with Schaefer's model | `vv_limiting_magnitude`, `vv_heliacal_event`, `vv_star_heliacal_event` | 0.03 mag median in twilight; heliacal dates median 0 days from Swiss, 95% within a day |
 | Moons of Mars, Saturn, Uranus and Neptune (18), optional pack | `vv_planet_moon_position`, `vv_calc` bodies `VV_PLANET_MOON_BODY + i` | JPL satellite ephemerides to 3 km (Phoebe 21 km, Nereid 1,000 km) |

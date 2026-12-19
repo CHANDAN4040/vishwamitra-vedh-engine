@@ -423,6 +423,9 @@ external int _vv_event_contacts_at_site(int type, int body, double peak, double 
 @Native<Int32 Function(Int32, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_eclipse_attributes', assetId: _asset)
 external int _vv_eclipse_attributes(int type, double jd, double lat, double lon, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_besselian_elements', assetId: _asset)
+external int _vv_besselian_elements(double tt, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_solar_track_at', assetId: _asset)
 external int _vv_solar_track_at(double jd, Pointer<Double> out);
 
@@ -1142,6 +1145,16 @@ List<double>? eclipseAttributes(int type, double jd, double lat, double lon) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_eclipse_attributes', r);
     return <double>[...o_out.asTypedList(8).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? besselianElements(double tt) {
+  return using((arena) {
+    final o_out = arena<Double>(9);
+    final r = _vv_besselian_elements(tt, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_besselian_elements', r);
+    return <double>[...o_out.asTypedList(9).map((v) => v.toDouble())];
   });
 }
 
