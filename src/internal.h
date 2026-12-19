@@ -62,7 +62,8 @@ void vv_precession_matrix(double t, double m[3][3]);
 void vv_icrf_to_j2000_ecliptic(double v[3]);
 int vv_jovian_moon_l12(double tt, int moon, double out[3]);
 int vv_apparent_geocentric(double tt, int body, double *lon, double *lat, double *dist);
-enum { VV_GEO_LIGHT_TIME = 1, VV_GEO_ABERRATION = 2 };
+enum { VV_GEO_LIGHT_TIME = 1, VV_GEO_ABERRATION = 2 };   /* aberration: with deflection */
+void vv_deflect(double p[3], const double q[3], const double e[3], double em);
 int vv_geocentric_j2000(double tt, int body, int options, double out[3]);
 int vv_centred_j2000(double tt, int body, int barycentric, int light_time, double out[3]);
 int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]);

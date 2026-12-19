@@ -84,3 +84,31 @@ Open (decisions, not defects):
   satellites (at most about 0.5" of latitude/longitude; phase 09 for satellites).
 - IERS tidal (ocean, libration) corrections to UT1 and the pole are not applied
   (tens of microseconds of UT1, under 1 mas of pole).
+
+## Phase 04: scientific reference validation
+Done (`develop/reference-validation`):
+- JPL Horizons reference (`tools/generate_horizons_reference.py`,
+  `tests/horizons_cases.json`, `tests/check_horizons.py`): Sun, Moon, Mercury to
+  Pluto (system barycentres, as the engine), 42 TT dates 1600-2600.
+  Horizons' own apparent places use IAU 1976/1980 and drift from IAU 2006/2000A
+  by up to 2"; the apparent reference is therefore built the SOFA way (ERFA ld,
+  ab, pnm06a with DE440 geometry) from Horizons' astrometric places.
+- SOFA/ERFA references already in place: time scales (phase 02), Earth
+  orientation (phase 03). Earlier: Swiss Ephemeris and Astronomy Engine cases,
+  DE440 direct comparison, Horizons minor bodies, Vallado SGP4.
+
+Findings:
+- Fixed: the Sun's light deflection was missing from apparent planetary
+  positions (errors up to 0.49" near conjunction, 0.15" at 30 degrees for
+  Saturn). Now worst 46 mas (Venus), outer planets 17-21 mas.
+- Not a defect: geocentric planetary distances differ from DE440 by about 20 km
+  (p95). The heliocentric distance coefficients are stored as int32 in steps of
+  1e-7 AU (15 km) with a 5e-7 AU fit budget; angles in steps of 1e-6 degree
+  (3.6 mas). Finer packs belong to phase 14.
+- Not a defect: the Moon against Horizons differs by up to 0.24" at 1600 and
+  0.05" at 2600 but under 9 mas in 1850-2150: DE441 (Horizons) and DE440 differ
+  in the lunar tidal damping term, about 10 m along track a century from now,
+  growing quadratically (Park et al. 2021). The engine matches DE440's Moon
+  within 4 mas.
+- Residual apparent differences of 17-21 mas at 1600/2600 for the outer planets
+  come from IAU 2000B nutation in charts (phase 15).
