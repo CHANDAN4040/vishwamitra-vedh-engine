@@ -58,7 +58,7 @@ VV_EXPORT int vv_utc_to_jd(int year, int month, int day, int hour, int minute,
     if (second >= 60) {
         /* Only 23:59:60 on a day followed by a new offset exists. */
         const int next = leap_index(jd0 + 1);
-        if (hour != 23 || minute != 59 || next < 0 || next == i) return VV_INVALID;
+        if (hour != 23 || minute != 59 || i < 0 || next != i + 1 || leap_seconds[next].offset != leap_seconds[i].offset + 1) return VV_INVALID;
     }
     if (i < 0) {
         /* Before 1972 UTC followed UT1 within a fraction of a second. */
@@ -79,7 +79,6 @@ VV_EXPORT int vv_jd_to_utc(double jd_tt, int calendar, int *year, int *month, in
     if (!year || !month || !day || !hour || !minute || !second || !isfinite(jd_tt))
         return VV_INVALID;
     double utc = jd_tt - (leap_seconds[0].offset + 32.184) / 86400;
-    int leap = 0;
     if (utc < leap_seconds[0].jd) {
         utc = ut_of_tt(jd_tt);
     } else {
@@ -88,10 +87,22 @@ VV_EXPORT int vv_jd_to_utc(double jd_tt, int calendar, int *year, int *month, in
             --i;
         utc = jd_tt - (leap_seconds[i].offset + 32.184) / 86400;
         /* Inside an inserted second the clock reads 23:59:60. */
-        if (i + 1 < LEAP_COUNT && utc >= leap_seconds[i + 1].jd - 1.0 / 86400) leap = 1;
+        if (i + 1 < LEAP_COUNT) {
+            const double boundary = leap_seconds[i + 1].jd;
+            const double start = boundary + (leap_seconds[i].offset + 32.184) / 86400;
+            const double stop = boundary + (leap_seconds[i + 1].offset + 32.184) / 86400;
+            if (jd_tt >= start && jd_tt < stop) {
+                double unused;
+                if (vv_revjul(boundary - 1, calendar, year, month, day, &unused)) return VV_INVALID;
+                *hour = 23;
+                *minute = 59;
+                *second = 60 + fmin((jd_tt - start) * 86400, 0.999999);
+                return VV_OK;
+            }
+        }
     }
     double h;
-    if (vv_revjul(leap ? utc - 1.0 / 86400 : utc, calendar, year, month, day, &h))
+    if (vv_revjul(utc, calendar, year, month, day, &h))
         return VV_INVALID;
     double s = h * 3600;
     /* Round to 1 µs so 12:00:00 does not print as 11:59:59.999999. */
@@ -106,7 +117,7 @@ VV_EXPORT int vv_jd_to_utc(double jd_tt, int calendar, int *year, int *month, in
     *hour = (int)(s / 3600);
     s -= *hour * 3600.0;
     *minute = (int)(s / 60);
-    *second = s - *minute * 60.0 + leap;
+    *second = s - *minute * 60.0;
     return VV_OK;
 }
 
