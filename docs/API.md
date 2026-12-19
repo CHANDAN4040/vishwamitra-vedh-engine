@@ -634,6 +634,32 @@ int vv_jd_to_utc(double jd_tt, int calendar, int *year, int *month, int *day, in
                  int *minute, double *second);
 ```
 
+Time scales for vv_time_convert. UTC uses SOFA's convention: a day holding a leap second has 86401 seconds in its Julian-day fraction.
+
+```c
+enum vv_time_scale { VV_SCALE_UTC, VV_SCALE_TAI, VV_SCALE_TT, VV_SCALE_TDB, VV_SCALE_UT1 };
+```
+
+Bits set in vv_time_convert's flags when a result rests on a model or convention rather than a defined or observed relation: VV_TIME_UT1_MODEL    UT1 from the Delta T model (no IERS table loaded                      for the date, see vv_load_eop); VV_TIME_UTC_AS_UT1   before 1960, where UTC did not exist, taken as UT1; VV_TIME_LEAP_UNKNOWN after June 2027, beyond the last IERS Bulletin C,                      TAI - UTC held at 37 s.
+
+```c
+enum vv_time_flag { VV_TIME_UT1_MODEL = 1, VV_TIME_UTC_AS_UT1 = 2, VV_TIME_LEAP_UNKNOWN = 4 };
+```
+
+A two-part Julian day (jd1 + jd2; for full precision put the date in one part and the time of day in the other) from one time scale to another, as SOFA/ERFA do: UTC with leap seconds from 1972 and the drift rates of 1960-1971, TT = TAI + 32.184 s, geocentric TDB from the full Fairhead-Bretagnon series (ns), UT1 from IERS UT1 - UTC where loaded. out receives the result in the same two-part split; flags (may be NULL) the vv_time_flag bits.
+
+```c
+int vv_time_convert(double jd1, double jd2, int from_scale, int to_scale, double out[2],
+                    int *flags);
+```
+
+TDB - TT in seconds at a two-part TT Julian day: the full Fairhead- Bretagnon series with JPL masses, plus the observer terms (up to about 2 microseconds) at a WGS84 latitude, east longitude (degrees) and height (metres). A NaN latitude gives the geocentric value.
+
+```c
+int vv_tdb_minus_tt_at(double jd1, double jd2, double lat, double lon, double height,
+                       double *seconds);
+```
+
 Local mean time and local apparent (sundial) time at a longitude (degrees, east positive), both as Julian days in that local time.
 
 ```c

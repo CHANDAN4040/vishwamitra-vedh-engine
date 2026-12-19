@@ -153,6 +153,14 @@ public final class VishwamitraVedh {
     public static final int EARTH = 10;
     public static final int MEAN_ELEMENTS = 0;
     public static final int OSCULATING_ELEMENTS = 1;
+    public static final int SCALE_UTC = 0;
+    public static final int SCALE_TAI = 1;
+    public static final int SCALE_TT = 2;
+    public static final int SCALE_TDB = 3;
+    public static final int SCALE_UT1 = 4;
+    public static final int TIME_UT1_MODEL = 1;
+    public static final int TIME_UTC_AS_UT1 = 2;
+    public static final int TIME_LEAP_UNKNOWN = 4;
     public static final int TRUE_TO_APPARENT = 0;
     public static final int APPARENT_TO_TRUE = 1;
     public static final int MEAN_NODE = 11;
@@ -469,6 +477,8 @@ public final class VishwamitraVedh {
     public static native double[] leapSeconds(double jd_utc);
     public static native double[] utcToJd(int year, int month, int day, int hour, int minute, double second, int calendar);
     public static native double[] jdToUtc(double jd_tt, int calendar);
+    public static native double[] timeConvert(double jd1, double jd2, int from_scale, int to_scale);
+    public static native double[] tdbMinusTtAt(double jd1, double jd2, double lat, double lon, double height);
     public static native double[] lmtToLat(double jd_lmt, double lon);
     public static native double[] latToLmt(double jd_lat, double lon);
     public static native double[] refraction(double altitude, double pressure_hpa, double temperature_c, int direction);

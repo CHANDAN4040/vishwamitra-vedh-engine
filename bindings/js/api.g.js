@@ -147,6 +147,14 @@ export const CONSTANTS = {
  "VV_EARTH": 10,
  "VV_MEAN_ELEMENTS": 0,
  "VV_OSCULATING_ELEMENTS": 1,
+ "VV_SCALE_UTC": 0,
+ "VV_SCALE_TAI": 1,
+ "VV_SCALE_TT": 2,
+ "VV_SCALE_TDB": 3,
+ "VV_SCALE_UT1": 4,
+ "VV_TIME_UT1_MODEL": 1,
+ "VV_TIME_UTC_AS_UT1": 2,
+ "VV_TIME_LEAP_UNKNOWN": 4,
  "VV_TRUE_TO_APPARENT": 0,
  "VV_APPARENT_TO_TRUE": 1,
  "VV_MEAN_NODE": 11,
@@ -3334,6 +3342,88 @@ export const SIGNATURES = {
    ],
    [
     "second",
+    "out",
+    "double*",
+    null
+   ]
+  ]
+ },
+ "vv_time_convert": {
+  "ret": "int",
+  "params": [
+   [
+    "jd1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "jd2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "from_scale",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "to_scale",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_tdb_minus_tt_at": {
+  "ret": "int",
+  "params": [
+   [
+    "jd1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "jd2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "height",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "seconds",
     "out",
     "double*",
     null

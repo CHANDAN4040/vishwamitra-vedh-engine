@@ -13,7 +13,8 @@
 | `src/calc.c` | IAU 2006 frame-bias matrix evaluated at J2000, checked against [ERFA](https://github.com/liberfa/erfa) `pmat06`. |
 | `src/dop853.h` | DOP853 Runge-Kutta coefficients (Hairer, Nørsett and Wanner, *Solving Ordinary Differential Equations I*), copied from SciPy's `dop853_coefficients.py`, Copyright (c) 2001-2002 Enthought, Inc. and 2003-2024 SciPy Developers, BSD 3-clause licence. |
 | `src/fictitious.h` | Kepler elements fitted to the positions Swiss Ephemeris gives for its built-in fictitious bodies (whose elements come from published Hamburg School and historical sources). |
-| `src/timecoord.c` leap seconds | IERS Bulletin C table of TAI - UTC. |
+| `src/timecoord.c` leap seconds | IERS Bulletin C table of TAI - UTC (through Bulletin C 72); 1960-1971 drift rates from the USNO `tai-utc.dat` table as used in ERFA `dat.c`. |
+| `src/tdb_series.h`, TDB - TT in `src/timecoord.c` | Fairhead and Bretagnon (1990) TDB - TT series, JPL-mass adjustment and observer terms (Moyer 1981, Murray 1983) from [ERFA](https://github.com/liberfa/erfa) `dtdb.c`, Copyright (C) 2013-2023 NumFOCUS Foundation, BSD 3-clause licence (derived, with permission, from SOFA). `tests/time_cases.json` holds values computed with pyerfa. |
 | Asteroid element packs (not bundled) | JPL Solar System Dynamics `ELEMENTS.NUMBR` (public). |
 | Extension packs (not bundled) | Fits to JPL DE441 (public). |
 | Moons pack (not bundled) | Fits to JPL satellite ephemerides MAR097, SAT441, URA111, NEP097 and NEP101 (public). |

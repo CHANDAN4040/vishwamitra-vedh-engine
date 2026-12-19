@@ -227,6 +227,11 @@
 #define BD_SARPA VV_SARPA
 #define BD_SASSANIAN VV_SASSANIAN
 #define BD_SATURN VV_SATURN
+#define BD_SCALE_TAI VV_SCALE_TAI
+#define BD_SCALE_TDB VV_SCALE_TDB
+#define BD_SCALE_TT VV_SCALE_TT
+#define BD_SCALE_UT1 VV_SCALE_UT1
+#define BD_SCALE_UTC VV_SCALE_UTC
 #define BD_SET VV_SET
 #define BD_SHAKUNI VV_SHAKUNI
 #define BD_SHANIVARA VV_SHANIVARA
@@ -251,6 +256,9 @@
 #define BD_TAITILA VV_TAITILA
 #define BD_TAMBIRA VV_TAMBIRA
 #define BD_TETHYS VV_TETHYS
+#define BD_TIME_LEAP_UNKNOWN VV_TIME_LEAP_UNKNOWN
+#define BD_TIME_UT1_MODEL VV_TIME_UT1_MODEL
+#define BD_TIME_UTC_AS_UT1 VV_TIME_UTC_AS_UT1
 #define BD_TITAN VV_TITAN
 #define BD_TITANIA VV_TITANIA
 #define BD_TOPOCENTRIC VV_TOPOCENTRIC
@@ -471,6 +479,8 @@
 #define bd_leap_seconds vv_leap_seconds
 #define bd_utc_to_jd vv_utc_to_jd
 #define bd_jd_to_utc vv_jd_to_utc
+#define bd_time_convert vv_time_convert
+#define bd_tdb_minus_tt_at vv_tdb_minus_tt_at
 #define bd_lmt_to_lat vv_lmt_to_lat
 #define bd_lat_to_lmt vv_lat_to_lmt
 #define bd_refraction vv_refraction
