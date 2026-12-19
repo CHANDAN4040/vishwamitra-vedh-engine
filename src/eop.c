@@ -12,7 +12,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct { double mjd, xp, yp, dut1, lod; } eop_row;
+typedef struct { double mjd, xp, yp, dut1, lod, dx, dy; } eop_row;
 
 static eop_row *rows;
 static int count;
@@ -45,6 +45,10 @@ static int parse(const char *text, size_t size) {
         if (field(line, len, 7, 15, &r.mjd) && field(line, len, 18, 27, &r.xp) &&
             field(line, len, 37, 46, &r.yp) && field(line, len, 58, 68, &r.dut1)) {
             if (!field(line, len, 79, 86, &r.lod)) r.lod = NAN;
+            /* Celestial pole offsets dX, dY (mas, Bulletin A), absent from
+             * the prediction rows: NaN there. */
+            if (!field(line, len, 97, 106, &r.dx)) r.dx = NAN;
+            if (!field(line, len, 116, 125, &r.dy)) r.dy = NAN;
             if (n && r.mjd <= list[n - 1].mjd) { free(list); return VV_INVALID; }
             if (n == capacity) {
                 if (capacity > INT_MAX / 2) { free(list); return VV_INVALID; }
@@ -92,9 +96,13 @@ VV_EXPORT void vv_unload_eop(void) {
     count = 0;
 }
 
-/* Linear interpolation at a UTC Julian day; UT1-UTC across a leap second
- * is joined by removing the one-second step. */
-VV_EXPORT int vv_eop(double jd, double out[4]) {
+/* Interpolation at a UTC Julian day: four-point Lagrange (cubic) over
+ * consecutive daily rows, as the IERS recommends (Conventions 2010,
+ * 5.5.1, without the tidal and libration terms), and linear at the ends
+ * of the table or across a gap. UT1-UTC across a leap second is joined by
+ * removing the one-second step, in the scale of the day the date is in.
+ * out: x, y (arcsec), UT1-UTC (s), LOD (ms), dX, dY (arcsec). */
+static int interpolate(double jd, double out[6]) {
     if (!out || !isfinite(jd) || count < 2) return VV_INVALID;
     const double mjd = jd - 2400000.5;
     if (mjd < rows[0].mjd || mjd > rows[count - 1].mjd) return VV_NO_EVENT;
@@ -104,17 +112,44 @@ VV_EXPORT int vv_eop(double jd, double out[4]) {
         if (rows[mid].mjd <= mjd) lo = mid;
         else hi = mid;
     }
-    const eop_row *a = &rows[lo], *b = &rows[hi];
-    const double f = b->mjd > a->mjd ? (mjd - a->mjd) / (b->mjd - a->mjd) : 0;
-    double db = b->dut1;
-    if (db - a->dut1 > 0.5) db -= 1;
-    if (db - a->dut1 < -0.5) db += 1;
-    const double dut1 = a->dut1 + f * (db - a->dut1);
-    out[0] = a->xp + f * (b->xp - a->xp);
-    out[1] = a->yp + f * (b->yp - a->yp);
-    out[2] = f < 1 ? dut1 : b->dut1;
-    out[3] = a->lod + f * (b->lod - a->lod);
+    if (rows[hi].mjd <= mjd) lo = hi;
+    if (rows[lo].mjd == mjd || lo == count - 1) {
+        const eop_row *r = &rows[lo];
+        const double v[6] = {r->xp, r->yp, r->dut1, r->lod, r->dx / 1000, r->dy / 1000};
+        for (int k = 0; k < 6; ++k) out[k] = v[k];
+        return VV_OK;
+    }
+    int first = lo, n = 2;
+    if (lo >= 1 && lo + 2 < count && rows[lo + 2].mjd - rows[lo - 1].mjd <= 3.0 + 1e-9) {
+        first = lo - 1;
+        n = 4;
+    }
+    for (int k = 0; k < 6; ++k) out[k] = 0;
+    for (int i = 0; i < n; ++i) {
+        const eop_row *r = &rows[first + i];
+        double w = 1;
+        for (int j = 0; j < n; ++j)
+            if (j != i) w *= (mjd - rows[first + j].mjd) / (r->mjd - rows[first + j].mjd);
+        double dut1 = r->dut1;
+        if (dut1 - rows[lo].dut1 > 0.5) dut1 -= 1;
+        if (dut1 - rows[lo].dut1 < -0.5) dut1 += 1;
+        const double v[6] = {r->xp, r->yp, dut1, r->lod, r->dx / 1000, r->dy / 1000};
+        for (int k = 0; k < 6; ++k) out[k] += w * v[k];
+    }
     return VV_OK;
+}
+
+VV_EXPORT int vv_eop(double jd, double out[4]) {
+    double v[6];
+    if (!out) return VV_INVALID;
+    const int status = interpolate(jd, v);
+    if (status == VV_OK)
+        for (int k = 0; k < 4; ++k) out[k] = v[k];
+    return status;
+}
+
+VV_EXPORT int vv_eop_full(double jd, double out[6]) {
+    return interpolate(jd, out);
 }
 
 VV_EXPORT int vv_eop_range(double *first, double *last) {

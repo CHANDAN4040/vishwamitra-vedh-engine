@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+- Earth orientation by the IAU 2006/2000A conventions (CIO based), new and
+  separate from the chart pipeline, which still uses IAU 2000B nutation
+  and equinox-based sidereal time and does not change:
+  `vv_nutation_iau2006a` (1365-term IAU 2000A nutation with the IAU 2006
+  adjustments), `vv_cip` (X, Y and the CIO locator s),
+  `vv_earth_rotation_angle`, `vv_gast_iau2006a`,
+  `vv_celestial_to_terrestrial` (GCRS to ITRS with polar motion, s′ and
+  celestial pole offsets) and `vv_celestial_to_terrestrial_utc` (TT, UT1
+  and the pole from a loaded IERS table, flagged `VV_TIME_POLE_MODEL`
+  where the table has none). Against ERFA: matrices identical, nutation
+  within 1e-9 µas, ERA and GAST within 1e-4 µas.
+- IERS tables: `vv_eop_full` adds the celestial pole offsets dX and dY;
+  values between rows are now four-point Lagrange interpolations (IERS
+  Conventions 2010) instead of linear, still linear at the ends of a
+  table and across gaps. Delta T from a loaded table changes by under a
+  millisecond.
+
 - New `vv_time_convert`: two-part Julian days between UTC, TAI, TT, TDB
   and UT1, as SOFA/ERFA do it: UTC with the 1960-1971 drift rates and
   every leap second (known through June 2027, IERS Bulletin C 72), TDB

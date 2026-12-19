@@ -131,6 +131,7 @@ variant.
 | 27 ayanamsas: Lahiri (classic, 1940, VP285, ICRC), Krishnamurti (and VP291), Raman, Fagan–Bradley, Yukteshwar, J.N. Bhasin, Usha–Shashi, Djwhal Khul, Suryasiddhanta and Aryabhata families, SS Revati/Citra, De Luce, Sassanian, Hipparchos, Galactic Centre, and star-anchored True Citra, True Revati, True Pushya, True Mula | `vv_get_ayanamsa`, `vv_chart_ex` |
 | 12 house systems: Whole Sign, Equal, Placidus, Porphyry, Regiomontanus, Campanus, Sripati (Bhava Chalit), Koch, Topocentric, Alcabitius, Morinus, Meridian | `vv_houses` |
 | IAU 2006 precession and IAU 2000B nutation; true sidereal time and obliquity for the Ascendant and cusps | `vv_nutation` |
+| IAU 2006/2000A Earth orientation, CIO based: full 2000A nutation, CIP X/Y and CIO locator s, Earth rotation angle, GAST, polar motion with s′, GCRS to ITRS matrix (from TT/UT1 and the pole, or from UTC with a loaded IERS table) | `vv_nutation_iau2006a`, `vv_cip`, `vv_earth_rotation_angle`, `vv_gast_iau2006a`, `vv_celestial_to_terrestrial`, `vv_celestial_to_terrestrial_utc` | Same as ERFA to 1e-14 (matrix) and 1e-9 µas (nutation) |
 | Delta T read-out and override | `vv_delta_t`, `vv_set_delta_t` |
 | Vakri and margi stations, Mercury to Pluto | `vv_next_station` |
 | Rise, set, upper and lower transit of any body or star; civil, nautical, astronomical twilight | `vv_rise_transit`, `vv_star_rise_transit`, `vv_twilight` |
@@ -232,7 +233,7 @@ verification output and, for every case of his verification file
 | Fixed stars with parallax and radial velocity: straight-line space motion from J2000 and annual parallax from the Earth's barycentric position, with distance | `vv_star_position_full` | Proxima, Barnard's Star, Sirius and 61 Cygni A over 1600-2600 within 7 mas of an independent computation |
 | Mutual occultations and transits of the planets, with contacts, which planet is in front, and whether the discs meet as seen from the Earth's centre or only from part of it | `vv_next_planet_occultation` | all 12 published events of 1737-2133 found on their dates; 22 Nov 2065 Venus-Jupiter at 12:43 UT |
 | The 37 meteor showers of the IMO working list (2026): activity, peak, radiant, velocity, ZHR; next peak; radiant altitude and expected hourly rate at a site | `vv_meteor_shower_info`, `vv_next_meteor_shower_peak`, `vv_meteor_radiant` | IMO 2026 peak times within half an hour (Perseids within their 02-04 h window) |
-| IERS Earth orientation (finals2000A): polar motion, UT1-UTC, length of day; Delta T from observed Earth rotation on the dates covered | `vv_load_eop`, `vv_eop`, `vv_eop_range` | Bulletin A values; no jump across leap seconds |
+| IERS Earth orientation (finals2000A): polar motion, UT1-UTC, length of day, celestial pole offsets dX/dY; four-point Lagrange interpolation; Delta T from observed Earth rotation on the dates covered | `vv_load_eop`, `vv_eop`, `vv_eop_full`, `vv_eop_range` | Bulletin A values; no jump across leap seconds; no tidal UT1/pole terms |
 
 ## Threads, batch calls, uncertainty and a fallback without data
 

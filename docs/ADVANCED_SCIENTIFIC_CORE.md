@@ -63,3 +63,24 @@ Open:
   compatibility); `vv_time_convert` is the precise path.
 - EOP interpolation is linear; IERS recommends 4-point Lagrange with the
   tidal UT1 terms (phase 03).
+
+## Phase 03: Earth orientation
+Done (`develop/earth-orientation`):
+- `src/earth.c`: IAU 2006/2000A nutation (1365 terms, generated from ERFA by
+  `tools/generate_iau2000a.py`), CIP X/Y, CIO locator s, ERA, GAST (ERA minus
+  the equation of the origins), polar motion with s', GCRS-to-ITRS matrix from
+  TT/UT1 and the pole, and from UTC with a loaded IERS table.
+- `src/eop.c`: dX/dY columns, four-point Lagrange interpolation over
+  consecutive rows (linear at the ends and across gaps), `vv_eop_full`.
+- `tests/check_earth.py` against pinned pyerfa 2.0.1.5 (45 dates 1550-2650):
+  matrices identical (0 difference), nutation 1.6e-9 uas, X/Y/s 0, ERA and GAST
+  1e-4 uas; interpolation exact on cubic data; ends, gaps, NaN dX/dY, flags.
+
+Open (decisions, not defects):
+- Charts keep IAU 2000B nutation and equinox-based sidereal time (2000A differs by
+  about 1 mas in 1900-2300 and up to about 25 mas at 1550/2650, with 18 times as
+  many terms). Switching charts over belongs to phase 15 (precision modes).
+- Polar motion is not applied to observer positions in charts, rise/set or
+  satellites (at most about 0.5" of latitude/longitude; phase 09 for satellites).
+- IERS tidal (ocean, libration) corrections to UT1 and the pole are not applied
+  (tens of microseconds of UT1, under 1 mas of pole).

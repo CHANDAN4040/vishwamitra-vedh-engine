@@ -164,6 +164,7 @@ const int SCALE_UT1 = 4;
 const int TIME_UT1_MODEL = 1;
 const int TIME_UTC_AS_UT1 = 2;
 const int TIME_LEAP_UNKNOWN = 4;
+const int TIME_POLE_MODEL = 8;
 const int TRUE_TO_APPARENT = 0;
 const int APPARENT_TO_TRUE = 1;
 const int MEAN_NODE = 11;
@@ -432,6 +433,9 @@ external int _vv_load_eop(Pointer<Utf8> path);
 @Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_eop', assetId: _asset)
 external int _vv_eop(double jd, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_eop_full', assetId: _asset)
+external int _vv_eop_full(double jd, Pointer<Double> out);
+
 @Native<Int32 Function(Pointer<Double>, Pointer<Double>)>(symbol: 'vv_eop_range', assetId: _asset)
 external int _vv_eop_range(Pointer<Double> first, Pointer<Double> last);
 
@@ -662,6 +666,24 @@ external int _vv_time_convert(double jd1, double jd2, int from_scale, int to_sca
 
 @Native<Int32 Function(Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_tdb_minus_tt_at', assetId: _asset)
 external int _vv_tdb_minus_tt_at(double jd1, double jd2, double lat, double lon, double height, Pointer<Double> seconds);
+
+@Native<Int32 Function(Double, Double, Pointer<Double>, Pointer<Double>)>(symbol: 'vv_nutation_iau2006a', assetId: _asset)
+external int _vv_nutation_iau2006a(double jd1, double jd2, Pointer<Double> dpsi, Pointer<Double> deps);
+
+@Native<Int32 Function(Double, Double, Pointer<Double>)>(symbol: 'vv_cip', assetId: _asset)
+external int _vv_cip(double jd1, double jd2, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Pointer<Double>)>(symbol: 'vv_earth_rotation_angle', assetId: _asset)
+external int _vv_earth_rotation_angle(double ut1_1, double ut1_2, Pointer<Double> degrees);
+
+@Native<Int32 Function(Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_gast_iau2006a', assetId: _asset)
+external int _vv_gast_iau2006a(double ut1_1, double ut1_2, double tt1, double tt2, Pointer<Double> degrees);
+
+@Native<Int32 Function(Double, Double, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_celestial_to_terrestrial', assetId: _asset)
+external int _vv_celestial_to_terrestrial(double tt1, double tt2, double ut1_1, double ut1_2, double xp, double yp, double dx, double dy, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Pointer<Double>, Pointer<Int32>)>(symbol: 'vv_celestial_to_terrestrial_utc', assetId: _asset)
+external int _vv_celestial_to_terrestrial_utc(double utc1, double utc2, Pointer<Double> out, Pointer<Int32> flags);
 
 @Native<Int32 Function(Double, Double, Pointer<Double>)>(symbol: 'vv_lmt_to_lat', assetId: _asset)
 external int _vv_lmt_to_lat(double jd_lmt, double lon, Pointer<Double> jd_lat);
@@ -1137,6 +1159,16 @@ List<double>? eop(double jd) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_eop', r);
     return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? eopFull(double jd) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_eop_full(jd, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_eop_full', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
   });
 }
 
@@ -1878,6 +1910,68 @@ List<double>? tdbMinusTtAt(double jd1, double jd2, double lat, double lon, doubl
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_tdb_minus_tt_at', r);
     return <double>[...o_seconds.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nutationIau2006a(double jd1, double jd2) {
+  return using((arena) {
+    final o_dpsi = arena<Double>(1);
+    final o_deps = arena<Double>(1);
+    final r = _vv_nutation_iau2006a(jd1, jd2, o_dpsi, o_deps);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_nutation_iau2006a', r);
+    return <double>[...o_dpsi.asTypedList(1).map((v) => v.toDouble()), ...o_deps.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? cip(double jd1, double jd2) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_cip(jd1, jd2, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_cip', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? earthRotationAngle(double ut1_1, double ut1_2) {
+  return using((arena) {
+    final o_degrees = arena<Double>(1);
+    final r = _vv_earth_rotation_angle(ut1_1, ut1_2, o_degrees);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_earth_rotation_angle', r);
+    return <double>[...o_degrees.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? gastIau2006a(double ut1_1, double ut1_2, double tt1, double tt2) {
+  return using((arena) {
+    final o_degrees = arena<Double>(1);
+    final r = _vv_gast_iau2006a(ut1_1, ut1_2, tt1, tt2, o_degrees);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_gast_iau2006a', r);
+    return <double>[...o_degrees.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? celestialToTerrestrial(double tt1, double tt2, double ut1_1, double ut1_2, double xp, double yp, double dx, double dy) {
+  return using((arena) {
+    final o_out = arena<Double>(9);
+    final r = _vv_celestial_to_terrestrial(tt1, tt2, ut1_1, ut1_2, xp, yp, dx, dy, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_celestial_to_terrestrial', r);
+    return <double>[...o_out.asTypedList(9).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? celestialToTerrestrialUtc(double utc1, double utc2) {
+  return using((arena) {
+    final o_out = arena<Double>(9);
+    final o_flags = arena<Int32>(1);
+    final r = _vv_celestial_to_terrestrial_utc(utc1, utc2, o_out, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_celestial_to_terrestrial_utc', r);
+    return <double>[...o_out.asTypedList(9).map((v) => v.toDouble()), ...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

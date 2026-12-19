@@ -155,6 +155,7 @@
   "VV_TIME_UT1_MODEL": 1,
   "VV_TIME_UTC_AS_UT1": 2,
   "VV_TIME_LEAP_UNKNOWN": 4,
+  "VV_TIME_POLE_MODEL": 8,
   "VV_TRUE_TO_APPARENT": 0,
   "VV_APPARENT_TO_TRUE": 1,
   "VV_MEAN_NODE": 11,
@@ -816,6 +817,23 @@
      "type": "double",
      "kind": "out_array",
      "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_eop_full",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
     }
    ]
   },
@@ -3133,6 +3151,185 @@
     {
      "name": "seconds",
      "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_nutation_iau2006a",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jd2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dpsi",
+     "type": "double*",
+     "kind": "out"
+    },
+    {
+     "name": "deps",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_cip",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jd2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_earth_rotation_angle",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ut1_1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ut1_2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "degrees",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_gast_iau2006a",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ut1_1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ut1_2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "tt1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "tt2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "degrees",
+     "type": "double*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_celestial_to_terrestrial",
+   "ret": "int",
+   "params": [
+    {
+     "name": "tt1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "tt2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ut1_1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ut1_2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "xp",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "yp",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dx",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dy",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
+   "name": "vv_celestial_to_terrestrial_utc",
+   "ret": "int",
+   "params": [
+    {
+     "name": "utc1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "utc2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    },
+    {
+     "name": "flags",
+     "type": "int*",
      "kind": "out"
     }
    ]

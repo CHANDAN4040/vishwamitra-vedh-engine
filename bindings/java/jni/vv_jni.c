@@ -234,6 +234,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 4);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_eopFull(JNIEnv *env, jclass cls, jdouble jd) {
+    double o_out[6];
+    int r = vv_eop_full(jd, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_eop_full", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_eopRange(JNIEnv *env, jclass cls) {
     double o_first;
     double o_last;
@@ -1039,6 +1050,76 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int k = 0;
     all[k++] = (double)o_seconds;
     return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nutationIau2006a(JNIEnv *env, jclass cls, jdouble jd1, jdouble jd2) {
+    double o_dpsi;
+    double o_deps;
+    int r = vv_nutation_iau2006a(jd1, jd2, &o_dpsi, &o_deps);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_nutation_iau2006a", r); return NULL; }
+    double all[2];
+    int k = 0;
+    all[k++] = (double)o_dpsi;
+    all[k++] = (double)o_deps;
+    return to_array(env, all, 2);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_cip(JNIEnv *env, jclass cls, jdouble jd1, jdouble jd2) {
+    double o_out[3];
+    int r = vv_cip(jd1, jd2, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_cip", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_earthRotationAngle(JNIEnv *env, jclass cls, jdouble ut1_1, jdouble ut1_2) {
+    double o_degrees;
+    int r = vv_earth_rotation_angle(ut1_1, ut1_2, &o_degrees);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_earth_rotation_angle", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_degrees;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gastIau2006a(JNIEnv *env, jclass cls, jdouble ut1_1, jdouble ut1_2, jdouble tt1, jdouble tt2) {
+    double o_degrees;
+    int r = vv_gast_iau2006a(ut1_1, ut1_2, tt1, tt2, &o_degrees);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_gast_iau2006a", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_degrees;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_celestialToTerrestrial(JNIEnv *env, jclass cls, jdouble tt1, jdouble tt2, jdouble ut1_1, jdouble ut1_2, jdouble xp, jdouble yp, jdouble dx, jdouble dy) {
+    double o_out[9];
+    int r = vv_celestial_to_terrestrial(tt1, tt2, ut1_1, ut1_2, xp, yp, dx, dy, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_celestial_to_terrestrial", r); return NULL; }
+    double all[9];
+    int k = 0;
+    for (int i = 0; i < 9; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 9);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_celestialToTerrestrialUtc(JNIEnv *env, jclass cls, jdouble utc1, jdouble utc2) {
+    double o_out[9];
+    int o_flags;
+    int r = vv_celestial_to_terrestrial_utc(utc1, utc2, o_out, &o_flags);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_celestial_to_terrestrial_utc", r); return NULL; }
+    double all[10];
+    int k = 0;
+    for (int i = 0; i < 9; ++i) all[k++] = o_out[i];
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 10);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lmtToLat(JNIEnv *env, jclass cls, jdouble jd_lmt, jdouble lon) {
