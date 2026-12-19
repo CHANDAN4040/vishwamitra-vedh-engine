@@ -33,9 +33,10 @@ static double read_i32(const unsigned char *p) {
     return bits <= INT32_MAX ? (double)bits : (double)bits - 4294967296.0;
 }
 
-double vv_curve(int channel, double jd, double scale) {
+static double curve(int channel, double jd, double scale, double *slope) {
     const unsigned char *table = vv_channel_data(channel, jd);
     if (!table) {
+        if (slope) return NAN;
         double lon, lat, dist;
         if ((channel == CH_moon || channel == CH_moon_latitude || channel == CH_moon_distance) &&
             vv_fallback_enabled() && !vv_fallback_geocentric(jd, VV_MOON, &lon, &lat, &dist))
@@ -51,13 +52,27 @@ double vv_curve(int channel, double jd, double scale) {
     const uint32_t index = (uint32_t)record;
     const double x = 2 * (record - index) - 1;
     const unsigned char *coeffs = table + 24 + (size_t)index * terms * 4;
-    double a = 0, b = 0;
+    double a = 0, b = 0, da = 0, db = 0;
     for (uint32_t k = terms - 1; k > 0; --k) {
         const double next = 2 * x * a - b + read_i32(coeffs + 4 * k);
+        if (slope) {
+            const double derivative = 2 * a + 2 * x * da - db;
+            db = da;
+            da = derivative;
+        }
         b = a;
         a = next;
     }
+    if (slope) *slope = (a + x * da - db) * 2 / (interval * scale);
     return (x * a - b + read_i32(coeffs)) / scale;
+}
+
+double vv_curve(int channel, double jd, double scale) {
+    return curve(channel, jd, scale, NULL);
+}
+
+double vv_curve_with_rate(int channel, double jd, double scale, double *rate) {
+    return curve(channel, jd, scale, rate);
 }
 
 double vv_wrap(double degree) {

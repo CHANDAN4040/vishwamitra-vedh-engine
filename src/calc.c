@@ -1,6 +1,6 @@
 /* vv_calc: one entry point for any body in any frame, like swe_calc.
  * Positions are computed as J2000 ecliptic vectors, then rotated to the
- * requested frame; speeds are central differences. */
+ * requested frame; speeds come from fitted rates or central differences. */
 #include "internal.h"
 
 #include <math.h>
@@ -301,6 +301,15 @@ VV_EXPORT int vv_calc(double jd, int body, int flags, int mode, double out[6]) {
     if (position_at(jd, body, flags, mode, out)) return VV_INVALID;
     out[3] = out[4] = out[5] = 0;
     if (!(flags & VV_FLG_SPEED)) return VV_OK;
+    /* Geometric Cartesian velocities in an inertial frame can use the
+     * fit directly, without introducing a jump from adjacent records. */
+    if ((flags & (VV_FLG_TRUEPOS | VV_FLG_XYZ)) == (VV_FLG_TRUEPOS | VV_FLG_XYZ) &&
+        (flags & (VV_FLG_ICRF | VV_FLG_J2000))) {
+        const double tt = vv_terrestrial(jd);
+        double rate[3];
+        if (!vv_geometric_rate_j2000(tt, body, flags, rate))
+            return frame(tt, jd, rate, flags, mode, out + 3);
+    }
     /* Central difference; 0.01 day keeps the Moon's curvature error under
      * 1e-6 of its speed. */
     const double h = body == VV_MOON || body == VV_TRUE_NODE || body == VV_OSCU_APOGEE ? 0.01 : 0.05;

@@ -65,6 +65,66 @@ static vec to_date(double tt, vec v) {
                  m[2][0] * v.x + m[2][1] * v.y + m[2][2] * v.z};
 }
 
+/* Differentiate a vector in the mean ecliptic of date, including the
+ * rotation of that frame. Only the smooth precession matrix is sampled;
+ * the ephemeris rate comes from the active Chebyshev record itself. */
+static vec rate_to_j2000(double tt, vec p, vec rate) {
+    const double h = 0.5;
+    const vec before = to_j2000(tt - h, p), after = to_j2000(tt + h, p);
+    const vec rotated = to_j2000(tt, rate);
+    return (vec){rotated.x + (after.x - before.x) / (2 * h),
+                 rotated.y + (after.y - before.y) / (2 * h),
+                 rotated.z + (after.z - before.z) / (2 * h)};
+}
+
+static int heliocentric_rate(int r, double tt, vec *rate) {
+    double dl = 0, db = 0, dd = 0;
+    const double l = vv_curve_with_rate(helio[r][0], tt, 1e6, &dl) * VV_RAD;
+    const double b = vv_curve_with_rate(helio[r][1], tt, 1e6, &db) * VV_RAD;
+    const double d = vv_curve_with_rate(helio[r][2], tt, 1e7, &dd);
+    if (!isfinite(l) || !isfinite(b) || !isfinite(d)) return VV_INVALID;
+    const double cl = cos(l), sl = sin(l), cb = cos(b), sb = sin(b);
+    const double planar = d * cb;
+    dl *= VV_RAD;
+    db *= VV_RAD;
+    const double planar_rate = dd * cb - d * sb * db;
+    const vec p = {planar * cl, planar * sl, d * sb};
+    const vec v = {planar_rate * cl - planar * sl * dl,
+                   planar_rate * sl + planar * cl * dl, dd * sb + planar * db};
+    *rate = rate_to_j2000(tt, p, v);
+    return VV_OK;
+}
+
+static int sun_barycentric_rate(double tt, vec *rate) {
+    vec v = {0, 0, 0};
+    const double x = vv_curve_with_rate(CH_sun_barycentre_x, tt, 1e10, &v.x);
+    const double y = vv_curve_with_rate(CH_sun_barycentre_y, tt, 1e10, &v.y);
+    const double z = vv_curve_with_rate(CH_sun_barycentre_z, tt, 1e10, &v.z);
+    if (!isfinite(x) || !isfinite(y) || !isfinite(z)) return VV_INVALID;
+    *rate = rate_to_j2000(tt, (vec){x, y, z}, v);
+    return VV_OK;
+}
+
+/* Sun, Earth and planets from the fitted channels. The Moon's geometric
+ * reconstruction and other bodies use their own position algorithms. */
+int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]) {
+    const int r = row(body);
+    if (r < 0 && body != VV_SUN) return VV_INVALID;
+    vec target = {0, 0, 0}, correction = {0, 0, 0};
+    if (r >= 0 && heliocentric_rate(r, tt, &target)) return VV_INVALID;
+    if (flags & VV_FLG_BARYCENTRIC) {
+        if (sun_barycentric_rate(tt, &correction)) return VV_INVALID;
+    } else if (!(flags & VV_FLG_HELIOCENTRIC)) {
+        vec earth;
+        if (heliocentric_rate(0, tt, &earth)) return VV_INVALID;
+        correction = (vec){-earth.x, -earth.y, -earth.z};
+    }
+    out[0] = target.x + correction.x;
+    out[1] = target.y + correction.y;
+    out[2] = target.z + correction.z;
+    return VV_OK;
+}
+
 /* Earth-Moon barycentre for row 0, the planet itself otherwise. The Moon's
  * apparent geocentric place is close enough here (under 1e-8 AU). */
 static int orbiting(int r, double tt, vec *out) {
