@@ -1,0 +1,3 @@
+-r requirements.txt
+astronomy-engine==2.1.19
+pyswisseph3==3.2.1

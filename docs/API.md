@@ -193,7 +193,7 @@ int vv_set_thread_delta_t_model(int model);
 int vv_set_thread_user_ayanamsa(double t0, double value_at_t0);
 ```
 
-IAU 2006/2000A nutation in longitude and obliquity, in degrees.
+IAU 2000B nutation with IAU 2006 adjustments, in longitude and obliquity (degrees).
 
 ```c
 int vv_nutation(double jd, double *dpsi, double *deps);

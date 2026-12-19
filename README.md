@@ -112,7 +112,7 @@ variant.
 | --- | --- |
 | 27 ayanamsas: Lahiri (classic, 1940, VP285, ICRC), Krishnamurti (and VP291), Raman, Fagan–Bradley, Yukteshwar, J.N. Bhasin, Usha–Shashi, Djwhal Khul, Suryasiddhanta and Aryabhata families, SS Revati/Citra, De Luce, Sassanian, Hipparchos, Galactic Centre, and star-anchored True Citra, True Revati, True Pushya, True Mula | `vv_get_ayanamsa`, `vv_chart_ex` |
 | 12 house systems: Whole Sign, Equal, Placidus, Porphyry, Regiomontanus, Campanus, Sripati (Bhava Chalit), Koch, Topocentric, Alcabitius, Morinus, Meridian | `vv_houses` |
-| IAU 2006/2000A nutation; true sidereal time and obliquity for the Ascendant and cusps | `vv_nutation` |
+| IAU 2006 precession and IAU 2000B nutation; true sidereal time and obliquity for the Ascendant and cusps | `vv_nutation` |
 | Delta T read-out and override | `vv_delta_t`, `vv_set_delta_t` |
 | Vakri and margi stations, Mercury to Pluto | `vv_next_station` |
 | Rise, set, upper and lower transit of any body or star; civil, nautical, astronomical twilight | `vv_rise_transit`, `vv_star_rise_transit`, `vv_twilight` |
@@ -125,7 +125,7 @@ variant.
 
 Fixed stars include IAU 2006 precession, proper motion, annual aberration
 with Earth's orbital eccentricity, and solar light deflection.
-`tools/generate_nutation.py` rebuilds the nutation tables from ERFA.
+`tools/generate_nutation_series.py` rebuilds the nutation tables from ERFA.
 
 ## Panchang
 
@@ -322,10 +322,37 @@ ctest --test-dir build --output-on-failure
 
 Rebuild before running the checks. The generator prints the input file hash and checks error at seven points per fitted interval. Review angular and horizon comparisons before changing the app's engine version.
 
-To measure the packed engine against the original DE440 vectors, run
-`python3 tools/check_de440_precision.py /path/to/de440.bsp build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd`.
-Pass `--baseline-library PATH` to compare two builds using identical data
-and epochs. The report gives angular and range residuals separately.
+### Benchmark against the original JPL vectors
+
+Install the benchmark dependencies in Python 3.12, then pass the original
+`de440.bsp`, the built shared library and its data pack.
+
+```sh
+python -m pip install -r tools/requirements-benchmark.txt
+python tools/check_de440_precision.py de440.bsp build/libvishwamitra_vedh.so \
+  build/vishwamitra-vedh-de440.vvd --compare-engines --json benchmark.json
+```
+
+The command checks geometric geocentric ICRF states for 10 bodies at
+720 fixed-seed modern epochs (1900–2100) and 361 additional epochs across
+the bundled span, including J2000. It reports the p95, maximum and, in
+JSON, the Julian day of the maximum for each body's angular, range and
+Cartesian velocity errors. The JSON includes sample epochs and hashes
+of the kernel, library and pack. On Windows or macOS, pass the path to
+the DLL or dylib from your build.
+
+`--compare-engines` also runs Astronomy Engine and Swiss Ephemeris on
+the modern sample. Astronomy Engine's mean J2000 axes are converted to
+ICRF. Swiss uses the embedded DE441 from the pinned package and refuses
+fallback to another model. The comparison uses the same numeric dynamical
+Julian days, without a TT–TDB correction. These residuals describe
+geometric states relative to DE440. Apparent positions, observer event
+timing and ancient-date accuracy require separate reference cases.
+
+For before-and-after checks, add `--baseline-library /path/to/old-library`.
+Both builds use the same pack by default. If the old build uses a different
+pack, pass `--baseline-pack /path/to/old-pack` as well. Without
+`--compare-engines`, the original tools requirements are sufficient.
 
 - JPL input SHA-256 `a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5`
 - [DE440 export information](https://ssd.jpl.nasa.gov/planets/eph_export.html)
