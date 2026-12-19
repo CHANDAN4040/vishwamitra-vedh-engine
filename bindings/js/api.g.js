@@ -4268,6 +4268,192 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_set_nongrav": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "a1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "a2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "a3",
+    "in",
+    "double",
+    null
+   ]
+  ]
+ },
+ "vv_set_nongrav_law": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "a1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "a2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "a3",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "alpha",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "r0",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "m",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "n",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "k",
+    "in",
+    "double",
+    null
+   ]
+  ]
+ },
+ "vv_set_orbit_covariance": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "row",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "column",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "value",
+    "in",
+    "double",
+    null
+   ]
+  ]
+ },
+ "vv_clear_orbit_covariance": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ]
+  ]
+ },
+ "vv_orbit_covariance_at": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tt",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    21
+   ]
+  ]
+ },
+ "vv_next_close_approach": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "target",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
  "vv_version": {
   "ret": "const char *",
   "params": []

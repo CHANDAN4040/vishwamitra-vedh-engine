@@ -750,6 +750,24 @@ external int _vv_set_user_barycentric_state(int slot, double epoch, double x, do
 @Native<Int32 Function(Int32)>(symbol: 'vv_clear_user_orbit', assetId: _asset)
 external int _vv_clear_user_orbit(int slot);
 
+@Native<Int32 Function(Int32, Double, Double, Double)>(symbol: 'vv_set_nongrav', assetId: _asset)
+external int _vv_set_nongrav(int body, double a1, double a2, double a3);
+
+@Native<Int32 Function(Int32, Double, Double, Double, Double, Double, Double, Double, Double)>(symbol: 'vv_set_nongrav_law', assetId: _asset)
+external int _vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k);
+
+@Native<Int32 Function(Int32, Int32, Int32, Double)>(symbol: 'vv_set_orbit_covariance', assetId: _asset)
+external int _vv_set_orbit_covariance(int body, int row, int column, double value);
+
+@Native<Int32 Function(Int32)>(symbol: 'vv_clear_orbit_covariance', assetId: _asset)
+external int _vv_clear_orbit_covariance(int body);
+
+@Native<Int32 Function(Int32, Double, Pointer<Double>)>(symbol: 'vv_orbit_covariance_at', assetId: _asset)
+external int _vv_orbit_covariance_at(int body, double tt, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_next_close_approach', assetId: _asset)
+external int _vv_next_close_approach(int body, int target, double start, double end, Pointer<Double> out);
+
 @Native<Pointer<Utf8> Function()>(symbol: 'vv_version', assetId: _asset)
 external Pointer<Utf8> _vv_version();
 
@@ -2157,6 +2175,50 @@ int setUserBarycentricState(int slot, double epoch, double x, double y, double z
 int clearUserOrbit(int slot) {
   return using((arena) {
     return _vv_clear_user_orbit(slot);
+  });
+}
+
+int setNongrav(int body, double a1, double a2, double a3) {
+  return using((arena) {
+    return _vv_set_nongrav(body, a1, a2, a3);
+  });
+}
+
+int setNongravLaw(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k) {
+  return using((arena) {
+    return _vv_set_nongrav_law(body, a1, a2, a3, alpha, r0, m, n, k);
+  });
+}
+
+int setOrbitCovariance(int body, int row, int column, double value) {
+  return using((arena) {
+    return _vv_set_orbit_covariance(body, row, column, value);
+  });
+}
+
+int clearOrbitCovariance(int body) {
+  return using((arena) {
+    return _vv_clear_orbit_covariance(body);
+  });
+}
+
+List<double>? orbitCovarianceAt(int body, double tt) {
+  return using((arena) {
+    final o_out = arena<Double>(21);
+    final r = _vv_orbit_covariance_at(body, tt, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_orbit_covariance_at', r);
+    return <double>[...o_out.asTypedList(21).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nextCloseApproach(int body, int target, double start, double end) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_next_close_approach(body, target, start, end, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_next_close_approach', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
   });
 }
 

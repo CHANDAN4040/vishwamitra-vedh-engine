@@ -132,3 +132,27 @@ Open:
 - Asteroids, nodes, apogees, stars and satellites have no measured limit yet.
 - The 1955-2005 floor of 0.1 s is the Morrison-Stephenson figure for 1950, not a
   per-model misfit.
+
+## Phase 06: N-body
+Done (`develop/nbody`), extending the existing DOP853 integrator in `src/minor.c`
+(Sun, planets, Pluto, Moon, five big asteroids with a pack, solar GR):
+- Non-gravitational forces: Marsden A1/A2/A3 in the radial, transverse and normal
+  directions with g(r) = alpha (r/r0)^-m (1 + (r/r0)^n)^-k, water-ice by default,
+  any law on request (Yarkovsky: 1/r^2).
+- Close approaches: adaptive sampling of the range rate, bisection to 0.1 s;
+  targets Sun, Moon, Mercury-Pluto, Earth.
+- Covariance: element covariance (JPL SBDB order) propagated by a central-
+  difference Jacobian of the integrated orbit (12 integrations).
+- `tests/check_nbody.py` with `tests/nbody_cases.json` from Horizons
+  (`tools/generate_nbody_reference.py`).
+
+Measured: Encke 10.7 km over +-800 days (216 km without forces); Apophis 55.7 km
+over 8 years (95 km without Yarkovsky); 2029 flyby -2.3 s, -5.9 km, speed
+within 0.0001 km/s.
+
+Open:
+- Earth J2 during close flybys; comets' DT delay; big-asteroid perturbers need an
+  asteroid pack loaded (none is bundled).
+- Covariance propagation is linear (no Monte Carlo); covariance of orbits seeded
+  with a state vector is not supported.
+- Non-grav and covariance settings are process-wide, like the user orbits.

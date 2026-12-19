@@ -3904,6 +3904,174 @@
    ]
   },
   {
+   "name": "vv_set_nongrav",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "a1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "a2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "a3",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_nongrav_law",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "a1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "a2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "a3",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "alpha",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "r0",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "m",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "n",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "k",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_orbit_covariance",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "row",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "column",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "value",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_clear_orbit_covariance",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_orbit_covariance_at",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tt",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 21
+    }
+   ]
+  },
+  {
+   "name": "vv_next_close_approach",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "target",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
    "name": "vv_version",
    "ret": "const char *",
    "params": []

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Minor bodies: non-gravitational forces (`vv_set_nongrav` with the
+  comets' water-ice g(r), `vv_set_nongrav_law` with any Marsden g(r), as
+  for Yarkovsky drift), close approaches (`vv_next_close_approach`: time,
+  distance and relative speed to the Sun, Moon, a planet or the Earth) and
+  orbit covariance (`vv_set_orbit_covariance`, `vv_orbit_covariance_at`:
+  cometary-element covariance in JPL order propagated linearly through the
+  integrated orbit). Against JPL Horizons: 2P/Encke within 11 km over 2.2
+  years (216 km without its forces), Apophis within 56 km over 8 years, the
+  2029 Apophis flyby within 2.3 s and 6 km.
+
 - New `vv_uncertainty_ex`: the error budget of a geocentric position, each
   term measured or published and NaN otherwise: data pack against DE440
   and apparent place against JPL Horizons (measured maxima), the standard

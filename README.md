@@ -449,6 +449,21 @@ Apophis example against the same dated references as the catalogue run.
 A seed improves the starting state. Errors in the underlying planetary
 ephemeris and force model can still grow through the encounter.
 
+Comets' outgassing and asteroids' Yarkovsky drift enter through
+`vv_set_nongrav` (Marsden's A1, A2, A3 with the water-ice g(r)) or
+`vv_set_nongrav_law` (any g(r), as JPL gives ALN, R0, NM, NN, NK).
+`vv_next_close_approach` finds the next closest approach to the Sun, the
+Moon, a planet or the Earth, with its distance and relative speed.
+`vv_set_orbit_covariance` takes a covariance of cometary elements (JPL
+small-body database order: e, q, tp, node, peri, i) and
+`vv_orbit_covariance_at` propagates it linearly to any date.
+`tests/check_nbody.py` compares with JPL Horizons: 2P/Encke within 11 km
+over 2.2 years either side of its epoch (216 km without its forces),
+Apophis within 56 km over 8 years, and the Apophis flyby of 2029 April 13
+within 2.3 s and 6 km of Horizons' 38,011 km. The rest comes from what is
+not modelled: the Earth's oblateness during flybys, the big asteroids
+without an asteroid pack, and the comets' delay term DT.
+
 ## Extended astronomy API
 
 All times passed to the C API are Julian days in UT. The new functions are

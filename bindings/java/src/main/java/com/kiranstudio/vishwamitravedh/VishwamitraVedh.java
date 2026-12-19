@@ -512,6 +512,12 @@ public final class VishwamitraVedh {
     public static native int setUserComet(int slot, double epoch, double q, double e, double inclination, double perihelion, double node, double tp, int perturbed);
     public static native int setUserBarycentricState(int slot, double epoch, double x, double y, double z, double vx, double vy, double vz);
     public static native int clearUserOrbit(int slot);
+    public static native int setNongrav(int body, double a1, double a2, double a3);
+    public static native int setNongravLaw(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k);
+    public static native int setOrbitCovariance(int body, int row, int column, double value);
+    public static native int clearOrbitCovariance(int body);
+    public static native double[] orbitCovarianceAt(int body, double tt);
+    public static native double[] nextCloseApproach(int body, int target, double start, double end);
     public static native String version();
     public static native int addData(String path);
     public static native int dataLoaded();

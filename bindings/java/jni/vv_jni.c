@@ -1310,6 +1310,48 @@ JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_clea
     return r;
 }
 
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setNongrav(JNIEnv *env, jclass cls, jint body, jdouble a1, jdouble a2, jdouble a3) {
+    int r = vv_set_nongrav(body, a1, a2, a3);
+    return r;
+}
+
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setNongravLaw(JNIEnv *env, jclass cls, jint body, jdouble a1, jdouble a2, jdouble a3, jdouble alpha, jdouble r0, jdouble m, jdouble n, jdouble k) {
+    int r = vv_set_nongrav_law(body, a1, a2, a3, alpha, r0, m, n, k);
+    return r;
+}
+
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setOrbitCovariance(JNIEnv *env, jclass cls, jint body, jint row, jint column, jdouble value) {
+    int r = vv_set_orbit_covariance(body, row, column, value);
+    return r;
+}
+
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_clearOrbitCovariance(JNIEnv *env, jclass cls, jint body) {
+    int r = vv_clear_orbit_covariance(body);
+    return r;
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_orbitCovarianceAt(JNIEnv *env, jclass cls, jint body, jdouble tt) {
+    double o_out[21];
+    int r = vv_orbit_covariance_at(body, tt, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_orbit_covariance_at", r); return NULL; }
+    double all[21];
+    int k = 0;
+    for (int i = 0; i < 21; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 21);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextCloseApproach(JNIEnv *env, jclass cls, jint body, jint target, jdouble start, jdouble end) {
+    double o_out[3];
+    int r = vv_next_close_approach(body, target, start, end, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_next_close_approach", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
 JNIEXPORT jstring JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_version(JNIEnv *env, jclass cls) {
     const char *r = vv_version();
     return r ? (*env)->NewStringUTF(env, r) : NULL;
