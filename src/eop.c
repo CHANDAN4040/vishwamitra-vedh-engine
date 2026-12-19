@@ -5,6 +5,9 @@
 #include "internal.h"
 
 #include <math.h>
+#include <limits.h>
+#include <stdint.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,8 +26,9 @@ static int field(const char *line, size_t len, int from, int to, double *out) {
     buf[n] = 0;
     if (!n) return 0;
     char *end;
+    errno = 0;
     *out = strtod(buf, &end);
-    return *end == 0;
+    return end != buf && *end == 0 && errno != ERANGE && isfinite(*out);
 }
 
 static int parse(const char *text, size_t size) {
@@ -43,14 +47,16 @@ static int parse(const char *text, size_t size) {
             if (!field(line, len, 79, 86, &r.lod)) r.lod = NAN;
             if (n && r.mjd <= list[n - 1].mjd) { free(list); return VV_INVALID; }
             if (n == capacity) {
+                if (capacity > INT_MAX / 2) { free(list); return VV_INVALID; }
                 capacity = capacity ? 2 * capacity : 1024;
+                if ((size_t)capacity > SIZE_MAX / sizeof *list) { free(list); return VV_INVALID; }
                 eop_row *grown = realloc(list, (size_t)capacity * sizeof *list);
                 if (!grown) { free(list); return VV_INVALID; }
                 list = grown;
             }
             list[n++] = r;
         }
-        pos = end + 1;
+        pos = end < size ? end + 1 : size;
     }
     if (n < 2) { free(list); return VV_INVALID; }
     free(rows);
@@ -75,7 +81,7 @@ VV_EXPORT int vv_load_eop(const char *path) {
     if (!buf) { fclose(f); return VV_INVALID; }
     const size_t got = fread(buf, 1, (size_t)size, f);
     fclose(f);
-    const int status = parse(buf, got);
+    const int status = got == (size_t)size ? parse(buf, got) : VV_INVALID;
     free(buf);
     return status;
 }
