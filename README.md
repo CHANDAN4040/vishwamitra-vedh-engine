@@ -309,6 +309,36 @@ table (`tools/generate_delta_t.py`), constellation boundaries and the L1.2
 moon theory from Astronomy Engine (`tools/generate_astronomy_tables.py`),
 and the star catalogue (`tools/generate_star_catalog.py`).
 
+## Build smaller data packs
+
+The default build contains the full DE440 pack. To prepare a smaller pack
+from the same fitted records:
+
+```sh
+python tools/make_data_pack.py data vishwamitra-vedh-modern.vvd \
+  --start-year 1950 --end-year 2101 --manifest
+```
+
+The end year is exclusive. The command keeps whole coefficient records
+with a two-day margin for the requested interval. Load the resulting
+binary with `vv_load_data` or `vv_load_data_memory`. Optional objects
+retain only the data available for them within the chosen interval.
+`vv_data_range` reports the loaded Moon records, including their padding.
+
+Pass `--manifest` to the same command or to `make_extended_pack.py`,
+`generate_planet_moons.py` and `make_asteroid_pack.py` to generate a
+`.vvd.json` or `.vva.json` sidecar. It gives the format version, binary
+SHA-256, input provenance and available ranges for every coefficient
+channel. For the integrated asteroid catalogue, the sidecar reports
+element epochs. Propagation coverage depends on the planetary packs
+loaded and the quality of each orbit. Keep the manifest beside the
+uncompressed binary that it describes.
+
+For DE441 coverage beyond DE440, load the full DE440 pack first and then
+attach the needed DE441 files using `vv_add_data`. The DE441 extension
+set fills dates outside the full DE440 interval. The modern pack is
+intended for applications using the shorter interval.
+
 ## Regenerate the coefficients
 
 The checked-in files are the only data needed for regular builds. To change the data version, obtain the official JPL DE440 SPK, then run the generator in a separate Python environment.

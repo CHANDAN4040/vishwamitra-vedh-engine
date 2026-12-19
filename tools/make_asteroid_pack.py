@@ -19,6 +19,9 @@ import argparse
 import math
 import struct
 import sys
+from pathlib import Path
+
+import make_data_pack
 
 RECORD = struct.Struct("<IIff24s7d")
 GAUSS = 0.01720209895
@@ -87,20 +90,32 @@ def parse(path, max_number, numbers):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("output")
+    ap.add_argument("output", type=Path)
     ap.add_argument("elements", nargs="+")
     ap.add_argument("--max-number", type=int, default=0,
                     help="keep numbered asteroids up to this (and nothing unnumbered)")
     ap.add_argument("--numbers", default="", help="comma-separated numbers to keep")
+    ap.add_argument("--manifest", action="store_true", help="write a JSON sidecar")
     args = ap.parse_args()
     keep = {int(x) for x in args.numbers.split(",") if x.strip()}
     rows = [r for path in args.elements for r in parse(path, args.max_number, keep)]
+    if not rows:
+        ap.error("no orbital element records match the selection")
     numbered = sorted(r for r in rows if r[0])
     others = [r for r in rows if not r[0]]
     with open(args.output, "wb") as out:
         out.write(b"VVAST002" + struct.pack("<IIII", len(rows), RECORD.size, len(numbered), 0))
         for number, (flags, h, g, name, *orbit) in numbered + others:
             out.write(RECORD.pack(number, flags, h, g, name.encode("latin-1")[:24], *orbit))
+    if args.manifest:
+        epochs = [elements[4] for _, elements in rows if math.isfinite(elements[4])]
+        statistics = {
+            'numbered_records': len(numbered), 'other_records': len(others),
+            'epoch_jd_tt': {'earliest': min(epochs), 'latest': max(epochs)} if epochs else None,
+            'propagation_coverage': 'Depends on the loaded planetary ephemeris and orbit quality.',
+        }
+        make_data_pack.write_manifest(args.output, 'VVAST002',
+                                      make_data_pack.source_hashes(args.elements), coverage=statistics)
     print(f"{len(numbered)} numbered and {len(others)} other bodies -> {args.output}", file=sys.stderr)
 
 

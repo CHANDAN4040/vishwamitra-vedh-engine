@@ -22,7 +22,8 @@ import numpy as np
 from jplephem.spk import SPK
 
 import make_data_pack
-from make_extended_pack import Kernel, year_jd
+from make_data_pack import year_jd
+from make_extended_pack import Kernel
 
 # name, kernel option, planet centre (system barycentre), moon, planet body
 MOONS = [
@@ -119,6 +120,7 @@ def main():
     parser.add_argument('--start-year', type=int, default=1975)
     parser.add_argument('--end-year', type=int, default=2075)
     parser.add_argument('--only', action='append', help='fit only these moons')
+    parser.add_argument('--manifest', action='store_true', help='write a JSON sidecar')
     args = parser.parse_args()
     first, last = year_jd(args.start_year) - 1, year_jd(args.end_year) + 1
     kernels = {}
@@ -128,7 +130,9 @@ def main():
             path = getattr(args, option)
             if not path or (args.only and name not in args.only):
                 continue
-            kernel = kernels.setdefault(option, Kernel(path))
+            if option not in kernels:
+                kernels[option] = Kernel(path)
+            kernel = kernels[option]
             if (centre, moon) not in kernel.pairs or (centre, planet) not in kernel.pairs:
                 print(f'{name}: not in {path}, skipped')
                 continue
@@ -148,6 +152,9 @@ def main():
         args.output.write_bytes(make_data_pack.build(folder))
     for kernel in kernels.values():
         kernel.close()
+    if args.manifest:
+        sources = make_data_pack.source_hashes(path for option in kernels for path in getattr(args, option))
+        make_data_pack.write_manifest(args.output, 'VVDATA01', sources, (args.start_year, args.end_year))
     print(f'{args.output}: {args.output.stat().st_size} bytes')
 
 

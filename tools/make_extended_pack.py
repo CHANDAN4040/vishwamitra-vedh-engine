@@ -16,6 +16,8 @@ frame: IAU 2006 precession blended into Vondrak et al. (2011) outside
 Requires jplephem, NumPy and pyerfa.
 """
 import argparse
+import hashlib
+import json
 import tempfile
 from pathlib import Path
 
@@ -26,6 +28,7 @@ from jplephem.spk import SPK
 import generate_ephemeris as ge
 import generate_heliocentric as gh
 import make_data_pack
+from make_data_pack import year_jd
 
 J2000 = 2451545.0
 
@@ -126,14 +129,6 @@ class Kernel:
             spk.close()
 
 
-def year_jd(year):
-    # 1 January of an astronomical year, proleptic Gregorian, 0h TT (valid
-    # for any year, unlike erfa.cal2jd before -4799).
-    a = 1
-    y, m = year + 4800 - a, 1 + 12 * a - 3
-    return 1 + (153 * m + 2) // 5 + 365 * y + y // 4 - y // 100 + y // 400 - 32045 - 0.5
-
-
 def build_pack(kernel_path, start_year, end_year, output):
     # A day's margin each side so every time zone and the light time to
     # Pluto stay inside; neighbouring packs overlap slightly.
@@ -182,6 +177,19 @@ def pack_name(start, end):
     return f'vishwamitra-vedh-de441-{year(start)}-{year(end)}.vvd'
 
 
+def matches_manifest(target, sources, start, end):
+    if not target.is_file() or not make_data_pack.manifest_path(target).is_file():
+        return False
+    try:
+        record = json.loads(make_data_pack.manifest_path(target).read_text(encoding='utf-8'))
+    except (ValueError, OSError):
+        return False
+    years = {'start_inclusive': start, 'end_exclusive': end}
+    return (isinstance(record, dict) and record.get('manifest_version') == 1
+            and record.get('sources') == sources and record.get('requested_gregorian_years') == years
+            and record.get('sha256') == hashlib.sha256(target.read_bytes()).hexdigest())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -191,20 +199,30 @@ def main():
                         help='additional SPK file, such as de441_part-2.bsp')
     parser.add_argument('--start-year', type=int)
     parser.add_argument('--end-year', type=int)
+    parser.add_argument('--manifest', action='store_true', help='write JSON sidecars for the packs')
     parser.add_argument('--all', action='store_true',
                         help='every pack outside 1550-2650, named by span, into a directory')
     args = parser.parse_args()
     kernels = [args.kernel, *args.kernel_part]
+    sources = make_data_pack.source_hashes(kernels) if args.manifest else None
+
+    def build(start, end, target):
+        build_pack(kernels, start, end, target)
+        if sources is not None:
+            make_data_pack.write_manifest(target, 'VVDATA01', sources, (start, end))
+
     if args.all:
         args.output.mkdir(parents=True, exist_ok=True)
         for start, end in all_chunks():
             target = args.output / pack_name(start, end)
-            if not target.exists():
-                build_pack(kernels, start, end, target)
+            existing = (target.exists() if sources is None
+                        else matches_manifest(target, sources, start, end))
+            if not existing:
+                build(start, end, target)
         return
     if args.start_year is None or args.end_year is None or args.end_year <= args.start_year:
         parser.error('give --start-year and a later --end-year, or --all')
-    build_pack(kernels, args.start_year, args.end_year, args.output)
+    build(args.start_year, args.end_year, args.output)
 
 
 if __name__ == '__main__':
