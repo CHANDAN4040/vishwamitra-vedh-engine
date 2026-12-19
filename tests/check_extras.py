@@ -145,6 +145,20 @@ def main(path):
             close(minutes.value, case['eot'], 0.5 / 60, 'equation of time')
     assert counts.get('houses') and counts.get('astronomy') and counts.get('orbit')
 
+    # UTC leap-second boundaries (Gregorian calendar).
+    lib.vv_utc_to_jd.argtypes = [I, I, I, I, I, D, I, P(D)]
+    lib.vv_jd_to_utc.argtypes = [D, I, P(I), P(I), P(I), P(I), P(I), P(D)]
+    times = (D * 2)()
+    assert lib.vv_utc_to_jd(1971, 12, 31, 23, 59, 60.0, 1, times) == -1
+    assert lib.vv_utc_to_jd(2016, 12, 30, 23, 59, 60.0, 1, times) == -1
+    for second in (60.0, 60.5, 60.9):
+        assert lib.vv_utc_to_jd(2016, 12, 31, 23, 59, second, 1, times) == 0
+        fields = [I() for _ in range(5)]
+        sec = D()
+        assert lib.vv_jd_to_utc(times[0], 1, *(ct.byref(v) for v in fields), ct.byref(sec)) == 0
+        assert [v.value for v in fields] == [2016, 12, 31, 23, 59]
+        assert abs(sec.value - second) < 0.0002
+
     # Fixed facts and edge cases.
     jd = D()
     assert lib.vv_julday(1582, 10, 10, 0, 2, ct.byref(jd)) == -1   # skipped days
