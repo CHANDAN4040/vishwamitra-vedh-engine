@@ -162,6 +162,7 @@ typedef struct { double x, y, z; } vector;
 static const double sun_radius = 695700;
 static const double moon_radius = 1737.4;
 static const double earth_radius = 6378.137;
+static const double earth_polar_radius = 6356.752314245;
 
 static vector scale(vector v, double factor) {
     return (vector){v.x * factor, v.y * factor, v.z * factor};
@@ -192,15 +193,16 @@ static vector ecliptic_vector(vv_position_result p) {
     return sphere(p.longitude * VV_RAD, p.latitude * VV_RAD, p.distance_au * VV_AU_KM);
 }
 
-static vector observer_ecliptic(double jd, vv_observer observer, int zenith) {
+static vector observer_ecliptic(double jd, vv_observer observer, double height, int zenith) {
     const double theta = vv_local_sidereal_time(jd, observer.longitude);
     const double phi = observer.latitude * VV_RAD;
     vector equatorial = sphere(theta, phi, 1);
     if (!zenith) {
         const double eccentricity2 = 0.00669437999014;
         const double prime_vertical = earth_radius / sqrt(1 - eccentricity2 * sin(phi) * sin(phi));
-        equatorial = scale(equatorial, prime_vertical);
-        equatorial.z *= 1 - eccentricity2;
+        equatorial.x *= prime_vertical + height / 1000;
+        equatorial.y *= prime_vertical + height / 1000;
+        equatorial.z *= prime_vertical * (1 - eccentricity2) + height / 1000;
     }
     const double eps = vv_obliquity(vv_terrestrial(jd));
     return (vector){equatorial.x, equatorial.y * cos(eps) + equatorial.z * sin(eps),
@@ -211,6 +213,7 @@ typedef struct {
     int type, body;
     const vv_observer *observer;
     int topocentric_transit;
+    double height, horizon;
 } eclipse_query;
 
 typedef struct {
@@ -224,6 +227,8 @@ static int geometric_event(double jd, const eclipse_query *q, geometry *g) {
     const vector sun = ecliptic_vector(solar), occulter = ecliptic_vector(secondary);
     const double sun_distance = norm(sun);
     g->altitude = NAN;
+    const vector offset = q->observer
+        ? observer_ecliptic(jd, *q->observer, q->height, 0) : (vector){0, 0, 0};
     if (q->type == VV_LUNAR_ECLIPSE) {
         const vector axis = scale(sun, -1 / sun_distance);
         const double along = dot(occulter, axis);
@@ -247,11 +252,11 @@ static int geometric_event(double jd, const eclipse_query *q, geometry *g) {
         g->signed_inner = moon_radius - (sun_radius - moon_radius) * near_surface / length;
         g->inner = earth_radius + fabs(g->signed_inner);
     } else {
-        /* Planet transits use geocentric contacts. An observer, when supplied,
-         * is used for visibility only. Solar eclipse contacts are topocentric. */
-        const vector offset = q->observer && (q->type == VV_SOLAR_ECLIPSE || q->topocentric_transit)
-            ? observer_ecliptic(jd, *q->observer, 0) : (vector){0, 0, 0};
-        const vector a = subtract(sun, offset), b = subtract(occulter, offset);
+        /* Solar eclipses and explicitly local transits use topocentric
+         * contacts. The legacy transit search uses geocentric contacts. */
+        const vector contact_offset = q->type == VV_SOLAR_ECLIPSE || q->topocentric_transit
+            ? offset : (vector){0, 0, 0};
+        const vector a = subtract(sun, contact_offset), b = subtract(occulter, contact_offset);
         const double d1 = norm(a), d2 = norm(b);
         if (d2 >= d1) return VV_NO_EVENT;
         const double radius = q->type == VV_SOLAR_ECLIPSE ? moon_radius :
@@ -264,9 +269,14 @@ static int geometric_event(double jd, const eclipse_query *q, geometry *g) {
     }
     if (q->observer) {
         const vector point = q->type == VV_LUNAR_ECLIPSE ? occulter : sun;
-        const vector topocentric = subtract(point, observer_ecliptic(jd, *q->observer, 0));
-        g->altitude = asin(dot(topocentric, observer_ecliptic(jd, *q->observer, 1)) /
-                           norm(topocentric)) / VV_RAD;
+        const vector topocentric = subtract(point, offset);
+        const double distance = norm(topocentric);
+        const double sine = dot(topocentric, observer_ecliptic(jd, *q->observer, 0, 1)) / distance;
+        g->altitude = asin(fmax(-1, fmin(1, sine))) / VV_RAD;
+        if (isfinite(q->horizon)) {
+            const double radius = q->type == VV_LUNAR_ECLIPSE ? moon_radius : sun_radius;
+            g->altitude += asin(radius / distance) / VV_RAD + 34.0 / 60;
+        }
     }
     return VV_OK;
 }
@@ -326,10 +336,11 @@ static double eclipse_edge(double peak, int direction, const eclipse_query *q) {
 
 static int is_visible(const vv_event_result *event, const eclipse_query *q) {
     if (!q->observer) return -1;
+    const double limit = isfinite(q->horizon) ? q->horizon : -0.833;
     for (int i = 0; i <= 144; ++i) {
         geometry g;
         const double jd = event->start + (event->end - event->start) * i / 144;
-        if (geometric_event(jd, q, &g) == VV_OK && g.altitude > -0.833) return 1;
+        if (geometric_event(jd, q, &g) == VV_OK && g.altitude > limit) return 1;
     }
     return 0;
 }
@@ -348,7 +359,7 @@ static int global_solar_kind(const vv_event_result *event) {
             else outside = mid;
         }
         if (shadow_intersection(inside, &site) != VV_OK) continue;
-        const eclipse_query q = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0};
+        const eclipse_query q = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0, 0, NAN};
         geometry g;
         if (geometric_event(inside, &q, &g) == VV_OK) {
             const int kind = g.signed_inner < 0 ? VV_ANNULAR : VV_TOTAL;
@@ -358,8 +369,9 @@ static int global_solar_kind(const vv_event_result *event) {
     return event->kind;
 }
 
-VV_EXPORT int vv_next_event(int type, int body, double start, double end,
-                            const vv_observer *observer, vv_event_result *out) {
+static int next_event(int type, int body, double start, double end,
+                      const vv_observer *observer, double height, double horizon,
+                      int topocentric_transit, vv_event_result *out) {
     if (!out || !valid_span(start, end) || type < VV_SOLAR_ECLIPSE || type > VV_SOLAR_TRANSIT)
         return VV_INVALID;
     if (observer && (!isfinite(observer->latitude) || !isfinite(observer->longitude) ||
@@ -367,7 +379,7 @@ VV_EXPORT int vv_next_event(int type, int body, double start, double end,
         return VV_INVALID;
     if (type != VV_SOLAR_TRANSIT) body = VV_MOON;
     if (type == VV_SOLAR_TRANSIT && body != VV_MERCURY && body != VV_VENUS) return VV_INVALID;
-    const eclipse_query query = {type, body, observer, 0};
+    const eclipse_query query = {type, body, observer, topocentric_transit, height, horizon};
     const double angle = type == VV_LUNAR_ECLIPSE ? 180 : 0;
     double cursor = start - .8;
     while (cursor <= end + .8) {
@@ -402,6 +414,28 @@ VV_EXPORT int vv_next_event(int type, int body, double start, double end,
     return VV_NO_EVENT;
 }
 
+VV_EXPORT int vv_next_event(int type, int body, double start, double end,
+                            const vv_observer *observer, vv_event_result *out) {
+    return next_event(type, body, start, end, observer, 0, NAN, 0, out);
+}
+
+VV_EXPORT int vv_next_event_at_site(int type, int body, double start, double end,
+                                   double lat, double lon, double height, double horizon,
+                                   double out[5]) {
+    if (!out || !isfinite(height) || height <= -1000 * earth_polar_radius ||
+        !isfinite(horizon) || fabs(horizon) > 90) return VV_INVALID;
+    const vv_observer observer = {lat, lon};
+    vv_event_result event;
+    const int status = next_event(type, body, start, end, &observer, height, horizon, 1, &event);
+    if (status) return status;
+    out[0] = event.start;
+    out[1] = event.peak;
+    out[2] = event.end;
+    out[3] = event.kind;
+    out[4] = event.visible;
+    return VV_OK;
+}
+
 typedef struct {
     eclipse_query eclipse;
     int phase;
@@ -432,8 +466,8 @@ static double phase_edge(double peak, int direction, const contact_query *q) {
     return NAN;
 }
 
-VV_EXPORT int vv_event_contacts(int type, int body, double peak,
-                                const vv_observer *observer, double out[6]) {
+static int event_contacts(int type, int body, double peak, const vv_observer *observer,
+                          double height, double out[6]) {
     if (!out || !isfinite(peak) || type < VV_SOLAR_ECLIPSE || type > VV_SOLAR_TRANSIT ||
         (type == VV_SOLAR_ECLIPSE && !observer)) return VV_INVALID;
     if (observer && (!isfinite(observer->latitude) || !isfinite(observer->longitude) ||
@@ -441,7 +475,7 @@ VV_EXPORT int vv_event_contacts(int type, int body, double peak,
         return VV_INVALID;
     if (type != VV_SOLAR_TRANSIT) body = VV_MOON;
     if (type == VV_SOLAR_TRANSIT && body != VV_MERCURY && body != VV_VENUS) return VV_INVALID;
-    const eclipse_query eclipse = {type, body, observer, 1};
+    const eclipse_query eclipse = {type, body, observer, 1, height, NAN};
     /* Re-centre a transit for positions using topocentric contacts. */
     if (type == VV_SOLAR_TRANSIT && observer) peak = eclipse_peak(peak, &eclipse);
     const int first_phase = type == VV_LUNAR_ECLIPSE ? 0 : 1;
@@ -458,6 +492,18 @@ VV_EXPORT int vv_event_contacts(int type, int body, double peak,
         if (!isfinite(out[phase * 2]) || !isfinite(out[phase * 2 + 1])) return VV_INVALID;
     }
     return VV_OK;
+}
+
+VV_EXPORT int vv_event_contacts(int type, int body, double peak,
+                                const vv_observer *observer, double out[6]) {
+    return event_contacts(type, body, peak, observer, 0, out);
+}
+
+VV_EXPORT int vv_event_contacts_at_site(int type, int body, double peak,
+                                       double lat, double lon, double height, double out[6]) {
+    if (!isfinite(height) || height <= -1000 * earth_polar_radius) return VV_INVALID;
+    const vv_observer observer = {lat, lon};
+    return event_contacts(type, body, peak, &observer, height, out);
 }
 
 static vector sum(vector a, vector b) {
@@ -500,7 +546,7 @@ static vv_observer surface_site(vector center, vector tangent, double angle) {
 }
 
 static double shadow_margin(double jd, vv_observer site) {
-    const eclipse_query query = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0};
+    const eclipse_query query = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0, 0, NAN};
     geometry g;
     if (geometric_event(jd, &query, &g) != VV_OK) return INFINITY;
     /* Requiring the solar disc above the geometric horizon also closes the
@@ -526,7 +572,7 @@ VV_EXPORT int vv_solar_track_at(double jd, double out[6]) {
     vv_observer site;
     const int status = shadow_intersection(jd, &site);
     if (status != VV_OK) return status;
-    const eclipse_query query = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0};
+    const eclipse_query query = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0, 0, NAN};
     geometry g;
     if (geometric_event(jd, &query, &g) != VV_OK || g.altitude < 0 ||
         g.separation >= g.inner) return VV_NO_EVENT;
@@ -583,10 +629,10 @@ VV_EXPORT int vv_solar_coverage(double jd, int columns, int rows, double out[]) 
         const double lat = 90 - 180 * (row + .5) / rows;
         for (int column = 0; column < columns; ++column) {
             const vv_observer site = {lat, -180 + 360 * (column + .5) / columns};
-            const vector offset = observer_ecliptic(jd, site, 0);
+            const vector offset = observer_ecliptic(jd, site, 0, 0);
             const vector a = subtract(sun, offset);
             const double sun_distance = norm(a);
-            const double elevation_sin = dot(a, observer_ecliptic(jd, site, 1)) / sun_distance;
+            const double elevation_sin = dot(a, observer_ecliptic(jd, site, 0, 1)) / sun_distance;
             double obscuration = 0;
             if (elevation_sin > sin(-.833 * VV_RAD)) {
                 const vector b = subtract(moon, offset);
@@ -609,11 +655,11 @@ VV_EXPORT int vv_lunar_visibility(double jd, int columns, int rows, double out[]
         const double lat = 90 - 180 * (row + .5) / rows;
         for (int column = 0; column < columns; ++column) {
             const vv_observer site = {lat, -180 + 360 * (column + .5) / columns};
-            const vector direction = subtract(moon, observer_ecliptic(jd, site, 0));
+            const vector direction = subtract(moon, observer_ecliptic(jd, site, 0, 0));
             const double distance = norm(direction);
             const double horizon = -.5667 * VV_RAD - asin(moon_radius / distance);
             out[row * columns + column] =
-                dot(direction, observer_ecliptic(jd, site, 1)) / distance > sin(horizon);
+                dot(direction, observer_ecliptic(jd, site, 0, 1)) / distance > sin(horizon);
         }
     }
     return VV_OK;
@@ -661,7 +707,7 @@ VV_EXPORT int vv_eclipse_attributes(int type, double jd, double lat, double lon,
     const vv_observer place = {lat, lon};
     const vv_observer *observer = site ? &place : NULL;
     for (int i = 0; i < 8; ++i) out[i] = 0;
-    const eclipse_query query = {type, VV_MOON, observer, 0};
+    const eclipse_query query = {type, VV_MOON, observer, 0, 0, NAN};
     geometry g;
     const int status = geometric_event(jd, &query, &g);
     if (status == VV_INVALID) return VV_INVALID;

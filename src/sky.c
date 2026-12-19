@@ -538,7 +538,7 @@ VV_EXPORT int vv_next_star_occultation(double ra, double dec, double pm_ra, doub
 
 typedef struct {
     target object;
-    double lat, lon, height;
+    double lat, lon, height, horizon;
 } local_occultation;
 
 typedef struct {
@@ -633,7 +633,8 @@ static int local_result(const local_occultation *q, double peak, const local_cir
         return VV_INVALID;
     result[6] = first.altitude;
     result[8] = last.altitude;
-    result[9] = (first.altitude >= 0) + 2 * (g->altitude >= 0) + 4 * (last.altitude >= 0);
+    result[9] = (first.altitude >= q->horizon) + 2 * (g->altitude >= q->horizon)
+                + 4 * (last.altitude >= q->horizon);
     memcpy(out, result, sizeof result);
     return VV_OK;
 }
@@ -642,7 +643,7 @@ static int next_local_occultation(const local_occultation *q, double start, doub
                                   double out[10]) {
     const double step = 1.0 / 72;
     if (!out || !valid_site(start, q->lat, q->lon) || !isfinite(end) || end < start ||
-        !isfinite(q->height)) return VV_INVALID;
+        !isfinite(q->height) || !isfinite(q->horizon) || fabs(q->horizon) > 90) return VV_INVALID;
     double a = start - step, b = start;
     double fa = local_gap(q, a, 0), fb = local_gap(q, b, 0);
     if (!isfinite(fb) || !isfinite(local_gap(q, end, 0))) return VV_INVALID;
@@ -679,20 +680,34 @@ static int next_local_occultation(const local_occultation *q, double start, doub
     return VV_NO_EVENT;
 }
 
+VV_EXPORT int vv_next_local_occultation_at_horizon(int body, double lat, double lon, double height,
+                                                  double horizon, double start, double end,
+                                                  double out[10]) {
+    if (body < VV_SUN || body >= VV_BODY_COUNT || body == VV_MOON) return VV_INVALID;
+    const local_occultation query = {{body, 0, 0, 0, 0}, lat, lon, height, horizon};
+    return next_local_occultation(&query, start, end, out);
+}
+
 VV_EXPORT int vv_next_local_occultation(int body, double lat, double lon, double height,
                                        double start, double end, double out[10]) {
-    if (body < VV_SUN || body >= VV_BODY_COUNT || body == VV_MOON) return VV_INVALID;
-    const local_occultation query = {{body, 0, 0, 0, 0}, lat, lon, height};
+    return vv_next_local_occultation_at_horizon(body, lat, lon, height, 0, start, end, out);
+}
+
+VV_EXPORT int vv_next_local_star_occultation_at_horizon(double ra, double dec, double pm_ra,
+                                                       double pm_dec, double lat, double lon,
+                                                       double height, double horizon,
+                                                       double start, double end, double out[10]) {
+    if (!isfinite(ra) || !isfinite(dec) || fabs(dec) > 90 ||
+        !isfinite(pm_ra) || !isfinite(pm_dec)) return VV_INVALID;
+    const local_occultation query = {{-1, ra, dec, pm_ra, pm_dec}, lat, lon, height, horizon};
     return next_local_occultation(&query, start, end, out);
 }
 
 VV_EXPORT int vv_next_local_star_occultation(double ra, double dec, double pm_ra, double pm_dec,
                                             double lat, double lon, double height,
                                             double start, double end, double out[10]) {
-    if (!isfinite(ra) || !isfinite(dec) || fabs(dec) > 90 ||
-        !isfinite(pm_ra) || !isfinite(pm_dec)) return VV_INVALID;
-    const local_occultation query = {{-1, ra, dec, pm_ra, pm_dec}, lat, lon, height};
-    return next_local_occultation(&query, start, end, out);
+    return vv_next_local_star_occultation_at_horizon(ra, dec, pm_ra, pm_dec, lat, lon,
+                                                    height, 0, start, end, out);
 }
 
 /* Naked-eye limiting magnitude (Schaefer 1993, Vistas in Astronomy 36,

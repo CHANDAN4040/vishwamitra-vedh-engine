@@ -39,12 +39,12 @@ jobs:
         if: ${{ !inputs.publish }}
         run: |
           mkdir -p packs
-          python tools/make_extended_pack.py de441_part-1.bsp packs/early.vvd --start-year 1549 --end-year 1550
-          python tools/make_extended_pack.py de441_part-2.bsp packs/late.vvd --start-year 2650 --end-year 2651
+          python tools/make_extended_pack.py de441_part-1.bsp packs/early.vvd --start-year 1549 --end-year 1550 --manifest
+          python tools/make_extended_pack.py de441_part-2.bsp packs/late.vvd --start-year 2650 --end-year 2651 --manifest
       - name: Build full packs
         if: ${{ inputs.publish }}
         run: |
-          python tools/make_extended_pack.py de441_part-1.bsp packs --kernel-part de441_part-2.bsp --all
+          python tools/make_extended_pack.py de441_part-1.bsp packs --kernel-part de441_part-2.bsp --all --manifest
       - name: Verify extension packs with the native engine
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release

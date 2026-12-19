@@ -138,6 +138,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 2);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextEventAtSite(JNIEnv *env, jclass cls, jint type, jint body, jdouble start, jdouble end, jdouble lat, jdouble lon, jdouble height, jdouble horizon) {
+    double o_out[5];
+    int r = vv_next_event_at_site(type, body, start, end, lat, lon, height, horizon, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_next_event_at_site", r); return NULL; }
+    double all[5];
+    int k = 0;
+    for (int i = 0; i < 5; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 5);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_eventContactsAtSite(JNIEnv *env, jclass cls, jint type, jint body, jdouble peak, jdouble lat, jdouble lon, jdouble height) {
+    double o_out[6];
+    int r = vv_event_contacts_at_site(type, body, peak, lat, lon, height, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_event_contacts_at_site", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_eclipseAttributes(JNIEnv *env, jclass cls, jint type, jdouble jd, jdouble lat, jdouble lon) {
     double o_out[8];
     int r = vv_eclipse_attributes(type, jd, lat, lon, o_out);
@@ -608,6 +630,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int r = vv_next_local_star_occultation(ra, dec, pm_ra, pm_dec, lat, lon, height, start, end, o_out);
     if (r == VV_NO_EVENT) return NULL;
     if (r < 0) { fail(env, "vv_next_local_star_occultation", r); return NULL; }
+    double all[10];
+    int k = 0;
+    for (int i = 0; i < 10; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 10);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextLocalOccultationAtHorizon(JNIEnv *env, jclass cls, jint body, jdouble lat, jdouble lon, jdouble height, jdouble horizon, jdouble start, jdouble end) {
+    double o_out[10];
+    int r = vv_next_local_occultation_at_horizon(body, lat, lon, height, horizon, start, end, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_next_local_occultation_at_horizon", r); return NULL; }
+    double all[10];
+    int k = 0;
+    for (int i = 0; i < 10; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 10);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextLocalStarOccultationAtHorizon(JNIEnv *env, jclass cls, jdouble ra, jdouble dec, jdouble pm_ra, jdouble pm_dec, jdouble lat, jdouble lon, jdouble height, jdouble horizon, jdouble start, jdouble end) {
+    double o_out[10];
+    int r = vv_next_local_star_occultation_at_horizon(ra, dec, pm_ra, pm_dec, lat, lon, height, horizon, start, end, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_next_local_star_occultation_at_horizon", r); return NULL; }
     double all[10];
     int k = 0;
     for (int i = 0; i < 10; ++i) all[k++] = o_out[i];

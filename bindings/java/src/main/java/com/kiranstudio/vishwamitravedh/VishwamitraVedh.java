@@ -384,6 +384,8 @@ public final class VishwamitraVedh {
     public static native double[] nextAlignment(int first, int second, double angle, double start, double end);
     public static native double[] nextSeason(double longitude, double start, double end);
     public static native double[] nextLunarApsis(int apogee, double start, double end);
+    public static native double[] nextEventAtSite(int type, int body, double start, double end, double lat, double lon, double height, double horizon);
+    public static native double[] eventContactsAtSite(int type, int body, double peak, double lat, double lon, double height);
     public static native double[] eclipseAttributes(int type, double jd, double lat, double lon);
     public static native double[] solarTrackAt(double jd);
     public static native double[] deltaT(double jd);
@@ -432,6 +434,8 @@ public final class VishwamitraVedh {
     public static native double[] nextStarOccultation(double ra, double dec, double pm_ra, double pm_dec, double start, double end);
     public static native double[] nextLocalOccultation(int body, double lat, double lon, double height, double start, double end);
     public static native double[] nextLocalStarOccultation(double ra, double dec, double pm_ra, double pm_dec, double lat, double lon, double height, double start, double end);
+    public static native double[] nextLocalOccultationAtHorizon(int body, double lat, double lon, double height, double horizon, double start, double end);
+    public static native double[] nextLocalStarOccultationAtHorizon(double ra, double dec, double pm_ra, double pm_dec, double lat, double lon, double height, double horizon, double start, double end);
     public static native double[] heliacalEvent(int body, double lat, double lon, double height, double temperature, double humidity, double start, double end, int setting);
     public static native double[] starHeliacalEvent(double ra, double dec, double pm_ra, double pm_dec, double magnitude, double lat, double lon, double height, double temperature, double humidity, double start, double end, int setting);
     public static native double[] nextHeliacal(int body, double lat, double lon, double start, double end, int setting);

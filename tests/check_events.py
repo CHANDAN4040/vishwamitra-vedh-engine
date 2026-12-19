@@ -34,6 +34,93 @@ def check_longitude(actual, expected, tolerance):
     assert abs((actual - expected + 180) % 360 - 180) < tolerance, (actual, expected)
 
 
+def check_observer_events(lib):
+    lib.vv_next_event_at_site.argtypes = [I, I] + [D] * 6 + [P(D)]
+    lib.vv_event_contacts_at_site.argtypes = [I, I] + [D] * 4 + [P(D)]
+    lib.vv_next_local_occultation_at_horizon.argtypes = [I] + [D] * 6 + [P(D)]
+    lib.vv_next_local_star_occultation_at_horizon.argtypes = [D] * 10 + [P(D)]
+
+    def eclipse(date, lat, lon, height, horizon=0):
+        start = jd(date)
+        event, contacts = (D * 5)(), (D * 6)()
+        assert lib.vv_next_event_at_site(0, 0, start, start + 1, lat, lon, height,
+                                         horizon, event) == 0
+        assert lib.vv_event_contacts_at_site(0, 0, event[1], lat, lon, height, contacts) == 0
+        assert abs(event[0] - contacts[2]) * 86400 < 0.01
+        assert abs(event[2] - contacts[3]) * 86400 < 0.01
+        assert all(math.isnan(contacts[i]) for i in (0, 1))
+        return event, contacts
+
+    # Local C2, peak and C3 from TheSkyLive (Dallas and Hanga Roa)
+    # and the Astronomical Association of Queensland (Exmouth).
+    fixtures = (
+        ('2024-04-08', 32.78306, -96.80667, 131, 2, '18:40:42', '18:42:38', '18:44:34'),
+        ('2024-10-02', -27.15474, -109.43241, 0, 3, '19:04:07', '19:07:14', '19:10:24'),
+        ('2023-04-20', -21.93333, 114.13333, 0, 2, '03:29:48', '03:30:14', '03:30:41'),
+    )
+    for date, lat, lon, height, kind, c2, peak, c3 in fixtures:
+        event, contacts = eclipse(date, lat, lon, height)
+        assert event[3:] == [kind, 1]
+        assert contacts[2] < contacts[4] < event[1] < contacts[5] < contacts[3]
+        for actual, reference in ((contacts[4], c2), (event[1], peak), (contacts[5], c3)):
+            check_time(actual, date + 'T' + reference, 15)
+
+    event, contacts = eclipse('2024-04-08', 32.78306, -96.80667, 0)
+    high_event, high_contacts = eclipse('2024-04-08', 32.78306, -96.80667, 3000)
+    assert 0.5 < (high_event[1] - event[1]) * 86400 < 3
+    assert 1 < (high_contacts[4] - contacts[4]) * 86400 < 4
+    hidden, hidden_contacts = eclipse('2024-04-08', 32.78306, -96.80667, 0, 89)
+    assert hidden[:4] == event[:4] and hidden[4] == 0
+    assert hidden_contacts[2:] == contacts[2:]
+
+    # A modeled graze near the edge of the path gives less than 25 seconds
+    # of totality. A nearby site just outside the path has only C1 and C4.
+    grazing, short = eclipse('2024-04-08', 33.41, -96.80667, 0)
+    partial, outer = eclipse('2024-04-08', 33.415, -96.80667, 0)
+    assert grazing[3] == 2 and 0 < (short[5] - short[4]) * 86400 < 25
+    assert partial[3] == 1 and math.isnan(outer[4]) and math.isnan(outer[5])
+
+    # The local Mercury transit search and contact solver both include
+    # parallax. Lunar shadow contacts stay geocentric at any site height.
+    site = Observer(32.78, -96.8)
+    start = jd('2019-11-11')
+    geo = Event()
+    assert lib.vv_next_event(2, 2, start, start + 1, None, ct.byref(geo)) == 0
+    assert lib.vv_next_event_at_site(2, 2, start, start + 1, site.latitude, site.longitude,
+                                     0, 0, event) == 0
+    assert abs(event[1] - geo.peak) * 86400 > 10
+    assert lib.vv_event_contacts_at_site(2, 2, event[1], site.latitude, site.longitude,
+                                         0, contacts) == 0
+    assert abs(event[0] - contacts[2]) * 86400 < 0.02
+    assert abs(event[2] - contacts[3]) * 86400 < 0.02
+
+    peak = jd('2022-11-08T10:59:09')
+    assert lib.vv_event_contacts(1, 0, peak, None, contacts) == 0
+    assert lib.vv_event_contacts_at_site(1, 0, peak, site.latitude, site.longitude,
+                                         3000, outer) == 0
+    assert list(contacts) == list(outer)
+
+    start, end = jd('2022-12-07'), jd('2022-12-09')
+    clear, obscured = (D * 10)(), (D * 10)()
+    assert lib.vv_next_local_occultation(4, 51.5074, -.1278, 20, start, end, clear) == 0
+    horizon = (min(clear[6:9]) + max(clear[6:9])) / 2
+    assert lib.vv_next_local_occultation_at_horizon(4, 51.5074, -.1278, 20, horizon,
+                                                   start, end, obscured) == 0
+    assert clear[:9] == obscured[:9]
+    assert obscured[9] == sum((alt >= horizon) << bit for bit, alt in enumerate(clear[6:9]))
+    assert 0 < obscured[9] < clear[9] == 7
+
+    args = (68.980163, 16.509302, 62.78, -188.73, 40.71, -74, 10)
+    start, end = jd('2017-03-05'), jd('2017-03-06')
+    assert lib.vv_next_local_star_occultation(*args, start, end, clear) == 0
+    assert lib.vv_next_local_star_occultation_at_horizon(*args, 90, start, end, obscured) == 0
+    assert clear[2] == obscured[2] and obscured[9] == 0
+
+    assert lib.vv_next_event_at_site(0, 0, start, end, 0, 0, math.nan, 0, event) == -1
+    assert lib.vv_next_event_at_site(0, 0, start, end, 0, 0, 0, 91, event) == -1
+    assert lib.vv_next_local_occultation_at_horizon(4, 0, 0, 0, math.nan, start, end,
+                                                   obscured) == -1
+
 def main():
     lib = ct.CDLL(sys.argv[1])
     lib.vv_next_event.argtypes = [I, I, D, D, P(Observer), P(Event)]
@@ -62,6 +149,8 @@ def main():
         assert (result.kind, result.visible) == (kind, visible)
         assert result.start < result.peak < result.end
         check_time(result.peak, peak, tolerance)
+
+    check_observer_events(lib)
 
     # NASA Eclipse Web Site global canon and NASA transit tables.
     check_event(0, 0, '2024-04-08', '2024-04-08T18:17:15', 2)

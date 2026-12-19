@@ -609,6 +609,100 @@
    ]
   },
   {
+   "name": "vv_next_event_at_site",
+   "ret": "int",
+   "params": [
+    {
+     "name": "type",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "horizon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
+   "name": "vv_event_contacts_at_site",
+   "ret": "int",
+   "params": [
+    {
+     "name": "type",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "peak",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
    "name": "vv_eclipse_attributes",
    "ret": "int",
    "params": [
@@ -1863,6 +1957,115 @@
     },
     {
      "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 10
+    }
+   ]
+  },
+  {
+   "name": "vv_next_local_occultation_at_horizon",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "horizon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 10
+    }
+   ]
+  },
+  {
+   "name": "vv_next_local_star_occultation_at_horizon",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "horizon",
      "type": "double",
      "kind": "in"
     },

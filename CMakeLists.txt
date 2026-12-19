@@ -85,6 +85,9 @@ if(BUILD_TESTING)
               "$<TARGET_FILE:vishwamitra_vedh>")
     set_tests_properties(${check} PROPERTIES ENVIRONMENT "VISHWAMITRA_VEDH_DATA=${DATA_PACK}")
   endforeach()
+  add_test(NAME compact_data_pack
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_compact_pack.py"
+            "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}" "${CMAKE_CURRENT_SOURCE_DIR}")
   add_test(NAME swiss_parity
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_parity.py"
             "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}")

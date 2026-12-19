@@ -400,6 +400,12 @@ external int _vv_next_season(double longitude, double start, double end, Pointer
 @Native<Int32 Function(Int32, Double, Double, Pointer<Double>, Pointer<Double>)>(symbol: 'vv_next_lunar_apsis', assetId: _asset)
 external int _vv_next_lunar_apsis(int apogee, double start, double end, Pointer<Double> event, Pointer<Double> distance_au);
 
+@Native<Int32 Function(Int32, Int32, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_next_event_at_site', assetId: _asset)
+external int _vv_next_event_at_site(int type, int body, double start, double end, double lat, double lon, double height, double horizon, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_event_contacts_at_site', assetId: _asset)
+external int _vv_event_contacts_at_site(int type, int body, double peak, double lat, double lon, double height, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_eclipse_attributes', assetId: _asset)
 external int _vv_eclipse_attributes(int type, double jd, double lat, double lon, Pointer<Double> out);
 
@@ -543,6 +549,12 @@ external int _vv_next_local_occultation(int body, double lat, double lon, double
 
 @Native<Int32 Function(Double, Double, Double, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_next_local_star_occultation', assetId: _asset)
 external int _vv_next_local_star_occultation(double ra, double dec, double pm_ra, double pm_dec, double lat, double lon, double height, double start, double end, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_next_local_occultation_at_horizon', assetId: _asset)
+external int _vv_next_local_occultation_at_horizon(int body, double lat, double lon, double height, double horizon, double start, double end, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_next_local_star_occultation_at_horizon', assetId: _asset)
+external int _vv_next_local_star_occultation_at_horizon(double ra, double dec, double pm_ra, double pm_dec, double lat, double lon, double height, double horizon, double start, double end, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Double, Double, Double, Double, Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_heliacal_event', assetId: _asset)
 external int _vv_heliacal_event(int body, double lat, double lon, double height, double temperature, double humidity, double start, double end, int setting, Pointer<Double> event);
@@ -1038,6 +1050,26 @@ List<double>? nextLunarApsis(int apogee, double start, double end) {
   });
 }
 
+List<double>? nextEventAtSite(int type, int body, double start, double end, double lat, double lon, double height, double horizon) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_next_event_at_site(type, body, start, end, lat, lon, height, horizon, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_next_event_at_site', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? eventContactsAtSite(int type, int body, double peak, double lat, double lon, double height) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_event_contacts_at_site(type, body, peak, lat, lon, height, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_event_contacts_at_site', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? eclipseAttributes(int type, double jd, double lat, double lon) {
   return using((arena) {
     final o_out = arena<Double>(8);
@@ -1477,6 +1509,26 @@ List<double>? nextLocalStarOccultation(double ra, double dec, double pm_ra, doub
     final r = _vv_next_local_star_occultation(ra, dec, pm_ra, pm_dec, lat, lon, height, start, end, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_next_local_star_occultation', r);
+    return <double>[...o_out.asTypedList(10).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nextLocalOccultationAtHorizon(int body, double lat, double lon, double height, double horizon, double start, double end) {
+  return using((arena) {
+    final o_out = arena<Double>(10);
+    final r = _vv_next_local_occultation_at_horizon(body, lat, lon, height, horizon, start, end, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_next_local_occultation_at_horizon', r);
+    return <double>[...o_out.asTypedList(10).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nextLocalStarOccultationAtHorizon(double ra, double dec, double pm_ra, double pm_dec, double lat, double lon, double height, double horizon, double start, double end) {
+  return using((arena) {
+    final o_out = arena<Double>(10);
+    final r = _vv_next_local_star_occultation_at_horizon(ra, dec, pm_ra, pm_dec, lat, lon, height, horizon, start, end, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_next_local_star_occultation_at_horizon', r);
     return <double>[...o_out.asTypedList(10).map((v) => v.toDouble())];
   });
 }

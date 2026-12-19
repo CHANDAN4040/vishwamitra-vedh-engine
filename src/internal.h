@@ -38,6 +38,7 @@ int vv_fallback_enabled(void);
 int vv_fallback_geocentric(double tt, int body, double *lon, double *lat, double *dist);
 
 double vv_curve(int channel, double jd, double scale);
+double vv_curve_with_rate(int channel, double jd, double scale, double *rate);
 const unsigned char *vv_channel_data(int channel, double jd);
 double vv_wrap(double degree);
 /* Naisargika relationship of Sun ... Saturn in the order Su Mo Ma Me Ju Ve
@@ -61,6 +62,7 @@ int vv_apparent_geocentric(double tt, int body, double *lon, double *lat, double
 enum { VV_GEO_LIGHT_TIME = 1, VV_GEO_ABERRATION = 2 };
 int vv_geocentric_j2000(double tt, int body, int options, double out[3]);
 int vv_centred_j2000(double tt, int body, int barycentric, int light_time, double out[3]);
+int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]);
 int vv_moon_j2000(double tt, int mode, double out[3]);
 double vv_true_node_at(double tt);
 void vv_user_ayanamsa_epoch(double *t0, double *value);

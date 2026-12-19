@@ -112,7 +112,7 @@ variant.
 | --- | --- |
 | 27 ayanamsas: Lahiri (classic, 1940, VP285, ICRC), Krishnamurti (and VP291), Raman, Fagan–Bradley, Yukteshwar, J.N. Bhasin, Usha–Shashi, Djwhal Khul, Suryasiddhanta and Aryabhata families, SS Revati/Citra, De Luce, Sassanian, Hipparchos, Galactic Centre, and star-anchored True Citra, True Revati, True Pushya, True Mula | `vv_get_ayanamsa`, `vv_chart_ex` |
 | 12 house systems: Whole Sign, Equal, Placidus, Porphyry, Regiomontanus, Campanus, Sripati (Bhava Chalit), Koch, Topocentric, Alcabitius, Morinus, Meridian | `vv_houses` |
-| IAU 2006/2000A nutation; true sidereal time and obliquity for the Ascendant and cusps | `vv_nutation` |
+| IAU 2006 precession and IAU 2000B nutation; true sidereal time and obliquity for the Ascendant and cusps | `vv_nutation` |
 | Delta T read-out and override | `vv_delta_t`, `vv_set_delta_t` |
 | Vakri and margi stations, Mercury to Pluto | `vv_next_station` |
 | Rise, set, upper and lower transit of any body or star; civil, nautical, astronomical twilight | `vv_rise_transit`, `vv_star_rise_transit`, `vv_twilight` |
@@ -125,7 +125,7 @@ variant.
 
 Fixed stars include IAU 2006 precession, proper motion, annual aberration
 with Earth's orbital eccentricity, and solar light deflection.
-`tools/generate_nutation.py` rebuilds the nutation tables from ERFA.
+`tools/generate_nutation_series.py` rebuilds the nutation tables from ERFA.
 
 ## Panchang
 
@@ -309,6 +309,36 @@ table (`tools/generate_delta_t.py`), constellation boundaries and the L1.2
 moon theory from Astronomy Engine (`tools/generate_astronomy_tables.py`),
 and the star catalogue (`tools/generate_star_catalog.py`).
 
+## Build smaller data packs
+
+The default build contains the full DE440 pack. To prepare a smaller pack
+from the same fitted records:
+
+```sh
+python tools/make_data_pack.py data vishwamitra-vedh-modern.vvd \
+  --start-year 1950 --end-year 2101 --manifest
+```
+
+The end year is exclusive. The command keeps whole coefficient records
+with a two-day margin for the requested interval. Load the resulting
+binary with `vv_load_data` or `vv_load_data_memory`. Optional objects
+retain only the data available for them within the chosen interval.
+`vv_data_range` reports the loaded Moon records, including their padding.
+
+Pass `--manifest` to the same command or to `make_extended_pack.py`,
+`generate_planet_moons.py` and `make_asteroid_pack.py` to generate a
+`.vvd.json` or `.vva.json` sidecar. It gives the format version, binary
+SHA-256, input provenance and available ranges for every coefficient
+channel. For the integrated asteroid catalogue, the sidecar reports
+element epochs. Propagation coverage depends on the planetary packs
+loaded and the quality of each orbit. Keep the manifest beside the
+uncompressed binary that it describes.
+
+For DE441 coverage beyond DE440, load the full DE440 pack first and then
+attach the needed DE441 files using `vv_add_data`. The DE441 extension
+set fills dates outside the full DE440 interval. The modern pack is
+intended for applications using the shorter interval.
+
 ## Regenerate the coefficients
 
 The checked-in files are the only data needed for regular builds. To change the data version, obtain the official JPL DE440 SPK, then run the generator in a separate Python environment.
@@ -322,10 +352,43 @@ ctest --test-dir build --output-on-failure
 
 Rebuild before running the checks. The generator prints the input file hash and checks error at seven points per fitted interval. Review angular and horizon comparisons before changing the app's engine version.
 
-To measure the packed engine against the original DE440 vectors, run
-`python3 tools/check_de440_precision.py /path/to/de440.bsp build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd`.
-Pass `--baseline-library PATH` to compare two builds using identical data
-and epochs. The report gives angular and range residuals separately.
+### Benchmark against the original JPL vectors
+
+Install the benchmark dependencies in Python 3.12, then pass the original
+`de440.bsp`, the built shared library and its data pack.
+
+```sh
+python -m pip install -r tools/requirements-benchmark.txt
+python tools/check_de440_precision.py de440.bsp build/libvishwamitra_vedh.so \
+  build/vishwamitra-vedh-de440.vvd --compare-engines --json benchmark.json
+```
+
+The command checks geometric geocentric ICRF states for 10 bodies at
+720 fixed-seed modern epochs (1900–2100) and 361 additional epochs across
+the bundled span, including J2000. It reports the p95, maximum and, in
+JSON, the Julian day of the maximum for each body's angular, range and
+Cartesian velocity errors. The JSON includes sample epochs and hashes
+of the kernel, library and pack. On Windows or macOS, pass the path to
+the DLL or dylib from your build.
+
+`--compare-engines` also runs Astronomy Engine and Swiss Ephemeris on
+the modern sample. Astronomy Engine's mean J2000 axes are converted to
+ICRF. Swiss uses the embedded DE441 from the pinned package and refuses
+fallback to another model. The comparison uses the same numeric dynamical
+Julian days, without a TT–TDB correction. These residuals describe
+geometric states relative to DE440. Apparent positions, observer event
+timing and ancient-date accuracy require separate reference cases.
+
+For before-and-after checks, add `--baseline-library /path/to/old-library`.
+Both builds use the same pack by default. If the old build uses a different
+pack, pass `--baseline-pack /path/to/old-pack` as well. Without
+`--compare-engines`, the original tools requirements are sufficient.
+
+To evaluate a direct ICRF Cartesian fit, run
+`python tools/check_icrf_fit.py de440.bsp benchmark.json`. It samples
+the same epochs and estimates Cartesian coefficient size. It is a
+standalone experiment for geometric states and does not generate
+engine-loadable data.
 
 - JPL input SHA-256 `a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5`
 - [DE440 export information](https://ssd.jpl.nasa.gov/planets/eph_export.html)
@@ -395,6 +458,15 @@ Its fixed-star picker works without a network connection.
   pairs. Solar eclipse contacts are site-specific, lunar contacts are
   geocentric, and Mercury/Venus transit contacts can be geocentric or
   site-specific. Missing phases are represented as NaN.
+- `vv_next_event_at_site` and `vv_event_contacts_at_site` calculate local
+  circumstances at a WGS84 ellipsoidal height in metres. Pass an angular
+  horizon in degrees to the search to account for an obstruction or a
+  depressed horizon. The horizon affects visibility. Contact times use
+  geometric spherical limbs.
+- The `vv_next_local_occultation_at_horizon` and
+  `vv_next_local_star_occultation_at_horizon` functions apply an angular
+  horizon to the visibility flags for first contact, maximum and last
+  contact, using the geometric altitude of the target centre.
 - `vv_solar_track_at` intersects the lunar shadow axis with WGS84 and finds
   approximate cross-track umbral or antumbral edges. A hybrid event has both
   total and annular sections. Partial solar eclipses have no centerline.
