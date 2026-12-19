@@ -183,6 +183,11 @@ VV_API int vv_load_eop(const char *path);
 VV_API int vv_load_eop_memory(const char *text, size_t size);
 VV_API void vv_unload_eop(void);
 VV_API int vv_eop(double jd, double out[4]);
+/* As vv_eop with the celestial pole offsets dX and dY (arcsec; NaN where
+ * the table has none, as in its predictions): out[6]. Values between
+ * rows are four-point Lagrange interpolations (IERS Conventions 2010,
+ * without the tidal terms), linear at the ends of the table. */
+VV_API int vv_eop_full(double jd, double out[6]);
 VV_API int vv_eop_range(double *first, double *last);
 
 /* The built-in Delta T model: Espenak-Meeus polynomials (default), or
@@ -574,8 +579,11 @@ enum vv_time_scale { VV_SCALE_UTC, VV_SCALE_TAI, VV_SCALE_TT, VV_SCALE_TDB, VV_S
  *                      for the date, see vv_load_eop);
  * VV_TIME_UTC_AS_UT1   before 1960, where UTC did not exist, taken as UT1;
  * VV_TIME_LEAP_UNKNOWN after June 2027, beyond the last IERS Bulletin C,
- *                      TAI - UTC held at 37 s. */
-enum vv_time_flag { VV_TIME_UT1_MODEL = 1, VV_TIME_UTC_AS_UT1 = 2, VV_TIME_LEAP_UNKNOWN = 4 };
+ *                      TAI - UTC held at 37 s;
+ * VV_TIME_POLE_MODEL   no IERS polar motion or celestial pole offsets for
+ *                      the date: taken as zero. */
+enum vv_time_flag { VV_TIME_UT1_MODEL = 1, VV_TIME_UTC_AS_UT1 = 2, VV_TIME_LEAP_UNKNOWN = 4,
+                    VV_TIME_POLE_MODEL = 8 };
 
 /* A two-part Julian day (jd1 + jd2; for full precision put the date in
  * one part and the time of day in the other) from one time scale to
@@ -593,6 +601,40 @@ VV_API int vv_time_convert(double jd1, double jd2, int from_scale, int to_scale,
  * height (metres). A NaN latitude gives the geocentric value. */
 VV_API int vv_tdb_minus_tt_at(double jd1, double jd2, double lat, double lon, double height,
                        double *seconds);
+
+/* --- Earth orientation, IAU 2006/2000A (CIO based) -------------------
+ * These follow SOFA/ERFA and stand apart from the IAU 2000B nutation and
+ * equinox-based sidereal time used for charts, which they do not change.
+ * Two-part Julian days throughout; angles in degrees unless stated. */
+
+/* IAU 2000A nutation (1365 terms) with the IAU 2006 adjustments, in
+ * longitude and obliquity (degrees), at a TT Julian day. */
+VV_API int vv_nutation_iau2006a(double jd1, double jd2, double *dpsi, double *deps);
+
+/* The CIP coordinates X and Y in the GCRS and the CIO locator s, all in
+ * arcseconds, at a TT Julian day (IAU 2006/2000A, without observed
+ * celestial pole offsets). */
+VV_API int vv_cip(double jd1, double jd2, double out[3]);
+
+/* Earth rotation angle (IAU 2000) at a UT1 Julian day. */
+VV_API int vv_earth_rotation_angle(double ut1_1, double ut1_2, double *degrees);
+
+/* Greenwich apparent sidereal time, IAU 2006/2000A (ERA minus the
+ * equation of the origins), at UT1 and TT Julian days. */
+VV_API int vv_gast_iau2006a(double ut1_1, double ut1_2, double tt1, double tt2, double *degrees);
+
+/* GCRS to ITRS rotation matrix (row-major, out[9]) at TT and UT1 Julian
+ * days, with polar motion xp, yp and celestial pole offsets dX, dY in
+ * arcseconds (0 for none): IAU 2006/2000A, CIO based, with the TIO
+ * locator s'. A GCRS vector v gives the ITRS vector out * v. */
+VV_API int vv_celestial_to_terrestrial(double tt1, double tt2, double ut1_1, double ut1_2,
+                                double xp, double yp, double dx, double dy, double out[9]);
+
+/* The same at a UTC Julian day, taking TT, UT1 and the pole from
+ * vv_time_convert and a loaded IERS table (vv_load_eop); flags as
+ * vv_time_convert, with VV_TIME_POLE_MODEL when the table has no pole
+ * for the date. */
+VV_API int vv_celestial_to_terrestrial_utc(double utc1, double utc2, double out[9], int *flags);
 
 /* Local mean time and local apparent (sundial) time at a longitude
  * (degrees, east positive), both as Julian days in that local time. */

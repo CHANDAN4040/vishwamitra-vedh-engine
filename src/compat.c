@@ -23,6 +23,7 @@ VV_EXPORT int bd_lunar_visibility(double jd, int columns, int rows, double out[]
 VV_EXPORT int bd_delta_t(double jd, double *seconds) { return vv_delta_t(jd, seconds); }
 VV_EXPORT int bd_set_delta_t(double seconds) { return vv_set_delta_t(seconds); }
 VV_EXPORT int bd_eop(double jd, double out[4]) { return vv_eop(jd, out); }
+VV_EXPORT int bd_eop_full(double jd, double out[6]) { return vv_eop_full(jd, out); }
 VV_EXPORT int bd_eop_range(double *first, double *last) { return vv_eop_range(first, last); }
 VV_EXPORT int bd_set_delta_t_model(int model) { return vv_set_delta_t_model(model); }
 VV_EXPORT int bd_set_thread_delta_t(double seconds) { return vv_set_thread_delta_t(seconds); }
@@ -102,6 +103,12 @@ VV_EXPORT int bd_utc_to_jd(int year, int month, int day, int hour, int minute, d
 VV_EXPORT int bd_jd_to_utc(double jd_tt, int calendar, int *year, int *month, int *day, int *hour, int *minute, double *second) { return vv_jd_to_utc(jd_tt, calendar, year, month, day, hour, minute, second); }
 VV_EXPORT int bd_time_convert(double jd1, double jd2, int from_scale, int to_scale, double out[2], int *flags) { return vv_time_convert(jd1, jd2, from_scale, to_scale, out, flags); }
 VV_EXPORT int bd_tdb_minus_tt_at(double jd1, double jd2, double lat, double lon, double height, double *seconds) { return vv_tdb_minus_tt_at(jd1, jd2, lat, lon, height, seconds); }
+VV_EXPORT int bd_nutation_iau2006a(double jd1, double jd2, double *dpsi, double *deps) { return vv_nutation_iau2006a(jd1, jd2, dpsi, deps); }
+VV_EXPORT int bd_cip(double jd1, double jd2, double out[3]) { return vv_cip(jd1, jd2, out); }
+VV_EXPORT int bd_earth_rotation_angle(double ut1_1, double ut1_2, double *degrees) { return vv_earth_rotation_angle(ut1_1, ut1_2, degrees); }
+VV_EXPORT int bd_gast_iau2006a(double ut1_1, double ut1_2, double tt1, double tt2, double *degrees) { return vv_gast_iau2006a(ut1_1, ut1_2, tt1, tt2, degrees); }
+VV_EXPORT int bd_celestial_to_terrestrial(double tt1, double tt2, double ut1_1, double ut1_2, double xp, double yp, double dx, double dy, double out[9]) { return vv_celestial_to_terrestrial(tt1, tt2, ut1_1, ut1_2, xp, yp, dx, dy, out); }
+VV_EXPORT int bd_celestial_to_terrestrial_utc(double utc1, double utc2, double out[9], int *flags) { return vv_celestial_to_terrestrial_utc(utc1, utc2, out, flags); }
 VV_EXPORT int bd_lmt_to_lat(double jd_lmt, double lon, double *jd_lat) { return vv_lmt_to_lat(jd_lmt, lon, jd_lat); }
 VV_EXPORT int bd_lat_to_lmt(double jd_lat, double lon, double *jd_lmt) { return vv_lat_to_lmt(jd_lat, lon, jd_lmt); }
 VV_EXPORT int bd_refraction(double altitude, double pressure_hpa, double temperature_c, int direction, double *out) { return vv_refraction(altitude, pressure_hpa, temperature_c, direction, out); }

@@ -155,6 +155,7 @@ export const CONSTANTS = {
  "VV_TIME_UT1_MODEL": 1,
  "VV_TIME_UTC_AS_UT1": 2,
  "VV_TIME_LEAP_UNKNOWN": 4,
+ "VV_TIME_POLE_MODEL": 8,
  "VV_TRUE_TO_APPARENT": 0,
  "VV_APPARENT_TO_TRUE": 1,
  "VV_MEAN_NODE": 11,
@@ -855,6 +856,23 @@ export const SIGNATURES = {
     "out_array",
     "double",
     4
+   ]
+  ]
+ },
+ "vv_eop_full": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
    ]
   ]
  },
@@ -3426,6 +3444,204 @@ export const SIGNATURES = {
     "seconds",
     "out",
     "double*",
+    null
+   ]
+  ]
+ },
+ "vv_nutation_iau2006a": {
+  "ret": "int",
+  "params": [
+   [
+    "jd1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "jd2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "dpsi",
+    "out",
+    "double*",
+    null
+   ],
+   [
+    "deps",
+    "out",
+    "double*",
+    null
+   ]
+  ]
+ },
+ "vv_cip": {
+  "ret": "int",
+  "params": [
+   [
+    "jd1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "jd2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_earth_rotation_angle": {
+  "ret": "int",
+  "params": [
+   [
+    "ut1_1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "ut1_2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "degrees",
+    "out",
+    "double*",
+    null
+   ]
+  ]
+ },
+ "vv_gast_iau2006a": {
+  "ret": "int",
+  "params": [
+   [
+    "ut1_1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "ut1_2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "tt1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "tt2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "degrees",
+    "out",
+    "double*",
+    null
+   ]
+  ]
+ },
+ "vv_celestial_to_terrestrial": {
+  "ret": "int",
+  "params": [
+   [
+    "tt1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "tt2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "ut1_1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "ut1_2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "xp",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "yp",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "dx",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "dy",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    9
+   ]
+  ]
+ },
+ "vv_celestial_to_terrestrial_utc": {
+  "ret": "int",
+  "params": [
+   [
+    "utc1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "utc2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    9
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
     null
    ]
   ]

@@ -161,6 +161,7 @@ public final class VishwamitraVedh {
     public static final int TIME_UT1_MODEL = 1;
     public static final int TIME_UTC_AS_UT1 = 2;
     public static final int TIME_LEAP_UNKNOWN = 4;
+    public static final int TIME_POLE_MODEL = 8;
     public static final int TRUE_TO_APPARENT = 0;
     public static final int APPARENT_TO_TRUE = 1;
     public static final int MEAN_NODE = 11;
@@ -402,6 +403,7 @@ public final class VishwamitraVedh {
     public static native int setDeltaT(double seconds);
     public static native int loadEop(String path);
     public static native double[] eop(double jd);
+    public static native double[] eopFull(double jd);
     public static native double[] eopRange();
     public static native int setDeltaTModel(int model);
     public static native int setThreadDeltaT(double seconds);
@@ -479,6 +481,12 @@ public final class VishwamitraVedh {
     public static native double[] jdToUtc(double jd_tt, int calendar);
     public static native double[] timeConvert(double jd1, double jd2, int from_scale, int to_scale);
     public static native double[] tdbMinusTtAt(double jd1, double jd2, double lat, double lon, double height);
+    public static native double[] nutationIau2006a(double jd1, double jd2);
+    public static native double[] cip(double jd1, double jd2);
+    public static native double[] earthRotationAngle(double ut1_1, double ut1_2);
+    public static native double[] gastIau2006a(double ut1_1, double ut1_2, double tt1, double tt2);
+    public static native double[] celestialToTerrestrial(double tt1, double tt2, double ut1_1, double ut1_2, double xp, double yp, double dx, double dy);
+    public static native double[] celestialToTerrestrialUtc(double utc1, double utc2);
     public static native double[] lmtToLat(double jd_lmt, double lon);
     public static native double[] latToLmt(double jd_lat, double lon);
     public static native double[] refraction(double altitude, double pressure_hpa, double temperature_c, int direction);
