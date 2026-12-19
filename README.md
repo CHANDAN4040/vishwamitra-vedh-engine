@@ -354,6 +354,12 @@ Both builds use the same pack by default. If the old build uses a different
 pack, pass `--baseline-pack /path/to/old-pack` as well. Without
 `--compare-engines`, the original tools requirements are sufficient.
 
+To evaluate a direct ICRF Cartesian fit, run
+`python tools/check_icrf_fit.py de440.bsp benchmark.json`. It samples
+the same epochs and estimates Cartesian coefficient size. It is a
+standalone experiment for geometric states and does not generate
+engine-loadable data.
+
 - JPL input SHA-256 `a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5`
 - [DE440 export information](https://ssd.jpl.nasa.gov/planets/eph_export.html)
 - [Park et al. 2021, The JPL Planetary and Lunar Ephemerides DE440 and DE441](https://doi.org/10.3847/1538-3881/abd414)
