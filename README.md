@@ -142,8 +142,12 @@ variant.
 | Heliacal rising and setting of Mercury to Saturn (Schaefer's visibility model, searched from the planet's conjunction with the Sun, the inferior one for Mercury and Venus: the first morning seen after it, the last evening seen before it; median within 1 day of Swiss Ephemeris, and within 2 days at 52° and 60° N for Venus to Saturn. Where light summer nights hide a planet for months after the conjunction, the engine gives the first sighting, while Swiss Ephemeris skips to the next cycle. Mercury apparitions within about 0.05 mag of the threshold, under 2% of them, can come out either way) | `vv_next_heliacal` |
 | Sidereal chart with any ayanamsa and mean or true node | `vv_chart_ex` |
 
-Fixed stars include IAU 2006 precession, proper motion, annual aberration
-with Earth's orbital eccentricity, and solar light deflection.
+Fixed stars follow SOFA's chain: rigorous space motion (proper motion,
+parallax and radial velocity, with the Doppler and light-time terms) from
+J2000 or any catalogue epoch (`vv_star_position_epoch`, e.g. Gaia DR3's
+J2016.0), annual parallax, solar light deflection, relativistic aberration
+from the Earth's barycentric velocity, frame bias and IAU 2006 precession:
+within 0.2 mas of SOFA over 1600-2600 (`tests/check_gaia.py`).
 `tools/generate_nutation_series.py` rebuilds the nutation tables from ERFA.
 
 ## Panchang

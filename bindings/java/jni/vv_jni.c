@@ -417,6 +417,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 3);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_starPositionEpoch(JNIEnv *env, jclass cls, jdouble jd, jdouble ra, jdouble dec, jdouble pm_ra_cos_dec, jdouble pm_dec, jdouble parallax, jdouble radial_velocity, jdouble epoch) {
+    vv_position_result o_out;
+    int r = vv_star_position_epoch(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, epoch, &o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_star_position_epoch", r); return NULL; }
+    double all[3];
+    int k = 0;
+    all[k++] = o_out.longitude; all[k++] = o_out.latitude; all[k++] = o_out.distance_au;
+    return to_array(env, all, 3);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_namedStarPosition(JNIEnv *env, jclass cls, jdouble jd, jstring name) {
     const char *c_name = (*env)->GetStringUTFChars(env, name, NULL);
     vv_position_result o_out;
@@ -440,6 +451,17 @@ JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_find
     int r = vv_find_star(c_name);
     (*env)->ReleaseStringUTFChars(env, name, c_name);
     return r;
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_starCatalogueMotion(JNIEnv *env, jclass cls, jint index) {
+    double o_out[2];
+    int r = vv_star_catalogue_motion(index, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_star_catalogue_motion", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_jovianMoonPosition(JNIEnv *env, jclass cls, jdouble jd, jint moon) {

@@ -1316,6 +1316,57 @@
    ]
   },
   {
+   "name": "vv_star_position_epoch",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ra",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_ra_cos_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pm_dec",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "parallax",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "radial_velocity",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "epoch",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_named_star_position",
    "ret": "int",
    "params": [
@@ -1349,6 +1400,23 @@
      "name": "name",
      "type": "const char *",
      "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_star_catalogue_motion",
+   "ret": "int",
+   "params": [
+    {
+     "name": "index",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
     }
    ]
   },

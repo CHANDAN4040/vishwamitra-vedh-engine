@@ -23,6 +23,7 @@ def julday(lib, y, m, d, hour=0.0):
 
 def check_stars(lib):
     cases = json.loads(Path(__file__).with_name('star_cases.json').read_text())
+    lib.vv_set_delta_t(0.0)   # the reference dates are TT
     a, b = Position(), Position()
     worst = 0.0
     for case in cases:
@@ -31,13 +32,14 @@ def check_stars(lib):
         assert lib.vv_star_position(jd, case['ra'], case['dec'], 0, 0, ct.byref(b)) == 0
         dlon = ((a.longitude - b.longitude + 180) % 360 - 180) * math.cos(math.radians(a.latitude))
         worst = max(worst, math.hypot(dlon, a.latitude - b.latitude) * 3600)
-    # The reference takes the Earth at minus the geocentric Sun, off by the
-    # Sun's barycentric motion: under 10 mas even for Proxima Centauri.
-    assert worst < 0.012, worst
+    # SOFA's rigorous space motion and parallax (tools/generate_star_reference.py);
+    # the Earth's position there is DE440's.
+    assert worst < 0.001, worst
     # Distance: Proxima at about 1.30 pc; no parallax gives no distance.
     proxima = cases[0]['catalogue']
     lib.vv_star_position_full(cases[0]['jd'], *proxima, ct.byref(a))
     assert abs(a.distance / 206264.806 - 1.302) < 0.01
+    lib.vv_set_delta_t(math.nan)
     lib.vv_star_position_full(cases[0]['jd'], *proxima[:4], 0, 0, ct.byref(a))
     assert a.distance == 0
     return worst
@@ -161,6 +163,7 @@ def main(path):
     lib.vv_julday.argtypes = [I, I, I, D, I, P(D)]
     lib.vv_star_position_full.argtypes = [D, D, D, D, D, D, D, P(Position)]
     lib.vv_star_position.argtypes = [D, D, D, D, D, P(Position)]
+    lib.vv_set_delta_t.argtypes = [D]
     lib.vv_next_planet_occultation.argtypes = [I, I, D, D, P(D)]
     lib.vv_find_meteor_shower.argtypes = [S]
     lib.vv_next_meteor_shower_peak.argtypes = [I, D, P(D)]

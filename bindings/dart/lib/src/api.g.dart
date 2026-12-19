@@ -495,6 +495,9 @@ external int _vv_star_position(double jd, double ra, double dec, double pm_ra_co
 @Native<Int32 Function(Double, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_star_position_full', assetId: _asset)
 external int _vv_star_position_full(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Double, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_star_position_epoch', assetId: _asset)
+external int _vv_star_position_epoch(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, double epoch, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Pointer<Utf8>, Pointer<Double>)>(symbol: 'vv_named_star_position', assetId: _asset)
 external int _vv_named_star_position(double jd, Pointer<Utf8> name, Pointer<Double> out);
 
@@ -503,6 +506,9 @@ external int _vv_star_catalogue_count();
 
 @Native<Int32 Function(Pointer<Utf8>)>(symbol: 'vv_find_star', assetId: _asset)
 external int _vv_find_star(Pointer<Utf8> name);
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_star_catalogue_motion', assetId: _asset)
+external int _vv_star_catalogue_motion(int index, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Int32, Pointer<Double>)>(symbol: 'vv_jovian_moon_position', assetId: _asset)
 external int _vv_jovian_moon_position(double jd, int moon, Pointer<Double> out);
@@ -1363,6 +1369,16 @@ List<double>? starPositionFull(double jd, double ra, double dec, double pm_ra_co
   });
 }
 
+List<double>? starPositionEpoch(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, double epoch) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_star_position_epoch(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, epoch, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_star_position_epoch', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? namedStarPosition(double jd, String name) {
   return using((arena) {
     final c_name = name.toNativeUtf8(allocator: arena);
@@ -1384,6 +1400,16 @@ int findStar(String name) {
   return using((arena) {
     final c_name = name.toNativeUtf8(allocator: arena);
     return _vv_find_star(c_name);
+  });
+}
+
+List<double>? starCatalogueMotion(int index) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_star_catalogue_motion(index, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_star_catalogue_motion', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
   });
 }
 

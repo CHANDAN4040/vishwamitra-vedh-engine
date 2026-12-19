@@ -42,10 +42,12 @@ VV_EXPORT int bd_gauquelin_sector(double jd, double lat, double lon, double ecl_
 VV_EXPORT int bd_gauquelin_sector_rise(double jd, double lat, double lon, int body, int method, double *sector) { return vv_gauquelin_sector_rise(jd, lat, lon, body, method, sector); }
 VV_EXPORT int bd_star_position(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, vv_position_result *out) { return vv_star_position(jd, ra, dec, pm_ra_cos_dec, pm_dec, out); }
 VV_EXPORT int bd_star_position_full(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, vv_position_result *out) { return vv_star_position_full(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, out); }
+VV_EXPORT int bd_star_position_epoch(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, double epoch, vv_position_result *out) { return vv_star_position_epoch(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, epoch, out); }
 VV_EXPORT int bd_named_star_position(double jd, const char *name, vv_position_result *out) { return vv_named_star_position(jd, name, out); }
 VV_EXPORT int bd_star_catalogue_count(void) { return vv_star_catalogue_count(); }
 VV_EXPORT int bd_find_star(const char *name) { return vv_find_star(name); }
 VV_EXPORT int bd_star_catalogue_entry(int index, double out[5], int ids[2], const char **name) { return vv_star_catalogue_entry(index, out, ids, name); }
+VV_EXPORT int bd_star_catalogue_motion(int index, double out[2]) { return vv_star_catalogue_motion(index, out); }
 VV_EXPORT int bd_jovian_moon_position(double jd, int moon, double out[3]) { return vv_jovian_moon_position(jd, moon, out); }
 VV_EXPORT int bd_planet_moon_position(double jd, int moon, double out[3]) { return vv_planet_moon_position(jd, moon, out); }
 VV_EXPORT int bd_asteroid_position(double jd, int asteroid, vv_position_result *out) { return vv_asteroid_position(jd, asteroid, out); }
