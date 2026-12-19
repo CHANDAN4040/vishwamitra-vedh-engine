@@ -704,6 +704,44 @@ The same at a UTC Julian day, taking TT, UT1 and the pole from vv_time_convert a
 int vv_celestial_to_terrestrial_utc(double utc1, double utc2, double out[9], int *flags);
 ```
 
+--- Uncertainty ------------------------------------------------------ The error budget of the geocentric position of the Sun, Moon or Mercury to Pluto at a UT Julian day. Each term is a measured maximum or a published standard error, never an estimate made up here; a term that has neither is NaN, with a flag saying why. out[0] data pack against DE440 (arcsec, measured maximum) out[1] apparent place against an independent reference (JPL Horizons        with SOFA reductions; arcsec, measured maximum) out[2] standard error of Delta T (s, 1 sigma; Morrison and Stephenson        2004 to 1950, Huber's prediction error from 2005; 0 when observed) out[3] the body's motion over out[2] (arcsec): its position error for a        UT moment out[4] Earth's rotation over out[2] (arcsec): the error of houses, the        ascendant and local sidereal time; rise and set times move by        out[2] seconds out[5] the larger of out[0] and out[1], plus out[3] (arcsec)
+
+```c
+enum vv_uncertainty_flag {
+    VV_UNC_DELTA_T_OBSERVED = 1,
+```
+
+an IERS table gives UT1 for the date
+
+```c
+VV_UNC_DELTA_T_FIXED = 2,
+```
+
+the caller fixed Delta T: its error unknown
+
+```c
+VV_UNC_DELTA_T_PREDICTED = 4,
+```
+
+after 2005: Delta T extrapolated
+
+```c
+VV_UNC_NO_DATA = 8,
+```
+
+no data pack: fallback theories, not measured
+
+```c
+VV_UNC_NOT_CHARACTERISED = 16
+```
+
+not the Sun, Moon or a planet
+
+```c
+};
+int vv_uncertainty_ex(double jd, int body, double out[6], int *flags);
+```
+
 Local mean time and local apparent (sundial) time at a longitude (degrees, east positive), both as Julian days in that local time.
 
 ```c
@@ -1151,7 +1189,7 @@ int vv_hindu_days(double start, double lat, double lon, int mode, int count,
                          double out[372]);
 ```
 
-How far to trust a position at UT jd (one sigma): the ephemeris fit (arcsec), the uncertainty of Delta T (seconds; small with an IERS table loaded, minutes in antiquity and the far future), the longitude error that Delta T causes through the body's motion (arcsec), and their combination (arcsec). Rough guides, not formal error bars.
+How far to trust a position at UT jd: the ephemeris fit (arcsec, the measured maximum against DE440; about an arcminute on the fallback theories), the standard error of Delta T (seconds, 1 sigma, as vv_uncertainty_ex; 0 with an IERS table for the date), the longitude error that Delta T causes through the body's motion (arcsec), and their root-sum-square (arcsec). vv_uncertainty_ex gives the full budget.
 
 ```c
 int vv_uncertainty(double jd, int body, double out[4]);

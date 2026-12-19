@@ -221,6 +221,11 @@ VV_EXPORT int vv_set_thread_delta_t_model(int model) {
     return VV_OK;
 }
 
+/* Non-zero while the caller has fixed Delta T (process or thread). */
+int vv_delta_t_overridden(void) {
+    return !isnan(thread_delta_t) || !isnan(delta_t_override);
+}
+
 static double effective_delta_t(double jd) {
     if (!isnan(thread_delta_t)) return thread_delta_t;
     return isnan(delta_t_override) ? delta_t(jd) : delta_t_override;

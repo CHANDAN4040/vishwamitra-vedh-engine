@@ -83,7 +83,8 @@ def main(path):
         assert abs(u[3] - math.hypot(u[0], u[2])) < 1e-12
         sigma[year] = u[1]
     assert sigma[1900] < sigma[1600] and sigma[2026] < sigma[2100] < sigma[2400]
-    assert 60 < sigma[2100] < 200   # the models drift about 110 s apart by 2100
+    # Huber's prediction error from 2005 (Espenak and Meeus): 47.9 s by 2100.
+    assert abs(sigma[2100] - 47.91) < 0.01, sigma[2100]
     line = ' ' * 7 + '57419.00 I -0.003225 0.000031  0.299494 0.000025  I 0.0262864 0.0000042  1.3154'
     line2 = line.replace('57419.00', '57420.00')
     text = (line + '\n' + line2 + '\n').encode()

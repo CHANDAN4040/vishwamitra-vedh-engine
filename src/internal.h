@@ -93,4 +93,7 @@ double vv_precession_longitude_correction(double t);
 int vv_planet_moon_parent(int moon);
 /* Delta T from a loaded IERS table (src/eop.c); non-zero outside it. */
 int vv_eop_delta_t(double jd, double *seconds);
+int vv_delta_t_overridden(void);
+double vv_delta_t_sigma(double year);
+extern const double vv_fit_max[10];
 #endif

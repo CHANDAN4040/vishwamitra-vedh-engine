@@ -112,3 +112,23 @@ Findings:
   within 4 mas.
 - Residual apparent differences of 17-21 mas at 1600/2600 for the outer planets
   come from IAU 2000B nutation in charts (phase 15).
+
+## Phase 05: uncertainty
+Done (`develop/uncertainty`):
+- `src/uncertainty.c`, `vv_uncertainty_ex`: per-body measured maxima (data pack vs
+  DE440 from `tools/check_de440_precision.py`; apparent place vs Horizons/SOFA from
+  `tests/check_horizons.py`), Delta T standard error from Morrison and Stephenson
+  (2004) to 1950 and Huber's prediction error from 2005 (both as published in
+  Espenak and Meeus, Five Millennium Canon), and the effect on the body and on
+  Earth's rotation. Flags: observed (IERS), fixed by the caller, predicted, no
+  data, not characterised. Unknown terms are NaN, never guessed.
+- `vv_uncertainty` uses the same sources; its signature is unchanged.
+- `tests/check_uncertainty.py`: the published sigma at 1600, 1700, 1750, 1800,
+  1900, 1950 and Huber's own 612 s at 2500; flags; derived terms.
+
+Open:
+- The measured maxima are constants; refresh them when the pack or reductions
+  change (the precision and Horizons checks print the new values).
+- Asteroids, nodes, apogees, stars and satellites have no measured limit yet.
+- The 1955-2005 floor of 0.1 s is the Morrison-Stephenson figure for 1950, not a
+  per-model misfit.

@@ -162,6 +162,11 @@ public final class VishwamitraVedh {
     public static final int TIME_UTC_AS_UT1 = 2;
     public static final int TIME_LEAP_UNKNOWN = 4;
     public static final int TIME_POLE_MODEL = 8;
+    public static final int UNC_DELTA_T_OBSERVED = 1;
+    public static final int UNC_DELTA_T_FIXED = 2;
+    public static final int UNC_DELTA_T_PREDICTED = 4;
+    public static final int UNC_NO_DATA = 8;
+    public static final int UNC_NOT_CHARACTERISED = 16;
     public static final int TRUE_TO_APPARENT = 0;
     public static final int APPARENT_TO_TRUE = 1;
     public static final int MEAN_NODE = 11;
@@ -487,6 +492,7 @@ public final class VishwamitraVedh {
     public static native double[] gastIau2006a(double ut1_1, double ut1_2, double tt1, double tt2);
     public static native double[] celestialToTerrestrial(double tt1, double tt2, double ut1_1, double ut1_2, double xp, double yp, double dx, double dy);
     public static native double[] celestialToTerrestrialUtc(double utc1, double utc2);
+    public static native double[] uncertaintyEx(double jd, int body);
     public static native double[] lmtToLat(double jd_lmt, double lon);
     public static native double[] latToLmt(double jd_lat, double lon);
     public static native double[] refraction(double altitude, double pressure_hpa, double temperature_c, int direction);

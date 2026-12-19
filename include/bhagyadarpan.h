@@ -278,6 +278,11 @@
 #define BD_UDVEG VV_UDVEG
 #define BD_ULKA VV_ULKA
 #define BD_UMBRIEL VV_UMBRIEL
+#define BD_UNC_DELTA_T_FIXED VV_UNC_DELTA_T_FIXED
+#define BD_UNC_DELTA_T_OBSERVED VV_UNC_DELTA_T_OBSERVED
+#define BD_UNC_DELTA_T_PREDICTED VV_UNC_DELTA_T_PREDICTED
+#define BD_UNC_NOT_CHARACTERISED VV_UNC_NOT_CHARACTERISED
+#define BD_UNC_NO_DATA VV_UNC_NO_DATA
 #define BD_UNDEFINED_HOUSES VV_UNDEFINED_HOUSES
 #define BD_UPPER_TRANSIT VV_UPPER_TRANSIT
 #define BD_URANUS VV_URANUS
@@ -489,6 +494,7 @@
 #define bd_gast_iau2006a vv_gast_iau2006a
 #define bd_celestial_to_terrestrial vv_celestial_to_terrestrial
 #define bd_celestial_to_terrestrial_utc vv_celestial_to_terrestrial_utc
+#define bd_uncertainty_ex vv_uncertainty_ex
 #define bd_lmt_to_lat vv_lmt_to_lat
 #define bd_lat_to_lmt vv_lat_to_lmt
 #define bd_refraction vv_refraction
