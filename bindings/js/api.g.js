@@ -298,6 +298,14 @@ export const CONSTANTS = {
  "VV_SOLAR_MALAYALAM": 1,
  "VV_SOLAR_ODIA": 2,
  "VV_SOLAR_BENGALI": 3,
+ "VV_PERIOD_DURMUHURTA": 1,
+ "VV_PERIOD_VARJYAM": 2,
+ "VV_PERIOD_AMRIT_KAAL": 3,
+ "VV_PERIOD_SARVARTHA_SIDDHI": 4,
+ "VV_PERIOD_AMRIT_SIDDHI": 5,
+ "VV_PERIOD_RAVI_YOGA": 6,
+ "VV_PERIOD_DWIPUSHKAR": 7,
+ "VV_PERIOD_TRIPUSHKAR": 8,
  "VV_UDVEG": 1,
  "VV_CHAR": 2,
  "VV_LABH": 3,
@@ -458,7 +466,9 @@ export const CONSTANTS = {
  "VV_AVOID_CHATURMAS": 32,
  "VV_LAGNA_SHUDDHI": 64,
  "VV_DAYTIME": 128,
- "VV_AVOID_ADHIK": 256
+ "VV_AVOID_ADHIK": 256,
+ "VV_REQUIRE_TARABALA": 1,
+ "VV_REQUIRE_CHANDRABALA": 2
 };
 export const SIGNATURES = {
  "vv_chart": {
@@ -5886,6 +5896,82 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_panchang_periods": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "kind",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    16
+   ]
+  ]
+ },
+ "vv_panchang_bala": {
+  "ret": "int",
+  "params": [
+   [
+    "birth_nak",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "transit_nak",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "birth_rashi",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "transit_rashi",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    4
+   ]
+  ]
+ },
  "vv_choghadiya": {
   "ret": "int",
   "params": [
@@ -8426,6 +8512,95 @@ export const SIGNATURES = {
    ],
    [
     "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    200
+   ]
+  ]
+ },
+ "vv_muhurta_search_bala": {
+  "ret": "int",
+  "params": [
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "nakshatras",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tithis",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "varas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "lagnas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "birth_nak",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "birth_rashi",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "bala",
     "in",
     "int",
     null

@@ -1829,6 +1829,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 14);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_panchangPeriods(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint kind) {
+    double o_out[16];
+    int r = vv_panchang_periods(jd, lat, lon, mode, kind, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_panchang_periods", r); return NULL; }
+    double all[16];
+    int k = 0;
+    for (int i = 0; i < 16; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 16);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_panchangBala(JNIEnv *env, jclass cls, jint birth_nak, jint transit_nak, jint birth_rashi, jint transit_rashi) {
+    double o_out[4];
+    int r = vv_panchang_bala(birth_nak, transit_nak, birth_rashi, transit_rashi, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_panchang_bala", r); return NULL; }
+    double all[4];
+    int k = 0;
+    for (int i = 0; i < 4; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 4);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_choghadiya(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon) {
     double o_out[48];
     int r = vv_choghadiya(jd, lat, lon, o_out);
@@ -2612,6 +2634,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int r = vv_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, o_out);
     if (r == VV_NO_EVENT) return NULL;
     if (r < 0) { fail(env, "vv_muhurta_search", r); return NULL; }
+    double all[200];
+    int k = 0;
+    for (int i = 0; i < 200; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 200);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_muhurtaSearchBala(JNIEnv *env, jclass cls, jdouble start, jdouble end, jdouble lat, jdouble lon, jint mode, jint nakshatras, jint tithis, jint varas, jint lagnas, jint flags, jint birth_nak, jint birth_rashi, jint bala) {
+    double o_out[200];
+    int r = vv_muhurta_search_bala(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_muhurta_search_bala", r); return NULL; }
     double all[200];
     int k = 0;
     for (int i = 0; i < 200; ++i) all[k++] = o_out[i];

@@ -298,6 +298,14 @@
   "VV_SOLAR_MALAYALAM": 1,
   "VV_SOLAR_ODIA": 2,
   "VV_SOLAR_BENGALI": 3,
+  "VV_PERIOD_DURMUHURTA": 1,
+  "VV_PERIOD_VARJYAM": 2,
+  "VV_PERIOD_AMRIT_KAAL": 3,
+  "VV_PERIOD_SARVARTHA_SIDDHI": 4,
+  "VV_PERIOD_AMRIT_SIDDHI": 5,
+  "VV_PERIOD_RAVI_YOGA": 6,
+  "VV_PERIOD_DWIPUSHKAR": 7,
+  "VV_PERIOD_TRIPUSHKAR": 8,
   "VV_UDVEG": 1,
   "VV_CHAR": 2,
   "VV_LABH": 3,
@@ -458,7 +466,9 @@
   "VV_AVOID_CHATURMAS": 32,
   "VV_LAGNA_SHUDDHI": 64,
   "VV_DAYTIME": 128,
-  "VV_AVOID_ADHIK": 256
+  "VV_AVOID_ADHIK": 256,
+  "VV_REQUIRE_TARABALA": 1,
+  "VV_REQUIRE_CHANDRABALA": 2
  },
  "functions": [
   {
@@ -5395,6 +5405,75 @@
    ]
   },
   {
+   "name": "vv_panchang_periods",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "kind",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 16
+    }
+   ]
+  },
+  {
+   "name": "vv_panchang_bala",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth_nak",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "transit_nak",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "birth_rashi",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "transit_rashi",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
    "name": "vv_choghadiya",
    "ret": "int",
    "params": [
@@ -7707,6 +7786,83 @@
     },
     {
      "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 200
+    }
+   ]
+  },
+  {
+   "name": "vv_muhurta_search_bala",
+   "ret": "int",
+   "params": [
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "nakshatras",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tithis",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "varas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lagnas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "birth_nak",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "birth_rashi",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "bala",
      "type": "int",
      "kind": "in"
     },

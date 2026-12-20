@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add daily Durmuhurta, Varjyam, Amrit Kaal and five named yoga windows,
+  plus birth-relative Tarabala and Chandrabala filters in muhurta search.
+
 - Add an optional JPL Cartesian Earth pack for minor-body dynamics, closest
   approach and Earth MOID. Use analytic planetary rates for approach timing.
   Benchmark the pack, asteroid perturbations and Earth J2 against JPL cases.
