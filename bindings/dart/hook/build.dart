@@ -19,12 +19,14 @@ void main(List<String> arguments) async {
       output.dependencies.add(engine.resolve('src/$name.c'));
     }
     output.dependencies.add(engine.resolve('include/vishwamitra_vedh.h'));
+    output.dependencies.add(engine.resolve('src/internal.h'));
+    output.dependencies.add(engine.resolve('src/data_guard.inc'));
     await CBuilder.library(
       name: 'vishwamitra_vedh',
       assetName: 'vishwamitra_vedh.dart',
       sources: [for (final name in units) engine.resolve('src/$name.c').toFilePath()],
       includes: [engine.resolve('include').toFilePath(), engine.resolve('src').toFilePath()],
-      libraries: Platform.isWindows ? const [] : const ['m'],
+      libraries: Platform.isWindows ? const [] : Platform.isLinux ? const ['m', 'pthread'] : const ['m'],
     ).run(input: input, output: output);
   });
 }

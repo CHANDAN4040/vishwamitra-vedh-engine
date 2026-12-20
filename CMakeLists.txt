@@ -6,6 +6,8 @@ option(VV_BD_COMPAT "Also export the pre-1.0 bd_ function names" ON)
 set(VV_OUTPUT_NAME "vishwamitra_vedh" CACHE STRING "Base name of the library file")
 
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
+find_package(Threads REQUIRED)
+link_libraries(Threads::Threads)
 file(GLOB COEFFICIENT_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/*.gz")
 set(PACK_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_data_pack.py")
 set(DATA_PACK "${CMAKE_CURRENT_BINARY_DIR}/vishwamitra-vedh-de440.vvd")

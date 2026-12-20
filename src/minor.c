@@ -76,6 +76,10 @@ static VV_THREAD_LOCAL struct cache_entry {
 static VV_THREAD_LOCAL int cache_next;
 static unsigned generation = 1;     /* bumped whenever elements change */
 
+void vv_invalidate_orbit_cache(void) {
+    ++generation;
+}
+
 static void free_pack(const unsigned char *data, size_t size, int owned) {
 #if !defined(_WIN32) && !defined(__wasi__)
     if (owned == 2) munmap((void *)data, size);

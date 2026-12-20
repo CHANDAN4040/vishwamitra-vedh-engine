@@ -212,7 +212,7 @@ enum vv_delta_t_model { VV_DELTA_T_ESPENAK_MEEUS, VV_DELTA_T_SMH2016 };
 int vv_set_delta_t_model(int model);
 ```
 
-Threads. Calculations may run on several threads at once. Loading and unloading data (packs, asteroid elements, IERS tables) and the process-wide settings above are not synchronised: do them before the threads start. A thread can instead keep settings of its own, which take precedence for that thread only: a Delta T value (NaN to clear), a Delta T model (-1 to clear) and the user ayanamsa (NaN to clear).
+Threads. Each native call uses a consistent view of process-wide data. Explicit loads, unloads and process-wide setters take effect between calls. A thread can also keep settings of its own, which take precedence for that thread only: a Delta T value (NaN to clear), a Delta T model (-1 to clear) and the user ayanamsa (NaN to clear).
 
 ```c
 int vv_set_thread_delta_t(double seconds);
@@ -1077,7 +1077,7 @@ The TT Julian days covered without a gap by the loaded Moon data.
 int vv_data_range(double *first, double *last);
 ```
 
-Integrity. Packs from tools/make_data_pack.py and make_extended_pack.py end with the SHA-256 of their contents; a truncated one is always rejected. vv_set_data_check sets what later loads require: VV_DATA_CHECK_NONE (default: structure only, the pages stay unread until used), VV_DATA_CHECK_PRESENT (verify the digest when the pack has one, reading the whole pack, about 0.1 s for the full DE440 pack) or VV_DATA_CHECK_REQUIRED (also refuse packs without one). Not thread-safe against concurrent loads.
+Integrity. Packs from tools/make_data_pack.py and make_extended_pack.py end with the SHA-256 of their contents; a truncated one is always rejected. vv_set_data_check sets what later loads require: VV_DATA_CHECK_NONE (default: structure only, the pages stay unread until used), VV_DATA_CHECK_PRESENT (verify the digest when the pack has one, reading the whole pack, about 0.1 s for the full DE440 pack) or VV_DATA_CHECK_REQUIRED (also refuse packs without one).
 
 ```c
 enum {

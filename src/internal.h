@@ -1,15 +1,27 @@
 #ifndef VV_INTERNAL_H
 #define VV_INTERNAL_H
 
+#if !defined(__wasi__) && !defined(__EMSCRIPTEN__) && !defined(VV_PUBLIC_ENTRY)
+#define VV_GUARDED_UNIT
+#include "data_guard.inc"
+#else
 #define VV_BUILDING 1
+#endif
 #include "vishwamitra_vedh.h"
 
 #if defined(_WIN32)
-#define VV_EXPORT __declspec(dllexport)
+#define VV_PUBLIC __declspec(dllexport)
 #elif defined(__GNUC__)
-#define VV_EXPORT __attribute__((visibility("default"), used))
+#define VV_PUBLIC __attribute__((visibility("default"), used))
 #else
+#define VV_PUBLIC
+#endif
+#if defined(VV_GUARDED_UNIT) && defined(__GNUC__)
+#define VV_EXPORT __attribute__((visibility("hidden")))
+#elif defined(VV_GUARDED_UNIT)
 #define VV_EXPORT
+#else
+#define VV_EXPORT VV_PUBLIC
 #endif
 
 #define VV_J2000 2451545.0
@@ -97,6 +109,7 @@ int vv_planet_moon_parent(int moon);
 /* Delta T from a loaded IERS table (src/eop.c); non-zero outside it. */
 int vv_eop_delta_t(double jd, double *seconds);
 int vv_eop_ut1_uncertainty(double jd, double *error, int *flags);
+void vv_invalidate_orbit_cache(void);
 void vv_sat_teme_to_itrs_with(double ut1_1, double ut1_2, double tt, double xp, double yp,
                               double lod, const double teme[6], double out[6]);
 int vv_delta_t_overridden(void);

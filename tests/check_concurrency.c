@@ -80,6 +80,65 @@ static void *cold_main(void *arg) {
     return vv_calc(2451545.0, VV_MOON, VV_FLG_SPEED, 0, first[id]) ? (void *)4 : NULL;
 }
 
+static const double reload_jd = 2457419.75;
+static double reload_reference[3][36];
+
+static int load_test_eop(int alternate) {
+    const double dut1 = alternate ? -0.46 : 0.48;
+    char table[200];
+    const int size = snprintf(table, sizeof table,
+        "       57419.00 I -0.003225 0.000031  0.299494 0.000025  I%10.7f 0.0000042  1.3154\n"
+        "       57420.00 I -0.003225 0.000031  0.299494 0.000025  I%10.7f 0.0000042  1.3154\n",
+        dut1, dut1);
+    return vv_load_eop_memory(table, (size_t)size);
+}
+
+static void *reload_reader(void *unused) {
+    (void)unused;
+    for (int round = 0; round < 500; ++round) {
+        double result[36];
+        if (vv_positions(reload_jd, VV_TROPICAL, 0, result)) return (void *)1;
+        if (memcmp(result, reload_reference[0], sizeof result) &&
+            memcmp(result, reload_reference[1], sizeof result) &&
+            memcmp(result, reload_reference[2], sizeof result))
+            return (void *)2;
+    }
+    return NULL;
+}
+
+static void *reload_writer(void *arg) {
+    const char *pack = arg;
+    for (int round = 0; round < 32; ++round) {
+        if (vv_load_data(pack) || load_test_eop(round & 1)) return (void *)1;
+        if (round % 3 == 0) vv_unload_eop();
+    }
+    return NULL;
+}
+
+static int check_reload(void) {
+    const char *pack = getenv("VISHWAMITRA_VEDH_DATA");
+    if (!pack || vv_positions(reload_jd, VV_TROPICAL, 0, reload_reference[0])) return 1;
+    for (int i = 0; i < 2; ++i)
+        if (load_test_eop(i) || vv_positions(reload_jd, VV_TROPICAL, 0, reload_reference[i + 1]))
+            return 1;
+    if (!memcmp(reload_reference[1], reload_reference[2], sizeof reload_reference[1]))
+        return 1;
+    pthread_t writer, readers[THREADS];
+    if (pthread_create(&writer, NULL, reload_writer, (void *)pack)) return 1;
+    int n = 0;
+    while (n < THREADS && !pthread_create(&readers[n], NULL, reload_reader, NULL)) ++n;
+    int failed = n != THREADS;
+    for (int i = 0; i < n; ++i) {
+        void *result;
+        pthread_join(readers[i], &result);
+        if (result) failed = 1;
+    }
+    void *result;
+    pthread_join(writer, &result);
+    vv_unload_eop();
+    return failed || result != NULL;
+}
+
 int main(void) {
     pthread_t cold[THREADS];
     for (long i = 0; i < THREADS; ++i)
@@ -115,6 +174,10 @@ int main(void) {
         fprintf(stderr, "Delta T leaked into the main thread: %g\n", seconds);
         failed = 1;
     }
-    if (!failed) printf("%d threads x %d rounds reproduce the serial results\n", THREADS, ROUNDS);
+    if (!failed && check_reload()) {
+        fprintf(stderr, "concurrent pack or EOP replacement failed\n");
+        failed = 1;
+    }
+    if (!failed) printf("%d threads x %d rounds reproduce the serial results, including data replacement\n", THREADS, ROUNDS);
     return failed;
 }

@@ -10,6 +10,9 @@
  * the SHA-256 of those bytes. Earlier engines ignore both, so sealed packs stay loadable by them. A flagged
  * pack without its trailer (truncated) is rejected at load; the digest
  * itself is checked by vv_data_verify, or at load under vv_set_data_check. */
+#if !defined(_WIN32) && !defined(__wasi__) && !defined(__EMSCRIPTEN__) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #include "internal.h"
 
 #include <math.h>
@@ -24,6 +27,9 @@
 #include <windows.h>
 #elif !defined(__wasi__)
 #include <fcntl.h>
+#if defined(VV_GUARDED_UNIT)
+#include <pthread.h>
+#endif
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -190,30 +196,41 @@ static int open_pack(const char *path, int replace) {
 
 VV_EXPORT int vv_load_data_memory(const void *data, size_t size) {
     const int status = attach(data, size, 0, 1);
-    if (status == VV_OK) tried_default = 1;
+    if (status == VV_OK) {
+        tried_default = 1;
+        vv_invalidate_orbit_cache();
+    }
     return status;
 }
 
 VV_EXPORT int vv_load_data(const char *path) {
     const int status = open_pack(path, 1);
-    if (status == VV_OK) tried_default = 1;
+    if (status == VV_OK) {
+        tried_default = 1;
+        vv_invalidate_orbit_cache();
+    }
     return status;
 }
 
 VV_EXPORT int vv_add_data(const char *path) {
     if (!pack_count && !tried_default) vv_data_loaded();
     tried_default = 1;
-    return open_pack(path, 0);
+    const int status = open_pack(path, 0);
+    if (status == VV_OK) vv_invalidate_orbit_cache();
+    return status;
 }
 
 VV_EXPORT int vv_add_data_memory(const void *data, size_t size) {
     if (!pack_count && !tried_default) vv_data_loaded();
     tried_default = 1;
-    return attach(data, size, 0, 0);
+    const int status = attach(data, size, 0, 0);
+    if (status == VV_OK) vv_invalidate_orbit_cache();
+    return status;
 }
 
 VV_EXPORT void vv_unload_data(void) {
     release();
+    vv_invalidate_orbit_cache();
 }
 
 /* Without an explicit load: the embedded pack if built in, else the file
@@ -348,3 +365,24 @@ VV_EXPORT int vv_data_verify(int index) {
 VV_EXPORT const char *vv_version(void) {
     return VV_VERSION_STRING;
 }
+
+/* Keep every public calculation on a single version of the process data.
+ * Native writers wait for readers before releasing files or caller buffers.
+ * Internal calls go straight to the implementation and never reacquire. */
+#if defined(VV_GUARDED_UNIT)
+#if defined(_WIN32)
+static SRWLOCK data_lock = SRWLOCK_INIT;
+static void data_read_lock(void) { AcquireSRWLockShared(&data_lock); }
+static void data_read_unlock(void) { ReleaseSRWLockShared(&data_lock); }
+static void data_write_lock(void) { AcquireSRWLockExclusive(&data_lock); }
+static void data_write_unlock(void) { ReleaseSRWLockExclusive(&data_lock); }
+#else
+static pthread_rwlock_t data_lock = PTHREAD_RWLOCK_INITIALIZER;
+static void data_read_lock(void) { pthread_rwlock_rdlock(&data_lock); }
+static void data_read_unlock(void) { pthread_rwlock_unlock(&data_lock); }
+static void data_write_lock(void) { pthread_rwlock_wrlock(&data_lock); }
+static void data_write_unlock(void) { pthread_rwlock_unlock(&data_lock); }
+#endif
+#define VV_DEFINE_GUARDS
+#include "data_guard.inc"
+#endif
