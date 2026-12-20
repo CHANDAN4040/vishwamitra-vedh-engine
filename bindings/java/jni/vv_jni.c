@@ -1761,6 +1761,64 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 8);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_satState(JNIEnv *env, jclass cls, jstring elements, jdouble jd, jint frame) {
+    const char *c_elements = (*env)->GetStringUTFChars(env, elements, NULL);
+    double o_out[6];
+    int o_flags;
+    int r = vv_sat_state(c_elements, jd, frame, o_out, &o_flags);
+    (*env)->ReleaseStringUTFChars(env, elements, c_elements);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_sat_state", r); return NULL; }
+    double all[7];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 7);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_satElements(JNIEnv *env, jclass cls, jstring elements) {
+    const char *c_elements = (*env)->GetStringUTFChars(env, elements, NULL);
+    double o_out[12];
+    int r = vv_sat_elements(c_elements, o_out);
+    (*env)->ReleaseStringUTFChars(env, elements, c_elements);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_sat_elements", r); return NULL; }
+    double all[12];
+    int k = 0;
+    for (int i = 0; i < 12; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 12);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_satObserve(JNIEnv *env, jclass cls, jstring elements, jdouble jd, jdouble lat, jdouble lon, jdouble height_m, jdouble pressure_hpa, jdouble temperature_c, jint options) {
+    const char *c_elements = (*env)->GetStringUTFChars(env, elements, NULL);
+    double o_out[12];
+    int o_flags;
+    int r = vv_sat_observe(c_elements, jd, lat, lon, height_m, pressure_hpa, temperature_c, options, o_out, &o_flags);
+    (*env)->ReleaseStringUTFChars(env, elements, c_elements);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_sat_observe", r); return NULL; }
+    double all[13];
+    int k = 0;
+    for (int i = 0; i < 12; ++i) all[k++] = o_out[i];
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 13);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_satNextPass(JNIEnv *env, jclass cls, jstring elements, jdouble lat, jdouble lon, jdouble height_m, jdouble pressure_hpa, jdouble temperature_c, jint options, jdouble start, jdouble end, jdouble horizon) {
+    const char *c_elements = (*env)->GetStringUTFChars(env, elements, NULL);
+    double o_out[11];
+    int o_flags;
+    int r = vv_sat_next_pass(c_elements, lat, lon, height_m, pressure_hpa, temperature_c, options, start, end, horizon, o_out, &o_flags);
+    (*env)->ReleaseStringUTFChars(env, elements, c_elements);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_sat_next_pass", r); return NULL; }
+    double all[12];
+    int k = 0;
+    for (int i = 0; i < 11; ++i) all[k++] = o_out[i];
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 12);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_dasha(JNIEnv *env, jclass cls, jdouble birth, jint system, jint mode, jdouble year_days, jdouble jd) {
     double o_out[15];
     int r = vv_dasha(birth, system, mode, year_days, jd, o_out);

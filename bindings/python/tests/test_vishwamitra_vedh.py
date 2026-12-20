@@ -6,6 +6,8 @@ import pytest
 
 import vishwamitra_vedh as vv
 
+OMM = ('{"EPOCH":"2008-09-20T12:25:40.104192","MEAN_MOTION":15.72125391,"ECCENTRICITY":0.0006703,"INCLINATION":51.6416,"RA_OF_ASC_NODE":247.4627,"ARG_OF_PERICENTER":130.536,"MEAN_ANOMALY":325.0288,"BSTAR":-1.1606e-05}')
+
 
 def test_calendar_round_trip():
     jd = vv.julday(2000, 1, 1, 12.0, vv.GREGORIAN_CALENDAR)
@@ -76,6 +78,8 @@ def test_binding_parity_and_failed_reload(tmp_path):
         'positions_batch': vv.positions(jd, vv.LAHIRI, 1),
         'longitude_series': series[:4],
         'hindu_days': days[:24],
+        # An OMM (JSON) through the text satellite API.
+        'satellite_omm': vv.sat_observe(OMM, 2454730.1, 28.6139, 77.209, 216, 1010, 10, 1)[0],
     }
     fixture = Path(__file__).resolve().parents[3] / 'tests' / 'binding_parity.tsv'
     for row in fixture.read_text(encoding='ascii').splitlines():

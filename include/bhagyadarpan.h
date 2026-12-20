@@ -227,6 +227,10 @@
 #define BD_SARPA VV_SARPA
 #define BD_SASSANIAN VV_SASSANIAN
 #define BD_SATURN VV_SATURN
+#define BD_SAT_GCRS VV_SAT_GCRS
+#define BD_SAT_ITRS VV_SAT_ITRS
+#define BD_SAT_LIGHT_TIME VV_SAT_LIGHT_TIME
+#define BD_SAT_TEME VV_SAT_TEME
 #define BD_SCALE_TAI VV_SCALE_TAI
 #define BD_SCALE_TDB VV_SCALE_TDB
 #define BD_SCALE_TT VV_SCALE_TT
@@ -557,6 +561,10 @@
 #define bd_satellite_since_epoch vv_satellite_since_epoch
 #define bd_satellite_look vv_satellite_look
 #define bd_next_satellite_pass vv_next_satellite_pass
+#define bd_sat_state vv_sat_state
+#define bd_sat_elements vv_sat_elements
+#define bd_sat_observe vv_sat_observe
+#define bd_sat_next_pass vv_sat_next_pass
 #define bd_dasha vv_dasha
 #define bd_dasha_list vv_dasha_list
 #define bd_avakahada vv_avakahada

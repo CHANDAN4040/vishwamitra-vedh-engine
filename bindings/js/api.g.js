@@ -238,6 +238,10 @@ export const CONSTANTS = {
  "VV_ROG": 7,
  "VV_SUN_AT_BIRTH": 131072,
  "VV_MOOLATRIKONA_BY_SIGN": 65536,
+ "VV_SAT_TEME": 0,
+ "VV_SAT_ITRS": 1,
+ "VV_SAT_GCRS": 2,
+ "VV_SAT_LIGHT_TIME": 1,
  "VV_VIMSHOTTARI": 0,
  "VV_YOGINI": 1,
  "VV_ASHTOTTARI": 2,
@@ -5579,6 +5583,200 @@ export const SIGNATURES = {
     "out_array",
     "double",
     8
+   ]
+  ]
+ },
+ "vv_sat_state": {
+  "ret": "int",
+  "params": [
+   [
+    "elements",
+    "in",
+    "const char *",
+    null
+   ],
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "frame",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_sat_elements": {
+  "ret": "int",
+  "params": [
+   [
+    "elements",
+    "in",
+    "const char *",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    12
+   ]
+  ]
+ },
+ "vv_sat_observe": {
+  "ret": "int",
+  "params": [
+   [
+    "elements",
+    "in",
+    "const char *",
+    null
+   ],
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "height_m",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "pressure_hpa",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "temperature_c",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "options",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    12
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_sat_next_pass": {
+  "ret": "int",
+  "params": [
+   [
+    "elements",
+    "in",
+    "const char *",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "height_m",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "pressure_hpa",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "temperature_c",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "options",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "horizon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    11
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
    ]
   ]
  },

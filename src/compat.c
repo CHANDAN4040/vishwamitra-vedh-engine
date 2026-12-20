@@ -172,6 +172,10 @@ VV_EXPORT int bd_satellite(const char *line1, const char *line2, double jd, doub
 VV_EXPORT int bd_satellite_since_epoch(const char *line1, const char *line2, double minutes, double out[6]) { return vv_satellite_since_epoch(line1, line2, minutes, out); }
 VV_EXPORT int bd_satellite_look(const char *line1, const char *line2, double jd, double lat, double lon, double height_m, double out[9]) { return vv_satellite_look(line1, line2, jd, lat, lon, height_m, out); }
 VV_EXPORT int bd_next_satellite_pass(const char *line1, const char *line2, double lat, double lon, double height_m, double start, double end, double horizon, double out[8]) { return vv_next_satellite_pass(line1, line2, lat, lon, height_m, start, end, horizon, out); }
+VV_EXPORT int bd_sat_state(const char *elements, double jd, int frame, double out[6], int *flags) { return vv_sat_state(elements, jd, frame, out, flags); }
+VV_EXPORT int bd_sat_elements(const char *elements, double out[12]) { return vv_sat_elements(elements, out); }
+VV_EXPORT int bd_sat_observe(const char *elements, double jd, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, double out[12], int *flags) { return vv_sat_observe(elements, jd, lat, lon, height_m, pressure_hpa, temperature_c, options, out, flags); }
+VV_EXPORT int bd_sat_next_pass(const char *elements, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, double start, double end, double horizon, double out[11], int *flags) { return vv_sat_next_pass(elements, lat, lon, height_m, pressure_hpa, temperature_c, options, start, end, horizon, out, flags); }
 VV_EXPORT int bd_dasha(double birth, int system, int mode, double year_days, double jd, double out[15]) { return vv_dasha(birth, system, mode, year_days, jd, out); }
 VV_EXPORT int bd_dasha_list(double birth, int system, int mode, double year_days, double jd, int level, double out[27]) { return vv_dasha_list(birth, system, mode, year_days, jd, level, out); }
 VV_EXPORT int bd_avakahada(double jd, double lat, double lon, int mode, double out[20]) { return vv_avakahada(jd, lat, lon, mode, out); }
