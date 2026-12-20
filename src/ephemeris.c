@@ -513,9 +513,37 @@ VV_EXPORT int vv_moonrise(double jd, double lat, double lon, double out[1]) {
 }
 
 /* Placidus divides each diurnal semiarc. Solve the intersection of the
- * ecliptic with the required fraction of that semiarc by bisection. */
+ * ecliptic with the required fraction of that semiarc: first by the
+ * classical fixed-point iteration on right ascension (a few steps), and by
+ * bisection between left and right (degrees) when that does not settle
+ * inside the bracket, as near the polar circles. */
+static double placidus_bisect(double left, double right, double theta, double lat,
+                              double eps, double fraction);
+
 static double placidus(double left, double right, double theta, double lat,
                        double eps, double fraction) {
+    const double ce = cos(eps), se = sin(eps), tl = tan(lat);
+    double l = (left + right) / 2 * rad;
+    for (int i = 0; i < 40; ++i) {
+        const double decl = asin(sin(l) * se);
+        const double x = -tl * tan(decl);
+        if (!(fabs(x) <= 1)) break;
+        const double ra = theta - fraction * acos(x);
+        const double next = atan2(sin(ra), cos(ra) * ce);
+        const double change = remainder(next - l, 2 * VV_PI);
+        l += change;
+        if (fabs(change) < 1e-14) {
+            /* Back into the bracket's turn, and accept only inside it. */
+            const double d = left + vv_wrap(l / rad - left);
+            if (d <= right + 1e-9) return d;
+            break;
+        }
+    }
+    return placidus_bisect(left, right, theta, lat, eps, fraction);
+}
+
+static double placidus_bisect(double left, double right, double theta, double lat,
+                              double eps, double fraction) {
     for (int i = 0; i < 44; ++i) {
         const double mid = (left + right) / 2;
         const double l = mid * rad;
@@ -529,15 +557,8 @@ static double placidus(double left, double right, double theta, double lat,
     return (left + right) / 2;
 }
 
-VV_EXPORT int vv_kp(double jd, double lat, double lon, double out[20]) {
-    if (!out || !valid(jd, lat, lon)) return VV_INVALID;
-    const double tt = vv_terrestrial(jd);
-    const true_frame f = frame_at(jd, lon);
-    const double eps = f.eps, theta = f.theta;
-    const double latitude = lat * rad;
-    if (!isfinite(theta) || !isfinite(eps)) return VV_INVALID;
-    if (fabs(latitude) + eps >= 90 * rad) return VV_UNDEFINED_HOUSES;
-    const double ayan = ayanamsa(tt, kp_j2000) + f.dpsi;
+/* Tropical Placidus cusps 1-12 (true equinox of date). */
+static void placidus_cusps(double theta, double latitude, double eps, double out[12]) {
     const double mc = vv_wrap(atan2(sin(theta), cos(theta) * cos(eps)) / rad);
     const double asc = mc + vv_wrap(ascendant(theta, latitude, eps) - mc);
     const double desc = asc - 180;
@@ -548,9 +569,22 @@ VV_EXPORT int vv_kp(double jd, double lat, double lon, double out[20]) {
     out[4] = placidus(mc, asc, theta, latitude, eps, -1.0 / 3) + 180;
     out[5] = placidus(mc, asc, theta, latitude, eps, -2.0 / 3) + 180;
     for (int i = 0; i < 6; ++i) {
-        out[i] = vv_wrap(out[i] - ayan);
+        out[i] = vv_wrap(out[i]);
         out[i + 6] = vv_wrap(out[i] + 180);
     }
+}
+
+VV_EXPORT int vv_kp(double jd, double lat, double lon, double out[20]) {
+    if (!out || !valid(jd, lat, lon)) return VV_INVALID;
+    const double tt = vv_terrestrial(jd);
+    const true_frame f = frame_at(jd, lon);
+    const double eps = f.eps, theta = f.theta;
+    const double latitude = lat * rad;
+    if (!isfinite(theta) || !isfinite(eps)) return VV_INVALID;
+    if (fabs(latitude) + eps >= 90 * rad) return VV_UNDEFINED_HOUSES;
+    const double ayan = ayanamsa(tt, kp_j2000) + f.dpsi;
+    placidus_cusps(theta, latitude, eps, out);
+    for (int i = 0; i < 12; ++i) out[i] = vv_wrap(out[i] - ayan);
     for (int i = 0; i < 8; ++i) {
         out[12 + i] = sidereal(tt, i, kp_j2000);
         if (!isfinite(out[12 + i])) return VV_INVALID;
@@ -806,11 +840,11 @@ VV_EXPORT int vv_houses(double jd, double lat, double lon, int system, int mode,
         return VV_OK;
     }
     if (system == VV_PLACIDUS) {
-        double kp[20], kp_offset;
-        const int status = vv_kp(jd, lat, lon, kp);
-        if (status) return status;
-        vv_get_ayanamsa(jd, VV_KRISHNAMURTI, &kp_offset);
-        for (int i = 0; i < 12; ++i) out[i] = vv_wrap(kp[i] + kp_offset + f.dpsi - offset);
+        /* The cusps alone (vv_kp adds eight planets, which houses never use). */
+        if (fabs(latitude) + eps >= 90 * rad) return VV_UNDEFINED_HOUSES;
+        double cusps[12];
+        placidus_cusps(theta, latitude, eps, cusps);
+        for (int i = 0; i < 12; ++i) out[i] = vv_wrap(cusps[i] - offset);
         return VV_OK;
     }
     const double mc = vv_wrap(atan2(sin(theta), cos(theta) * cos(eps)) / rad);

@@ -126,34 +126,67 @@ static double rise_measure(double jd, const rise_query *q) {
     return alt + lift - q->horizon * VV_RAD;
 }
 
+/* No altitude (or hour angle) changes faster than this, in radians a day:
+ * Earth's rotation against the stars (6.30) plus the Moon's motion in
+ * declination and right ascension, with margin. A measure m away from
+ * zero cannot reach it in less than |m| / RISE_RATE days. */
+#define RISE_RATE 7.0
+
+/* The first crossing within 1.2 days of start. The scan keeps the former
+ * ten-minute grid near the horizon, but where the body is far from it
+ * steps as far as it provably cannot cross (a body 60 degrees down skips
+ * three hours); the crossing found is then refined by the Illinois
+ * method (regula falsi) to 1e-9 day, instead of bisection to 1e-8. */
 static int rise_event(const rise_query *q, double start, double *event) {
     const double limit = 1.2;
     const int intervals = (int)ceil(limit * 144);
+    const double grid = limit / intervals;
     const int sign = q->event == VV_SET ? -1 : 1;
+    const int transit = q->event == VV_UPPER_TRANSIT || q->event == VV_LOWER_TRANSIT;
     double left = start, low = rise_measure(left, q);
     if (!isfinite(low)) return VV_INVALID;
-    for (int i = 1; i <= intervals; ++i) {
-        double right = start + limit * i / intervals;
+    /* Grid points stay on start + limit * k / intervals, as before. */
+    for (int k = 0; k < intervals;) {
+        const double skip = fabs(low) / RISE_RATE;
+        int next = k + 1;
+        if (skip > grid) next = k + (int)fmin(intervals, floor(skip / grid));
+        if (next > intervals) next = intervals;
+        const double right = start + limit * next / intervals;
         const double high = rise_measure(right, q);
         if (!isfinite(high)) return VV_INVALID;
-        int crossing;
-        if (q->event == VV_UPPER_TRANSIT || q->event == VV_LOWER_TRANSIT)
-            crossing = low < 0 && high >= 0 && high - low < VV_PI;
-        else
-            crossing = sign * low < 0 && sign * high >= 0;
+        const int crossing = transit ? low < 0 && high >= 0 && high - low < VV_PI
+                                     : sign * low < 0 && sign * high >= 0;
         if (crossing) {
-            for (int k = 0; k < 60 && right - left > 1e-8; ++k) {
-                const double mid = (left + right) / 2;
-                const double value = rise_measure(mid, q);
-                if (!isfinite(value)) return VV_INVALID;
-                if ((q->event == VV_SET ? -value : value) < 0) left = mid;
-                else right = mid;
+            /* Illinois: keep a bracket [a, b] with f(a) < 0 <= f(b) in the
+             * crossing's direction. */
+            double a = left, b = right, fa = sign * low, fb = sign * high;
+            if (transit) { fa = low; fb = high; }
+            double c = b;
+            int side = 0;
+            for (int k = 0; k < 60; ++k) {
+                const double next = fb - fa > 0 ? b - fb * (b - a) / (fb - fa) : (a + b) / 2;
+                const double previous = c;
+                c = next;
+                if (fabs(c - previous) < 1e-9 || b - a < 1e-9) break;
+                const double fc = rise_measure(c, q);
+                if (!isfinite(fc)) return VV_INVALID;
+                const double v = transit ? fc : sign * fc;
+                if (v < 0) {
+                    a = c; fa = v;
+                    if (side == -1) fb /= 2;
+                    side = -1;
+                } else {
+                    b = c; fb = v;
+                    if (side == 1) fa /= 2;
+                    side = 1;
+                }
             }
-            *event = (left + right) / 2;
+            *event = c;
             return VV_OK;
         }
         left = right;
         low = high;
+        k = next;
     }
     return VV_NO_EVENT;
 }
