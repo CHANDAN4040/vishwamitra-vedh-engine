@@ -111,6 +111,10 @@ def main(path):
         assert lib.vv_kalachakra_dasha(birth, 1, days, out) == INVALID, days
         assert lib.vv_mudda_dasha(birth, birth + 365.25 * 30, 1, days, out) == INVALID, days
     assert lib.vv_dasha(birth, 0, 1, 0, 1e300, out) == INVALID
+    lib.vv_sudarshan.argtypes = [D, D, D, I, D, D * 64]
+    assert lib.vv_sudarshan(birth, 28.6, 77.2, 1, birth + 365.25 * 40, out) == 0
+    for jd in (3.39e87, math.inf, math.nan, birth - 1):
+        assert lib.vv_sudarshan(birth, 28.6, 77.2, 1, jd, out) == INVALID, jd
     assert time.perf_counter() - started < 2
 
     # 4. Hostile doubles through a spread of entry points: every result is

@@ -205,7 +205,8 @@ VV_EXPORT int vv_dasha_list(double birth, int system, int mode, double year_days
 VV_EXPORT int vv_sudarshan(double birth, double lat, double lon, int mode, double jd,
                            double out[6]) {
     double c[17];
-    if (!out || !isfinite(jd) || jd < birth || vv_chart_ex(birth, lat, lon, mode, 0, c))
+    /* Up to a thousand years from birth (the year count is an int). */
+    if (!out || !(jd >= birth && jd - birth < 365250) || vv_chart_ex(birth, lat, lon, mode, 0, c))
         return VV_INVALID;
     const double years = (jd - birth) / 365.2422;
     const int year = (int)floor(years);
