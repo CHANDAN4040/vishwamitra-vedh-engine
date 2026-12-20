@@ -17,6 +17,9 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Astronomy",
 ]
 
+[project.optional-dependencies]
+chart-png = ["Pillow>=10.1"]
+
 [project.urls]
 Source = "https://github.com/CHANDAN4040/vishwamitra-vedh-engine"
 
