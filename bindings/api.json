@@ -236,6 +236,9 @@
   "VV_KAAL": 5,
   "VV_SHUBH": 6,
   "VV_ROG": 7,
+  "VV_VARGA_PARASHARA": 0,
+  "VV_VARGA_PARIVRITTI": 1,
+  "VV_VARGA_PARIVRITTI_EVEN_REVERSED": 2,
   "VV_SUN_AT_BIRTH": 131072,
   "VV_MOOLATRIKONA_BY_SIGN": 65536,
   "VV_SAT_TEME": 0,
@@ -4677,6 +4680,33 @@
    ]
   },
   {
+   "name": "vv_varga_ex",
+   "ret": "int",
+   "params": [
+    {
+     "name": "longitude",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "division",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "scheme",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
    "name": "vv_varga_chart",
    "ret": "int",
    "params": [
@@ -4707,6 +4737,53 @@
     },
     {
      "name": "division",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 20
+    }
+   ]
+  },
+  {
+   "name": "vv_varga_chart_ex",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "division",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "scheme",
      "type": "int",
      "kind": "in"
     },

@@ -176,6 +176,25 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 11: Jyotish
+Scope agreed with the owner (2026-12-20): new vargas, varga variants,
+configurable rules, and checks of existing calculations with their sources;
+where traditions differ, BPHS stays the default.
+
+In progress (`develop/jyotish`):
+- Vargas 5, 6, 8, 11 after P. V. R. Narasimha Rao, Vedic Astrology: An
+  Integrated Approach, 6.2.5-6.2.11 (sources disagree on D8: one table online
+  starts fixed signs from Leo and dual from Sagittarius; Rao's Sagittarius and
+  Leo is used, as Jagannatha Hora, which Rao wrote).
+- `vv_varga_ex` / `vv_varga_chart_ex`: parivritti (cyclic) and parivritti with
+  even signs reversed, for any division 1-300 (D108, D144, D150 ...).
+- Tests: `tests/check_varga.py` writes the new rules out from the text, the
+  parivritti schemes from their definition; BPHS's D9, D27, D81 equal parivritti.
+
+Next: named drekkana, hora and navamsha variants (Jagannatha, Somanatha,
+Kashinatha, Krishna Mishra) once a primary text is in hand for each;
+configurable rules; comparison of yogas and shadbala with sources.
+
 ## Phase 10: NEO
 Done (`develop/neo`, in `src/minor.c`):
 - MOID (`vv_moid_elements` for any two conics, `vv_moid` for a minor body or

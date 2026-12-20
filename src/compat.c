@@ -158,7 +158,9 @@ VV_EXPORT int bd_muhurta(double jd, double lat, double lon, double out[14]) { re
 VV_EXPORT int bd_choghadiya(double jd, double lat, double lon, double out[48]) { return vv_choghadiya(jd, lat, lon, out); }
 VV_EXPORT int bd_hora(double jd, double lat, double lon, double out[72]) { return vv_hora(jd, lat, lon, out); }
 VV_EXPORT int bd_varga(double longitude, int division, double out[2]) { return vv_varga(longitude, division, out); }
+VV_EXPORT int bd_varga_ex(double longitude, int division, int scheme, double out[2]) { return vv_varga_ex(longitude, division, scheme, out); }
 VV_EXPORT int bd_varga_chart(double jd, double lat, double lon, int mode, int true_node, int division, double out[20]) { return vv_varga_chart(jd, lat, lon, mode, true_node, division, out); }
+VV_EXPORT int bd_varga_chart_ex(double jd, double lat, double lon, int mode, int true_node, int division, int scheme, double out[20]) { return vv_varga_chart_ex(jd, lat, lon, mode, true_node, division, scheme, out); }
 VV_EXPORT int bd_upagrahas(double jd, double lat, double lon, int mode, double out[13]) { return vv_upagrahas(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_special_lagnas(double jd, double lat, double lon, int mode, double out[15]) { return vv_special_lagnas(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_avasthas(double jd, double lat, double lon, int mode, double out[28]) { return vv_avasthas(jd, lat, lon, mode, out); }

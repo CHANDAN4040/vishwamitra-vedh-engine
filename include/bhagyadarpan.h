@@ -298,6 +298,9 @@
 #define BD_VANACHARA VV_VANACHARA
 #define BD_VANARA VV_VANARA
 #define BD_VANIJA VV_VANIJA
+#define BD_VARGA_PARASHARA VV_VARGA_PARASHARA
+#define BD_VARGA_PARIVRITTI VV_VARGA_PARIVRITTI
+#define BD_VARGA_PARIVRITTI_EVEN_REVERSED VV_VARGA_PARIVRITTI_EVEN_REVERSED
 #define BD_VEHLOW VV_VEHLOW
 #define BD_VENUS VV_VENUS
 #define BD_VERSION_STRING VV_VERSION_STRING
@@ -547,7 +550,9 @@
 #define bd_choghadiya vv_choghadiya
 #define bd_hora vv_hora
 #define bd_varga vv_varga
+#define bd_varga_ex vv_varga_ex
 #define bd_varga_chart vv_varga_chart
+#define bd_varga_chart_ex vv_varga_chart_ex
 #define bd_upagrahas vv_upagrahas
 #define bd_special_lagnas vv_special_lagnas
 #define bd_avasthas vv_avasthas

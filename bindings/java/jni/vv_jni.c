@@ -1591,11 +1591,33 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 2);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_vargaEx(JNIEnv *env, jclass cls, jdouble longitude, jint division, jint scheme) {
+    double o_out[2];
+    int r = vv_varga_ex(longitude, division, scheme, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_varga_ex", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_vargaChart(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint true_node, jint division) {
     double o_out[20];
     int r = vv_varga_chart(jd, lat, lon, mode, true_node, division, o_out);
     if (r == VV_NO_EVENT) return NULL;
     if (r < 0) { fail(env, "vv_varga_chart", r); return NULL; }
+    double all[20];
+    int k = 0;
+    for (int i = 0; i < 20; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 20);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_vargaChartEx(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint true_node, jint division, jint scheme) {
+    double o_out[20];
+    int r = vv_varga_chart_ex(jd, lat, lon, mode, true_node, division, scheme, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_varga_chart_ex", r); return NULL; }
     double all[20];
     int k = 0;
     for (int i = 0; i < 20; ++i) all[k++] = o_out[i];

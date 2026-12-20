@@ -1157,10 +1157,17 @@ int vv_hora(double jd, double lat, double lon, double out[72]);
 
 ## Vargas and upagrahas
 
-The varga (divisional chart) sign of a sidereal longitude, by the rules of Brihat Parashara Hora Shastra: division 1 (rashi), 2 (hora), 3 (drekkana), 4 (chaturthamsha), 7 (saptamsha), 9 (navamsha), 10 (dashamsha), 12 (dvadashamsha), 16 (shodashamsha), 20 (vimshamsha), 24 (chaturvimshamsha), 27 (bhamsha), 30 (trimshamsha), 40 (khavedamsha), 45 (akshavedamsha), 60 (shashtyamsha) and 81 (navanavamsha). out: sign 1-12 and the longitude in the varga (sign plus the part's fraction spread over 30°). VV_INVALID for other divisions.
+The varga (divisional chart) sign of a sidereal longitude, by the rules of Brihat Parashara Hora Shastra: division 1 (rashi), 2 (hora), 3 (drekkana), 4 (chaturthamsha), 7 (saptamsha), 9 (navamsha), 10 (dashamsha), 12 (dvadashamsha), 16 (shodashamsha), 20 (vimshamsha), 24 (chaturvimshamsha), 27 (bhamsha), 30 (trimshamsha), 40 (khavedamsha), 45 (akshavedamsha), 60 (shashtyamsha) and 81 (navanavamsha); and outside BPHS's sixteen, after P. V. R. Narasimha Rao (Vedic Astrology: An Integrated Approach, 6.2), 5 (panchamsha: Ar Aq Sg Ge Li in odd signs, Ta Vi Pi Cp Sc in even), 6 (shashthamsha: from Ar or Li), 8 (ashtamsha: from Ar, Sg or Le in movable, fixed or dual signs) and 11 (rudramsha: from the sign as far back from Aries as the sign is ahead of it). out: sign 1-12 and the longitude in the varga (sign plus the part's fraction spread over 30°). VV_INVALID for other divisions.
 
 ```c
 int vv_varga(double longitude, int division, double out[2]);
+```
+
+Schemes for vv_varga_ex: VV_VARGA_PARASHARA is vv_varga (the default); VV_VARGA_PARIVRITTI runs the N parts of every sign on through the zodiac from Aries (part p of sign s in sign N s + p, mod 12), for any division 1-300 (D108, D144, D150 and the rest); VV_VARGA_PARIVRITTI_EVEN_REVERSED the same with the parts of even signs reversed (D2 so is the Uma-Shambhu hora).
+
+```c
+enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRITTI_EVEN_REVERSED };
+int vv_varga_ex(double longitude, int division, int scheme, double out[2]);
 ```
 
 A varga chart: the ascendant, Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Rahu (mean or true node) and Ketu, each as varga sign and varga longitude, from vv_chart_ex with the ayanamsa mode.
@@ -1168,6 +1175,8 @@ A varga chart: the ascendant, Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, 
 ```c
 int vv_varga_chart(double jd, double lat, double lon, int mode, int true_node,
                           int division, double out[20]);
+int vv_varga_chart_ex(double jd, double lat, double lon, int mode, int true_node,
+                             int division, int scheme, double out[20]);
 ```
 
 Upagrahas at a UT moment and site, sidereal longitudes in degrees. Time-based ones use the half of the Hindu day (vv_hindu_day) holding the moment, cut into eight parts ruled from the vara lord in weekday order (at night from the fifth lord), the eighth part lordless: Gulika as the ascendant at the start, middle and end of Saturn's part (traditions differ; the middle is often called Mandi), Mandi by the Kerala ghatika rule (Prasna Marga), then Dhuma (Sun + 133°20′), Vyatipata, Parivesha, Indrachapa and Upaketu, then Kala, Mrityu, Ardhaprahara and Yamaghantaka as the ascendant at the start of the parts of the Sun, Mars, Mercury and Jupiter.

@@ -245,6 +245,9 @@ const int AMRIT = 4;
 const int KAAL = 5;
 const int SHUBH = 6;
 const int ROG = 7;
+const int VARGA_PARASHARA = 0;
+const int VARGA_PARIVRITTI = 1;
+const int VARGA_PARIVRITTI_EVEN_REVERSED = 2;
 const int SUN_AT_BIRTH = 131072;
 const int MOOLATRIKONA_BY_SIGN = 65536;
 const int SAT_TEME = 0;
@@ -841,8 +844,14 @@ external int _vv_hora(double jd, double lat, double lon, Pointer<Double> out);
 @Native<Int32 Function(Double, Int32, Pointer<Double>)>(symbol: 'vv_varga', assetId: _asset)
 external int _vv_varga(double longitude, int division, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_varga_ex', assetId: _asset)
+external int _vv_varga_ex(double longitude, int division, int scheme, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_varga_chart', assetId: _asset)
 external int _vv_varga_chart(double jd, double lat, double lon, int mode, int true_node, int division, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_varga_chart_ex', assetId: _asset)
+external int _vv_varga_chart_ex(double jd, double lat, double lon, int mode, int true_node, int division, int scheme, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_upagrahas', assetId: _asset)
 external int _vv_upagrahas(double jd, double lat, double lon, int mode, Pointer<Double> out);
@@ -2476,12 +2485,32 @@ List<double>? varga(double longitude, int division) {
   });
 }
 
+List<double>? vargaEx(double longitude, int division, int scheme) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_varga_ex(longitude, division, scheme, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_varga_ex', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? vargaChart(double jd, double lat, double lon, int mode, int true_node, int division) {
   return using((arena) {
     final o_out = arena<Double>(20);
     final r = _vv_varga_chart(jd, lat, lon, mode, true_node, division, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_varga_chart', r);
+    return <double>[...o_out.asTypedList(20).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? vargaChartEx(double jd, double lat, double lon, int mode, int true_node, int division, int scheme) {
+  return using((arena) {
+    final o_out = arena<Double>(20);
+    final r = _vv_varga_chart_ex(jd, lat, lon, mode, true_node, division, scheme, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_varga_chart_ex', r);
     return <double>[...o_out.asTypedList(20).map((v) => v.toDouble())];
   });
 }

@@ -236,6 +236,9 @@ export const CONSTANTS = {
  "VV_KAAL": 5,
  "VV_SHUBH": 6,
  "VV_ROG": 7,
+ "VV_VARGA_PARASHARA": 0,
+ "VV_VARGA_PARIVRITTI": 1,
+ "VV_VARGA_PARIVRITTI_EVEN_REVERSED": 2,
  "VV_SUN_AT_BIRTH": 131072,
  "VV_MOOLATRIKONA_BY_SIGN": 65536,
  "VV_SAT_TEME": 0,
@@ -5108,6 +5111,35 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_varga_ex": {
+  "ret": "int",
+  "params": [
+   [
+    "longitude",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "division",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "scheme",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
+   ]
+  ]
+ },
  "vv_varga_chart": {
   "ret": "int",
   "params": [
@@ -5143,6 +5175,59 @@ export const SIGNATURES = {
    ],
    [
     "division",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    20
+   ]
+  ]
+ },
+ "vv_varga_chart_ex": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "true_node",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "division",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "scheme",
     "in",
     "int",
     null
