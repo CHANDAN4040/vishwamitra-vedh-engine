@@ -89,9 +89,8 @@ VV_EXPORT int vv_uncertainty(double jd, int body, double out[4]) {
     vv_position_result a, b;
     if (vv_position(jd - 0.005, body, &a) || vv_position(jd + 0.005, body, &b)) return VV_INVALID;
     const double rate = fabs(vv_signed_angle(b.longitude - a.longitude)) / 0.01 * 3600; /* "/day */
-    double observed;
-    const double sigma = vv_eop_delta_t(jd, &observed) == VV_OK
-        ? 0 : vv_delta_t_sigma(2000 + (jd - VV_J2000) / 365.25);
+    int source;
+    const double sigma = vv_delta_t_uncertainty(jd, &source);
     /* Without data the fallback ephemeris serves: its largest errors over
      * 1800-2100 against the fitted ephemeris with a margin, Sun to Pluto
      * (arcsec). */

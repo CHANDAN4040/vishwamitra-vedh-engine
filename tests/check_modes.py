@@ -10,6 +10,7 @@ import sys
 
 D, I = ct.c_double, ct.c_int
 ECL_NUT, IAU2000A, STRICT, ICRF, XYZ, TRUEPOS = 128, 8192, 16384, 4096, 16, 32
+J2000 = 4
 DELTA_T, DELTA_T_SET, NUT_2000B, FALLBACK, LONG_TERM = 1, 2, 4, 8, 16
 OK, INVALID = 0, -1
 # TT Julian day: IAU 2006/2000A nutation in longitude (degrees), erfa.nut06a.
@@ -47,6 +48,10 @@ def main(path):
                 assert abs(math.remainder(out[0] - other[0] - dpsi, 360)) < 0.03 / 3600
                 # IAU2000A alone changes nothing (no nutation asked for).
                 assert ex(jd, body, IAU2000A) == (OK, DELTA_T_SET)
+                assert list(out) == list(other)
+                # A fixed J2000 frame never applies nutation of date.
+                assert lib.vv_calc(jd, body, J2000, 0, other) == OK
+                assert ex(jd, body, J2000 | ECL_NUT) == (OK, DELTA_T_SET)
                 assert list(out) == list(other)
         assert worst < 1e-12, worst
     finally:

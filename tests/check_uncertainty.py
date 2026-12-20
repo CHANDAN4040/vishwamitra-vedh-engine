@@ -23,6 +23,7 @@ def main(path):
     if pack:
         assert lib.vv_load_data(pack.encode()) == 0
     lib.vv_uncertainty_ex.argtypes = [D, I, D * 6, ct.POINTER(I)]
+    lib.vv_uncertainty.argtypes = [D, I, D * 4]
     lib.vv_set_delta_t.argtypes = [D]
     lib.vv_load_eop_memory.argtypes = [ct.c_char_p, ct.c_size_t]
     out, flags = (D * 6)(), I()
@@ -59,13 +60,27 @@ def main(path):
         assert f & FIXED and math.isnan(got[2]) and math.isnan(got[5])
     finally:
         lib.vv_set_delta_t(math.nan)
-    # An IERS table for the date: Delta T observed.
+    # The UT1 status column and formal UT1 error must both survive loading.
     line = ' ' * 7 + '57419.00 I -0.003225 0.000031  0.299494 0.000025  I 0.0262864 0.0000042  1.3154'
-    text = (line + '\n' + line.replace('57419.00', '57420.00') + '\n').encode()
+    predicted = line[:7] + '57420.00' + line[15:57] + 'P' + line[58:68] + ' 0.0127659' + line[78:]
+    no_error = line[:7] + '57421.00' + line[15:68] + ' ' * 10 + line[78:]
+    text = '\n'.join((line, predicted, no_error)).encode()
     assert lib.vv_load_eop_memory(text, len(text)) == 0
     try:
-        assert lib.vv_uncertainty_ex(2457419.75, 1, out, ct.byref(flags)) == 0
-        assert flags.value & OBSERVED and out[2] == 0 and out[3] == 0
+        legacy = (D * 4)()
+        for jd, source, error in (
+                (2457419.5, OBSERVED, 0.0000042),
+                (2457420.0, PREDICTED, (0.0000042 + 0.0127659) / 2),
+                (2457420.5, PREDICTED, 0.0127659),
+                (2457421.0, PREDICTED, math.nan),
+                (2457421.5, OBSERVED, math.nan)):
+            assert lib.vv_uncertainty_ex(jd, 1, out, ct.byref(flags)) == 0
+            assert flags.value == source
+            assert lib.vv_uncertainty(jd, 1, legacy) == 0
+            if math.isnan(error):
+                assert math.isnan(out[2]) and math.isnan(legacy[1])
+            else:
+                assert out[2] == legacy[1] == error and out[3] > 0
     finally:
         lib.vv_unload_eop()
     assert lib.vv_uncertainty_ex(math.nan, 1, out, None) == -1

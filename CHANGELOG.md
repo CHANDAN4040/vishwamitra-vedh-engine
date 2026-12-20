@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Preserve time conversion precision in either order of a two-part Julian
+  date. Report IAU 2000B only when the calculation applies nutation, and
+  carry Bulletin A UT1 errors and prediction status into uncertainty results.
+
 - Faster without changing results: Placidus houses 3x (25 to 8.5 us) and
   rise, set and transit searches 5x (162 to 31 us), so 31 Hindu days take
   6.4 ms instead of 34; both now as fast as or faster than Swiss Ephemeris.

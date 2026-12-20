@@ -71,7 +71,10 @@ def check_round_trips(lib):
                [2268923.5, 0.1], [2688976.5, 0.9]):
         for src in range(5):
             for dst in range(5):
-                there, _ = lib.convert(jd, src, dst)
+                there, flags = lib.convert(jd, src, dst)
+                reversed_parts, reversed_flags = lib.convert(jd[::-1], src, dst)
+                assert reversed_parts[::-1] == there, (jd, src, dst, there, reversed_parts)
+                assert reversed_flags == flags
                 back, _ = lib.convert(there, dst, src)
                 worst = max(worst, abs(seconds(back, jd)))
     # UTC before 1960 goes through UT1's Delta T model, which is iterated.

@@ -231,7 +231,7 @@ VV_EXPORT int vv_upagrahas(double jd, double lat, double lon, int mode, double o
         ascendant(saturn + part / 2, lat, lon, mode, &out[1]) ||
         ascendant(saturn + part, lat, lon, mode, &out[2]))
         return VV_INVALID;
-    const int ghati = (night ? mandi_night_ghati : mandi_day_ghati)[vara - 1];
+    const int ghati = night ? mandi_night_ghati[vara - 1] : mandi_day_ghati[vara - 1];
     if (ascendant(from + (to - from) * ghati / 30, lat, lon, mode, &out[3])) return VV_INVALID;
     /* The Sun's shadow points (BPHS 3.61-65). */
     double chart[17];

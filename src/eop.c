@@ -12,7 +12,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct { double mjd, xp, yp, dut1, lod, dx, dy; } eop_row;
+typedef struct {
+    double mjd, xp, yp, dut1, lod, dx, dy, dut1_error;
+    char dut1_source;
+} eop_row;
 
 static eop_row *rows;
 static int count;
@@ -44,6 +47,9 @@ static int parse(const char *text, size_t size) {
         /* MJD, polar motion x and y (arcsec), UT1-UTC (s), LOD (ms). */
         if (field(line, len, 7, 15, &r.mjd) && field(line, len, 18, 27, &r.xp) &&
             field(line, len, 37, 46, &r.yp) && field(line, len, 58, 68, &r.dut1)) {
+            r.dut1_source = line[57];
+            if (!field(line, len, 68, 78, &r.dut1_error) || r.dut1_error < 0)
+                r.dut1_error = NAN;
             if (!field(line, len, 79, 86, &r.lod)) r.lod = NAN;
             /* Celestial pole offsets dX, dY (mas, Bulletin A), absent from
              * the prediction rows: NaN there. */
@@ -102,7 +108,7 @@ VV_EXPORT void vv_unload_eop(void) {
  * of the table or across a gap. UT1-UTC across a leap second is joined by
  * removing the one-second step, in the scale of the day the date is in.
  * out: x, y (arcsec), UT1-UTC (s), LOD (ms), dX, dY (arcsec). */
-static int interpolate(double jd, double out[6]) {
+static int interpolate(double jd, double out[6], double *ut1_error, int *ut1_flags) {
     if (!out || !isfinite(jd) || count < 2) return VV_INVALID;
     const double mjd = jd - 2400000.5;
     if (mjd < rows[0].mjd || mjd > rows[count - 1].mjd) return VV_NO_EVENT;
@@ -117,6 +123,11 @@ static int interpolate(double jd, double out[6]) {
         const eop_row *r = &rows[lo];
         const double v[6] = {r->xp, r->yp, r->dut1, r->lod, r->dx / 1000, r->dy / 1000};
         for (int k = 0; k < 6; ++k) out[k] = v[k];
+        if (ut1_error) {
+            *ut1_error = r->dut1_error;
+            *ut1_flags = r->dut1_source == 'P' ? VV_UNC_DELTA_T_PREDICTED
+                       : r->dut1_source == 'I' ? VV_UNC_DELTA_T_OBSERVED : 0;
+        }
         return VV_OK;
     }
     int first = lo, n = 2;
@@ -125,6 +136,10 @@ static int interpolate(double jd, double out[6]) {
         n = 4;
     }
     for (int k = 0; k < 6; ++k) out[k] = 0;
+    if (ut1_error) {
+        *ut1_error = 0;
+        *ut1_flags = VV_UNC_DELTA_T_OBSERVED;
+    }
     for (int i = 0; i < n; ++i) {
         const eop_row *r = &rows[first + i];
         double w = 1;
@@ -135,6 +150,13 @@ static int interpolate(double jd, double out[6]) {
         if (dut1 - rows[lo].dut1 < -0.5) dut1 += 1;
         const double v[6] = {r->xp, r->yp, dut1, r->lod, r->dx / 1000, r->dy / 1000};
         for (int k = 0; k < 6; ++k) out[k] += w * v[k];
+        if (ut1_error && w != 0) {
+            /* The file gives per-row errors, without their correlations.
+             * The triangle inequality bounds the interpolated error. */
+            *ut1_error += fabs(w) * r->dut1_error;
+            if (r->dut1_source == 'P') *ut1_flags = VV_UNC_DELTA_T_PREDICTED;
+            else if (r->dut1_source != 'I') *ut1_flags &= ~VV_UNC_DELTA_T_OBSERVED;
+        }
     }
     return VV_OK;
 }
@@ -142,14 +164,21 @@ static int interpolate(double jd, double out[6]) {
 VV_EXPORT int vv_eop(double jd, double out[4]) {
     double v[6];
     if (!out) return VV_INVALID;
-    const int status = interpolate(jd, v);
+    const int status = interpolate(jd, v, NULL, NULL);
     if (status == VV_OK)
         for (int k = 0; k < 4; ++k) out[k] = v[k];
     return status;
 }
 
 VV_EXPORT int vv_eop_full(double jd, double out[6]) {
-    return interpolate(jd, out);
+    return interpolate(jd, out, NULL, NULL);
+}
+
+int vv_eop_ut1_uncertainty(double jd, double *error, int *flags) {
+    double values[6];
+    int leap;
+    if (vv_leap_seconds(jd, &leap) != VV_OK) return VV_INVALID;
+    return interpolate(jd, values, error, flags);
 }
 
 VV_EXPORT int vv_eop_range(double *first, double *last) {

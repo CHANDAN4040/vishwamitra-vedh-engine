@@ -96,10 +96,11 @@ double vv_precession_longitude_correction(double t);
 int vv_planet_moon_parent(int moon);
 /* Delta T from a loaded IERS table (src/eop.c); non-zero outside it. */
 int vv_eop_delta_t(double jd, double *seconds);
+int vv_eop_ut1_uncertainty(double jd, double *error, int *flags);
 void vv_sat_teme_to_itrs_with(double ut1_1, double ut1_2, double tt, double xp, double yp,
                               double lod, const double teme[6], double out[6]);
 int vv_delta_t_overridden(void);
-double vv_delta_t_sigma(double year);
+double vv_delta_t_uncertainty(double jd, int *flags);
 extern const double vv_fit_max[10];
 /* SHA-256 of size bytes (src/sha256.c). */
 void vv_sha256(const void *data, size_t size, unsigned char digest[32]);

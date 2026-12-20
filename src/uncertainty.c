@@ -26,7 +26,7 @@ static const double reduction_max[10] = {0.0208, 0.0093, 0.0258, 0.0456, 0.0292,
  * and joined linearly). From 2005, the prediction error of Huber as given
  * there: 365.25 N sqrt(N Q / 3 (1 + N / M)) / 1000 s with N years after
  * 2005, M = 2500 and Q = 0.058 ms^2/yr. 0.1 s between. */
-double vv_delta_t_sigma(double year) {
+static double vv_delta_t_sigma(double year) {
     static const double table[][2] = {
         {1600, 20}, {1700, 5}, {1750, 2}, {1800, 1}, {1850, 1}, {1900, 0.1}, {1950, 0.1}};
     if (year < 1600) return 20;
@@ -42,23 +42,23 @@ double vv_delta_t_sigma(double year) {
     return table[i][1] + f * (table[i + 1][1] - table[i][1]);
 }
 
+double vv_delta_t_uncertainty(double jd, int *flags) {
+    if (vv_delta_t_overridden()) {
+        *flags = VV_UNC_DELTA_T_FIXED;
+        return NAN;
+    }
+    double error;
+    if (vv_eop_ut1_uncertainty(jd, &error, flags) == VV_OK) return error;
+    const double year = 2000 + (jd - VV_J2000) / 365.25;
+    *flags = year >= 2005 ? VV_UNC_DELTA_T_PREDICTED : 0;
+    return vv_delta_t_sigma(year);
+}
+
 VV_EXPORT int vv_uncertainty_ex(double jd, int body, double out[6], int *flags) {
     if (!out || !isfinite(jd)) return VV_INVALID;
-    int f = 0;
+    int f;
     for (int i = 0; i < 6; ++i) out[i] = NAN;
-    /* Delta T: observed (an IERS table covers the date), fixed by the
-     * caller (unknown to the engine), or the model's published sigma. */
-    double observed;
-    const double year = 2000 + (jd - VV_J2000) / 365.25;
-    if (vv_delta_t_overridden()) {
-        f |= VV_UNC_DELTA_T_FIXED;
-    } else if (vv_eop_delta_t(jd, &observed) == VV_OK) {
-        out[2] = 0;   /* below a millisecond: observed UT1 */
-        f |= VV_UNC_DELTA_T_OBSERVED;
-    } else {
-        out[2] = vv_delta_t_sigma(year);
-        if (year >= 2005) f |= VV_UNC_DELTA_T_PREDICTED;
-    }
+    out[2] = vv_delta_t_uncertainty(jd, &f);
     /* Earth rotation: the angle by which the sky (houses, ascendant, rise
      * and set) is uncertain for a UT moment, 15.04 arcsec per second. */
     out[4] = out[2] * 15.041067;
