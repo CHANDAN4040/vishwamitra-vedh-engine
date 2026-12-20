@@ -1,8 +1,11 @@
 """Check festival days against Drik Panchang's published dates for New
 Delhi (2026 Hindu festival calendar and 2025 Indian calendar pages, read
-December 2026), the 2026 Ekadashis (Smarta and the gauna days), and
-vv_tithi_observance against its own rule. No network or third-party
-modules."""
+December 2026), the 2026 Ekadashis (Smarta and the gauna days),
+vv_tithi_observance against its own rule, and the regional solar months
+of 2026 against published calendars (Tamil, Chennai: ishvaram.com; Malayalam,
+Thiruvananthapuram: Drik Panchang and dekhopanchang.com; Bengali, Kolkata:
+Pohela Boishakh 15 April; Odia: Pana Sankranti 14 April). No network or
+third-party modules."""
 import ctypes as ct
 import os
 import sys
@@ -95,8 +98,38 @@ def main(path):
         assert lib.vv_tithi_observance(*bad, *DELHI, LAHIRI, out) == -1, bad
     assert lib.vv_festival(0, 2026, *DELHI, LAHIRI, out) == -1
     assert lib.vv_festival(27, 2026, *DELHI, LAHIRI, out) == -1
+    # Regional solar months of 2026: (scheme, site, first days: month, day,
+    # rashi).
+    lib.vv_solar_date.argtypes = [D, D, D, D, I, I, D * 7]
+    solar = (D * 7)()
+    months = {
+        0: ((13.0827, 80.2707), [(1, 14, 10), (2, 13, 11), (3, 15, 12), (4, 14, 1), (5, 15, 2),
+                                 (6, 15, 3), (7, 17, 4), (8, 17, 5), (9, 17, 6), (10, 18, 7),
+                                 (11, 17, 8), (12, 16, 9)]),
+        1: ((8.5241, 76.9366), [(4, 14, 1), (5, 15, 2), (6, 15, 3), (8, 17, 5), (9, 17, 6),
+                                (10, 18, 7)]),
+        2: ((20.2961, 85.8245), [(4, 14, 1)]),
+        3: ((22.5726, 88.3639), [(4, 15, 1)]),
+    }
+    years = {0: 1948, 2: 1948, 3: 1433}
+    for scheme, (site, firsts) in months.items():
+        for month, day, rashi in firsts:
+            for offset, want_day in ((0, 1), (-1, None)):
+                lib.vv_julday(2026, month, day + offset, 6.5, 1, ct.byref(jd))
+                assert lib.vv_solar_date(jd.value, *site, 5.5, LAHIRI, scheme, solar) == 0
+                if want_day:
+                    assert (int(solar[1]), int(solar[2])) == (rashi, 1), \
+                        (scheme, month, day, solar[1], solar[2])
+                    assert (int(solar[4]), int(solar[5])) == (month, day)
+                    if rashi == 1 and scheme in years:
+                        assert int(solar[0]) == years[scheme]
+                else:   # the day before ends the previous month
+                    assert int(solar[1]) == (rashi - 2) % 12 + 1 and int(solar[2]) == solar[6]
+    lib.vv_julday(2026, 8, 17, 6.5, 1, ct.byref(jd))
+    lib.vv_solar_date(jd.value, *months[1][0], 5.5, LAHIRI, 1, solar)
+    assert int(solar[0]) == 1202   # Kollam era 1202 from Chingam 1, 2026
     print(f'Festivals: {checked} Drik Panchang dates (2025-2026, New Delhi); '
-          f'{len(days)} Ekadashis of 2026 with their gauna days')
+          f'{len(days)} Ekadashis of 2026 with their gauna days; regional solar months of 2026')
 
 
 if __name__ == '__main__':

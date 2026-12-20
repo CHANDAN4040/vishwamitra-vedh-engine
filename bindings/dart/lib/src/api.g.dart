@@ -212,6 +212,15 @@ const int PLANET_MOON_BODY = 100;
 const int JULIAN_CALENDAR = 0;
 const int GREGORIAN_CALENDAR = 1;
 const int HISTORICAL_CALENDAR = 2;
+const int SWITCH_ROME = 0;
+const int SWITCH_FRANCE = 1;
+const int SWITCH_BRITAIN = 2;
+const int SWITCH_SWEDEN = 3;
+const int SWITCH_JAPAN = 4;
+const int SWITCH_CHINA = 5;
+const int SWITCH_RUSSIA = 6;
+const int SWITCH_GREECE = 7;
+const int SWITCH_TURKEY = 8;
 const int LIMB_TITHI = 0;
 const int LIMB_NAKSHATRA = 1;
 const int LIMB_PADA = 2;
@@ -238,6 +247,50 @@ const int BUDHAVARA = 4;
 const int GURUVARA = 5;
 const int SHUKRAVARA = 6;
 const int SHANIVARA = 7;
+const int KALA_SUNRISE = 0;
+const int KALA_PURVAHNA = 1;
+const int KALA_MADHYAHNA = 2;
+const int KALA_APARAHNA = 3;
+const int KALA_PRADOSHA = 4;
+const int KALA_NISHITA = 5;
+const int KALA_ARUNODAYA = 6;
+const int KALA_MOONRISE = 7;
+const int OBSERVE_FIRST = 0;
+const int OBSERVE_SECOND = 1;
+const int OBSERVE_GREATER = 2;
+const int OBSERVE_ADHIK = 1;
+const int FEST_VASANT_PANCHAMI = 1;
+const int FEST_MAHA_SHIVARATRI = 2;
+const int FEST_HOLIKA_DAHAN = 3;
+const int FEST_HOLI = 4;
+const int FEST_CHAITRA_NAVRATRI = 5;
+const int FEST_RAMA_NAVAMI = 6;
+const int FEST_HANUMAN_JAYANTI = 7;
+const int FEST_AKSHAYA_TRITIYA = 8;
+const int FEST_BUDDHA_PURNIMA = 9;
+const int FEST_GURU_PURNIMA = 10;
+const int FEST_NAG_PANCHAMI = 11;
+const int FEST_RAKSHA_BANDHAN = 12;
+const int FEST_JANMASHTAMI = 13;
+const int FEST_GANESH_CHATURTHI = 14;
+const int FEST_ANANT_CHATURDASHI = 15;
+const int FEST_SHARAD_NAVRATRI = 16;
+const int FEST_DURGA_ASHTAMI = 17;
+const int FEST_DUSSEHRA = 18;
+const int FEST_SHARAD_PURNIMA = 19;
+const int FEST_KARWA_CHAUTH = 20;
+const int FEST_DHANTERAS = 21;
+const int FEST_DIWALI = 22;
+const int FEST_GOVARDHAN_PUJA = 23;
+const int FEST_BHAI_DOOJ = 24;
+const int FEST_CHHATH = 25;
+const int FEST_KARTIKA_PURNIMA = 26;
+const int FEST_COUNT = 27;
+const int EKADASHI_VAISHNAVA = 1;
+const int SOLAR_TAMIL = 0;
+const int SOLAR_MALAYALAM = 1;
+const int SOLAR_ODIA = 2;
+const int SOLAR_BENGALI = 3;
 const int UDVEG = 1;
 const int CHAR = 2;
 const int LABH = 3;
@@ -823,6 +876,33 @@ external int _vv_revjul(double jd, int calendar, Pointer<Int32> year, Pointer<In
 @Native<Int32 Function(Double, Pointer<Int32>)>(symbol: 'vv_day_of_week', assetId: _asset)
 external int _vv_day_of_week(double jd, Pointer<Int32> weekday);
 
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_national_from_gregorian', assetId: _asset)
+external int _vv_national_from_gregorian(int year, int month, int day, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_national_to_gregorian', assetId: _asset)
+external int _vv_national_to_gregorian(int year, int month, int day, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_hijri_from_gregorian', assetId: _asset)
+external int _vv_hijri_from_gregorian(int year, int month, int day, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_hijri_to_gregorian', assetId: _asset)
+external int _vv_hijri_to_gregorian(int year, int month, int day, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_nanakshahi_from_gregorian', assetId: _asset)
+external int _vv_nanakshahi_from_gregorian(int year, int month, int day, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_nanakshahi_to_gregorian', assetId: _asset)
+external int _vv_nanakshahi_to_gregorian(int year, int month, int day, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_gregorian_switch', assetId: _asset)
+external int _vv_gregorian_switch(int region, Pointer<Double> jd);
+
+@Native<Int32 Function(Int32, Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_julday_switch', assetId: _asset)
+external int _vv_julday_switch(int year, int month, int day, double hour, double first_gregorian, Pointer<Double> jd);
+
+@Native<Int32 Function(Double, Double, Pointer<Int32>, Pointer<Int32>, Pointer<Int32>, Pointer<Double>)>(symbol: 'vv_revjul_switch', assetId: _asset)
+external int _vv_revjul_switch(double jd, double first_gregorian, Pointer<Int32> year, Pointer<Int32> month, Pointer<Int32> day, Pointer<Double> hour);
+
 @Native<Int32 Function(Double, Int32, Pointer<Double>)>(symbol: 'vv_panchang', assetId: _asset)
 external int _vv_panchang(double jd, int mode, Pointer<Double> out);
 
@@ -837,6 +917,18 @@ external int _vv_hindu_day(double jd, double lat, double lon, int mode, Pointer<
 
 @Native<Int32 Function(Double, Int32, Pointer<Double>)>(symbol: 'vv_lunar_month', assetId: _asset)
 external int _vv_lunar_month(double jd, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_tithi_observance', assetId: _asset)
+external int _vv_tithi_observance(int year, int month, int tithi, int kala, int rule, int flags, double lat, double lon, double tz, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_festival', assetId: _asset)
+external int _vv_festival(int festival, int year, double lat, double lon, double tz, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_next_ekadashi', assetId: _asset)
+external int _vv_next_ekadashi(double start, double lat, double lon, double tz, int mode, int flags, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_solar_date', assetId: _asset)
+external int _vv_solar_date(double jd, double lat, double lon, double tz, int mode, int scheme, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Pointer<Double>)>(symbol: 'vv_muhurta', assetId: _asset)
 external int _vv_muhurta(double jd, double lat, double lon, Pointer<Double> out);
@@ -2410,6 +2502,99 @@ List<double>? dayOfWeek(double jd) {
   });
 }
 
+List<double>? nationalFromGregorian(int year, int month, int day) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_national_from_gregorian(year, month, day, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_national_from_gregorian', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nationalToGregorian(int year, int month, int day) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_national_to_gregorian(year, month, day, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_national_to_gregorian', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? hijriFromGregorian(int year, int month, int day) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_hijri_from_gregorian(year, month, day, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_hijri_from_gregorian', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? hijriToGregorian(int year, int month, int day) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_hijri_to_gregorian(year, month, day, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_hijri_to_gregorian', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nanakshahiFromGregorian(int year, int month, int day) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_nanakshahi_from_gregorian(year, month, day, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_nanakshahi_from_gregorian', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nanakshahiToGregorian(int year, int month, int day) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_nanakshahi_to_gregorian(year, month, day, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_nanakshahi_to_gregorian', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? gregorianSwitch(int region) {
+  return using((arena) {
+    final o_jd = arena<Double>(1);
+    final r = _vv_gregorian_switch(region, o_jd);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_gregorian_switch', r);
+    return <double>[...o_jd.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? juldaySwitch(int year, int month, int day, double hour, double first_gregorian) {
+  return using((arena) {
+    final o_jd = arena<Double>(1);
+    final r = _vv_julday_switch(year, month, day, hour, first_gregorian, o_jd);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_julday_switch', r);
+    return <double>[...o_jd.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? revjulSwitch(double jd, double first_gregorian) {
+  return using((arena) {
+    final o_year = arena<Int32>(1);
+    final o_month = arena<Int32>(1);
+    final o_day = arena<Int32>(1);
+    final o_hour = arena<Double>(1);
+    final r = _vv_revjul_switch(jd, first_gregorian, o_year, o_month, o_day, o_hour);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_revjul_switch', r);
+    return <double>[...o_year.asTypedList(1).map((v) => v.toDouble()), ...o_month.asTypedList(1).map((v) => v.toDouble()), ...o_day.asTypedList(1).map((v) => v.toDouble()), ...o_hour.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? panchang(double jd, int mode) {
   return using((arena) {
     final o_out = arena<Double>(12);
@@ -2457,6 +2642,46 @@ List<double>? lunarMonth(double jd, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lunar_month', r);
     return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? tithiObservance(int year, int month, int tithi, int kala, int rule, int flags, double lat, double lon, double tz, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(8);
+    final r = _vv_tithi_observance(year, month, tithi, kala, rule, flags, lat, lon, tz, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_tithi_observance', r);
+    return <double>[...o_out.asTypedList(8).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? festival(int festival, int year, double lat, double lon, double tz, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(8);
+    final r = _vv_festival(festival, year, lat, lon, tz, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_festival', r);
+    return <double>[...o_out.asTypedList(8).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? nextEkadashi(double start, double lat, double lon, double tz, int mode, int flags) {
+  return using((arena) {
+    final o_out = arena<Double>(8);
+    final r = _vv_next_ekadashi(start, lat, lon, tz, mode, flags, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_next_ekadashi', r);
+    return <double>[...o_out.asTypedList(8).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? solarDate(double jd, double lat, double lon, double tz, int mode, int scheme) {
+  return using((arena) {
+    final o_out = arena<Double>(7);
+    final r = _vv_solar_date(jd, lat, lon, tz, mode, scheme, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_solar_date', r);
+    return <double>[...o_out.asTypedList(7).map((v) => v.toDouble())];
   });
 }
 

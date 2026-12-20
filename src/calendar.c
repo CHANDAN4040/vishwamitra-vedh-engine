@@ -88,3 +88,179 @@ VV_EXPORT int vv_day_of_week(double jd, int *weekday) {
     *weekday = (int)(days - 7 * floor(days / 7));
     return VV_OK;
 }
+
+/* --- Other civil calendars ---------------------------------------------- */
+
+/* Day number (Julian day at noon) of a proleptic Gregorian date. */
+static long gregorian_day(int y, int m, int d) {
+    return (long)floor(julian_day(y, m, d, 12, 1) + 0.5);
+}
+
+static void gregorian_of(long n, int out[3]) {
+    int y, m, d;
+    double h;
+    vv_revjul((double)n, VV_GREGORIAN_CALENDAR, &y, &m, &d, &h);
+    out[0] = y;
+    out[1] = m;
+    out[2] = d;
+}
+
+static int gleap(int y) { return y % 4 == 0 && (y % 100 != 0 || y % 400 == 0); }
+
+/* Indian national calendar (Calendar Reform Committee, 1957): Saka year =
+ * Gregorian year - 78 from Chaitra 1, which is 22 March (21 March in a
+ * Gregorian leap year); Chaitra has 30 days (31 in a leap year), Vaisakha
+ * to Bhadra 31, Asvina to Phalguna 30. */
+static int national_month_length(int saka, int month) {
+    if (month == 1) return gleap(saka + 78) ? 31 : 30;
+    return month <= 6 ? 31 : 30;
+}
+
+static long national_new_year(int saka) {
+    const int g = saka + 78;
+    return gregorian_day(g, 3, gleap(g) ? 21 : 22);
+}
+
+VV_EXPORT int vv_national_from_gregorian(int year, int month, int day, double out[3]) {
+    double jd;
+    if (!out || vv_julday(year, month, day, 12, VV_GREGORIAN_CALENDAR, &jd)) return VV_INVALID;
+    const long n = (long)floor(jd + 0.5);
+    int saka = year - 78;
+    if (n < national_new_year(saka)) --saka;
+    long rest = n - national_new_year(saka);
+    int m = 1;
+    while (rest >= national_month_length(saka, m)) rest -= national_month_length(saka, m++);
+    out[0] = saka;
+    out[1] = m;
+    out[2] = rest + 1;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_national_to_gregorian(int year, int month, int day, double out[3]) {
+    if (!out || month < 1 || month > 12 || day < 1 || day > national_month_length(year, month) ||
+        year < -99000 || year > 99000)
+        return VV_INVALID;
+    long n = national_new_year(year) + day - 1;
+    for (int m = 1; m < month; ++m) n += national_month_length(year, m);
+    int g[3];
+    gregorian_of(n, g);
+    for (int i = 0; i < 3; ++i) out[i] = g[i];
+    return VV_OK;
+}
+
+/* Tabular Islamic (Hijri) calendar: months of 30 and 29 days alternately,
+ * Dhu al-Hijjah 30 in the 11 leap years 2, 5, 7, 10, 13, 16, 18, 21, 24,
+ * 26, 29 of each 30-year cycle; 1 Muharram 1 AH = 16 July 622 (Julian),
+ * JD 1948439.5 (the civil or "Friday" epoch). Religious observance by
+ * moon sighting can differ by a day or two. */
+static const long hijri_epoch = 1948440;   /* day number of 1 Muharram 1 */
+
+static long hijri_day(int y, int m, int d) {
+    return d + (long)ceil(29.5 * (m - 1)) + (y - 1) * 354L + (long)floor((3 + 11.0 * y) / 30) +
+           hijri_epoch - 1;
+}
+
+VV_EXPORT int vv_hijri_from_gregorian(int year, int month, int day, double out[3]) {
+    double jd;
+    if (!out || vv_julday(year, month, day, 12, VV_GREGORIAN_CALENDAR, &jd)) return VV_INVALID;
+    const long n = (long)floor(jd + 0.5);
+    int y = (int)floor((30.0 * (n - hijri_epoch) + 10646) / 10631);
+    int m = (int)fmin(12, ceil((n - (29 + hijri_day(y, 1, 1))) / 29.5) + 1);
+    if (m < 1) m = 1;
+    out[0] = y;
+    out[1] = m;
+    out[2] = (double)(n - hijri_day(y, m, 1) + 1);
+    return VV_OK;
+}
+
+VV_EXPORT int vv_hijri_to_gregorian(int year, int month, int day, double out[3]) {
+    const int leap = (11 * year + 14) % 30 < 11;
+    const int length = month == 12 ? 29 + leap : 30 - (month + 1) % 2;
+    if (!out || month < 1 || month > 12 || day < 1 || day > length || year < -99000 ||
+        year > 99000)
+        return VV_INVALID;
+    int g[3];
+    gregorian_of(hijri_day(year, month, day), g);
+    for (int i = 0; i < 3; ++i) out[i] = g[i];
+    return VV_OK;
+}
+
+/* Nanakshahi calendar (Pal Singh Purewal, adopted 2003): year = Gregorian
+ * year - 1468 from Chet 1 = 14 March; Chet to Sawan 31 days, Bhadon to
+ * Phagun 30, Phagun 31 in the year that holds a Gregorian 29 February. */
+static int nanakshahi_month_length(int ns, int month) {
+    if (month == 12) return gleap(ns + 1469) ? 31 : 30;
+    return month <= 5 ? 31 : 30;
+}
+
+VV_EXPORT int vv_nanakshahi_from_gregorian(int year, int month, int day, double out[3]) {
+    double jd;
+    if (!out || vv_julday(year, month, day, 12, VV_GREGORIAN_CALENDAR, &jd)) return VV_INVALID;
+    const long n = (long)floor(jd + 0.5);
+    int ns = year - 1468;
+    if (n < gregorian_day(ns + 1468, 3, 14)) --ns;
+    long rest = n - gregorian_day(ns + 1468, 3, 14);
+    int m = 1;
+    while (rest >= nanakshahi_month_length(ns, m)) rest -= nanakshahi_month_length(ns, m++);
+    out[0] = ns;
+    out[1] = m;
+    out[2] = rest + 1;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_nanakshahi_to_gregorian(int year, int month, int day, double out[3]) {
+    if (!out || month < 1 || month > 12 || day < 1 || day > nanakshahi_month_length(year, month) ||
+        year < -99000 || year > 99000)
+        return VV_INVALID;
+    long n = gregorian_day(year + 1468, 3, 14) + day - 1;
+    for (int m = 1; m < month; ++m) n += nanakshahi_month_length(year, m);
+    int g[3];
+    gregorian_of(n, g);
+    for (int i = 0; i < 3; ++i) out[i] = g[i];
+    return VV_OK;
+}
+
+/* --- Historical switch from the Julian to the Gregorian calendar -------- */
+
+/* First Gregorian day (year, month, day, Gregorian) in each region. */
+static const int switch_dates[][3] = {
+    [VV_SWITCH_ROME] = {1582, 10, 15},     /* Italy, Spain, Portugal, Poland */
+    [VV_SWITCH_FRANCE] = {1582, 12, 20},
+    [VV_SWITCH_BRITAIN] = {1752, 9, 14},   /* Britain and its colonies, British India */
+    [VV_SWITCH_SWEDEN] = {1753, 3, 1},
+    [VV_SWITCH_JAPAN] = {1873, 1, 1},
+    [VV_SWITCH_CHINA] = {1912, 1, 1},
+    [VV_SWITCH_RUSSIA] = {1918, 2, 14},
+    [VV_SWITCH_GREECE] = {1923, 3, 1},
+    [VV_SWITCH_TURKEY] = {1926, 1, 1},
+};
+
+VV_EXPORT int vv_gregorian_switch(int region, double *jd) {
+    if (!jd || region < VV_SWITCH_ROME || region > VV_SWITCH_TURKEY) return VV_INVALID;
+    *jd = julian_day(switch_dates[region][0], switch_dates[region][1], switch_dates[region][2], 0, 1);
+    return VV_OK;
+}
+
+VV_EXPORT int vv_julday_switch(int year, int month, int day, double hour, double first_gregorian,
+                               double *jd) {
+    if (!jd || !isfinite(first_gregorian)) return VV_INVALID;
+    double g, j;
+    if (vv_julday(year, month, day, hour, VV_GREGORIAN_CALENDAR, &g) == VV_OK &&
+        g >= first_gregorian) {
+        *jd = g;
+        return VV_OK;
+    }
+    if (vv_julday(year, month, day, hour, VV_JULIAN_CALENDAR, &j) == VV_OK &&
+        j < first_gregorian) {
+        *jd = j;
+        return VV_OK;
+    }
+    return VV_INVALID;   /* a date the switch skipped, or not a date */
+}
+
+VV_EXPORT int vv_revjul_switch(double jd, double first_gregorian, int *year, int *month, int *day,
+                               double *hour) {
+    if (!isfinite(first_gregorian)) return VV_INVALID;
+    return vv_revjul(jd, jd >= first_gregorian ? VV_GREGORIAN_CALENDAR : VV_JULIAN_CALENDAR, year,
+                     month, day, hour);
+}

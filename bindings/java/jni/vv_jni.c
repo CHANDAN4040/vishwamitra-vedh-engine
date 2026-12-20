@@ -1492,6 +1492,111 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nationalFromGregorian(JNIEnv *env, jclass cls, jint year, jint month, jint day) {
+    double o_out[3];
+    int r = vv_national_from_gregorian(year, month, day, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_national_from_gregorian", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nationalToGregorian(JNIEnv *env, jclass cls, jint year, jint month, jint day) {
+    double o_out[3];
+    int r = vv_national_to_gregorian(year, month, day, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_national_to_gregorian", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_hijriFromGregorian(JNIEnv *env, jclass cls, jint year, jint month, jint day) {
+    double o_out[3];
+    int r = vv_hijri_from_gregorian(year, month, day, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_hijri_from_gregorian", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_hijriToGregorian(JNIEnv *env, jclass cls, jint year, jint month, jint day) {
+    double o_out[3];
+    int r = vv_hijri_to_gregorian(year, month, day, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_hijri_to_gregorian", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nanakshahiFromGregorian(JNIEnv *env, jclass cls, jint year, jint month, jint day) {
+    double o_out[3];
+    int r = vv_nanakshahi_from_gregorian(year, month, day, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_nanakshahi_from_gregorian", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nanakshahiToGregorian(JNIEnv *env, jclass cls, jint year, jint month, jint day) {
+    double o_out[3];
+    int r = vv_nanakshahi_to_gregorian(year, month, day, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_nanakshahi_to_gregorian", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gregorianSwitch(JNIEnv *env, jclass cls, jint region) {
+    double o_jd;
+    int r = vv_gregorian_switch(region, &o_jd);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_gregorian_switch", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_jd;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_juldaySwitch(JNIEnv *env, jclass cls, jint year, jint month, jint day, jdouble hour, jdouble first_gregorian) {
+    double o_jd;
+    int r = vv_julday_switch(year, month, day, hour, first_gregorian, &o_jd);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_julday_switch", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_jd;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_revjulSwitch(JNIEnv *env, jclass cls, jdouble jd, jdouble first_gregorian) {
+    int o_year;
+    int o_month;
+    int o_day;
+    double o_hour;
+    int r = vv_revjul_switch(jd, first_gregorian, &o_year, &o_month, &o_day, &o_hour);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_revjul_switch", r); return NULL; }
+    double all[4];
+    int k = 0;
+    all[k++] = (double)o_year;
+    all[k++] = (double)o_month;
+    all[k++] = (double)o_day;
+    all[k++] = (double)o_hour;
+    return to_array(env, all, 4);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_panchang(JNIEnv *env, jclass cls, jdouble jd, jint mode) {
     double o_out[12];
     int r = vv_panchang(jd, mode, o_out);
@@ -1545,6 +1650,50 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int k = 0;
     for (int i = 0; i < 12; ++i) all[k++] = o_out[i];
     return to_array(env, all, 12);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_tithiObservance(JNIEnv *env, jclass cls, jint year, jint month, jint tithi, jint kala, jint rule, jint flags, jdouble lat, jdouble lon, jdouble tz, jint mode) {
+    double o_out[8];
+    int r = vv_tithi_observance(year, month, tithi, kala, rule, flags, lat, lon, tz, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_tithi_observance", r); return NULL; }
+    double all[8];
+    int k = 0;
+    for (int i = 0; i < 8; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 8);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_festival(JNIEnv *env, jclass cls, jint festival, jint year, jdouble lat, jdouble lon, jdouble tz, jint mode) {
+    double o_out[8];
+    int r = vv_festival(festival, year, lat, lon, tz, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_festival", r); return NULL; }
+    double all[8];
+    int k = 0;
+    for (int i = 0; i < 8; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 8);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextEkadashi(JNIEnv *env, jclass cls, jdouble start, jdouble lat, jdouble lon, jdouble tz, jint mode, jint flags) {
+    double o_out[8];
+    int r = vv_next_ekadashi(start, lat, lon, tz, mode, flags, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_next_ekadashi", r); return NULL; }
+    double all[8];
+    int k = 0;
+    for (int i = 0; i < 8; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 8);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_solarDate(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jdouble tz, jint mode, jint scheme) {
+    double o_out[7];
+    int r = vv_solar_date(jd, lat, lon, tz, mode, scheme, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_solar_date", r); return NULL; }
+    double all[7];
+    int k = 0;
+    for (int i = 0; i < 7; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 7);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_muhurta(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon) {

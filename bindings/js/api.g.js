@@ -203,6 +203,15 @@ export const CONSTANTS = {
  "VV_JULIAN_CALENDAR": 0,
  "VV_GREGORIAN_CALENDAR": 1,
  "VV_HISTORICAL_CALENDAR": 2,
+ "VV_SWITCH_ROME": 0,
+ "VV_SWITCH_FRANCE": 1,
+ "VV_SWITCH_BRITAIN": 2,
+ "VV_SWITCH_SWEDEN": 3,
+ "VV_SWITCH_JAPAN": 4,
+ "VV_SWITCH_CHINA": 5,
+ "VV_SWITCH_RUSSIA": 6,
+ "VV_SWITCH_GREECE": 7,
+ "VV_SWITCH_TURKEY": 8,
  "VV_LIMB_TITHI": 0,
  "VV_LIMB_NAKSHATRA": 1,
  "VV_LIMB_PADA": 2,
@@ -229,6 +238,50 @@ export const CONSTANTS = {
  "VV_GURUVARA": 5,
  "VV_SHUKRAVARA": 6,
  "VV_SHANIVARA": 7,
+ "VV_KALA_SUNRISE": 0,
+ "VV_KALA_PURVAHNA": 1,
+ "VV_KALA_MADHYAHNA": 2,
+ "VV_KALA_APARAHNA": 3,
+ "VV_KALA_PRADOSHA": 4,
+ "VV_KALA_NISHITA": 5,
+ "VV_KALA_ARUNODAYA": 6,
+ "VV_KALA_MOONRISE": 7,
+ "VV_OBSERVE_FIRST": 0,
+ "VV_OBSERVE_SECOND": 1,
+ "VV_OBSERVE_GREATER": 2,
+ "VV_OBSERVE_ADHIK": 1,
+ "VV_FEST_VASANT_PANCHAMI": 1,
+ "VV_FEST_MAHA_SHIVARATRI": 2,
+ "VV_FEST_HOLIKA_DAHAN": 3,
+ "VV_FEST_HOLI": 4,
+ "VV_FEST_CHAITRA_NAVRATRI": 5,
+ "VV_FEST_RAMA_NAVAMI": 6,
+ "VV_FEST_HANUMAN_JAYANTI": 7,
+ "VV_FEST_AKSHAYA_TRITIYA": 8,
+ "VV_FEST_BUDDHA_PURNIMA": 9,
+ "VV_FEST_GURU_PURNIMA": 10,
+ "VV_FEST_NAG_PANCHAMI": 11,
+ "VV_FEST_RAKSHA_BANDHAN": 12,
+ "VV_FEST_JANMASHTAMI": 13,
+ "VV_FEST_GANESH_CHATURTHI": 14,
+ "VV_FEST_ANANT_CHATURDASHI": 15,
+ "VV_FEST_SHARAD_NAVRATRI": 16,
+ "VV_FEST_DURGA_ASHTAMI": 17,
+ "VV_FEST_DUSSEHRA": 18,
+ "VV_FEST_SHARAD_PURNIMA": 19,
+ "VV_FEST_KARWA_CHAUTH": 20,
+ "VV_FEST_DHANTERAS": 21,
+ "VV_FEST_DIWALI": 22,
+ "VV_FEST_GOVARDHAN_PUJA": 23,
+ "VV_FEST_BHAI_DOOJ": 24,
+ "VV_FEST_CHHATH": 25,
+ "VV_FEST_KARTIKA_PURNIMA": 26,
+ "VV_FEST_COUNT": 27,
+ "VV_EKADASHI_VAISHNAVA": 1,
+ "VV_SOLAR_TAMIL": 0,
+ "VV_SOLAR_MALAYALAM": 1,
+ "VV_SOLAR_ODIA": 2,
+ "VV_SOLAR_BENGALI": 3,
  "VV_UDVEG": 1,
  "VV_CHAR": 2,
  "VV_LABH": 3,
@@ -4856,6 +4909,279 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_national_from_gregorian": {
+  "ret": "int",
+  "params": [
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "day",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_national_to_gregorian": {
+  "ret": "int",
+  "params": [
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "day",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_hijri_from_gregorian": {
+  "ret": "int",
+  "params": [
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "day",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_hijri_to_gregorian": {
+  "ret": "int",
+  "params": [
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "day",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_nanakshahi_from_gregorian": {
+  "ret": "int",
+  "params": [
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "day",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_nanakshahi_to_gregorian": {
+  "ret": "int",
+  "params": [
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "day",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_gregorian_switch": {
+  "ret": "int",
+  "params": [
+   [
+    "region",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jd",
+    "out",
+    "double*",
+    null
+   ]
+  ]
+ },
+ "vv_julday_switch": {
+  "ret": "int",
+  "params": [
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "day",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "hour",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "first_gregorian",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "jd",
+    "out",
+    "double*",
+    null
+   ]
+  ]
+ },
+ "vv_revjul_switch": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "first_gregorian",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "year",
+    "out",
+    "int*",
+    null
+   ],
+   [
+    "month",
+    "out",
+    "int*",
+    null
+   ],
+   [
+    "day",
+    "out",
+    "int*",
+    null
+   ],
+   [
+    "hour",
+    "out",
+    "double*",
+    null
+   ]
+  ]
+ },
  "vv_panchang": {
   "ret": "int",
   "params": [
@@ -5004,6 +5330,218 @@ export const SIGNATURES = {
     "out_array",
     "double",
     12
+   ]
+  ]
+ },
+ "vv_tithi_observance": {
+  "ret": "int",
+  "params": [
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tithi",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "kala",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rule",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "tz",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    8
+   ]
+  ]
+ },
+ "vv_festival": {
+  "ret": "int",
+  "params": [
+   [
+    "festival",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "tz",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    8
+   ]
+  ]
+ },
+ "vv_next_ekadashi": {
+  "ret": "int",
+  "params": [
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "tz",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    8
+   ]
+  ]
+ },
+ "vv_solar_date": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "tz",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "scheme",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    7
    ]
   ]
  },

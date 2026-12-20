@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Festivals: `vv_tithi_observance` (a tithi of a lunar month by its
+  karmakala: sunrise, purvahna, madhyahna, aparahna, pradosha, nishita,
+  arunodaya or moonrise), `vv_festival` (26 presets, North Indian and
+  Smarta, with the Bhadra rule for Holika Dahan and Raksha Bandhan) and
+  `vv_next_ekadashi` (Smarta and Vaishnava). All 44 Drik Panchang dates
+  checked for 2025-2026 agree.
+- Regional solar calendars: `vv_solar_date` (Tamil, Malayalam, Odia,
+  Bengali month-start rules).
+- Civil calendars: Indian national (Saka), tabular Hijri, Nanakshahi;
+  regional Julian-Gregorian switches (`vv_gregorian_switch`,
+  `vv_julday_switch`, `vv_revjul_switch`).
+
 - Vargas 5 (panchamsha), 6 (shashthamsha), 8 (ashtamsha) and 11
   (rudramsha) after P. V. R. Narasimha Rao's rules; `vv_varga_ex` and
   `vv_varga_chart_ex` with parivritti schemes for any division 1-300.

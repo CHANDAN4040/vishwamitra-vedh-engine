@@ -299,3 +299,105 @@ VV_EXPORT int vv_next_ekadashi(double start, double lat, double lon, double tz, 
     for (int i = 0; i < 8; ++i) out[i] = o[i];
     return VV_OK;
 }
+
+/* --- Regional solar calendars ------------------------------------------- */
+
+/* The civil day on which a solar month begins, by the regional rule for
+ * the moment s of its sankranti (Sewell and Dikshit, The Indian Calendar,
+ * 1896, art. 28; Drik Panchang's statements of the same):
+ * Tamil, the sunset rule: the same day if s is before sunset, else the next;
+ * Malayalam, the afternoon rule: the same day if s is in the first three
+ *   fifths of the daytime, else the next;
+ * Odia: the same day if s is before (Hindu) midnight, else the next;
+ * Bengali, the midnight rule: the next day if s is before midnight, else
+ *   the day after.
+ * Midnight is the middle of the night, sunset to sunrise. Returns the UT
+ * sunrise of that day. */
+static int month_start(double s, int scheme, double lat, double lon, int mode, double *start) {
+    double day[12];
+    if (vv_hindu_day(s, lat, lon, mode, day)) return VV_INVALID;
+    if (!isfinite(day[1])) return VV_NO_EVENT;
+    const double rise = day[0], set = day[1], next = day[2];
+    const double midnight = 0.5 * (set + next);
+    int shift;
+    switch (scheme) {
+    case VV_SOLAR_TAMIL: shift = s < set ? 0 : 1; break;
+    case VV_SOLAR_MALAYALAM: shift = s < rise + (set - rise) * 3 / 5 ? 0 : 1; break;
+    case VV_SOLAR_ODIA: shift = s < midnight ? 0 : 1; break;
+    default: shift = s < midnight ? 1 : 2; break;   /* Bengali */
+    }
+    double d = shift == 0 ? rise : next;
+    if (shift == 2) {
+        if (vv_hindu_day(next + 0.01, lat, lon, mode, day)) return VV_INVALID;
+        d = day[2];
+    }
+    *start = d;
+    return VV_OK;
+}
+
+/* The sankrantis around a moment: which -1 the one before the current
+ * rashi's, 0 the current rashi's entry, 1 and 2 the next two; the rashi
+ * (1-12) the Sun enters and the moment (UT). */
+static int sankranti_around(double jd, int mode, int which, double *moment, int *rashi) {
+    double span[3];
+    if (vv_panchang_span(jd, VV_LIMB_SUN_RASHI, mode, span)) return VV_INVALID;
+    for (int k = 0; k < which; ++k)
+        if (vv_panchang_span(span[2] + 1e-4, VV_LIMB_SUN_RASHI, mode, span)) return VV_INVALID;
+    if (which < 0 && vv_panchang_span(span[1] - 1, VV_LIMB_SUN_RASHI, mode, span))
+        return VV_INVALID;
+    *moment = span[1];
+    *rashi = (int)span[0];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_solar_date(double jd, double lat, double lon, double tz, int mode, int scheme,
+                            double out[7]) {
+    if (!out || !isfinite(jd) || scheme < VV_SOLAR_TAMIL || scheme > VV_SOLAR_BENGALI ||
+        !isfinite(lat) || fabs(lat) > 90 || !isfinite(lon) || !isfinite(tz) || fabs(tz) > 14)
+        return VV_INVALID;
+    /* The Hindu day holding jd, and the month starts around it. */
+    double today[12];
+    if (vv_hindu_day(jd, lat, lon, mode, today)) return VV_INVALID;
+    double best_start = -INFINITY, next_start = INFINITY;
+    int best_rashi = 0;
+    for (int which = -1; which <= 2; ++which) {
+        double s, start;
+        int rashi;
+        if (sankranti_around(today[0], mode, which, &s, &rashi) ||
+            month_start(s, scheme, lat, lon, mode, &start))
+            return VV_INVALID;
+        if (start <= today[0] + 0.01 && start > best_start) {
+            best_start = start;
+            best_rashi = rashi;
+        } else if (start > today[0] + 0.01 && start < next_start) {
+            next_start = start;
+        }
+    }
+    if (!isfinite(best_start) || !isfinite(next_start)) return VV_INVALID;
+    double date[3], first[3];
+    local_date(today[0], tz, date);
+    local_date(best_start, tz, first);
+    double a, b;
+    vv_julday((int)date[0], (int)date[1], (int)date[2], 12, VV_GREGORIAN_CALENDAR, &a);
+    vv_julday((int)first[0], (int)first[1], (int)first[2], 12, VV_GREGORIAN_CALENDAR, &b);
+    double end_date[3], c;
+    local_date(next_start, tz, end_date);
+    vv_julday((int)end_date[0], (int)end_date[1], (int)end_date[2], 12, VV_GREGORIAN_CALENDAR, &c);
+    /* Years: Tamil and Odia count the Shaka year from Mesha (Gregorian
+     * year of its Mesha month less 78), Bengali the Bangabda (less 593),
+     * Malayalam the Kollam era from Chingam, the Simha month (less 824).
+     * Months from Makara (10) begin in the Gregorian year after the year's
+     * first month, and for Malayalam also Mesha to Karka (1-4). */
+    const int later = best_rashi >= 10 || (scheme == VV_SOLAR_MALAYALAM && best_rashi <= 4);
+    const int year_start = (int)first[0] - later;
+    const int year = year_start - (scheme == VV_SOLAR_MALAYALAM ? 824
+                                   : scheme == VV_SOLAR_BENGALI ? 593 : 78);
+    out[0] = year;
+    out[1] = best_rashi;
+    out[2] = floor(a - b + 0.5) + 1;
+    out[3] = first[0];
+    out[4] = first[1];
+    out[5] = first[2];
+    out[6] = floor(c - b + 0.5);
+    return VV_OK;
+}
