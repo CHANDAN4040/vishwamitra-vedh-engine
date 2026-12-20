@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKIP = {'vv_load_data_memory', 'vv_load_eop_memory', 'vv_add_data_memory', 'vv_load_asteroids_memory',
         'vv_add_asteroids_memory', 'vv_star_catalogue_entry', 'vv_solar_coverage',
-        'vv_lunar_visibility', 'vv_next_event', 'vv_event_contacts'}
+        'vv_lunar_visibility', 'vv_next_event', 'vv_event_contacts', 'vv_solar_contacts_profile'}
 
 
 def parse():

@@ -477,6 +477,7 @@
 #define bd_event_contacts vv_event_contacts
 #define bd_next_event_at_site vv_next_event_at_site
 #define bd_event_contacts_at_site vv_event_contacts_at_site
+#define bd_solar_contacts_profile vv_solar_contacts_profile
 #define bd_eclipse_attributes vv_eclipse_attributes
 #define bd_besselian_elements vv_besselian_elements
 #define bd_solar_track_at vv_solar_track_at

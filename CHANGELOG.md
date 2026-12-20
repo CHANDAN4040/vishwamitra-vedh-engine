@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Local solar contacts can use an optional lunar silhouette and terrain
+  skyline. Includes an offline profile generator and a NASA LOLA-based case.
+
 - Native pack, asteroid and EOP updates are synchronised with calculations;
   each call uses a consistent data view. Run the full native test suite on
   an Intel macOS CI runner as well as Apple Silicon.
