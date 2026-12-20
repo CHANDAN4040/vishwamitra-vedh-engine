@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Comparative benchmark (`docs/BENCHMARK.md`, `.github/workflows/benchmark.yml`,
+  `tools/compare_speed.py`): accuracy against DE440 beside Swiss Ephemeris and
+  Astronomy Engine, apparent places against Horizons/SOFA, and speed of the
+  same work in all three engines, reproducible from one workflow.
 - Platforms: CI now builds and tests the engine on Linux, macOS and Windows
   on x86-64 and ARM64, runs the C checks on big-endian s390x and 32-bit
   ARMv7 under qemu, and runs the Python, Java and Dart bindings on Linux,
