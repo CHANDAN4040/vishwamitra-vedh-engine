@@ -57,3 +57,20 @@ close-approach search now computes the relative velocity from the
 ephemeris derivatives and refines the time root to roughly a millisecond.
 This is numerical resolution. The table reports agreement with the
 external reference.
+
+### Apophis short-arc check
+
+A second comparison starts from the checked-in Horizons barycentric state
+shortly before the 2029 flyby. It uses the same initial state for each
+configuration. The benchmark converts the fixture's TDB times to TT before
+passing them to the engine.
+
+| Configuration | Absolute time error | Absolute distance error | Absolute speed error |
+| --- | ---: | ---: | ---: |
+| Core | 2.24 s | 5.92 km | 0.192 m/s |
+| Earth pack | 17.9 ms | 101 m | 0.00884 m/s |
+| Earth pack and Earth J2 | 4.2 ms | 4.8 m | 0.00136 m/s |
+
+This comparison measures the shorter propagation from a supplied state.
+The long-arc SBDB element case above includes years of accumulated
+trajectory differences.
