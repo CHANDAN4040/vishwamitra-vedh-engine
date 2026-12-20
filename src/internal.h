@@ -38,6 +38,7 @@ int vv_fallback_enabled(void);
 int vv_fallback_geocentric(double tt, int body, double *lon, double *lat, double *dist);
 
 double vv_curve(int channel, double jd, double scale);
+void vv_curve3(const int channel[3], double tt, const double scale[3], double out[3]);
 double vv_curve_with_rate(int channel, double jd, double scale, double *rate);
 const unsigned char *vv_channel_data(int channel, double jd);
 double vv_wrap(double degree);
@@ -59,6 +60,7 @@ void vv_nutation_deg(double tt, double *dpsi, double *deps);
 void vv_precess_icrs(double t, double ux, double uy, double uz,
                      double *lambda_out, double *beta_out);
 void vv_precession_matrix(double t, double m[3][3]);
+void vv_precession_matrix_exact(double t, double m[3][3]);
 void vv_icrf_to_j2000_ecliptic(double v[3]);
 void vv_j2000_ecliptic_to_icrf(double v[3]);
 int vv_jovian_moon_l12(double tt, int moon, double out[3]);

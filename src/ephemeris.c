@@ -17,8 +17,16 @@ static const double kp_j2000 = 23.760240;
 
 
 static uint32_t read_u32(const unsigned char *p) {
+#if (defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__) || \
+    defined(_M_X64) || defined(_M_IX86) || defined(_M_ARM64) || defined(_M_ARM)
+    /* The packs are little-endian: one unaligned load where the host is. */
+    uint32_t v;
+    memcpy(&v, p, sizeof v);
+    return v;
+#else
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 |
            (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
+#endif
 }
 
 static double read_f64(const unsigned char *p) {
@@ -29,15 +37,16 @@ static double read_f64(const unsigned char *p) {
 }
 
 static double read_i32(const unsigned char *p) {
-    uint32_t bits = read_u32(p);
-    return bits <= INT32_MAX ? (double)bits : (double)bits - 4294967296.0;
+    /* Two's complement; the conversion is implementation-defined in C99,
+     * and every supported compiler (GCC, Clang, MSVC, Emscripten/Zig)
+     * defines it as modular. A branch on the sign was 10 % slower. */
+    return (double)(int32_t)read_u32(p);
 }
 
 /* A channel at a TT Julian day. The coefficients are fitted against the
  * JPL ephemerides' own time argument, TDB, so the lookup is made at
  * TDB = TT + (TDB - TT); without a table the fallback theories take TT. */
-static double curve(int channel, double tt, double scale, double *slope) {
-    const double jd = tt + vv_tdb_lookup_offset(tt) / 86400;
+static double curve_at(int channel, double tt, double jd, double scale, double *slope) {
     const unsigned char *table = vv_channel_data(channel, jd);
     if (!table) {
         if (slope) return NAN;
@@ -71,8 +80,19 @@ static double curve(int channel, double tt, double scale, double *slope) {
     return (x * a - b + read_i32(coeffs)) / scale;
 }
 
+static double curve(int channel, double tt, double scale, double *slope) {
+    return curve_at(channel, tt, tt + vv_tdb_lookup_offset(tt) / 86400, scale, slope);
+}
+
 double vv_curve(int channel, double jd, double scale) {
     return curve(channel, jd, scale, NULL);
+}
+
+/* Three channels at one TT moment, with one TDB - TT lookup (the same
+ * values as three vv_curve calls). */
+void vv_curve3(const int channel[3], double tt, const double scale[3], double out[3]) {
+    const double jd = tt + vv_tdb_lookup_offset(tt) / 86400;
+    for (int i = 0; i < 3; ++i) out[i] = curve_at(channel[i], tt, jd, scale[i], NULL);
 }
 
 double vv_curve_with_rate(int channel, double jd, double scale, double *rate) {
@@ -244,7 +264,28 @@ double vv_terrestrial(double jd) {
 /* IAU 2000B nutation (77 luni-solar terms and the fixed planetary offset)
  * with the IAU 2006 adjustments, in degrees: within 1 mas of IAU 2006/2000A
  * near the present and 0.03" anywhere in 1550-2650. */
+static void nutation_exact(double tt, double *dpsi, double *deps);
+
+/* The same with the last two moments kept per thread: a horizontal
+ * position needs the nutation for its equatorial place and again for the
+ * sidereal time at the same moment (69 % of a sunrise search). */
 void vv_nutation_deg(double tt, double *dpsi, double *deps) {
+    static VV_THREAD_LOCAL struct { double tt[2], psi[2], eps[2]; int next; } c = {
+        {NAN, NAN}, {0, 0}, {0, 0}, 0};
+    for (int i = 0; i < 2; ++i)
+        if (c.tt[i] == tt) {
+            *dpsi = c.psi[i];
+            *deps = c.eps[i];
+            return;
+        }
+    nutation_exact(tt, dpsi, deps);
+    c.tt[c.next] = tt;
+    c.psi[c.next] = *dpsi;
+    c.eps[c.next] = *deps;
+    c.next ^= 1;
+}
+
+static void nutation_exact(double tt, double *dpsi, double *deps) {
     const double t = (tt - j2000) / 36525;
     const double turn = 1296000.0, arcsec = rad / 3600;
     const double fundamental[5] = {
@@ -254,12 +295,31 @@ void vv_nutation_deg(double tt, double *dpsi, double *deps) {
         fmod(1072260.70369 + 1602961601.2090 * t, turn) * arcsec,   /* D  */
         fmod(450160.398036 - 6962890.5431 * t, turn) * arcsec,      /* Om */
     };
+    /* sin and cos of -4..4 times each argument, so that each term's angle
+     * comes from products instead of its own sine (5 sincos, not 77; the
+     * terms agree with direct evaluation to 1e-15). */
+    double sm[5][9], cm[5][9];
+    for (int k = 0; k < 5; ++k) {
+        const double s1 = sin(fundamental[k]), c1 = cos(fundamental[k]);
+        sm[k][4] = 0;
+        cm[k][4] = 1;
+        for (int m = 1; m <= 4; ++m) {
+            sm[k][4 + m] = sm[k][3 + m] * c1 + cm[k][3 + m] * s1;
+            cm[k][4 + m] = cm[k][3 + m] * c1 - sm[k][3 + m] * s1;
+            sm[k][4 - m] = -sm[k][4 + m];
+            cm[k][4 - m] = cm[k][4 + m];
+        }
+    }
     double dp = 0, de = 0;
     for (int i = 76; i >= 0; --i) {
-        double arg = 0;
-        for (int k = 0; k < 5; ++k) arg += nutation_arguments[i][k] * fundamental[k];
+        double sa = 0, ca = 1;
+        for (int k = 0; k < 5; ++k) {
+            const int m = nutation_arguments[i][k] + 4;
+            const double s2 = sa * cm[k][m] + ca * sm[k][m];
+            ca = ca * cm[k][m] - sa * sm[k][m];
+            sa = s2;
+        }
         const double *c = nutation_coefficients[i];
-        const double sa = sin(arg), ca = cos(arg);
         dp += (c[0] + c[1] * t) * sa + c[2] * ca;
         de += (c[3] + c[4] * t) * ca + c[5] * sa;
     }

@@ -57,7 +57,9 @@ static void iau_matrix(double t, double m[3][3]) {
         const double pb = cos(beta0) * cos(pole - lambda0);
         const double pc = cos(eta) * sin(beta0) + sin(eta) * cos(beta0) * sin(pole - lambda0);
         const double lambda = general + pole - atan2(pa, pb);
-        const double beta = asin(fmax(-1, fmin(1, pc)));
+        /* atan2, not asin: for the ecliptic pole pc is within eta of 1, where
+         * asin loses half the digits (3e-9 near J2000, 0.4 mas in positions). */
+        const double beta = atan2(pc, sqrt(pa * pa + pb * pb));
         m[0][k] = cos(beta) * cos(lambda);
         m[1][k] = cos(beta) * sin(lambda);
         m[2][k] = sin(beta);
@@ -66,7 +68,7 @@ static void iau_matrix(double t, double m[3][3]) {
 
 /* IAU 2006 near the present, blended into the long-term model of
  * Vondrak et al. (2011) outside 1300-2700. */
-void vv_precession_matrix(double t, double m[3][3]) {
+void vv_precession_matrix_exact(double t, double m[3][3]) {
     iau_matrix(t, m);
     const double w = vv_longterm_weight(t);
     if (w == 0) return;
@@ -85,13 +87,41 @@ void vv_precession_matrix(double t, double m[3][3]) {
     }
 }
 
+/* The matrix at whole TT days, interpolated linearly between them: one
+ * position needs it at up to nine nearby times (light time, aberration),
+ * and it was 45 % of the time of an apparent planet. Over a day the
+ * interpolation departs from the exact matrix by under 1e-13 radian
+ * (2e-8 arcsec; the precession changes at 50" a year), and it is
+ * continuous in t, as root searches need. Each thread keeps two days. */
+void vv_precession_matrix(double t, double m[3][3]) {
+    enum { SLOTS = 2 };
+    static VV_THREAD_LOCAL struct {
+        double key[SLOTS], lo[SLOTS][3][3], hi[SLOTS][3][3];
+    } c = {{NAN, NAN}, {{{0}}}, {{{0}}}};
+    const double u = t * 36525, k = floor(u);
+    if (!(fabs(k) < 1e9)) {
+        vv_precession_matrix_exact(t, m);
+        return;
+    }
+    const int slot = (int)fmod(k, SLOTS) == 0 ? 0 : 1;
+    if (c.key[slot] != k) {
+        vv_precession_matrix_exact(k / 36525, c.lo[slot]);
+        vv_precession_matrix_exact((k + 1) / 36525, c.hi[slot]);
+        c.key[slot] = k;
+    }
+    const double f = u - k;
+    for (int i = 0; i < 3; ++i)
+        for (int j = 0; j < 3; ++j)
+            m[i][j] = c.lo[slot][i][j] + f * (c.hi[slot][i][j] - c.lo[slot][i][j]);
+}
+
 /* Long-term correction to the IAU 2006 general precession in longitude
  * (degrees): the change in the longitude of date of the J2000 equinox. */
 double vv_precession_longitude_correction(double t) {
     if (vv_longterm_weight(t) == 0) return 0;
     double a[3][3], b[3][3];
     iau_matrix(t, a);
-    vv_precession_matrix(t, b);
+    vv_precession_matrix_exact(t, b);
     return vv_signed_angle((atan2(b[1][0], b[0][0]) - atan2(a[1][0], a[0][0])) / VV_RAD);
 }
 
