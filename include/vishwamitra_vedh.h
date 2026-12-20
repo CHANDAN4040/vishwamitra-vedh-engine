@@ -1048,13 +1048,38 @@ VV_API int vv_hora(double jd, double lat, double lon, double out[72]);
  * over 30°). VV_INVALID for other divisions. */
 VV_API int vv_varga(double longitude, int division, double out[2]);
 
-/* Schemes for vv_varga_ex: VV_VARGA_PARASHARA is vv_varga (the default);
- * VV_VARGA_PARIVRITTI runs the N parts of every sign on through the zodiac
- * from Aries (part p of sign s in sign N s + p, mod 12), for any division
- * 1-300 (D108, D144, D150 and the rest); VV_VARGA_PARIVRITTI_EVEN_REVERSED
- * the same with the parts of even signs reversed (D2 so is the Uma-Shambhu
- * hora). */
-enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRITTI_EVEN_REVERSED };
+/* Schemes for vv_varga_ex, as Jagannatha Hora names them:
+ * VV_VARGA_PARASHARA          vv_varga (the default);
+ * VV_VARGA_PARIVRITTI         the N parts of every sign run on through the
+ *                             zodiac from Aries (part p of sign s in sign
+ *                             N s + p, mod 12): parivritti dwaya hora for D2,
+ *                             parivritti traya drekkana for D3, BPHS's own
+ *                             D9, D27 and D81; any division 1-300 (D108, D144,
+ *                             D150 and the rest);
+ * VV_VARGA_PARIVRITTI_EVEN_REVERSED the same with the parts of even signs in
+ *                             reverse order and the degree counted back: the
+ *                             Uma-Shambhu hora (D2), Uniform Krishna Mishra
+ *                             navamsha (D9); any division;
+ * VV_VARGA_SOMANATHA          odd signs on from Aries, even signs back from
+ *                             Pisces, each pair taking the next N parts
+ *                             (Somanatha's alternate parivritti); any division;
+ * VV_VARGA_JAGANNATHA         D3 only: from the movable sign of the sign's
+ *                             element, then its 5th and 9th;
+ * VV_VARGA_KASHINATHA         D2 only: the two signs of the sign's lord (Mars
+ *                             for Scorpio, Saturn for Aquarius) in Kashinatha's
+ *                             order (Mercury Virgo then Gemini, Venus Libra
+ *                             then Taurus, Mars Scorpio then Aries, Jupiter
+ *                             Pisces then Sagittarius, Saturn Aquarius then
+ *                             Capricorn; Sun Leo, Moon Cancer for both
+ *                             halves), reversed in even signs;
+ * VV_VARGA_NADI               D9 only: fire from Aries and air from Libra
+ *                             forward, earth from Capricorn and water from
+ *                             Cancer backward (Rangacharya's Krishna Mishra or
+ *                             Sanjay Rath's nadi navamsha).
+ * Divisions a scheme does not cover give VV_INVALID. */
+enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRITTI_EVEN_REVERSED,
+                       VV_VARGA_SOMANATHA, VV_VARGA_JAGANNATHA, VV_VARGA_KASHINATHA,
+                       VV_VARGA_NADI };
 VV_API int vv_varga_ex(double longitude, int division, int scheme, double out[2]);
 
 /* A varga chart: the ascendant, Sun, Moon, Mercury, Venus, Mars, Jupiter,

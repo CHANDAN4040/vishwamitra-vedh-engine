@@ -148,7 +148,42 @@ def main(path):
         lib.vv_varga(lon, 11, out)
         lib.vv_varga_ex(lon, 11, 0, ex)
         assert list(out) == list(ex)
-    for bad in ((10, 0, 1), (10, 301, 1), (10, 9, 3), (10, 108, 0), (math.nan, 9, 1)):
+    # Somanatha: odd signs on from Aries, even signs back from Pisces, the
+    # k-th pair of signs taking parts n k ... (written out as two running
+    # counters, as the scheme is described).
+    for n in (2, 3, 4, 9, 108):
+        up, down, table = 0, 11, {}
+        for pair in range(6):
+            table[2 * pair] = [(up + p) % 12 for p in range(n)]
+            table[2 * pair + 1] = [(down - p) % 12 for p in range(n)]
+            up, down = (up + n) % 12, (down - n) % 12
+        for lon in lons[:1500]:
+            s_, deg = int(lon // 30), lon % 30
+            assert lib.vv_varga_ex(lon, n, 3, ex) == 0
+            assert int(ex[0]) == table[s_][int(deg * n / 30)] + 1, (n, lon)
+    # Jagannatha drekkana: Ar (Ar Le Sg), Ta (Cp Ta Vi), Ge (Li Aq Ge),
+    # Cn (Cn Sc Pi), repeating by element.
+    jag = [(AR, LE, SG), (CP, TA, VI), (LI, AQ, GE), (CN, SC, PI)]
+    # Kashinatha hora: the lord's two signs, odd signs first-second.
+    kash = {AR: (SC, AR), TA: (LI, TA), GE: (VI, GE), CN: (CN, CN), LE: (LE, LE), VI: (VI, GE),
+            LI: (LI, TA), SC: (SC, AR), SG: (PI, SG), CP: (AQ, CP), AQ: (AQ, CP), PI: (PI, SG)}
+    # Nadi navamsha: fire from Ar, air from Li forward; earth from Cp,
+    # water from Cn backward.
+    nadi = {0: (AR, 1), 1: (CP, -1), 2: (LI, 1), 3: (CN, -1)}
+    for lon in lons[:3000]:
+        s_, deg = int(lon // 30), lon % 30
+        assert lib.vv_varga_ex(lon, 3, 4, ex) == 0
+        assert int(ex[0]) == jag[s_ % 4][int(deg // 10)] + 1, lon
+        assert lib.vv_varga_ex(lon, 2, 5, ex) == 0
+        first, second = kash[s_]
+        if s_ % 2:
+            first, second = second, first
+        assert int(ex[0]) == (first if deg < 15 else second) + 1, lon
+        assert lib.vv_varga_ex(lon, 9, 6, ex) == 0
+        seed, step = nadi[s_ % 4]
+        assert int(ex[0]) == (seed + step * int(deg * 9 / 30)) % 12 + 1, lon
+    for bad in ((10, 0, 1), (10, 301, 1), (10, 9, 7), (10, 108, 0), (math.nan, 9, 1),
+                (10, 9, 4), (10, 3, 5), (10, 3, 6)):
         assert lib.vv_varga_ex(*bad, ex) != 0, bad
     assert lib.vv_varga_chart_ex(jd.value, *delhi, 1, 1, 150, 1, vchart) == 0
     for i, lon in enumerate(points):

@@ -92,11 +92,18 @@ VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
  * (Parashara's own rule for D9, D27 and D81). VV_VARGA_PARIVRITTI_EVEN_REVERSED
  * takes the parts of even signs in reverse order (as the Uma-Shambhu hora
  * does for D2). Any division from 1 to 300. */
+/* Lords of the signs Aries to Pisces (enum vv_body), Mars for Scorpio and
+ * Saturn for Aquarius. */
+static const int sign_lord[12] = {VV_MARS, VV_VENUS, VV_MERCURY, VV_MOON, VV_SUN, VV_MERCURY,
+                                  VV_VENUS, VV_MARS, VV_JUPITER, VV_SATURN, VV_SATURN, VV_JUPITER};
+
 VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out[2]) {
     if (!out || !isfinite(longitude)) return VV_INVALID;
     if (scheme == VV_VARGA_PARASHARA) return vv_varga(longitude, division, out);
-    if ((scheme != VV_VARGA_PARIVRITTI && scheme != VV_VARGA_PARIVRITTI_EVEN_REVERSED) ||
-        division < 1 || division > 300)
+    if (division < 1 || division > 300 || scheme < VV_VARGA_PARIVRITTI || scheme > VV_VARGA_NADI ||
+        (scheme == VV_VARGA_JAGANNATHA && division != 3) ||
+        (scheme == VV_VARGA_KASHINATHA && division != 2) ||
+        (scheme == VV_VARGA_NADI && division != 9))
         return VV_INVALID;
     const double lon = vv_wrap(longitude);
     const int sign = (int)floor(lon / 30) % 12;
@@ -104,13 +111,54 @@ VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out
     int part = (int)floor(scaled);
     if (part >= division) part = division - 1;
     double frac = scaled - part;
-    if (scheme == VV_VARGA_PARIVRITTI_EVEN_REVERSED && sign % 2 == 1) {
-        part = division - 1 - part;
-        frac = 1 - frac;
+    const int odd = sign % 2 == 0;
+    long result;
+    switch (scheme) {
+    case VV_VARGA_PARIVRITTI_EVEN_REVERSED:
+        if (!odd) {
+            part = division - 1 - part;
+            frac = 1 - frac;
+        }
+        /* fall through */
+    case VV_VARGA_PARIVRITTI:
+        result = (long)division * sign + part;
+        break;
+    case VV_VARGA_SOMANATHA: {
+        /* Odd signs run on from Aries, even signs back from Pisces, each
+         * pair of signs taking the next division parts. */
+        const long k = (long)division * (sign / 2) + part;
+        result = odd ? k : 11 - k % 12 + 12;
+        break;
     }
-    const int result = (int)(((long)division * sign + part) % 12);
-    out[0] = result + 1;
-    out[1] = 30 * result + 30 * frac;
+    case VV_VARGA_JAGANNATHA: {
+        /* From the movable sign of the sign's element, then its 5th, 9th. */
+        static const int movable[4] = {0, 9, 6, 3};   /* fire Ar, earth Cp, air Li, water Cn */
+        result = movable[sign % 4] + 4 * part;
+        break;
+    }
+    case VV_VARGA_KASHINATHA: {
+        /* The two signs of the sign's lord in Kashinatha's order (as
+         * Jagannatha Hora tabulates it): Sun Leo, Moon Cancer, Mercury Virgo
+         * then Gemini, Venus Libra then Taurus, Mars Scorpio then Aries,
+         * Jupiter Pisces then Sagittarius, Saturn Aquarius then Capricorn;
+         * that order in odd signs, reversed in even. */
+        static const int first_of[7] = {4, 3, 5, 6, 7, 11, 10};    /* Su Mo Me Ve Ma Ju Sa */
+        static const int second_of[7] = {4, 3, 2, 1, 0, 8, 9};
+        const int lord = sign_lord[sign];
+        const int first = odd ? first_of[lord] : second_of[lord];
+        const int second = odd ? second_of[lord] : first_of[lord];
+        result = part ? second : first;
+        break;
+    }
+    default: { /* VV_VARGA_NADI: water and earth signs counted backward */
+        static const int seed[4] = {0, 9, 6, 3}, direction[4] = {1, -1, 1, -1};
+        result = seed[sign % 4] + direction[sign % 4] * part + 12;
+        break;
+    }
+    }
+    const int target = (int)(result % 12);
+    out[0] = target + 1;
+    out[1] = 30 * target + 30 * frac;
     return VV_OK;
 }
 
