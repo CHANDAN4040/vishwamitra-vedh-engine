@@ -51,7 +51,10 @@ public class Example {
                 VishwamitraVedh.MOON, day, day + 1, 32.78306, -96.80667, 131, 0),
             "positions_batch", batch,
             "longitude_series", Arrays.copyOf(series, 4),
-            "hindu_days", Arrays.copyOf(days, 24)
+            "hindu_days", Arrays.copyOf(days, 24),
+            // An OMM (JSON) through the text satellite API.
+            "satellite_omm", Arrays.copyOf(VishwamitraVedh.satObserve("{\"EPOCH\":\"2008-09-20T12:25:40.104192\",\"MEAN_MOTION\":15.72125391,\"ECCENTRICITY\":0.0006703,\"INCLINATION\":51.6416,\"RA_OF_ASC_NODE\":247.4627,\"ARG_OF_PERICENTER\":130.536,\"MEAN_ANOMALY\":325.0288,\"BSTAR\":-1.1606e-05}",
+                2454730.1, 28.6139, 77.209, 216, 1010, 10, 1), 12)
         );
         for (String row : Files.readAllLines(fixture)) {
             if (row.startsWith("#")) continue;

@@ -238,6 +238,10 @@
   "VV_ROG": 7,
   "VV_SUN_AT_BIRTH": 131072,
   "VV_MOOLATRIKONA_BY_SIGN": 65536,
+  "VV_SAT_TEME": 0,
+  "VV_SAT_ITRS": 1,
+  "VV_SAT_GCRS": 2,
+  "VV_SAT_LIGHT_TIME": 1,
   "VV_VIMSHOTTARI": 0,
   "VV_YOGINI": 1,
   "VV_ASHTOTTARI": 2,
@@ -5107,6 +5111,179 @@
      "type": "double",
      "kind": "out_array",
      "size": 8
+    }
+   ]
+  },
+  {
+   "name": "vv_sat_state",
+   "ret": "int",
+   "params": [
+    {
+     "name": "elements",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "frame",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_sat_elements",
+   "ret": "int",
+   "params": [
+    {
+     "name": "elements",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_sat_observe",
+   "ret": "int",
+   "params": [
+    {
+     "name": "elements",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height_m",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pressure_hpa",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "temperature_c",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "options",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_sat_next_pass",
+   "ret": "int",
+   "params": [
+    {
+     "name": "elements",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "height_m",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "pressure_hpa",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "temperature_c",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "options",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "horizon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 11
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
     }
    ]
   },

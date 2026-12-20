@@ -176,6 +176,49 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 09: satellites
+Done (`develop/satellites`):
+- One text argument for any element set (`src/satellite.c`): TLE (title line
+  optional, Alpha-5 numbers decoded) or CCSDS OMM 2.0 in KVN, XML, JSON or CSV;
+  `MEAN_ELEMENT_THEORY` other than SGP4, `EPHEMERIS_TYPE` other than 0, frames
+  other than TEME and time systems other than UTC are refused. Day-of-year and
+  calendar epochs, units in brackets, nine-digit catalogue numbers.
+- Frames after Vallado et al. 2006 (AIAA 2006-6753 Rev 2): TEME -> PEF by GMST
+  1982 at UT1 (two-part, no precision lost to the day number), polar motion with
+  s' as `earth.c`, rotation rate with the IERS length of day; GCRS through the
+  IAU 2006/2000A matrix with dX/dY. UT1, pole and LOD from `vv_eop_full`,
+  flagged (VV_TIME_UT1_MODEL, VV_TIME_POLE_MODEL) when modelled.
+- Observer corrections: WGS-84 site in the ITRS (so polar motion reaches the
+  look angles), light time (TEME at reception as the inertial frame, iterated),
+  refraction through `vv_refraction`, topocentric GCRS RA/Dec, conical
+  umbra/penumbra with the DE440 Sun (series without a pack), Sun altitude,
+  phase angle.
+- Passes: step at most 20 s and a fiftieth of the period; a local maximum
+  between samples is searched, so grazing passes are found; times by
+  bisection to about 1 ms; visibility edges to 0.1 s.
+- Measured: `tests/check_sat_frames.c` (Vallado Appendix C: 8.6 mm, the same
+  as ERFA's own distance from the published figures; ERFA 5.6e-11 km);
+  `tests/check_satellite.py` against `tests/satellite_frames_cases.json`
+  (`tools/generate_satellite_frames_reference.py`: python-sgp4 2.24, pyerfa
+  2.0.1.5; ISS and six SGP4-VER orbits, 21 epochs, four sites, with and without
+  light time): ITRS/GCRS 0.35 micrometre, 2.2e-13 km/s; angles 1.8e-8";
+  range 1.4e-10 km. An independent check against Skyfield 1.55 (not in CI):
+  0.004" and 7 cm. ASan/UBSan clean, including 20,000 malformed element sets.
+- Bindings: `satellite_omm` parity row (Python, JS/WASM, Java run here; Dart
+  in CI).
+
+Open:
+- `vv_satellite`, `vv_satellite_look` and `vv_next_satellite_pass` keep their
+  results (UTC as UT1, no pole, cylindrical shadow) for compatibility; whether
+  to route them through the new path belongs to phase 15 (precision modes).
+- No aberration for satellites (diurnal at most 0.3"); no visual magnitude
+  (needs a standard magnitude per object, which neither TLE nor OMM carries).
+- SGP4 is used as published; its own error (kilometres after days) dominates
+  every correction here. Covariance (OMM's optional block) is not read; phase
+  10 brings orbital uncertainty.
+- Epochs are one double (about 40 microseconds, 0.3 m in low orbit), as in
+  the TLE functions.
+
 ## Phase 08: stars
 Done (`develop/stars`):
 - Found against SOFA: stars were 25-40 mas off at all dates. Causes: no frame

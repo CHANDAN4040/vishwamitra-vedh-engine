@@ -55,6 +55,8 @@ test('cross-platform values, zero-padded batches and pack replacement', async ()
     positions_batch: vv.positions(jd, vv.LAHIRI, 1),
     longitude_series: series.slice(0, 4),
     hindu_days: days.slice(0, 24),
+    // An OMM (JSON) through the text satellite API.
+    satellite_omm: vv.sat_observe('{"EPOCH":"2008-09-20T12:25:40.104192","MEAN_MOTION":15.72125391,"ECCENTRICITY":0.0006703,"INCLINATION":51.6416,"RA_OF_ASC_NODE":247.4627,"ARG_OF_PERICENTER":130.536,"MEAN_ANOMALY":325.0288,"BSTAR":-1.1606e-05}', 2454730.1, 28.6139, 77.209, 216, 1010, 10, 1).out,
   };
   const fixture = await readFile(new URL('../../tests/binding_parity.tsv', import.meta.url), 'ascii');
   for (const row of fixture.trimEnd().split(/\r?\n/)) {

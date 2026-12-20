@@ -67,6 +67,17 @@ void checkParity(String pack, String fixture) {
     'positions_batch': batch,
     'longitude_series': series.take(4).toList(),
     'hindu_days': days.take(24).toList(),
+    // An OMM (JSON) through the text satellite API.
+    'satellite_omm': vv.satObserve(
+      '{"EPOCH":"2008-09-20T12:25:40.104192","MEAN_MOTION":15.72125391,"ECCENTRICITY":0.0006703,"INCLINATION":51.6416,"RA_OF_ASC_NODE":247.4627,"ARG_OF_PERICENTER":130.536,"MEAN_ANOMALY":325.0288,"BSTAR":-1.1606e-05}',
+      2454730.1,
+      28.6139,
+      77.209,
+      216,
+      1010,
+      10,
+      1,
+    )!.take(12).toList(),
   };
   for (final row in File(fixture).readAsLinesSync()) {
     if (row.startsWith('#')) continue;

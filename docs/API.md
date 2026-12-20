@@ -1248,7 +1248,7 @@ int vv_satellite_since_epoch(const char *line1, const char *line2, double minute
                                     double out[6]);
 ```
 
-The satellite from a site (WGS-84, height in metres) at UT jd: azimuth (from north through east) and elevation (degrees, no refraction), range (km), range rate (km/s), sub-satellite latitude, longitude and height (km), 1 if the satellite is sunlit, and the Sun's altitude at the site.
+The satellite from a site (WGS-84, height in metres) at UT jd: azimuth (from north through east) and elevation (degrees, no refraction), range (km), range rate (km/s), sub-satellite latitude, longitude and height (km), 1 if the satellite is sunlit, and the Sun's altitude at the site. These three keep their original results: UTC taken as UT1, no polar motion, a cylindrical shadow. vv_sat_observe and vv_sat_next_pass apply UT1, the pole, refraction and light time.
 
 ```c
 int vv_satellite_look(const char *line1, const char *line2, double jd, double lat,
@@ -1261,6 +1261,41 @@ The next pass that rises above horizon (degrees of elevation) within [start, end
 int vv_next_satellite_pass(const char *line1, const char *line2, double lat, double lon,
                                   double height_m, double start, double end, double horizon,
                                   double out[8]);
+```
+
+The same and more for any element set as text: a TLE (two lines, optionally after a title line; five-digit or Alpha-5 catalogue numbers) or a CCSDS Orbit Mean-elements Message (OMM 2.0) in KVN, XML, JSON or CSV as Celestrak and Space-Track publish it. The first element set in the text is used; an OMM must be SGP4 mean elements (EPHEMERIS_TYPE 0, TEME, UTC) and is refused otherwise. Times are UTC Julian days. flags (may be NULL) receives the vv_time_flag bits of the Earth orientation used: UT1, polar motion and length of day come from a loaded IERS table (vv_load_eop), otherwise UT1 from the Delta T model and a zero pole.  Frames (Vallado, Crawford, Hujsak and Kelso 2006, AIAA 2006-6753 Rev 2): VV_SAT_TEME as SGP4 gives it; VV_SAT_ITRS, Earth-fixed: GMST (IAU 1982) at UT1, then polar motion; VV_SAT_GCRS from the ITRS with the IAU 2006/2000A matrix (vv_celestial_to_terrestrial). Position km, velocity km/s.
+
+```c
+enum vv_sat_frame { VV_SAT_TEME, VV_SAT_ITRS, VV_SAT_GCRS };
+```
+
+Option for vv_sat_observe and vv_sat_next_pass: the satellite where it was when the light now arriving left it (a few milliseconds; about 20 m along the track in low orbit). Aberration is not applied (at most 0.3" diurnal; none annual, the satellite moving with the Earth).
+
+```c
+enum vv_sat_option { VV_SAT_LIGHT_TIME = 1 };
+int vv_sat_state(const char *elements, double jd, int frame, double out[6], int *flags);
+```
+
+The element set: epoch (UTC Julian day), catalogue number (NaN in an OMM without NORAD_CAT_ID), inclination, right ascension of the node, eccentricity, argument of perigee, mean anomaly (degrees), mean motion as given (revolutions per day), B* (1/earth radii), period (minutes), perigee and apogee heights (km above the WGS-72 equator; both from the SGP4 mean semi-major axis).
+
+```c
+int vv_sat_elements(const char *elements, double out[12]);
+```
+
+The satellite from a site (WGS-84 geodetic latitude, east longitude, height in metres, all in the ITRS) at UTC jd: azimuth (from north through east) and elevation (degrees; refracted with vv_refraction when pressure_hpa > 0, geometric with 0), range (km), range rate (km/s), topocentric right ascension and declination in the GCRS (degrees, unrefracted), sub-satellite latitude, longitude and height (WGS-84, km), the sunlit fraction of the Sun's disc as seen from the satellite (0 in the umbra, 1 in full sunlight; conical shadow of a spherical Earth), the Sun's geometric altitude at the site and the phase angle (Sun, satellite, observer; degrees).
+
+```c
+int vv_sat_observe(const char *elements, double jd, double lat, double lon,
+                          double height_m, double pressure_hpa, double temperature_c, int options,
+                          double out[12], int *flags);
+```
+
+The next pass in [start, end] UTC whose elevation (as vv_sat_observe gives it) rises above horizon degrees: rise time and azimuth, time, elevation and azimuth of culmination, set time and azimuth, the first and last moments the satellite can be seen with the eye (above the horizon, at least partly sunlit, the Sun more than 6 degrees below the site's horizon; NaN when never), duration in minutes and range at culmination (km). Times to about a millisecond, visibility to 0.1 s; a pass under way at start is skipped, and the search steps at most 20 s and a fiftieth of the period so that short and grazing passes are found. VV_NO_EVENT when none.
+
+```c
+int vv_sat_next_pass(const char *elements, double lat, double lon, double height_m,
+                            double pressure_hpa, double temperature_c, int options, double start,
+                            double end, double horizon, double out[11], int *flags);
 ```
 
 

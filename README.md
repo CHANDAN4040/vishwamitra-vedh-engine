@@ -227,6 +227,10 @@ verification output and, for every case of his verification file
 | SGP4 and SDP4 from NORAD two-line elements: TEME position and velocity, low orbits and deep space (resonant 12- and 24-hour orbits, Molniya, GPS, geostationary) | `vv_satellite`, `vv_satellite_since_epoch` | 821 reference states of Vallado's verification set within 0.04 mm |
 | Azimuth, elevation, range, range rate, sub-satellite point, sunlit flag from a site | `vv_satellite_look` | |
 | Next pass: rise, highest point, set, visibility to the eye, duration | `vv_next_satellite_pass` | rise and set at the horizon to 0.001° |
+| Any element set as text: TLE (Alpha-5 numbers) or CCSDS OMM in KVN, XML, JSON or CSV; epoch, numbers, period, perigee and apogee | `vv_sat_elements` | OMM and TLE give the same orbit within 1 cm |
+| State in TEME, ITRS (UT1 and polar motion from an IERS table) or GCRS (IAU 2006/2000A) | `vv_sat_state` | Vallado's Appendix C within 9 mm; ERFA within 0.4 µm |
+| Observation from a site: azimuth, elevation (refraction optional), range and rate, topocentric RA/Dec, sub-satellite point, sunlit fraction of the Sun (conical shadow), Sun altitude, phase angle; light time optional | `vv_sat_observe` | ERFA within 0.00002"; Skyfield within 0.004" |
+| Next pass with refraction, light time, culmination azimuth and range, start and end of naked-eye visibility | `vv_sat_next_pass` | rise and set at the horizon to 0.0001°; grazing passes found |
 
 ## Stars, mutual occultations, meteor showers and Earth orientation
 

@@ -247,6 +247,10 @@ const int SHUBH = 6;
 const int ROG = 7;
 const int SUN_AT_BIRTH = 131072;
 const int MOOLATRIKONA_BY_SIGN = 65536;
+const int SAT_TEME = 0;
+const int SAT_ITRS = 1;
+const int SAT_GCRS = 2;
+const int SAT_LIGHT_TIME = 1;
 const int VIMSHOTTARI = 0;
 const int YOGINI = 1;
 const int ASHTOTTARI = 2;
@@ -878,6 +882,18 @@ external int _vv_satellite_look(Pointer<Utf8> line1, Pointer<Utf8> line2, double
 
 @Native<Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_next_satellite_pass', assetId: _asset)
 external int _vv_next_satellite_pass(Pointer<Utf8> line1, Pointer<Utf8> line2, double lat, double lon, double height_m, double start, double end, double horizon, Pointer<Double> out);
+
+@Native<Int32 Function(Pointer<Utf8>, Double, Int32, Pointer<Double>, Pointer<Int32>)>(symbol: 'vv_sat_state', assetId: _asset)
+external int _vv_sat_state(Pointer<Utf8> elements, double jd, int frame, Pointer<Double> out, Pointer<Int32> flags);
+
+@Native<Int32 Function(Pointer<Utf8>, Pointer<Double>)>(symbol: 'vv_sat_elements', assetId: _asset)
+external int _vv_sat_elements(Pointer<Utf8> elements, Pointer<Double> out);
+
+@Native<Int32 Function(Pointer<Utf8>, Double, Double, Double, Double, Double, Double, Int32, Pointer<Double>, Pointer<Int32>)>(symbol: 'vv_sat_observe', assetId: _asset)
+external int _vv_sat_observe(Pointer<Utf8> elements, double jd, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, Pointer<Double> out, Pointer<Int32> flags);
+
+@Native<Int32 Function(Pointer<Utf8>, Double, Double, Double, Double, Double, Int32, Double, Double, Double, Pointer<Double>, Pointer<Int32>)>(symbol: 'vv_sat_next_pass', assetId: _asset)
+external int _vv_sat_next_pass(Pointer<Utf8> elements, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, double start, double end, double horizon, Pointer<Double> out, Pointer<Int32> flags);
 
 @Native<Int32 Function(Double, Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_dasha', assetId: _asset)
 external int _vv_dasha(double birth, int system, int mode, double year_days, double jd, Pointer<Double> out);
@@ -2596,6 +2612,53 @@ List<double>? nextSatellitePass(String line1, String line2, double lat, double l
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_next_satellite_pass', r);
     return <double>[...o_out.asTypedList(8).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? satState(String elements, double jd, int frame) {
+  return using((arena) {
+    final c_elements = elements.toNativeUtf8(allocator: arena);
+    final o_out = arena<Double>(6);
+    final o_flags = arena<Int32>(1);
+    final r = _vv_sat_state(c_elements, jd, frame, o_out, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sat_state', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble()), ...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? satElements(String elements) {
+  return using((arena) {
+    final c_elements = elements.toNativeUtf8(allocator: arena);
+    final o_out = arena<Double>(12);
+    final r = _vv_sat_elements(c_elements, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sat_elements', r);
+    return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? satObserve(String elements, double jd, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options) {
+  return using((arena) {
+    final c_elements = elements.toNativeUtf8(allocator: arena);
+    final o_out = arena<Double>(12);
+    final o_flags = arena<Int32>(1);
+    final r = _vv_sat_observe(c_elements, jd, lat, lon, height_m, pressure_hpa, temperature_c, options, o_out, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sat_observe', r);
+    return <double>[...o_out.asTypedList(12).map((v) => v.toDouble()), ...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? satNextPass(String elements, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, double start, double end, double horizon) {
+  return using((arena) {
+    final c_elements = elements.toNativeUtf8(allocator: arena);
+    final o_out = arena<Double>(11);
+    final o_flags = arena<Int32>(1);
+    final r = _vv_sat_next_pass(c_elements, lat, lon, height_m, pressure_hpa, temperature_c, options, start, end, horizon, o_out, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sat_next_pass', r);
+    return <double>[...o_out.asTypedList(11).map((v) => v.toDouble()), ...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

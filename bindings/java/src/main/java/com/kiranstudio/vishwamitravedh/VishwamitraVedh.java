@@ -244,6 +244,10 @@ public final class VishwamitraVedh {
     public static final int ROG = 7;
     public static final int SUN_AT_BIRTH = 131072;
     public static final int MOOLATRIKONA_BY_SIGN = 65536;
+    public static final int SAT_TEME = 0;
+    public static final int SAT_ITRS = 1;
+    public static final int SAT_GCRS = 2;
+    public static final int SAT_LIGHT_TIME = 1;
     public static final int VIMSHOTTARI = 0;
     public static final int YOGINI = 1;
     public static final int ASHTOTTARI = 2;
@@ -555,6 +559,10 @@ public final class VishwamitraVedh {
     public static native double[] satelliteSinceEpoch(String line1, String line2, double minutes);
     public static native double[] satelliteLook(String line1, String line2, double jd, double lat, double lon, double height_m);
     public static native double[] nextSatellitePass(String line1, String line2, double lat, double lon, double height_m, double start, double end, double horizon);
+    public static native double[] satState(String elements, double jd, int frame);
+    public static native double[] satElements(String elements);
+    public static native double[] satObserve(String elements, double jd, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options);
+    public static native double[] satNextPass(String elements, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, double start, double end, double horizon);
     public static native double[] dasha(double birth, int system, int mode, double year_days, double jd);
     public static native double[] dashaList(double birth, int system, int mode, double year_days, double jd, int level);
     public static native double[] avakahada(double jd, double lat, double lon, int mode);

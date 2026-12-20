@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Satellites from any element set as text (`vv_sat_state`,
+  `vv_sat_elements`, `vv_sat_observe`, `vv_sat_next_pass`): TLEs with an
+  optional title line and Alpha-5 catalogue numbers, and CCSDS OMM 2.0 in
+  KVN, XML, JSON or CSV as Celestrak and Space-Track publish them (SGP4
+  mean elements only; other theories, frames and time systems are
+  refused). States in TEME, ITRS (GMST 1982 at UT1, polar motion with s',
+  the length of day) or GCRS (IAU 2006/2000A). Observations apply UT1 and
+  the pole from a loaded IERS table, optional refraction and light time,
+  topocentric RA/Dec, a conical umbra and penumbra (sunlit fraction), the
+  Sun's altitude from the ephemeris and the phase angle; flags say when UT1
+  or the pole are modelled. Passes add culmination azimuth and range and
+  the start and end of naked-eye visibility, and find grazing passes
+  between search steps. Against ERFA (tests/satellite_frames_cases.json):
+  0.4 micrometre in position, 0.00002" in angles; Vallado's Appendix C
+  TEME-to-ITRF example within 9 mm (ERFA itself differs from it by as
+  much). `vv_satellite`, `vv_satellite_look` and `vv_next_satellite_pass`
+  are unchanged.
+
 - Stars follow SOFA's ICRS-to-apparent chain: the missing IAU 2006 frame
   bias (about 23 mas) is now applied in `vv_precess_icrs`, aberration is
   relativistic from the Earth's barycentric velocity (was the classical
