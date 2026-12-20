@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Faster: apparent positions about 2x (3.1 to 1.5 us), charts 2.3x,
+  Hindu days 2.8x, with results unchanged to 1e-8 degree: precession
+  interpolated between whole days, nutation terms by angle addition, one
+  TDB lookup per position. A loss of precision in the ecliptic pole of the
+  precession matrix (up to 0.4 mas within a year of J2000) is fixed.
+
 - Festivals: `vv_tithi_observance` (a tithi of a lunar month by its
   karmakala: sunrise, purvahna, madhyahna, aparahna, pradosha, nishita,
   arunodaya or moonrise), `vv_festival` (26 presets, North Indian and
