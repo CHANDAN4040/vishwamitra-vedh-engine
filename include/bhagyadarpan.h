@@ -112,6 +112,7 @@
 #define BD_FLG_BARYCENTRIC VV_FLG_BARYCENTRIC
 #define BD_FLG_EQUATORIAL VV_FLG_EQUATORIAL
 #define BD_FLG_HELIOCENTRIC VV_FLG_HELIOCENTRIC
+#define BD_FLG_IAU2000A VV_FLG_IAU2000A
 #define BD_FLG_ICRF VV_FLG_ICRF
 #define BD_FLG_J2000 VV_FLG_J2000
 #define BD_FLG_NOABERR VV_FLG_NOABERR
@@ -120,6 +121,7 @@
 #define BD_FLG_SIDEREAL_ECL_T0 VV_FLG_SIDEREAL_ECL_T0
 #define BD_FLG_SIDEREAL_SSY VV_FLG_SIDEREAL_SSY
 #define BD_FLG_SPEED VV_FLG_SPEED
+#define BD_FLG_STRICT VV_FLG_STRICT
 #define BD_FLG_TRUEPOS VV_FLG_TRUEPOS
 #define BD_FLG_XYZ VV_FLG_XYZ
 #define BD_FLORA VV_FLORA
@@ -214,6 +216,11 @@
 #define BD_MIMAS VV_MIMAS
 #define BD_MINOR_OFFSET VV_MINOR_OFFSET
 #define BD_MIRANDA VV_MIRANDA
+#define BD_MODEL_DELTA_T VV_MODEL_DELTA_T
+#define BD_MODEL_DELTA_T_SET VV_MODEL_DELTA_T_SET
+#define BD_MODEL_FALLBACK VV_MODEL_FALLBACK
+#define BD_MODEL_LONG_TERM VV_MODEL_LONG_TERM
+#define BD_MODEL_NUTATION_2000B VV_MODEL_NUTATION_2000B
 #define BD_MOOLATRIKONA_BY_SIGN VV_MOOLATRIKONA_BY_SIGN
 #define BD_MOON VV_MOON
 #define BD_MORINUS VV_MORINUS
@@ -574,6 +581,7 @@
 #define bd_equatorial_to_horizontal vv_equatorial_to_horizontal
 #define bd_cotrans vv_cotrans
 #define bd_calc vv_calc
+#define bd_calc_ex vv_calc_ex
 #define bd_next_crossing vv_next_crossing
 #define bd_add_asteroids vv_add_asteroids
 #define bd_add_asteroids_memory vv_add_asteroids_memory
@@ -601,6 +609,7 @@
 #define bd_add_data_memory vv_add_data_memory
 #define bd_set_data_check vv_set_data_check
 #define bd_set_fallback vv_set_fallback
+#define bd_fallback_used vv_fallback_used
 #define bd_julday vv_julday
 #define bd_revjul vv_revjul
 #define bd_day_of_week vv_day_of_week

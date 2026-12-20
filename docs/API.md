@@ -878,12 +878,33 @@ VV_FLG_SPEED = 2048,
 also daily motions
 
 ```c
-VV_FLG_ICRF = 4096
+VV_FLG_ICRF = 4096,
 ```
 
 equatorial ICRF axes, including frame bias
 
 ```c
+VV_FLG_IAU2000A = 8192,
+```
+
+with VV_FLG_NUTATION: IAU 2006/2000A                                    (1365 terms) instead of 2000B (77)
+
+```c
+VV_FLG_STRICT = 16384
+```
+
+never the fallback theories, even when                                    vv_set_fallback(1): VV_INVALID instead
+
+```c
+};
+```
+
+Bits vv_calc_ex reports: what a result rests on besides the data pack. VV_MODEL_DELTA_T          UT to TT from the Delta T model (no IERS table                           for the date; see vv_load_eop); VV_MODEL_DELTA_T_SET      UT to TT from a value the caller set; VV_MODEL_NUTATION_2000B   true-of-date places with IAU 2000B (within                           1 mas of 2000A near the present, 0.03" at                           1550/2650; VV_FLG_IAU2000A for the full series); VV_MODEL_FALLBACK         an approximate theory, not the data pack                           (about an arcminute; vv_set_fallback); VV_MODEL_LONG_TERM        precession from Vondrak et al. (2011), blended                           in outside 1300-2700.
+
+```c
+enum vv_model_flag {
+    VV_MODEL_DELTA_T = 1, VV_MODEL_DELTA_T_SET = 2, VV_MODEL_NUTATION_2000B = 4,
+    VV_MODEL_FALLBACK = 8, VV_MODEL_LONG_TERM = 16
 };
 ```
 
@@ -891,6 +912,12 @@ Position of any body: longitude, latitude (or right ascension, declination, or x
 
 ```c
 int vv_calc(double jd, int body, int flags, int mode, double out[6]);
+```
+
+vv_calc, also reporting in models (may be NULL) the vv_model_flag bits for this result, so a model or fallback never enters silently.
+
+```c
+int vv_calc_ex(double jd, int body, int flags, int mode, double out[6], int *models);
 ```
 
 The first moment in [start, end] (UT) at which a body's longitude reaches a given value, as vv_calc gives it with the same body, flags and mode: for example a sankranti (VV_SUN, VV_FLG_SIDEREAL, VV_LAHIRI), Saturn at 15 degrees sidereal Aquarius, the Moon at a natal degree, or a heliocentric crossing (VV_FLG_HELIOCENTRIC). Equatorial, XYZ and ICRF output are refused. out: the UT moment and the body's daily motion in longitude there (negative while retrograde), so a retrograde planet that crosses a degree three times is found once per call; call again from just after the moment to get the next. VV_NO_EVENT if none.
@@ -1083,6 +1110,12 @@ Fallback ephemeris for dates no loaded pack covers, or for builds with no pack a
 
 ```c
 int vv_set_fallback(int on);
+```
+
+1 when any call on this thread used the fallback theories since the last call of this function (which clears it), else 0: lets callers of the chart, panchang and position APIs see when the fallback served them. vv_calc_ex reports it per call (VV_MODEL_FALLBACK); VV_FLG_STRICT refuses it per call.
+
+```c
+int vv_fallback_used(void);
 ```
 
 

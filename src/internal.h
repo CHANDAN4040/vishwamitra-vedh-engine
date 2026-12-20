@@ -104,4 +104,11 @@ extern const double vv_fit_max[10];
 /* SHA-256 of size bytes (src/sha256.c). */
 void vv_sha256(const void *data, size_t size, unsigned char digest[32]);
 
+/* Precision modes (phase 15). */
+void vv_nutation_2006a_deg(double tt, double *dpsi, double *deps);
+int vv_delta_t_source(double jd);
+void vv_model_begin(int strict_call, int *saved_strict, int *saved_used);
+int vv_model_end(int saved_strict, int saved_used);
+void vv_fallback_note_use(void);
+
 #endif

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Precision modes, per call: `VV_FLG_IAU2000A` gives true-of-date places
+  with IAU 2006/2000A nutation (outer planets against Horizons/SOFA: 17-21
+  mas to 4-5 mas at 1600/2600); `VV_FLG_STRICT` refuses the fallback
+  theories even when switched on; `vv_calc_ex` reports what a result rests
+  on (Delta T model or caller's value, 2000B nutation, fallback, long-term
+  precession); `vv_fallback_used` tells callers of the other APIs when the
+  fallback served them. Default results are unchanged.
 - Data packs carry their SHA-256 in a 48-byte trailer (earlier engines
   ignore it): truncated packs are rejected at load, `vv_data_verify`
   checks a loaded pack, `vv_set_data_check` can require verification at

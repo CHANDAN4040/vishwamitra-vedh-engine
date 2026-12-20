@@ -733,7 +733,27 @@ enum vv_calc_flags {
     VV_FLG_SIDEREAL_ECL_T0 = 512,  /* sidereal on the ecliptic of t0 */
     VV_FLG_SIDEREAL_SSY = 1024,  /* sidereal on the invariable plane */
     VV_FLG_SPEED = 2048,        /* also daily motions */
-    VV_FLG_ICRF = 4096          /* equatorial ICRF axes, including frame bias */
+    VV_FLG_ICRF = 4096,         /* equatorial ICRF axes, including frame bias */
+    VV_FLG_IAU2000A = 8192,     /* with VV_FLG_NUTATION: IAU 2006/2000A
+                                   (1365 terms) instead of 2000B (77) */
+    VV_FLG_STRICT = 16384       /* never the fallback theories, even when
+                                   vv_set_fallback(1): VV_INVALID instead */
+};
+
+/* Bits vv_calc_ex reports: what a result rests on besides the data pack.
+ * VV_MODEL_DELTA_T          UT to TT from the Delta T model (no IERS table
+ *                           for the date; see vv_load_eop);
+ * VV_MODEL_DELTA_T_SET      UT to TT from a value the caller set;
+ * VV_MODEL_NUTATION_2000B   true-of-date places with IAU 2000B (within
+ *                           1 mas of 2000A near the present, 0.03" at
+ *                           1550/2650; VV_FLG_IAU2000A for the full series);
+ * VV_MODEL_FALLBACK         an approximate theory, not the data pack
+ *                           (about an arcminute; vv_set_fallback);
+ * VV_MODEL_LONG_TERM        precession from Vondrak et al. (2011), blended
+ *                           in outside 1300-2700. */
+enum vv_model_flag {
+    VV_MODEL_DELTA_T = 1, VV_MODEL_DELTA_T_SET = 2, VV_MODEL_NUTATION_2000B = 4,
+    VV_MODEL_FALLBACK = 8, VV_MODEL_LONG_TERM = 16
 };
 
 /* Position of any body: longitude, latitude (or right ascension,
@@ -745,6 +765,9 @@ enum vv_calc_flags {
  * VV_FLG_ICRF selects inertial equatorial coordinates and cannot be
  * combined with nutation or sidereal output. */
 VV_API int vv_calc(double jd, int body, int flags, int mode, double out[6]);
+/* vv_calc, also reporting in models (may be NULL) the vv_model_flag bits
+ * for this result, so a model or fallback never enters silently. */
+VV_API int vv_calc_ex(double jd, int body, int flags, int mode, double out[6], int *models);
 
 /* The first moment in [start, end] (UT) at which a body's longitude reaches
  * a given value, as vv_calc gives it with the same body, flags and mode:
@@ -950,6 +973,12 @@ VV_API int vv_data_verify(int index);
  * functions that need vectors (heliocentric, barycentric, vv_calc frames)
  * still need data. Process-wide. vv_uncertainty reports the larger error. */
 VV_API int vv_set_fallback(int on);
+/* 1 when any call on this thread used the fallback theories since the
+ * last call of this function (which clears it), else 0: lets callers of
+ * the chart, panchang and position APIs see when the fallback served them.
+ * vv_calc_ex reports it per call (VV_MODEL_FALLBACK); VV_FLG_STRICT
+ * refuses it per call. */
+VV_API int vv_fallback_used(void);
 
 /* --- Calendar ---------------------------------------------------------- */
 

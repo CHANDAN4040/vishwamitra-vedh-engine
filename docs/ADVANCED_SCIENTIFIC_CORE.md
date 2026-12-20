@@ -176,6 +176,37 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 15: Precision modes
+Per call, through `vv_calc` flags; every default result is unchanged.
+
+Done (`develop/modes`):
+- `VV_FLG_IAU2000A`: with `VV_FLG_NUTATION`, IAU 2006/2000A (1365 terms,
+  the phase 03 series, cached per thread) instead of 2000B. Against ERFA
+  `nut06a` the nutation in longitude is exact to 1e-4 uas
+  (`tests/check_modes.py`). Against Horizons with SOFA reductions
+  (`tests/check_horizons.py`) the apparent places drop to the astrometric
+  level: Sun 20.8 to 8.0 mas, Jupiter to Pluto 17.5-21.4 to 3.6-7.4 mas.
+- `VV_FLG_STRICT`: never the fallback theories for this call, even with
+  `vv_set_fallback(1)` (they serve the Moon and nodes inside `vv_calc`,
+  and charts, panchang and `vv_position` elsewhere).
+- `vv_calc_ex(..., int *models)`: `VV_MODEL_DELTA_T` (no IERS table for the
+  date), `VV_MODEL_DELTA_T_SET` (caller's value), `VV_MODEL_NUTATION_2000B`,
+  `VV_MODEL_FALLBACK`, `VV_MODEL_LONG_TERM` (Vondrak blend outside
+  1300-2700). `vv_fallback_used()` reports (and clears) fallback use on the
+  calling thread for every other API.
+- The fallback stays off by default, so no result falls back silently: a
+  date no pack covers is VV_INVALID unless the caller opts in.
+
+Decisions (not changed, with the numbers):
+- Charts, houses and sidereal time keep IAU 2000B and the equinox-based
+  sidereal time: within 1 mas of 2000A in 1900-2300 and 25 mas at the pack's
+  ends, below a second of time in any house cusp; `vv_calc` offers 2000A.
+- Polar motion is not applied to chart observers (at most 0.5" of site
+  latitude/longitude, 0.03 s in rise and set); `vv_sat_observe` applies it.
+- `vv_satellite`, `vv_satellite_look`, `vv_next_satellite_pass` keep their
+  published results; `vv_sat_observe` / `vv_sat_next_pass` are the precise
+  path (documented in the header).
+
 ## Phase 14: Data packs
 Extended the existing VVDATA01 format, loader and manifests; no new format.
 
