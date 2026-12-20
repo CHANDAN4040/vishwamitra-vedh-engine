@@ -116,6 +116,22 @@ VV_API int vv_solar_contacts_profile_series(double peak, double lat, double lon,
                                            int limb_count, const double *horizon, int horizon_count,
                                            double out[5]);
 
+/* Sample isolated Baily's beads within a UT1 interval and refine detected
+ * transition times. Valleys and their two defining ridges are identified
+ * in the midpoint silhouette. A valley is isolated when both ridges are
+ * dark and some interior ray exposes the solar photosphere. Step is in
+ * seconds (0.01–5), with at most 20 million sample-angle evaluations.
+ * Each output row holds start and end (UT1 Julian day, clipped to the
+ * window) and the valley's position angle (degrees). Rows are in closing
+ * order. Supply space for 3*capacity doubles. count returns the total,
+ * even when capacity is smaller or zero (out may be NULL in that case).
+ * Features shorter than the step or narrower than the angular grid
+ * may be missed. The result describes geometric photospheric exposure. */
+VV_API int vv_solar_beads_profile_series(double start, double end, double lat, double lon,
+                                         double height, const double *epochs, int epoch_count,
+                                         const double *limb, int limb_count, double step_seconds,
+                                         double *out, int capacity, int *count);
+
 /* Circumstances of a solar eclipse at a site, or of a lunar eclipse, at a
  * UT moment (for example the peak from vv_next_event). lat and lon (degrees)
  * name the site; a solar eclipse needs one, a lunar one takes NaN for none.
@@ -903,7 +919,7 @@ VV_API int vv_clear_user_orbit(int slot);
  * (r/r0)^n)^-k. vv_set_nongrav uses the comets' water-ice law (0.1112620426,
  * 2.808 AU, 2.15, 5.093, 4.6142); vv_set_nongrav_law takes JPL's ALN, R0,
  * NM, NN, NK (an asteroid's Yarkovsky drift: 1, 1, 2, 5.093, 0). All A zero
- * removes them. Up to 16 bodies, process-wide; no delay term (DT). */
+ * removes them. Up to 16 bodies, process-wide. */
 VV_API int vv_set_nongrav(int body, double a1, double a2, double a3);
 /* Opt into the exterior Earth's J2 term for numerical minor-body orbits.
  * 0 (default) keeps the point-mass model, 1 enables oblateness about the
@@ -914,11 +930,18 @@ VV_API int vv_set_earth_j2(int enabled);
 VV_API int vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0,
                        double m, double n, double k);
 
+/* Delay the activity law by DT days (negative values advance it), after
+ * setting the body's nonzero Marsden acceleration. The heliocentric
+ * distance at t-DT is evaluated on the instantaneous two-body conic. The
+ * RTN frame and all gravitational forces are evaluated at t. Zero is the
+ * default. Clearing the non-gravitational acceleration clears this lag. */
+VV_API int vv_set_nongrav_lag(int body, double days);
+
 /* Orbit uncertainty: the covariance of a body's cometary elements at
  * their epoch, set entry by entry (symmetric), in JPL small-body database
  * order and units: 0 e, 1 q (AU), 2 tp (TT Julian day), 3 node, 4 argument
  * of perihelion, 5 inclination (degrees, J2000 ecliptic), and where the
- * orbit solution estimates them 6 A1, 7 A2, 8 A3 (AU/day^2), so that their
+ * orbit solution estimates them 6 A1, 7 A2, 8 A3 (AU/day^2), 9 DT (days), so their
  * correlations with the elements count (Apophis: 17 km of 2029 distance
  * sigma without A2's, 1.1 km with). Up to 16 bodies, process-wide.
  * vv_orbit_covariance_at propagates it linearly (numerical Jacobian of the
@@ -929,12 +952,30 @@ VV_API int vv_set_orbit_covariance(int body, int row, int column, double value);
 VV_API int vv_clear_orbit_covariance(int body);
 VV_API int vv_orbit_covariance_at(int body, double tt, double out[21]);
 
+/* Propagate 2–4096 Gaussian clones using the same element covariance and
+ * orbital force model. The fixed seed makes the sample repeatable. out[0..5]
+ * is the sample mean state and out[6..26] the unbiased 6x6 covariance in
+ * the same upper triangle order and units as vv_orbit_covariance_at.
+ * An invalid covariance, unphysical clone or failed propagation fails
+ * the calculation rather than discarding draws and biasing the sample. */
+VV_API int vv_orbit_covariance_monte_carlo(int body, double tt, int samples, int seed,
+                                           double out[27]);
+
 /* The first closest approach of a minor body or user orbit to the Sun, the
  * Moon, Mercury to Pluto or VV_EARTH between two TT Julian days (geometric,
  * centre to centre): out[0] its TT Julian day, out[1] the distance (AU),
  * out[2] the relative speed (km/s). VV_NO_EVENT if the distance only
  * shrinks or grows over the interval. */
 VV_API int vv_next_close_approach(int body, int target, double start, double end, double out[3]);
+
+/* Search each Gaussian clone separately for the first approach. out[0]
+ * is the number of clones with an encounter in the window, out[1] is the
+ * sample count. The remaining slots are p05, median, p95 for encounter TT
+ * Julian day, distance (AU) and speed (km/s), in that order. Quantiles are
+ * conditional on an encounter and are NaN when no clone encounters.
+ * A failed propagation or invalid clone returns VV_INVALID. */
+VV_API int vv_close_approach_monte_carlo(int body, int target, double start, double end,
+                                         int samples, int seed, double out[11]);
 
 /* The same approach with the body's orbit uncertainty (set with
  * vv_set_orbit_covariance) mapped linearly to the time of closest

@@ -162,11 +162,20 @@ Done (`develop/nbody`), extending the existing DOP853 integrator in `src/minor.c
 (Sun, planets, Pluto, Moon, five big asteroids with a pack, solar GR):
 - Non-gravitational forces: Marsden A1/A2/A3 in the radial, transverse and normal
   directions with g(r) = alpha (r/r0)^-m (1 + (r/r0)^n)^-k, water-ice by default,
-  any law on request (Yarkovsky: 1/r^2).
+  any law on request (Yarkovsky: 1/r^2). The optional JPL Marsden DT time shift
+  evaluates g at the solar distance at t-DT on the instantaneous osculating
+  Kepler orbit. The force directions and gravitational acceleration use t.
+  This approximation assumes planetary perturbations over the shift are small.
+  See the [JPL Horizons manual](https://ssd.jpl.nasa.gov/horizons/manual.html).
 - Close approaches: adaptive sampling of the range rate, bisection to 0.1 s;
   targets Sun, Moon, Mercury-Pluto, Earth.
 - Covariance: element covariance (JPL SBDB order) propagated by a central-
-  difference Jacobian of the integrated orbit (12 integrations).
+  difference Jacobian of the integrated orbit. Seeded Gaussian Monte Carlo
+  also propagates the supplied element and non-gravitational covariance
+  through each full orbit, returning a sample mean and covariance or
+  conditional 5th, 50th and 95th percentiles of the first close approach.
+  The close-approach result includes the number of clones with a minimum in
+  the window. This fraction depends on the chosen time window and target.
 - `tests/check_nbody.py` with `tests/nbody_cases.json` from Horizons
   (`tools/generate_nbody_reference.py`).
 
@@ -175,14 +184,19 @@ over 8 years (95 km without Yarkovsky); 2029 flyby -2.3 s, -5.9 km, speed
 within 0.0001 km/s.
 
 Open:
-- Earth J2 is selectable for close flybys. Comets' DT delay and bundled
-  big-asteroid perturbers remain open.
-- Covariance propagation is linear (no Monte Carlo); covariance of orbits seeded
-  with a state vector is not supported.
+- Earth J2 is selectable for close flybys. Big-asteroid perturbers need a data pack.
+- Covariance of orbits seeded with a state vector is not supported.
 - Non-grav and covariance settings are process-wide, like the user orbits.
 
 ## Phase 07: eclipses
 Done (`develop/eclipse`):
+- Isolated photospheric exposure in individual lunar valleys, using projected
+  relief profiled in UT1 and position angle. The model identifies valleys
+  from the midpoint profile and estimates the intervals between emergence
+  and disappearance. Use shorter windows when projected valley boundaries
+  change appreciably. The time step and angular sampling determine which
+  features can be resolved. Brightness and local terrain are outside this
+  calculation. See [NASA’s Baily’s beads explanation](https://science.nasa.gov/eclipses/future-eclipses/eclipse-2024/what-to-expect/).
 - `vv_besselian_elements` (Explanatory Supplement 1992 ch. 8; NASA k1, k2; Sun
   959.63" at 1 AU; mu on the ephemeris meridian as NASA tabulates it).
 - `tests/check_besselian.py` against NASA's bulletins for 2017, 2024 and 2026
@@ -476,9 +490,10 @@ Done (`develop/neo`, in `src/minor.c`):
 Open:
 - MOID accuracy against JPL is set by the data pack's Earth velocity; an
   Earth state from a fuller ephemeris would bring it to 4e-7 AU.
-- Linear mapping only (no Monte Carlo, no line of variations); the target's
-  own uncertainty and Öpik's gravitational focusing are not modelled; no
-  impact probability or Palermo/Torino scale.
+- The close-approach Monte Carlo API estimates conditional quantiles from the
+  supplied minor body's covariance. Line of variations, target uncertainty,
+  Öpik's gravitational focusing, impact probability and Palermo/Torino
+  scales remain outside its scope.
 
 ## Phase 09: satellites
 Done (`develop/satellites`):

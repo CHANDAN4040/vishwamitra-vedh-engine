@@ -3,6 +3,7 @@
 #include "saros_table.h"
 #include <math.h>
 #include <stddef.h>
+#include <stdlib.h>
 
 typedef double (*measure)(double jd, const void *context);
 
@@ -487,22 +488,38 @@ static vector limb_direction(vector centre, vector north, vector east, double an
     return sum(scale(centre, sqrt(1 - sine * sine)), scale(tangent, sine));
 }
 
+typedef struct {
+    vector sun, moon, north, east;
+    double radius, distance;
+} limb_sky;
+
+static int local_limb_sky(double jd, const vv_observer *site, double height, limb_sky *sky) {
+    vv_position_result solar, lunar;
+    if (vv_position(jd, VV_SUN, &solar) || vv_position(jd, VV_MOON, &lunar)) return VV_INVALID;
+    const vector offset = observer_ecliptic(jd, *site, height, 0);
+    const vector a = subtract(ecliptic_vector(solar), offset);
+    const vector b = subtract(ecliptic_vector(lunar), offset);
+    const double ds = norm(a), dm = norm(b);
+    if (!(ds > sun_radius) || !(dm > moon_radius + 50) || dm >= ds) return VV_INVALID;
+    const vector sun = scale(a, 1 / ds), moon = scale(b, 1 / dm);
+    const double eps = vv_obliquity(vv_terrestrial(jd));
+    const vector axis = cross((vector){0, sin(eps), cos(eps)}, moon);
+    const double axis_length = norm(axis);
+    if (!(axis_length > 0)) return VV_INVALID;
+    const vector east = scale(axis, 1 / axis_length);
+    *sky = (limb_sky){sun, moon, cross(moon, east), east, asin(sun_radius / ds), dm};
+    return VV_OK;
+}
+
 /* The apparent lunar polygon is joined by short great-circle arcs. The
  * closest and farthest boundary points from the Sun determine whether the
  * two discs intersect or one contains the other. */
 static double limb_clearance(double jd, const contact_query *query) {
-    vv_position_result solar, lunar;
-    if (vv_position(jd, VV_SUN, &solar) || vv_position(jd, VV_MOON, &lunar)) return NAN;
     const eclipse_query *q = &query->eclipse;
-    const vector offset = observer_ecliptic(jd, *q->observer, q->height, 0);
-    const vector a = subtract(ecliptic_vector(solar), offset);
-    const vector b = subtract(ecliptic_vector(lunar), offset);
-    const double ds = norm(a), dm = norm(b);
-    const double rs = asin(sun_radius / ds);
-    const vector sun = scale(a, 1 / ds), moon = scale(b, 1 / dm);
-    const double eps = vv_obliquity(vv_terrestrial(jd));
-    const vector axis = cross((vector){0, sin(eps), cos(eps)}, moon);
-    const vector east = scale(axis, 1 / norm(axis)), north = cross(moon, east);
+    limb_sky sky;
+    if (local_limb_sky(jd, q->observer, q->height, &sky)) return NAN;
+    const vector sun = sky.sun, moon = sky.moon, north = sky.north, east = sky.east;
+    const double rs = sky.radius, dm = sky.distance;
     const double angle = atan2(dot(sun, east), dot(sun, north));
     const double separation = atan2(norm(cross(sun, moon)), dot(sun, moon));
     const limb_slice slice = limb_at(&query->limb, jd);
@@ -656,18 +673,178 @@ VV_EXPORT int vv_solar_contacts_profile(double peak, double lat, double lon, dou
                                   horizon, horizon_count, out);
 }
 
+static int valid_limb_series(const limb_series *series) {
+    if (!series->epochs || !series->samples || series->epoch_count < 2 || series->epoch_count > 1024 ||
+        series->sample_count < 8 || series->sample_count > 4096) return 0;
+    for (int i = 0; i < series->epoch_count; ++i)
+        if (!isfinite(series->epochs[i]) || (i && series->epochs[i - 1] >= series->epochs[i]) ||
+            !valid_profile(series->samples + i * series->sample_count, series->sample_count, 50000))
+            return 0;
+    return 1;
+}
+
 VV_EXPORT int vv_solar_contacts_profile_series(double peak, double lat, double lon, double height,
                                               const double *epochs, int epoch_count, const double *limb,
                                               int limb_count, const double *horizon, int horizon_count,
                                               double out[5]) {
-    if (!epochs || !limb || !isfinite(peak) || epoch_count < 2 || epoch_count > 1024 ||
-        limb_count < 8 || limb_count > 4096 || !(epochs[0] < peak && peak < epochs[epoch_count - 1]) ||
+    const limb_series series = {limb, epochs, limb_count, epoch_count};
+    if (!valid_limb_series(&series) || !isfinite(peak) ||
+        !(epochs[0] < peak && peak < epochs[epoch_count - 1]) ||
         peak - epochs[0] > 0.5 || epochs[epoch_count - 1] - peak > 0.5) return VV_INVALID;
-    for (int i = 0; i < epoch_count; ++i)
-        if (!isfinite(epochs[i]) || (i && epochs[i - 1] >= epochs[i]) ||
-            !valid_profile(limb + i * limb_count, limb_count, 50000)) return VV_INVALID;
-    return solar_contacts_profile(peak, lat, lon, height, (limb_series){limb, epochs, limb_count, epoch_count},
+    return solar_contacts_profile(peak, lat, lon, height, series,
                                   horizon, horizon_count, out);
+}
+
+/* The exterior of the Moon on a ray of fixed lunar position angle is a
+ * great-circle arc from the limb outward. Maximise its dot product with
+ * the solar centre; a positive result intersects the photosphere. */
+typedef struct {
+    double axial, north, east, solar_edge, distance;
+    limb_slice slice;
+} bead_sky;
+
+static int bead_sky_at(double jd, const vv_observer *site, double height, const limb_series *series,
+                       bead_sky *out) {
+    limb_sky sky;
+    if (local_limb_sky(jd, site, height, &sky)) return VV_INVALID;
+    *out = (bead_sky){dot(sky.sun, sky.moon), dot(sky.sun, sky.north), dot(sky.sun, sky.east),
+                      cos(sky.radius), sky.distance, limb_at(series, jd)};
+    return VV_OK;
+}
+
+static double bead_ray(const bead_sky *sky, int i, const double *cosines, const double *sines) {
+    if (sky->axial < 0.9) return -1;
+    const double transverse = sky->north * cosines[i] + sky->east * sines[i];
+    const double sine = (moon_radius + limb_offset(sky->slice, i) / 1000) / sky->distance;
+    const double cosine = sqrt(1 - sine * sine);
+    const double best = transverse * cosine > sky->axial * sine
+        ? hypot(transverse, sky->axial) : sky->axial * cosine + transverse * sine;
+    return best - sky->solar_edge;
+}
+
+typedef struct {
+    int left, right, bottom;
+    double open_at, score;
+} bead_valley;
+
+static double bead_score(const bead_sky *sky, const bead_valley *valley, int count,
+                         const double *cosines, const double *sines) {
+    const double ridges = -fmax(bead_ray(sky, valley->left, cosines, sines),
+                                 bead_ray(sky, valley->right % count, cosines, sines));
+    if (ridges <= 0) return ridges;
+    double sunlight = -INFINITY;
+    for (int k = valley->left + 1; k < valley->right; ++k)
+        sunlight = fmax(sunlight, bead_ray(sky, k % count, cosines, sines));
+    return fmin(ridges, sunlight);
+}
+
+static double bead_boundary(const vv_observer *site, double height, const limb_series *series,
+                            const bead_valley *valley, const double *cosines, const double *sines,
+                            double a, double b, int opening) {
+    while (b - a > 1e-8) {
+        const double mid = (a + b) / 2;
+        if (mid == a || mid == b) break;
+        bead_sky sky;
+        if (bead_sky_at(mid, site, height, series, &sky)) return NAN;
+        const int lit = bead_score(&sky, valley, series->sample_count, cosines, sines) > 0;
+        if (lit == opening) b = mid;
+        else a = mid;
+    }
+    return (a + b) / 2;
+}
+
+static void record_bead(const bead_valley *valley, int n, double end, double *out,
+                        int capacity, int *found) {
+    if (*found < capacity) {
+        out[3 * *found] = valley->open_at;
+        out[3 * *found + 1] = end;
+        out[3 * *found + 2] = 360.0 * valley->bottom / n;
+    }
+    ++*found;
+}
+
+VV_EXPORT int vv_solar_beads_profile_series(double start, double end, double lat, double lon,
+                                            double height, const double *epochs, int epoch_count,
+                                            const double *limb, int limb_count, double step_seconds,
+                                            double *out, int capacity, int *count) {
+    const limb_series series = {limb, epochs, limb_count, epoch_count};
+    if (!count || capacity < 0 || (capacity && !out) || !valid_limb_series(&series) ||
+        !valid_span(start, end) || start == end || start < epochs[0] || end > epochs[epoch_count - 1] ||
+        !isfinite(lat) || fabs(lat) >= 90 || !isfinite(lon) || fabs(lon) > 180 ||
+        !isfinite(height) || height <= -1000 * earth_polar_radius ||
+        !isfinite(step_seconds) || step_seconds < 0.01 || step_seconds > 5)
+        return VV_INVALID;
+    const double estimated_steps = (end - start) * 86400 / step_seconds;
+    if (estimated_steps > 20000000.0 / limb_count) return VV_INVALID;
+    const int steps = (int)ceil(estimated_steps);
+
+    bead_valley *valleys = calloc((size_t)limb_count, sizeof *valleys);
+    double *directions = malloc((size_t)limb_count * 2 * sizeof(double));
+    if (!valleys || !directions) {
+        free(valleys);
+        free(directions);
+        return VV_INVALID;
+    }
+    double *cosines = directions, *sines = directions + limb_count;
+    const limb_slice anchor = limb_at(&series, start + (end - start) / 2);
+    int ridges = 0;
+    for (int i = 0; i < limb_count; ++i) {
+        const double angle = 2 * VV_PI * i / limb_count;
+        cosines[i] = cos(angle);
+        sines[i] = sin(angle);
+        const double v = limb_offset(anchor, i);
+        if (v > limb_offset(anchor, (i + limb_count - 1) % limb_count) &&
+            v >= limb_offset(anchor, (i + 1) % limb_count))
+            valleys[ridges++].left = i;
+    }
+    int n = 0;
+    if (ridges) {
+        const int first = valleys[0].left;
+        for (int i = 0; i < ridges; ++i) {
+            const int left = valleys[i].left;
+            const int right = i + 1 == ridges ? first + limb_count : valleys[i + 1].left;
+            int best = left;
+            for (int k = left + 1; k < right; ++k)
+                if (limb_offset(anchor, k % limb_count) < limb_offset(anchor, best % limb_count))
+                    best = k;
+            if (best != left)
+                valleys[n++] = (bead_valley){left, right, best % limb_count, NAN, -1};
+        }
+    }
+
+    const vv_observer site = {lat, lon};
+    int found = 0, status = VV_OK;
+    double previous = start;
+    for (int k = 0; k <= steps && n; ++k) {
+        const double jd = k == steps ? end : fmin(end, start + k * step_seconds / 86400);
+        bead_sky sky;
+        if (bead_sky_at(jd, &site, height, &series, &sky)) {
+            status = VV_INVALID;
+            break;
+        }
+        for (int i = 0; i < n; ++i) {
+            bead_valley *valley = &valleys[i];
+            const double score = bead_score(&sky, valley, limb_count, cosines, sines);
+            if ((valley->score > 0) != (score > 0)) {
+                const double at = k == 0 ? start :
+                    bead_boundary(&site, height, &series, valley, cosines, sines, previous, jd, score > 0);
+                if (!isfinite(at)) { status = VV_INVALID; break; }
+                if (score > 0) valley->open_at = at;
+                else record_bead(valley, limb_count, at, out, capacity, &found);
+            }
+            valley->score = score;
+        }
+        if (status) break;
+        previous = jd;
+    }
+    if (!status) {
+        for (int i = 0; i < n; ++i)
+            if (valleys[i].score > 0) record_bead(&valleys[i], limb_count, end, out, capacity, &found);
+        *count = found;
+    }
+    free(valleys);
+    free(directions);
+    return status;
 }
 
 static int shadow_intersection(double jd, vv_observer *site) {

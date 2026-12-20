@@ -13,6 +13,10 @@
 struct input {
     const uint8_t *data;
     size_t size;
+    unsigned orbit_slots;
+    int minor_bodies[8];
+    unsigned minor_count;
+    int earth_j2;
 };
 
 static uint8_t take_byte(struct input *in) {

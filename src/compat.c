@@ -18,6 +18,7 @@ VV_EXPORT int bd_next_event_at_site(int type, int body, double start, double end
 VV_EXPORT int bd_event_contacts_at_site(int type, int body, double peak, double lat, double lon, double height, double out[6]) { return vv_event_contacts_at_site(type, body, peak, lat, lon, height, out); }
 VV_EXPORT int bd_solar_contacts_profile(double peak, double lat, double lon, double height, const double *limb, int limb_count, const double *horizon, int horizon_count, double out[5]) { return vv_solar_contacts_profile(peak, lat, lon, height, limb, limb_count, horizon, horizon_count, out); }
 VV_EXPORT int bd_solar_contacts_profile_series(double peak, double lat, double lon, double height, const double *epochs, int epoch_count, const double *limb, int limb_count, const double *horizon, int horizon_count, double out[5]) { return vv_solar_contacts_profile_series(peak, lat, lon, height, epochs, epoch_count, limb, limb_count, horizon, horizon_count, out); }
+VV_EXPORT int bd_solar_beads_profile_series(double start, double end, double lat, double lon, double height, const double *epochs, int epoch_count, const double *limb, int limb_count, double step_seconds, double *out, int capacity, int *count) { return vv_solar_beads_profile_series(start, end, lat, lon, height, epochs, epoch_count, limb, limb_count, step_seconds, out, capacity, count); }
 VV_EXPORT int bd_eclipse_attributes(int type, double jd, double lat, double lon, double out[8]) { return vv_eclipse_attributes(type, jd, lat, lon, out); }
 VV_EXPORT int bd_besselian_elements(double tt, double out[9]) { return vv_besselian_elements(tt, out); }
 VV_EXPORT int bd_solar_track_at(double jd, double out[6]) { return vv_solar_track_at(jd, out); }
@@ -145,10 +146,13 @@ VV_EXPORT int bd_clear_user_orbit(int slot) { return vv_clear_user_orbit(slot); 
 VV_EXPORT int bd_set_nongrav(int body, double a1, double a2, double a3) { return vv_set_nongrav(body, a1, a2, a3); }
 VV_EXPORT int bd_set_earth_j2(int enabled) { return vv_set_earth_j2(enabled); }
 VV_EXPORT int bd_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k) { return vv_set_nongrav_law(body, a1, a2, a3, alpha, r0, m, n, k); }
+VV_EXPORT int bd_set_nongrav_lag(int body, double days) { return vv_set_nongrav_lag(body, days); }
 VV_EXPORT int bd_set_orbit_covariance(int body, int row, int column, double value) { return vv_set_orbit_covariance(body, row, column, value); }
 VV_EXPORT int bd_clear_orbit_covariance(int body) { return vv_clear_orbit_covariance(body); }
 VV_EXPORT int bd_orbit_covariance_at(int body, double tt, double out[21]) { return vv_orbit_covariance_at(body, tt, out); }
+VV_EXPORT int bd_orbit_covariance_monte_carlo(int body, double tt, int samples, int seed, double out[27]) { return vv_orbit_covariance_monte_carlo(body, tt, samples, seed, out); }
 VV_EXPORT int bd_next_close_approach(int body, int target, double start, double end, double out[3]) { return vv_next_close_approach(body, target, start, end, out); }
+VV_EXPORT int bd_close_approach_monte_carlo(int body, int target, double start, double end, int samples, int seed, double out[11]) { return vv_close_approach_monte_carlo(body, target, start, end, samples, seed, out); }
 VV_EXPORT int bd_close_approach_uncertainty(int body, int target, double start, double end, double out[12]) { return vv_close_approach_uncertainty(body, target, start, end, out); }
 VV_EXPORT int bd_moid_elements(double q1, double e1, double i1, double node1, double peri1, double q2, double e2, double i2, double node2, double peri2, double out[5]) { return vv_moid_elements(q1, e1, i1, node1, peri1, q2, e2, i2, node2, peri2, out); }
 VV_EXPORT int bd_moid(int body, int target, double tt, double out[5]) { return vv_moid(body, target, tt, out); }

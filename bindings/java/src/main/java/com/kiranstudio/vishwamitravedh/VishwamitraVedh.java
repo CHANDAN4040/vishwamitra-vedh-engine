@@ -605,10 +605,13 @@ public final class VishwamitraVedh {
     public static native int setNongrav(int body, double a1, double a2, double a3);
     public static native int setEarthJ2(int enabled);
     public static native int setNongravLaw(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k);
+    public static native int setNongravLag(int body, double days);
     public static native int setOrbitCovariance(int body, int row, int column, double value);
     public static native int clearOrbitCovariance(int body);
     public static native double[] orbitCovarianceAt(int body, double tt);
+    public static native double[] orbitCovarianceMonteCarlo(int body, double tt, int samples, int seed);
     public static native double[] nextCloseApproach(int body, int target, double start, double end);
+    public static native double[] closeApproachMonteCarlo(int body, int target, double start, double end, int samples, int seed);
     public static native double[] closeApproachUncertainty(int body, int target, double start, double end);
     public static native double[] moidElements(double q1, double e1, double i1, double node1, double peri1, double q2, double e2, double i2, double node2, double peri2);
     public static native double[] moid(int body, int target, double tt);
