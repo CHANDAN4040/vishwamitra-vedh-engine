@@ -4287,6 +4287,22 @@
    ]
   },
   {
+   "name": "vv_set_nongrav_lag",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "days",
+     "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
    "name": "vv_set_orbit_covariance",
    "ret": "int",
    "params": [
@@ -4346,6 +4362,38 @@
    ]
   },
   {
+   "name": "vv_orbit_covariance_monte_carlo",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tt",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "samples",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "seed",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 27
+    }
+   ]
+  },
+  {
    "name": "vv_next_close_approach",
    "ret": "int",
    "params": [
@@ -4374,6 +4422,48 @@
      "type": "double",
      "kind": "out_array",
      "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_close_approach_monte_carlo",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "target",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "samples",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "seed",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 11
     }
    ]
   },

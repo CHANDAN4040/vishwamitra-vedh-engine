@@ -127,6 +127,30 @@ def check_observer_events(lib):
     assert series(*site, short_epochs, 2, values, len(lunar), None, 0, profile_out) == -1
 
 
+    # LOLA relief resolves multiple overlapping isolated points of light.
+    beads = lib.vv_solar_beads_profile_series
+    beads.argtypes = [D] * 5 + [P(D), I, P(D), I, D, P(D), I, P(I)]
+    anchor = jd('2024-04-08T18:40:35')
+    start, end = anchor - 7 / 86400, anchor + 7 / 86400
+    epochs = (D * 2)(start, end)
+    samples = len(lunar)
+    relief = (D * (2 * samples))(*lunar, *lunar)
+    count = I()
+    args = (start, end, *site[1:], epochs, 2, relief, samples, .1)
+    assert beads(*args, None, 0, ct.byref(count)) == 0 and count.value == 5
+    bounded = (D * 6)(*([-1] * 6))
+    assert beads(*args, bounded, 1, ct.byref(count)) == 0 and count.value == 5
+    assert bounded[3:] == [-1] * 3
+    result = (D * 15)()
+    assert beads(*args, result, 5, ct.byref(count)) == 0 and bounded[:3] == result[:3]
+    assert all(start < result[i] < result[i + 1] < end for i in range(0, 15, 3))
+    assert result[1::3] == sorted(result[1::3])
+    assert result[2::3] == [19, 29, 12, 22, 15]
+    assert result[3] < result[1] < result[4]
+    flat = (D * (2 * samples))()
+    assert beads(start, end, *site[1:], epochs, 2, flat, samples, .1,
+                 None, 0, ct.byref(count)) == 0 and count.value == 0
+
     # A modeled graze near the edge of the path gives less than 25 seconds
     # of totality. A nearby site just outside the path has only C1 and C4.
     grazing, short = eclipse('2024-04-08', 33.41, -96.80667, 0)

@@ -1417,6 +1417,11 @@ JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setN
     return r;
 }
 
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setNongravLag(JNIEnv *env, jclass cls, jint body, jdouble days) {
+    int r = vv_set_nongrav_lag(body, days);
+    return r;
+}
+
 JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setOrbitCovariance(JNIEnv *env, jclass cls, jint body, jint row, jint column, jdouble value) {
     int r = vv_set_orbit_covariance(body, row, column, value);
     return r;
@@ -1438,6 +1443,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 21);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_orbitCovarianceMonteCarlo(JNIEnv *env, jclass cls, jint body, jdouble tt, jint samples, jint seed) {
+    double o_out[27];
+    int r = vv_orbit_covariance_monte_carlo(body, tt, samples, seed, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_orbit_covariance_monte_carlo", r); return NULL; }
+    double all[27];
+    int k = 0;
+    for (int i = 0; i < 27; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 27);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextCloseApproach(JNIEnv *env, jclass cls, jint body, jint target, jdouble start, jdouble end) {
     double o_out[3];
     int r = vv_next_close_approach(body, target, start, end, o_out);
@@ -1447,6 +1463,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int k = 0;
     for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
     return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_closeApproachMonteCarlo(JNIEnv *env, jclass cls, jint body, jint target, jdouble start, jdouble end, jint samples, jint seed) {
+    double o_out[11];
+    int r = vv_close_approach_monte_carlo(body, target, start, end, samples, seed, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_close_approach_monte_carlo", r); return NULL; }
+    double all[11];
+    int k = 0;
+    for (int i = 0; i < 11; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 11);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_closeApproachUncertainty(JNIEnv *env, jclass cls, jint body, jint target, jdouble start, jdouble end) {

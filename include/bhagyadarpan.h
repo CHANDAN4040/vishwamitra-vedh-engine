@@ -485,6 +485,7 @@
 #define bd_event_contacts_at_site vv_event_contacts_at_site
 #define bd_solar_contacts_profile vv_solar_contacts_profile
 #define bd_solar_contacts_profile_series vv_solar_contacts_profile_series
+#define bd_solar_beads_profile_series vv_solar_beads_profile_series
 #define bd_eclipse_attributes vv_eclipse_attributes
 #define bd_besselian_elements vv_besselian_elements
 #define bd_solar_track_at vv_solar_track_at
@@ -612,10 +613,13 @@
 #define bd_set_nongrav vv_set_nongrav
 #define bd_set_earth_j2 vv_set_earth_j2
 #define bd_set_nongrav_law vv_set_nongrav_law
+#define bd_set_nongrav_lag vv_set_nongrav_lag
 #define bd_set_orbit_covariance vv_set_orbit_covariance
 #define bd_clear_orbit_covariance vv_clear_orbit_covariance
 #define bd_orbit_covariance_at vv_orbit_covariance_at
+#define bd_orbit_covariance_monte_carlo vv_orbit_covariance_monte_carlo
 #define bd_next_close_approach vv_next_close_approach
+#define bd_close_approach_monte_carlo vv_close_approach_monte_carlo
 #define bd_close_approach_uncertainty vv_close_approach_uncertainty
 #define bd_moid_elements vv_moid_elements
 #define bd_moid vv_moid

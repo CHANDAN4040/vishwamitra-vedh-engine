@@ -112,6 +112,15 @@ int vv_solar_contacts_profile_series(double peak, double lat, double lon, double
                                            double out[5]);
 ```
 
+Sample isolated Baily's beads within a UT1 interval and refine detected transition times. Valleys and their two defining ridges are identified in the midpoint silhouette. A valley is isolated when both ridges are dark and some interior ray exposes the solar photosphere. Step is in seconds (0.01–5), with at most 20 million sample-angle evaluations. Each output row holds start and end (UT1 Julian day, clipped to the window) and the valley's position angle (degrees). Rows are in closing order. Supply space for 3*capacity doubles. count returns the total, even when capacity is smaller or zero (out may be NULL in that case). Features shorter than the step or narrower than the angular grid may be missed. The result describes geometric photospheric exposure.
+
+```c
+int vv_solar_beads_profile_series(double start, double end, double lat, double lon,
+                                         double height, const double *epochs, int epoch_count,
+                                         const double *limb, int limb_count, double step_seconds,
+                                         double *out, int capacity, int *count);
+```
+
 Circumstances of a solar eclipse at a site, or of a lunar eclipse, at a UT moment (for example the peak from vv_next_event). lat and lon (degrees) name the site; a solar eclipse needs one, a lunar one takes NaN for none. Solar: magnitude (fraction of the Sun's diameter covered), ratio of the Moon's to the Sun's apparent diameter, obscuration (fraction of the disc's area), separation of centres (degrees), Sun's altitude. Lunar: umbral magnitude, penumbral magnitude, umbra radius and separation of the Moon from the shadow axis (km, at the Moon), Moon's altitude at the site (else NaN). Both: out[5] Saros series, out[6] member number in the series (NaN for series that began before 3000 BCE); out[7] is reserved. Magnitudes are zero when there is no eclipse at that time.
 
 ```c
@@ -1052,7 +1061,7 @@ int vv_set_user_barycentric_state(int slot, double epoch, double x, double y,
 int vv_clear_user_orbit(int slot);
 ```
 
-Non-gravitational forces for a minor body or user orbit (body id as in vv_calc): Marsden's A1, A2, A3 (AU/day^2, radial, transverse, normal, as in JPL's small-body database) times g(r) = alpha (r/r0)^-m (1 + (r/r0)^n)^-k. vv_set_nongrav uses the comets' water-ice law (0.1112620426, 2.808 AU, 2.15, 5.093, 4.6142); vv_set_nongrav_law takes JPL's ALN, R0, NM, NN, NK (an asteroid's Yarkovsky drift: 1, 1, 2, 5.093, 0). All A zero removes them. Up to 16 bodies, process-wide; no delay term (DT).
+Non-gravitational forces for a minor body or user orbit (body id as in vv_calc): Marsden's A1, A2, A3 (AU/day^2, radial, transverse, normal, as in JPL's small-body database) times g(r) = alpha (r/r0)^-m (1 + (r/r0)^n)^-k. vv_set_nongrav uses the comets' water-ice law (0.1112620426, 2.808 AU, 2.15, 5.093, 4.6142); vv_set_nongrav_law takes JPL's ALN, R0, NM, NN, NK (an asteroid's Yarkovsky drift: 1, 1, 2, 5.093, 0). All A zero removes them. Up to 16 bodies, process-wide.
 
 ```c
 int vv_set_nongrav(int body, double a1, double a2, double a3);
@@ -1067,7 +1076,13 @@ int vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, 
                        double m, double n, double k);
 ```
 
-Orbit uncertainty: the covariance of a body's cometary elements at their epoch, set entry by entry (symmetric), in JPL small-body database order and units: 0 e, 1 q (AU), 2 tp (TT Julian day), 3 node, 4 argument of perihelion, 5 inclination (degrees, J2000 ecliptic), and where the orbit solution estimates them 6 A1, 7 A2, 8 A3 (AU/day^2), so that their correlations with the elements count (Apophis: 17 km of 2029 distance sigma without A2's, 1.1 km with). Up to 16 bodies, process-wide. vv_orbit_covariance_at propagates it linearly (numerical Jacobian of the integrated orbit) to a TT Julian day: out is the upper triangle, row by row, of the 6x6 covariance of the heliocentric J2000 ecliptic state x, y, z (AU), vx, vy, vz (AU/day). Not for orbits seeded with a state.
+Delay the activity law by DT days (negative values advance it), after setting the body's nonzero Marsden acceleration. The heliocentric distance at t-DT is evaluated on the instantaneous two-body conic. The RTN frame and all gravitational forces are evaluated at t. Zero is the default. Clearing the non-gravitational acceleration clears this lag.
+
+```c
+int vv_set_nongrav_lag(int body, double days);
+```
+
+Orbit uncertainty: the covariance of a body's cometary elements at their epoch, set entry by entry (symmetric), in JPL small-body database order and units: 0 e, 1 q (AU), 2 tp (TT Julian day), 3 node, 4 argument of perihelion, 5 inclination (degrees, J2000 ecliptic), and where the orbit solution estimates them 6 A1, 7 A2, 8 A3 (AU/day^2), 9 DT (days), so their correlations with the elements count (Apophis: 17 km of 2029 distance sigma without A2's, 1.1 km with). Up to 16 bodies, process-wide. vv_orbit_covariance_at propagates it linearly (numerical Jacobian of the integrated orbit) to a TT Julian day: out is the upper triangle, row by row, of the 6x6 covariance of the heliocentric J2000 ecliptic state x, y, z (AU), vx, vy, vz (AU/day). Not for orbits seeded with a state.
 
 ```c
 int vv_set_orbit_covariance(int body, int row, int column, double value);
@@ -1075,10 +1090,24 @@ int vv_clear_orbit_covariance(int body);
 int vv_orbit_covariance_at(int body, double tt, double out[21]);
 ```
 
+Propagate 2–4096 Gaussian clones using the same element covariance and orbital force model. The fixed seed makes the sample repeatable. out[0..5] is the sample mean state and out[6..26] the unbiased 6x6 covariance in the same upper triangle order and units as vv_orbit_covariance_at. An invalid covariance, unphysical clone or failed propagation fails the calculation rather than discarding draws and biasing the sample.
+
+```c
+int vv_orbit_covariance_monte_carlo(int body, double tt, int samples, int seed,
+                                           double out[27]);
+```
+
 The first closest approach of a minor body or user orbit to the Sun, the Moon, Mercury to Pluto or VV_EARTH between two TT Julian days (geometric, centre to centre): out[0] its TT Julian day, out[1] the distance (AU), out[2] the relative speed (km/s). VV_NO_EVENT if the distance only shrinks or grows over the interval.
 
 ```c
 int vv_next_close_approach(int body, int target, double start, double end, double out[3]);
+```
+
+Search each Gaussian clone separately for the first approach. out[0] is the number of clones with an encounter in the window, out[1] is the sample count. The remaining slots are p05, median, p95 for encounter TT Julian day, distance (AU) and speed (km/s), in that order. Quantiles are conditional on an encounter and are NaN when no clone encounters. A failed propagation or invalid clone returns VV_INVALID.
+
+```c
+int vv_close_approach_monte_carlo(int body, int target, double start, double end,
+                                         int samples, int seed, double out[11]);
 ```
 
 The same approach with the body's orbit uncertainty (set with vv_set_orbit_covariance) mapped linearly to the time of closest approach and onto the modified target plane, the plane through the target's centre perpendicular to the relative velocity at closest approach (as JPL's close-approach data; the target's own uncertainty and gravitational focusing are not included). Axes after Valsecchi et al. (2003): eta along the relative velocity, zeta opposite to the target's heliocentric velocity projected on the plane, xi = eta x zeta. out[0..2] as vv_next_close_approach; out[3] the time's standard deviation (seconds); out[4] the distance's (AU); out[5], out[6] xi and zeta of the nominal approach (AU); out[7], out[8] their standard deviations (AU) and out[9] their correlation; out[10], out[11] the least and greatest distance from the target's centre to the 3-sigma ellipse in the plane (AU; the least is zero when the ellipse covers the centre).

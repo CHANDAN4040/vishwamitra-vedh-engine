@@ -4681,6 +4681,23 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_set_nongrav_lag": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "days",
+    "in",
+    "double",
+    null
+   ]
+  ]
+ },
  "vv_set_orbit_covariance": {
   "ret": "int",
   "params": [
@@ -4744,6 +4761,41 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_orbit_covariance_monte_carlo": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tt",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "samples",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "seed",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    27
+   ]
+  ]
+ },
  "vv_next_close_approach": {
   "ret": "int",
   "params": [
@@ -4776,6 +4828,53 @@ export const SIGNATURES = {
     "out_array",
     "double",
     3
+   ]
+  ]
+ },
+ "vv_close_approach_monte_carlo": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "target",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "samples",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "seed",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    11
    ]
   ]
  },

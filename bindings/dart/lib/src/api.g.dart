@@ -865,6 +865,9 @@ external int _vv_set_earth_j2(int enabled);
 @Native<Int32 Function(Int32, Double, Double, Double, Double, Double, Double, Double, Double)>(symbol: 'vv_set_nongrav_law', assetId: _asset)
 external int _vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k);
 
+@Native<Int32 Function(Int32, Double)>(symbol: 'vv_set_nongrav_lag', assetId: _asset)
+external int _vv_set_nongrav_lag(int body, double days);
+
 @Native<Int32 Function(Int32, Int32, Int32, Double)>(symbol: 'vv_set_orbit_covariance', assetId: _asset)
 external int _vv_set_orbit_covariance(int body, int row, int column, double value);
 
@@ -874,8 +877,14 @@ external int _vv_clear_orbit_covariance(int body);
 @Native<Int32 Function(Int32, Double, Pointer<Double>)>(symbol: 'vv_orbit_covariance_at', assetId: _asset)
 external int _vv_orbit_covariance_at(int body, double tt, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_orbit_covariance_monte_carlo', assetId: _asset)
+external int _vv_orbit_covariance_monte_carlo(int body, double tt, int samples, int seed, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_next_close_approach', assetId: _asset)
 external int _vv_next_close_approach(int body, int target, double start, double end, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_close_approach_monte_carlo', assetId: _asset)
+external int _vv_close_approach_monte_carlo(int body, int target, double start, double end, int samples, int seed, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_close_approach_uncertainty', assetId: _asset)
 external int _vv_close_approach_uncertainty(int body, int target, double start, double end, Pointer<Double> out);
@@ -2476,6 +2485,12 @@ int setNongravLaw(int body, double a1, double a2, double a3, double alpha, doubl
   });
 }
 
+int setNongravLag(int body, double days) {
+  return using((arena) {
+    return _vv_set_nongrav_lag(body, days);
+  });
+}
+
 int setOrbitCovariance(int body, int row, int column, double value) {
   return using((arena) {
     return _vv_set_orbit_covariance(body, row, column, value);
@@ -2498,6 +2513,16 @@ List<double>? orbitCovarianceAt(int body, double tt) {
   });
 }
 
+List<double>? orbitCovarianceMonteCarlo(int body, double tt, int samples, int seed) {
+  return using((arena) {
+    final o_out = arena<Double>(27);
+    final r = _vv_orbit_covariance_monte_carlo(body, tt, samples, seed, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_orbit_covariance_monte_carlo', r);
+    return <double>[...o_out.asTypedList(27).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? nextCloseApproach(int body, int target, double start, double end) {
   return using((arena) {
     final o_out = arena<Double>(3);
@@ -2505,6 +2530,16 @@ List<double>? nextCloseApproach(int body, int target, double start, double end) 
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_next_close_approach', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? closeApproachMonteCarlo(int body, int target, double start, double end, int samples, int seed) {
+  return using((arena) {
+    final o_out = arena<Double>(11);
+    final r = _vv_close_approach_monte_carlo(body, target, start, end, samples, seed, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_close_approach_monte_carlo', r);
+    return <double>[...o_out.asTypedList(11).map((v) => v.toDouble())];
   });
 }
 

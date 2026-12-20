@@ -34,12 +34,15 @@ def setup(path):
     lib.vv_set_delta_t.argtypes = [D]
     lib.vv_set_user_comet.argtypes = [I] + [D] * 7 + [I]
     lib.vv_set_nongrav.argtypes = [I, D, D, D]
+    lib.vv_set_nongrav_lag.argtypes = [I, D]
     lib.vv_set_nongrav_law.argtypes = [I] + [D] * 8
     lib.vv_set_user_barycentric_state.argtypes = [I] + [D] * 7
     lib.vv_next_close_approach.argtypes = [I, I, D, D, D * 3]
     lib.vv_calc.argtypes = [D, I, I, I, D * 6]
     lib.vv_set_orbit_covariance.argtypes = [I, I, I, D]
     lib.vv_orbit_covariance_at.argtypes = [I, D, D * 21]
+    lib.vv_orbit_covariance_monte_carlo.argtypes = [I, D, I, I, D * 27]
+    lib.vv_close_approach_monte_carlo.argtypes = [I, I, D, D, I, I, D * 11]
     return lib
 
 
@@ -119,8 +122,31 @@ def check_covariance(lib):
             want = sigma ** 2 * v[i] * v[j]
             # Both sides are numerical derivatives (vv_calc speed, the Jacobian).
             assert abs(out[upper(i, j)] - want) < 2e-5 * scale, (i, j, out[upper(i, j)], want)
+    sampled, repeat = (D * 27)(), (D * 27)()
+    assert lib.vv_orbit_covariance_monte_carlo(body, tt, 1024, 42, sampled) == 0
+    assert lib.vv_orbit_covariance_monte_carlo(body, tt, 1024, 42, repeat) == 0
+    assert list(sampled) == list(repeat)
+    sampled_scale = sum(sampled[6 + upper(i, i)] for i in range(3))
+    assert abs(sampled_scale / scale - 1) < 0.15
+
+    # For a fixed conic, the close approach to the Sun occurs at perihelion.
+    perihelion = epoch - 50
+    encounters = (D * 11)()
+    assert lib.vv_close_approach_monte_carlo(body, 0, perihelion - .5, perihelion + .5,
+                                            128, 42, encounters) == 0
+    assert encounters[:2] == [128, 128]
+    assert encounters[2] < perihelion - .1 < encounters[3] < perihelion + .1 < encounters[4]
+    assert all(abs(x - .9) < 1e-10 for x in encounters[5:8])
+    assert lib.vv_close_approach_monte_carlo(body, 0, perihelion, perihelion + .5,
+                                            128, 42, encounters) == 0
+    assert 40 < encounters[0] < 88 and encounters[1] == 128
+    assert lib.vv_close_approach_monte_carlo(body, 0, epoch, epoch + 1,
+                                            128, 42, encounters) == 0
+    assert encounters[:2] == [0, 128] and all(map(math.isnan, encounters[2:]))
+
     # Linear in the input; the symmetric entry set once fills both.
     assert lib.vv_set_orbit_covariance(body, 0, 1, 1e-10) == 0
+    assert lib.vv_orbit_covariance_monte_carlo(body, tt, 2, 42, repeat) == -1
     lib.vv_orbit_covariance_at(body, tt, out)
     first = list(out)
     for row, col, value in ((2, 2, 4 * sigma ** 2), (0, 1, 4e-10)):
@@ -131,9 +157,48 @@ def check_covariance(lib):
     assert all(out[upper(k, k)] >= 0 for k in range(6))
     lib.vv_clear_orbit_covariance(body)
     assert lib.vv_orbit_covariance_at(body, tt, out) == -1
-    # Rows 6-8 are A1-A3 (phase 10); 9 is out of range.
-    assert lib.vv_set_orbit_covariance(body, 9, 0, 1.0) == -1
+    # Rows 6-8 are A1-A3, row 9 is DT.
+    assert lib.vv_set_orbit_covariance(body, 10, 0, 1.0) == -1
     lib.vv_clear_orbit_covariance(body)
+    lib.vv_clear_user_orbit(2)
+
+
+def check_nongrav_lag(lib):
+    epoch = 2460000.5
+    assert lib.vv_set_user_comet(2, epoch, .8, .6, 12, 80, 40, epoch - 45, 1) == 0
+    body = USER + 2
+    assert lib.vv_set_nongrav_lag(body, 30) == -1
+    assert lib.vv_set_nongrav(body, 0, 1e-7, 0) == 0
+    state = (D * 6)()
+
+    def offset(lag):
+        assert lib.vv_set_nongrav_lag(body, lag) == 0
+        assert lib.vv_calc(epoch + 45, body, HELIO_XYZ_J2000, 0, state) == 0
+        return state[:3]
+
+    base = offset(0)
+    early, late = offset(-30), offset(30)
+    assert math.dist(early, base) > 1e-6 and math.dist(late, base) > 1e-6
+    assert math.dist(early, late) > max(math.dist(early, base), math.dist(late, base))
+    assert lib.vv_set_orbit_covariance(body, 9, 9, 1) == 0
+    covariance = (D * 21)()
+    assert lib.vv_orbit_covariance_at(body, epoch + 45, covariance) == 0
+    assert sum(covariance[upper(i, i)] for i in range(3)) > 0
+    sampled = (D * 27)()
+    assert lib.vv_orbit_covariance_monte_carlo(body, epoch + 45, 32, 42, sampled) == 0
+    assert sum(sampled[6 + upper(i, i)] for i in range(3)) > 0
+    encounters = (D * 11)()
+    assert lib.vv_close_approach_monte_carlo(body, 0, epoch - 46, epoch - 44,
+                                            16, 42, encounters) == 0
+    assert encounters[:2] == [16, 16]
+    assert abs(encounters[3] - (epoch - 45)) < .1
+    assert abs(encounters[6] - .8) < .001
+    lib.vv_clear_orbit_covariance(body)
+    assert lib.vv_set_nongrav(body, 0, 0, 0) == 0
+    assert lib.vv_set_nongrav(body, 0, 1e-7, 0) == 0
+    assert lib.vv_calc(epoch + 45, body, HELIO_XYZ_J2000, 0, state) == 0
+    assert state[:3] == base
+    lib.vv_set_nongrav(body, 0, 0, 0)
     lib.vv_clear_user_orbit(2)
 
 
@@ -144,6 +209,7 @@ def main(path):
         cases = json.loads(Path(__file__).with_name('nbody_cases.json').read_text())
         encke, encke_g, apophis, apophis_g, dt, dd = check_horizons(lib, cases)
         check_covariance(lib)
+        check_nongrav_lag(lib)
     finally:
         lib.vv_set_delta_t(math.nan)
         lib.vv_clear_user_orbit(0)

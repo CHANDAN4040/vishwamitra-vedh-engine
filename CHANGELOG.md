@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Compute geometric Baily’s bead intervals from time-dependent lunar profiles.
+- Support the cometary Marsden time shift DT and propagate orbital uncertainty
+  with Gaussian Monte Carlo samples, including close-approach quantiles.
+
 - Time-dependent lunar silhouettes for local solar contacts.
 - Optional IERS subdaily tides and Earth J2, Gaia DR3 catalogue packs and
   stellar covariance, satellite reference residuals, and regional festivals.
