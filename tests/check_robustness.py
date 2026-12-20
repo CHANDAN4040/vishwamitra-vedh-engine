@@ -76,6 +76,21 @@ def main(path):
     for jd in (6.1236e200, -1.17e214, 1e9):
         assert lib.vv_day_of_week(jd, ct.byref(weekday)) == INVALID
 
+    # An asteroid pack record with a number near 2^31 (found by fuzzing:
+    # the body id overflowed); the record stays findable by name.
+    import struct
+    record = struct.pack('<IIff24s7d', 2147481601, 0, 3.3, 0.12, b'Ceres', 2460600.5, 2.55, 0.0789,
+                         10.59, 73.3, 80.25, 2461000.5)
+    pack = ct.create_string_buffer(b'VVAST002' + struct.pack('<IIII', 1, 96, 1, 0) + record, 120)
+    lib.vv_load_asteroids_memory.argtypes = [ct.c_void_p, ct.c_size_t]
+    lib.vv_find_minor.argtypes = [ct.c_char_p, ct.POINTER(I)]
+    body = I()
+    assert lib.vv_load_asteroids_memory(pack, 120) == 0
+    try:
+        assert lib.vv_find_minor(b'Ceres', ct.byref(body)) == 0 and body.value == 100000000
+    finally:
+        lib.vv_unload_asteroids()
+
     # 3. Mudda dasha with a NaN or absurd annual chart moment.
     lib.vv_mudda_dasha.argtypes = [D, D, I, D, D * 64]
     assert lib.vv_mudda_dasha(2451545.0, 2451545.0 + 365.25 * 30, 1, 0, out) == 0

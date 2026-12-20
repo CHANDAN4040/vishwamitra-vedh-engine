@@ -281,7 +281,11 @@ VV_EXPORT int vv_find_minor(const char *name, int *body) {
             const int match = name_match(r + 16, name, length);
             if (match > found) {
                 const uint32_t number = u32(r);
-                *body = number ? VV_AST_OFFSET + (int)number : VV_MINOR_OFFSET + k * PACK_SPAN + (int)i;
+                /* A number too large for the numbered range (a damaged
+                 * pack) is addressed by its record instead. */
+                *body = number && number < VV_MINOR_OFFSET - VV_AST_OFFSET
+                            ? VV_AST_OFFSET + (int)number
+                            : VV_MINOR_OFFSET + k * PACK_SPAN + (int)i;
                 found = match;
                 if (match == 2) return VV_OK;
             }

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Platforms: CI now builds and tests the engine on Linux, macOS and Windows
+  on x86-64 and ARM64, runs the C checks on big-endian s390x and 32-bit
+  ARMv7 under qemu, and runs the Python, Java and Dart bindings on Linux,
+  macOS and Windows; a native C parity check holds every platform to the
+  bindings' reference values.
 - Security: libFuzzer targets for every public function and every parser
   (`fuzz/`), CI jobs running the whole suite under ASan/UBSan, a TSan
   concurrency test, and a fuzz job. Fixed what fuzzing found: Hijri overflow

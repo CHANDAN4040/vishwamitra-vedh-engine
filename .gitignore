@@ -8,3 +8,4 @@ bindings/js/node_modules/
 *.whl
 dist/
 tests/private/
+cross-*/
