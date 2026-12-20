@@ -32,4 +32,4 @@ Findings fixed so far (regressions in `tests/check_robustness.py` and
 `tests/check_calendars.py`): a signed overflow and wrong leap years before
 1 AH in the Hijri calendar; NaN longitudes from a user ayanamsa anchored at
 an absurd epoch; TLE fields read as huge or NaN, and an unbounded deep-space
-resonance integration for times centuries from the epoch; an OMM epoch parser overflow; a NaN annual moment in the mudda dasha; weekdays of day numbers beyond 1e8; an asteroid body id overflow from a damaged record number.
+resonance integration for times centuries from the epoch; an OMM epoch parser overflow; a NaN annual moment in the mudda dasha; weekdays of day numbers beyond 1e8; an asteroid body id overflow from a damaged record number; an endless dasha loop for a year of 1e308 days (the timeout first seen in CI); a Sudarshan year count from a moment 1e87 days away; orbits and their covariances integrated for centuries before failing outside the planets' data; an int overflow for absurd varga divisions.

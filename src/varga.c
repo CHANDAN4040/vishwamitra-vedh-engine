@@ -34,7 +34,9 @@ static void trimshamsha(int sign, double deg, int *out_sign, double *frac) {
 }
 
 VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
-    if (!out || !isfinite(longitude)) return VV_INVALID;
+    /* As vv_varga_ex: checked before any arithmetic, which would overflow
+     * for absurd divisions (unsupported ones fall to the default below). */
+    if (!out || !isfinite(longitude) || division < 1 || division > 300) return VV_INVALID;
     const double lon = vv_wrap(longitude);
     int sign = (int)floor(lon / 30) % 12;
     const double deg = lon - 30 * sign;

@@ -97,6 +97,52 @@ def main(path):
     for annual in (math.nan, math.inf, 1e308, 2451545.0 + 1e7):
         assert lib.vv_mudda_dasha(2451545.0, annual, 1, 0, out) == INVALID, annual
 
+    # Dasha year lengths far from a year: the period arithmetic once looped
+    # forever (vv_dasha with 1e308 days); now refused everywhere.
+    lib.vv_dasha.argtypes = [D, I, I, D, D, D * 64]
+    lib.vv_chara_dasha.argtypes = [D, D, D, I, D, D * 64]
+    lib.vv_kalachakra_dasha.argtypes = [D, I, D, D * 64]
+    birth = 2425120.0
+    assert lib.vv_dasha(birth, 0, 1, 360, 2457713.0, out) == 0
+    started = time.perf_counter()
+    for days in (1e308, 1e-300, 5.0, math.nan, -365.25, 1000.0):
+        assert lib.vv_dasha(birth, 0, 1, days, 2457713.0, out) == INVALID, days
+        assert lib.vv_chara_dasha(birth, 28.6, 77.2, 1, days, out) == INVALID, days
+        assert lib.vv_kalachakra_dasha(birth, 1, days, out) == INVALID, days
+        assert lib.vv_mudda_dasha(birth, birth + 365.25 * 30, 1, days, out) == INVALID, days
+    assert lib.vv_dasha(birth, 0, 1, 0, 1e300, out) == INVALID
+    lib.vv_sudarshan.argtypes = [D, D, D, I, D, D * 64]
+    assert lib.vv_sudarshan(birth, 28.6, 77.2, 1, birth + 365.25 * 40, out) == 0
+    for jd in (3.39e87, math.inf, math.nan, birth - 1):
+        assert lib.vv_sudarshan(birth, 28.6, 77.2, 1, jd, out) == INVALID, jd
+    assert time.perf_counter() - started < 2
+
+    # Orbit covariance for a perturbed orbit at a date far outside the loaded
+    # planets: refused at once (it once integrated for minutes first).
+    lib.vv_set_user_comet.argtypes = [I, D, D, D, D, D, D, D, I]
+    lib.vv_set_orbit_covariance.argtypes = [I, I, I, D]
+    lib.vv_orbit_covariance_at.argtypes = [I, D, D * 64]
+    lib.vv_calc.argtypes = [D, I, I, I, D * 64]
+    assert lib.vv_set_user_comet(3, 2460000.5, 0.9, 0.3, 12.0, 80.0, 40.0, 2459950.5, 1) == 0
+    try:
+        assert lib.vv_set_orbit_covariance(63, 2, 2, 0.01) == 0
+        assert lib.vv_orbit_covariance_at(63, 2460100.5, out) == 0
+        started = time.perf_counter()
+        for tt in (180.0, 2287000.0, 3e6):
+            assert lib.vv_orbit_covariance_at(63, tt, out) == INVALID, tt
+            assert lib.vv_calc(tt, 63, 0, 0, out) == INVALID, tt          # the orbit itself
+        assert time.perf_counter() - started < 0.05    # was 0.5 s each natively, ~60 s fuzzed
+    finally:
+        lib.vv_clear_orbit_covariance(63)
+        lib.vv_clear_user_orbit(3)
+
+    # Varga divisions that do not exist, including absurd ones (an int
+    # overflow before the division was checked).
+    lib.vv_varga.argtypes = [D, I, D * 64]
+    assert lib.vv_varga(100.0, 9, out) == 0
+    for division in (-1936946160, 0, 301, 2**31 - 1):
+        assert lib.vv_varga(100.0, division, out) == INVALID, division
+
     # 4. Hostile doubles through a spread of entry points: every result is
     # a clean status (no crash, no hang), and VV_OK only with finite output.
     lib.vv_calc.argtypes = [D, I, I, I, D * 64]

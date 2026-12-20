@@ -1,9 +1,10 @@
 # Comparative benchmark (phase 18)
 
-An internal, reproducible report: no package release. Every number comes
-from one run of `.github/workflows/benchmark.yml` (run 50611865501, commit
-a84e3f9, 20 December 2026) on a GitHub-hosted runner: Linux x86-64, AMD EPYC
-9V74, 4 vCPUs, Python 3.12. Reproduce it by running that workflow, or locally:
+An internal, reproducible report: no package release. The numbers come
+from runs of `.github/workflows/benchmark.yml` on GitHub-hosted Linux x86-64
+runners with Python 3.12: accuracy from run 50611865501 (commit a84e3f9,
+AMD EPYC 9V74), speed from run 50617217551 (20 December 2026). Reproduce
+them by running that workflow, or locally:
 
 ```sh
 python -m pip install -r tools/requirements-benchmark.txt
@@ -75,25 +76,28 @@ precession, nutation) add nothing measurable.
 
 The same work in each engine, called from Python (`tools/compare_speed.py`,
 200 fixed-seed epochs 1900-2100; microseconds per call, median of repeats;
-the Python call overhead is in every figure).
+the Python call overhead is in every figure). Second run of the workflow
+(50617217551, after the house and rise-search work of PR #30, on an Intel
+Xeon Platinum 8370C runner; the first run's machine was an AMD EPYC 9V74).
 
 | Work | Vedh | Swiss Ephemeris | Astronomy Engine |
 |---|---|---|---|
-| Apparent position with speeds, one body | **5.4** | 5.8 | 93 (no speeds) |
-| Placidus cusps | 27.8 | **9.6** | - |
-| Next sunrise at Delhi | 185 | **60** | 633 |
+| Apparent position with speeds, one body | **6.4** | 7.3 | 113 (no speeds) |
+| Placidus cusps | **10.0** | 10.7 | - |
+| Next sunrise at Delhi | **40.8** | 68.0 | 880 |
 
-Native, without Python (`tools/benchmark_runtime.py`): 12 positions in
-0.056 ms, a 400-point Moon longitude series in 0.071 ms, 31 Hindu days
-(sunrise, sunset, moonrise, tithi and the other limbs at each) in 34.5 ms.
-Loading the pack takes 0.05 ms (memory-mapped; integrity check on request,
-about 80 ms); the library is about 0.6 MB.
+Before PR #30, on the first run's machine: houses 27.8 against Swiss 9.6,
+sunrise 185 against 60. Placidus cusps no longer pass through the KP
+function (which also computed eight planets) and are found by fixed-point
+iteration (within 4e-12 degree of the former bisection); rise searches skip
+spans the body provably cannot cross and refine by the Illinois method
+(3941 random events: same statuses, times within 0.32 ms).
 
-Reading: positions are as fast as Swiss Ephemeris since phase 13 (half the
-time they took before). Houses and sunrise take about three times as
-long: the engine's sidereal time and its rise search work from full apparent
-positions at every step, where Swiss takes shortcuts. These are the next
-targets for optimisation; neither affects results.
+Native, without Python (`tools/benchmark_runtime.py`, second run): 31 Hindu
+days (sunrise, sunset, moonrise, tithi and the other limbs at each) in
+7.6 ms, against 34.5 ms in the first run. Loading the pack takes 0.05 ms
+(memory-mapped; integrity check on request, about 80 ms); the library is
+about 0.6 MB.
 
 ## Coverage beyond the three engines
 

@@ -71,7 +71,7 @@ static int start_of(double birth, int mode, kalachakra_start *k) {
 VV_EXPORT int vv_kalachakra_dasha(double birth, int mode, double year_days, double out[90]) {
     kalachakra_start k;
     if (year_days == 0) year_days = 365.25;
-    if (!out || !(year_days > 0) || !isfinite(birth) || start_of(birth, mode, &k))
+    if (!out || !vv_year_days_ok(year_days) || !isfinite(birth) || start_of(birth, mode, &k))
         return VV_INVALID;
     double t = birth - (sign_years[sign_at(k.cycle, k.position)] - k.balance) * year_days;
     for (int n = 0; n < 30; ++n) {
@@ -88,7 +88,7 @@ VV_EXPORT int vv_kalachakra_antardasha(double birth, int mode, double year_days,
                                        double out[27]) {
     kalachakra_start k;
     if (year_days == 0) year_days = 365.25;
-    if (!out || !(year_days > 0) || index < 0 || index >= 30 || !isfinite(birth) ||
+    if (!out || !vv_year_days_ok(year_days) || index < 0 || index >= 30 || !isfinite(birth) ||
         start_of(birth, mode, &k))
         return VV_INVALID;
     double t = birth - (sign_years[sign_at(k.cycle, k.position)] - k.balance) * year_days;

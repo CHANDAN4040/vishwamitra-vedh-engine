@@ -550,6 +550,12 @@ static void derivative(system_state *sys, double t, const double *y, double *dy)
 /* Integrate the system's barycentric states from t0 to t1 with DOP853,
  * adaptive steps for a relative error of 1e-12 per step. */
 static int integrate(system_state *sys, double t0, double *y, double t1) {
+    /* Both ends inside the loaded planets, checked before stepping: a date
+     * far outside once integrated for centuries before failing at the
+     * data's edge (minutes under the sanitizers, per call). */
+    double first, last;
+    if (vv_data_range(&first, &last) || !(t0 >= first && t0 <= last) || !(t1 >= first && t1 <= last))
+        return VV_INVALID;
     const double rtol = 1e-12, atol = 1e-14;
     const int dim = 6 * sys->count;
     double t = t0, h = t1 > t0 ? 1.0 : -1.0;

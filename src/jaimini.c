@@ -124,7 +124,7 @@ VV_EXPORT int vv_chara_dasha(double birth, double lat, double lon, int mode, dou
                              double out[72]) {
     jaimini_chart c;
     if (year_days == 0) year_days = 365.25;
-    if (!out || !(year_days > 0) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+    if (!out || !vv_year_days_ok(year_days) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
         return VV_INVALID;
     const int forward = savya((c.lagna + 8) % 12);
     double t = birth;
@@ -292,7 +292,7 @@ VV_EXPORT int vv_narayana_dasha(double birth, double lat, double lon, int mode, 
                                 double out[72]) {
     jaimini_chart c;
     if (year_days == 0) year_days = 365.25;
-    if (!out || !(year_days > 0) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+    if (!out || !vv_year_days_ok(year_days) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
         return VV_INVALID;
     int order[12];
     narayana_order(&c, stronger_sign(&c, c.lagna, (c.lagna + 6) % 12), order);
@@ -374,7 +374,7 @@ VV_EXPORT int vv_sthira_dasha(double birth, double lat, double lon, int mode, do
                               double out[37]) {
     jaimini_chart c;
     if (year_days == 0) year_days = 365.25;
-    if (!out || !(year_days > 0) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+    if (!out || !vv_year_days_ok(year_days) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
         return VV_INVALID;
     const int b = brahma(&c);
     if (b < 0) return VV_INVALID;
@@ -394,7 +394,7 @@ VV_EXPORT int vv_shoola_dasha(double birth, double lat, double lon, int mode, do
                               double out[36]) {
     jaimini_chart c;
     if (year_days == 0) year_days = 365.25;
-    if (!out || !(year_days > 0) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+    if (!out || !vv_year_days_ok(year_days) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
         return VV_INVALID;
     const int seed = stronger_sign(&c, c.lagna, (c.lagna + 6) % 12);
     for (int k = 0; k < 12; ++k) {
