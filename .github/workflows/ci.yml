@@ -97,6 +97,16 @@ jobs:
             ./fuzzbuild/fuzz_$t work/$t fuzz/corpus/$t -max_total_time=$seconds -timeout=60 \
               -rss_limit_mb=4096 -artifact_prefix=crashes/$t- -print_final_stats=1
           done
+      - name: Show failing inputs (base64) and the calls they make
+        if: failure()
+        run: |
+          clang -DFUZZ_TRACE -fsanitize=fuzzer,address,undefined -g -Iinclude fuzz/fuzz_api.c \
+            fuzzbuild/libvv_fuzz_engine.a -lm -o trace_api
+          export VISHWAMITRA_VEDH_DATA=$PWD/fuzzbuild/vishwamitra-vedh-de440.vvd
+          for f in crashes/*; do
+            echo "== $f"; base64 -w0 "$f"; echo
+            case "$f" in crashes/api-*) timeout 30 ./trace_api "$f" 2>&1 | grep '^vv_' || true ;; esac
+          done
       - if: failure()
         uses: actions/upload-artifact@v4
         with: { name: fuzz-crashes, path: crashes }
