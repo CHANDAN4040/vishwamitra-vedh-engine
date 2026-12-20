@@ -64,19 +64,24 @@ static void *thread_main(void *arg) {
     return NULL;
 }
 
-/* The very first calls, all at once, race to load the default pack. */
-static pthread_barrier_t start;
+/* The very first calls, all at once, race to load the default pack. A
+ * gate opened once every thread waits at it (macOS has no barriers). */
+static pthread_mutex_t gate_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t gate_open = PTHREAD_COND_INITIALIZER;
+static int waiting;
 static double first[THREADS][6];
 
 static void *cold_main(void *arg) {
     const long id = (long)arg;
-    pthread_barrier_wait(&start);
+    pthread_mutex_lock(&gate_lock);
+    if (++waiting == THREADS) pthread_cond_broadcast(&gate_open);
+    while (waiting < THREADS) pthread_cond_wait(&gate_open, &gate_lock);
+    pthread_mutex_unlock(&gate_lock);
     return vv_calc(2451545.0, VV_MOON, VV_FLG_SPEED, 0, first[id]) ? (void *)4 : NULL;
 }
 
 int main(void) {
     pthread_t cold[THREADS];
-    pthread_barrier_init(&start, NULL, THREADS);
     for (long i = 0; i < THREADS; ++i)
         if (pthread_create(&cold[i], NULL, cold_main, (void *)i)) return 1;
     for (int i = 0; i < THREADS; ++i) {
@@ -87,7 +92,6 @@ int main(void) {
             return 1;
         }
     }
-    pthread_barrier_destroy(&start);
     for (int k = 0; k < CASES; ++k)
         if (work(k, serial[k])) {
             fprintf(stderr, "serial case %d failed\n", k);
