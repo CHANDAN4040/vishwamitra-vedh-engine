@@ -2,10 +2,149 @@
 
 #include <ctype.h>
 #include <math.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "star_catalog.h"
+
+static uint64_t gaia_u64(const unsigned char *bytes) {
+    uint64_t out = 0;
+    for (int i = 7; i >= 0; --i) out = (out << 8) | bytes[i];
+    return out;
+}
+
+VV_EXPORT int vv_gaia_catalogue_row(const char *path, const char *source_id, double out[7]) {
+    if (!path || !source_id || !out || !*source_id) return VV_INVALID;
+    uint64_t id = 0;
+    for (const unsigned char *p = (const unsigned char *)source_id; *p; ++p) {
+        if (*p < '0' || *p > '9' || id > (INT64_MAX - (uint64_t)(*p - '0')) / 10)
+            return VV_INVALID;
+        id = 10 * id + (uint64_t)(*p - '0');
+    }
+    if (!id) return VV_INVALID;
+    FILE *file = fopen(path, "rb");
+    if (!file) return VV_INVALID;
+    unsigned char row[64];
+    if (fread(row, 1, 16, file) != 16 || memcmp(row, "VVGAIA01", 8) != 0) {
+        fclose(file);
+        return VV_INVALID;
+    }
+    const uint64_t count = gaia_u64(row + 8);
+    /* Keep offsets representable even with a 32-bit C long. */
+    if (!count || count > 16777216 || fseek(file, 0, SEEK_END) ||
+        ftell(file) != 16 + 64 * (long)count) {
+        fclose(file);
+        return VV_INVALID;
+    }
+    long lo = 0, hi = (long)count;
+    while (lo < hi) {
+        const long m = lo + (hi - lo) / 2;
+        if (fseek(file, 16 + 64 * m, SEEK_SET) || fread(row, 1, sizeof row, file) != sizeof row) {
+            fclose(file);
+            return VV_INVALID;
+        }
+        const uint64_t key = gaia_u64(row);
+        if (key < id) lo = m + 1;
+        else if (key > id) hi = m;
+        else {
+            fclose(file);
+            double values[7];
+            for (int i = 0; i < 7; ++i) {
+                const uint64_t bits = gaia_u64(row + 8 * (i + 1));
+                memcpy(&values[i], &bits, sizeof bits);
+                if (isinf(values[i])) return VV_INVALID;
+            }
+            if (!(values[0] >= 0 && values[0] < 360 && fabs(values[1]) <= 90))
+                return VV_INVALID;
+            memcpy(out, values, sizeof values);
+            return VV_OK;
+        }
+    }
+    fclose(file);
+    return VV_NO_EVENT;
+}
+
+VV_EXPORT int vv_gaia_star_position(double jd, const char *path, const char *source_id,
+                                    vv_position_result *out) {
+    double row[7];
+    const int status = vv_gaia_catalogue_row(path, source_id, row);
+    if (status) return status;
+    return vv_star_position_epoch(jd, row[0], row[1], row[2], row[3],
+                                  isfinite(row[4]) ? row[4] : 0,
+                                  isfinite(row[5]) ? row[5] : 0, 2457389.0, out);
+}
+
+/* Validate the covariance in its dimensionless correlation coordinates.
+ * Normalising first avoids comparing angular and proper-motion variances. */
+static int astrometric_covariance(const double input[15], double matrix[5][5]) {
+    int k = 0;
+    double sigma[5], lower[5][5] = {{0}};
+    for (int i = 0; i < 5; ++i)
+        for (int j = i; j < 5; ++j) {
+            const double value = input[k++];
+            if (!isfinite(value) || (i == j && value < 0)) return 0;
+            matrix[i][j] = matrix[j][i] = value;
+            if (i == j) sigma[i] = sqrt(value);
+        }
+    for (int i = 0; i < 5; ++i)
+        for (int j = 0; j <= i; ++j) {
+            const double a = matrix[i][j];
+            if ((sigma[i] == 0 || sigma[j] == 0) && a != 0) return 0;
+            double value = a == 0 ? 0 : a / sigma[i] / sigma[j];
+            if (fabs(value) > 1 + 1e-12) return 0;
+            for (int m = 0; m < j; ++m) value -= lower[i][m] * lower[j][m];
+            if (i == j) {
+                if (value < -1e-12) return 0;
+                lower[i][i] = sqrt(fmax(0, value));
+            } else if (lower[j][j] > 1e-8) {
+                lower[i][j] = value / lower[j][j];
+            } else if (fabs(value) > 1e-12) return 0;
+        }
+    return 1;
+}
+
+VV_EXPORT int vv_star_covariance_epoch(double jd, double ra, double dec, double pm_ra, double pm_dec,
+                                       double parallax, double radial_velocity, double epoch,
+                                       const double *covariance, double out[3]) {
+    if (!covariance || !out || !isfinite(parallax) || parallax <= 0.001 || fabs(dec) > 89.999)
+        return VV_INVALID;
+    double cov[5][5];
+    if (!astrometric_covariance(covariance, cov)) return VV_INVALID;
+    vv_position_result centre;
+    if (vv_star_position_epoch(jd, ra, dec, pm_ra, pm_dec, parallax, radial_velocity, epoch, &centre))
+        return VV_INVALID;
+    const double tangent = cos(centre.latitude * VV_RAD);
+    const double mas_per_degree = 3600000, cos_dec = cos(dec * VV_RAD);
+    const double h[5] = {1, 1, 0.1, 0.1, fmin(0.01, (parallax - 0.001) * 0.1)};
+    double jac[2][5];
+    for (int i = 0; i < 5; ++i) {
+        double a[5] = {ra, dec, parallax, pm_ra, pm_dec};
+        const double delta = i == 0 ? h[i] / (mas_per_degree * cos_dec) : i == 1 ? h[i] / mas_per_degree : h[i];
+        vv_position_result plus, minus;
+        a[i] += delta;
+        if (vv_star_position_epoch(jd, a[0], a[1], a[3], a[4], a[2], radial_velocity, epoch, &plus))
+            return VV_INVALID;
+        a[i] -= 2 * delta;
+        if (vv_star_position_epoch(jd, a[0], a[1], a[3], a[4], a[2], radial_velocity, epoch, &minus))
+            return VV_INVALID;
+        jac[0][i] = vv_signed_angle(plus.longitude - minus.longitude) * tangent * mas_per_degree / (2 * h[i]);
+        jac[1][i] = (plus.latitude - minus.latitude) * mas_per_degree / (2 * h[i]);
+    }
+    double result[3] = {0};
+    for (int i = 0; i < 5; ++i)
+        for (int j = 0; j < 5; ++j) {
+            result[0] += jac[0][i] * cov[i][j] * jac[0][j];
+            result[1] += jac[0][i] * cov[i][j] * jac[1][j];
+            result[2] += jac[1][i] * cov[i][j] * jac[1][j];
+        }
+    if (!isfinite(result[0]) || !isfinite(result[1]) || !isfinite(result[2])) return VV_INVALID;
+    out[0] = fmax(0, result[0]);
+    out[1] = result[1];
+    out[2] = fmax(0, result[2]);
+    return VV_OK;
+}
 
 typedef struct {
     const char *name;

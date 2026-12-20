@@ -97,7 +97,7 @@ def main(path):
                 (2026, 1, 1, 0, 3, 0), (2026, 1, 1, 0, 0, 2)):
         assert lib.vv_tithi_observance(*bad, *DELHI, LAHIRI, out) == -1, bad
     assert lib.vv_festival(0, 2026, *DELHI, LAHIRI, out) == -1
-    assert lib.vv_festival(27, 2026, *DELHI, LAHIRI, out) == -1
+    assert lib.vv_festival(33, 2026, *DELHI, LAHIRI, out) == -1
     # Regional solar months of 2026: (scheme, site, first days: month, day,
     # rashi).
     lib.vv_solar_date.argtypes = [D, D, D, D, I, I, D * 7]
@@ -128,6 +128,18 @@ def main(path):
     lib.vv_julday(2026, 8, 17, 6.5, 1, ct.byref(jd))
     lib.vv_solar_date(jd.value, *months[1][0], 5.5, LAHIRI, 1, solar)
     assert int(solar[0]) == 1202   # Kollam era 1202 from Chingam 1, 2026
+    # Regional references: Drik Panchang for Thiruvananthapuram, Chennai,
+    # and Kolkata. Thai in 2025 has two Pushya spans.
+    kerala, chennai, kolkata = (8.5241, 76.9366), (13.0827, 80.2707), (22.5726, 88.3639)
+    regional = ((27, 2025, kerala, 9, 5), (27, 2026, kerala, 8, 26),
+                (28, 2025, chennai, 1, 14), (28, 2026, chennai, 1, 14),
+                (29, 2025, chennai, 2, 11), (29, 2026, chennai, 2, 1),
+                (30, 2026, kolkata, 10, 16), (31, 2026, kolkata, 10, 18),
+                (32, 2026, kolkata, 10, 20))
+    regional_out = (D * 8)()
+    for festival, year, site, month, day in regional:
+        assert lib.vv_festival(festival, year, *site, 5.5, LAHIRI, regional_out) == 0
+        assert list(regional_out[:3]) == [year, month, day], (festival, list(regional_out))
     print(f'Festivals: {checked} Drik Panchang dates (2025-2026, New Delhi); '
           f'{len(days)} Ekadashis of 2026 with their gauna days; regional solar months of 2026')
 

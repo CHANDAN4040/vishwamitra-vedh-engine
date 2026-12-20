@@ -104,8 +104,8 @@ Open (decisions, not defects):
   many terms). Switching charts over belongs to phase 15 (precision modes).
 - Polar motion is not applied to observer positions in charts, rise/set or
   satellites (at most about 0.5" of latitude/longitude; phase 09 for satellites).
-- IERS tidal (ocean, libration) corrections to UT1 and the pole are not applied
-  (tens of microseconds of UT1, under 1 mas of pole).
+- IERS ocean tides and subdaily libration are available through the optional
+  tide model documented in [Scientific extensions](SCIENTIFIC_EXTENSIONS.md).
 
 ## Phase 04: scientific reference validation
 Done (`develop/reference-validation`):
@@ -151,7 +151,9 @@ Done (`develop/uncertainty`):
 Open:
 - The measured maxima are constants; refresh them when the pack or reductions
   change (the precision and Horizons checks print the new values).
-- Asteroids, nodes, apogees, stars and satellites have no measured limit yet.
+- Supported reference samples and formal stellar covariance are covered in
+  [Scientific extensions](SCIENTIFIC_EXTENSIONS.md). A universal bound for
+  asteroids, nodes, apogees, stars or satellites remains uncharacterised.
 - The 1955-2005 floor of 0.1 s is the Morrison-Stephenson figure for 1950, not a
   per-model misfit.
 
@@ -173,8 +175,8 @@ over 8 years (95 km without Yarkovsky); 2029 flyby -2.3 s, -5.9 km, speed
 within 0.0001 km/s.
 
 Open:
-- Earth J2 during close flybys; comets' DT delay; big-asteroid perturbers need an
-  asteroid pack loaded (none is bundled).
+- Earth J2 is selectable for close flybys. Comets' DT delay and bundled
+  big-asteroid perturbers remain open.
 - Covariance propagation is linear (no Monte Carlo); covariance of orbits seeded
   with a state vector is not supported.
 - Non-grav and covariance settings are process-wide, like the user orbits.
@@ -391,9 +393,8 @@ Done (`develop/calendar`), detail in `docs/FESTIVALS.md`:
   equivalences.
 
 Open:
-- Regional lunar festivals (Onam by nakshatra, Pongal, Thaipusam, Bengali Durga
-  Puja days) and Vaishnava (ISKCON) Janmashtami are not presets yet;
-  `vv_tithi_observance` covers any tithi-based one.
+- Regional presets now include Onam, Pongal, Thaipusam and Bengal Durga Puja
+  observances. Vaishnava Janmashtami remains available through custom rules.
 - Vishu 2026 is published as both 14 and 15 April; the engine gives Medam 1 on
   14 April (sankranti at 09:32 IST, Lahiri), as Drik Panchang's Malayalam page.
 - Hijri is tabular, not sighted or Umm al-Qura.
@@ -538,8 +539,8 @@ Done (`develop/stars`):
   pyerfa and DE440 (limit 1 mas, was 12 mas).
 
 Open:
-- No Gaia catalogue is bundled (DR3 to magnitude 6 would need a licence review
-  and a data pack); the epoch API takes any Gaia row.
+- Optional Gaia DR3 packs can be built from an archive CSV and used offline.
+  See [Scientific extensions](SCIENTIFIC_EXTENSIONS.md).
 - The seven bundled stars used for star-anchored ayanamsas keep proper motion
   only (no parallax or radial velocity), to keep those ayanamsas comparable with
   Swiss Ephemeris; against Swiss, ayanamsa 26 moved from 0.046" to 0.052".

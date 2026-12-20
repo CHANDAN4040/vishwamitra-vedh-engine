@@ -441,11 +441,37 @@ VV_EXPORT int vv_next_event_at_site(int type, int body, double start, double end
 }
 
 typedef struct {
+    const double *samples, *epochs;
+    int sample_count, epoch_count;
+} limb_series;
+
+typedef struct {
     eclipse_query eclipse;
     int phase;
-    const double *limb;
-    int limb_count;
+    limb_series limb;
 } contact_query;
+
+typedef struct {
+    const double *before, *after;
+    double fraction;
+} limb_slice;
+
+static limb_slice limb_at(const limb_series *series, double jd) {
+    if (!series->epochs) return (limb_slice){series->samples, series->samples, 0};
+    int lo = 0, hi = series->epoch_count - 1;
+    while (hi - lo > 1) {
+        const int middle = lo + (hi - lo) / 2;
+        if (jd < series->epochs[middle]) hi = middle;
+        else lo = middle;
+    }
+    const double f = (jd - series->epochs[lo]) / (series->epochs[hi] - series->epochs[lo]);
+    return (limb_slice){series->samples + lo * series->sample_count,
+                        series->samples + hi * series->sample_count, f};
+}
+
+static double limb_offset(limb_slice slice, int sample) {
+    return slice.before[sample] + slice.fraction * (slice.after[sample] - slice.before[sample]);
+}
 
 static double profile_sample(const double *profile, int count, double angle) {
     const double position = vv_wrap(angle / VV_RAD) * count / 360;
@@ -479,15 +505,19 @@ static double limb_clearance(double jd, const contact_query *query) {
     const vector east = scale(axis, 1 / norm(axis)), north = cross(moon, east);
     const double angle = atan2(dot(sun, east), dot(sun, north));
     const double separation = atan2(norm(cross(sun, moon)), dot(sun, moon));
-    const double local_radius = moon_radius + profile_sample(query->limb, query->limb_count, angle) / 1000;
+    const limb_slice slice = limb_at(&query->limb, jd);
+    const int count = query->limb.sample_count;
+    const double before = profile_sample(slice.before, count, angle);
+    const double after = profile_sample(slice.after, count, angle);
+    const double local_radius = moon_radius + (before + slice.fraction * (after - before)) / 1000;
     const int inside = separation <= asin(local_radius / dm);
-    const double step = 2 * VV_PI / query->limb_count;
-    const vector first = limb_direction(moon, north, east, 0, moon_radius + query->limb[0] / 1000, dm);
+    const double step = 2 * VV_PI / count;
+    const vector first = limb_direction(moon, north, east, 0, moon_radius + limb_offset(slice, 0) / 1000, dm);
     vector previous = first;
     double nearest = dot(first, sun), farthest = nearest;
-    for (int i = 1; i <= query->limb_count; ++i) {
-        const vector next = i == query->limb_count ? first :
-            limb_direction(moon, north, east, i * step, moon_radius + query->limb[i] / 1000, dm);
+    for (int i = 1; i <= count; ++i) {
+        const vector next = i == count ? first :
+            limb_direction(moon, north, east, i * step, moon_radius + limb_offset(slice, i) / 1000, dm);
         const double a_dot = dot(previous, sun), b_dot = dot(next, sun);
         nearest = fmax(nearest, b_dot);
         farthest = fmin(farthest, b_dot);
@@ -506,7 +536,7 @@ static double limb_clearance(double jd, const contact_query *query) {
 
 static double phase_clearance(double jd, const void *context) {
     const contact_query *q = context;
-    if (q->limb) return limb_clearance(jd, q);
+    if (q->limb.samples) return limb_clearance(jd, q);
     geometry g;
     const int status = geometric_event(jd, &q->eclipse, &g);
     if (status != VV_OK) return status == VV_NO_EVENT ? INFINITY : NAN;
@@ -519,8 +549,14 @@ static double phase_clearance(double jd, const void *context) {
 
 static double phase_edge(double peak, int direction, const contact_query *q) {
     double within = peak;
-    for (int i = 1; i <= 96; ++i) {
-        const double next = peak + direction * i / 192.0;
+    const int dynamic = q->limb.epochs != NULL;
+    const double step = dynamic ? (q->phase == 2 ? 2.0 : 60.0) / 86400 : 1.0 / 192;
+    const double limit = dynamic ? q->limb.epochs[direction < 0 ? 0 : q->limb.epoch_count - 1]
+                                 : peak + direction * 0.5;
+    for (int i = 1; within != limit; ++i) {
+        const double candidate = dynamic ? peak + direction * i * step : peak + direction * i / 192.0;
+        const double next = direction < 0 ? fmax(limit, candidate) : fmin(limit, candidate);
+        if (next == within) return NAN;
         const double clearance = phase_clearance(next, q);
         if (isnan(clearance)) return NAN;
         if (clearance >= 0)
@@ -531,7 +567,7 @@ static double phase_edge(double peak, int direction, const contact_query *q) {
 }
 
 static int event_contacts(int type, int body, double peak, const vv_observer *observer,
-                          double height, const double *limb, int limb_count, double out[6]) {
+                          double height, limb_series limb, double out[6]) {
     if (!out || !isfinite(peak) || type < VV_SOLAR_ECLIPSE || type > VV_SOLAR_TRANSIT ||
         (type == VV_SOLAR_ECLIPSE && !observer)) return VV_INVALID;
     if (observer && (!isfinite(observer->latitude) || !isfinite(observer->longitude) ||
@@ -543,7 +579,7 @@ static int event_contacts(int type, int body, double peak, const vv_observer *ob
     /* Re-centre a transit for positions using topocentric contacts. */
     if (type == VV_SOLAR_TRANSIT && observer) peak = eclipse_peak(peak, &eclipse);
     const int first_phase = type == VV_LUNAR_ECLIPSE ? 0 : 1;
-    contact_query query = {eclipse, first_phase, limb, limb_count};
+    contact_query query = {eclipse, first_phase, limb};
     const double outer = phase_clearance(peak, &query);
     if (isnan(outer)) return VV_INVALID;
     if (outer >= 0) return VV_NO_EVENT;
@@ -560,14 +596,14 @@ static int event_contacts(int type, int body, double peak, const vv_observer *ob
 
 VV_EXPORT int vv_event_contacts(int type, int body, double peak,
                                 const vv_observer *observer, double out[6]) {
-    return event_contacts(type, body, peak, observer, 0, NULL, 0, out);
+    return event_contacts(type, body, peak, observer, 0, (limb_series){0}, out);
 }
 
 VV_EXPORT int vv_event_contacts_at_site(int type, int body, double peak,
                                        double lat, double lon, double height, double out[6]) {
     if (!isfinite(height) || height <= -1000 * earth_polar_radius) return VV_INVALID;
     const vv_observer observer = {lat, lon};
-    return event_contacts(type, body, peak, &observer, height, NULL, 0, out);
+    return event_contacts(type, body, peak, &observer, height, (limb_series){0}, out);
 }
 
 static int valid_profile(const double *values, int count, double limit) {
@@ -578,16 +614,16 @@ static int valid_profile(const double *values, int count, double limit) {
     return 1;
 }
 
-VV_EXPORT int vv_solar_contacts_profile(double peak, double lat, double lon, double height,
-                                       const double *limb, int limb_count,
-                                       const double *horizon, int horizon_count, double out[5]) {
+static int solar_contacts_profile(double peak, double lat, double lon, double height,
+                                  limb_series limb, const double *horizon,
+                                  int horizon_count, double out[5]) {
     if (!out || !isfinite(height) || height <= -1000 * earth_polar_radius ||
-        !valid_profile(limb, limb_count, 50000) || !valid_profile(horizon, horizon_count, 90))
+        !valid_profile(horizon, horizon_count, 90))
         return VV_INVALID;
     const vv_observer observer = {lat, lon};
     double times[6];
     const int status = event_contacts(VV_SOLAR_ECLIPSE, VV_MOON, peak, &observer,
-                                      height, limb, limb_count, times);
+                                      height, limb, times);
     if (status) return status;
     int visible = 0;
     const double contacts[4] = {times[2], times[4], times[5], times[3]};
@@ -610,6 +646,28 @@ VV_EXPORT int vv_solar_contacts_profile(double peak, double lat, double lon, dou
     for (int i = 0; i < 4; ++i) out[i] = contacts[i];
     out[4] = visible;
     return VV_OK;
+}
+
+VV_EXPORT int vv_solar_contacts_profile(double peak, double lat, double lon, double height,
+                                       const double *limb, int limb_count,
+                                       const double *horizon, int horizon_count, double out[5]) {
+    if (!valid_profile(limb, limb_count, 50000)) return VV_INVALID;
+    return solar_contacts_profile(peak, lat, lon, height, (limb_series){limb, NULL, limb_count, 0},
+                                  horizon, horizon_count, out);
+}
+
+VV_EXPORT int vv_solar_contacts_profile_series(double peak, double lat, double lon, double height,
+                                              const double *epochs, int epoch_count, const double *limb,
+                                              int limb_count, const double *horizon, int horizon_count,
+                                              double out[5]) {
+    if (!epochs || !limb || !isfinite(peak) || epoch_count < 2 || epoch_count > 1024 ||
+        limb_count < 8 || limb_count > 4096 || !(epochs[0] < peak && peak < epochs[epoch_count - 1]) ||
+        peak - epochs[0] > 0.5 || epochs[epoch_count - 1] - peak > 0.5) return VV_INVALID;
+    for (int i = 0; i < epoch_count; ++i)
+        if (!isfinite(epochs[i]) || (i && epochs[i - 1] >= epochs[i]) ||
+            !valid_profile(limb + i * limb_count, limb_count, 50000)) return VV_INVALID;
+    return solar_contacts_profile(peak, lat, lon, height, (limb_series){limb, epochs, limb_count, epoch_count},
+                                  horizon, horizon_count, out);
 }
 
 static int shadow_intersection(double jd, vv_observer *site) {

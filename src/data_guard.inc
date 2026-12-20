@@ -15,6 +15,7 @@
 #undef vv_next_event_at_site
 #undef vv_event_contacts_at_site
 #undef vv_solar_contacts_profile
+#undef vv_solar_contacts_profile_series
 #undef vv_eclipse_attributes
 #undef vv_besselian_elements
 #undef vv_solar_track_at
@@ -26,6 +27,8 @@
 #undef vv_load_eop_memory
 #undef vv_unload_eop
 #undef vv_eop
+#undef vv_eop_tidal_correction
+#undef vv_set_eop_tides
 #undef vv_eop_full
 #undef vv_eop_range
 #undef vv_set_delta_t_model
@@ -45,6 +48,9 @@
 #undef vv_star_position
 #undef vv_star_position_full
 #undef vv_star_position_epoch
+#undef vv_gaia_catalogue_row
+#undef vv_gaia_star_position
+#undef vv_star_covariance_epoch
 #undef vv_named_star_position
 #undef vv_star_catalogue_count
 #undef vv_find_star
@@ -141,6 +147,7 @@
 #undef vv_set_user_barycentric_state
 #undef vv_clear_user_orbit
 #undef vv_set_nongrav
+#undef vv_set_earth_j2
 #undef vv_set_nongrav_law
 #undef vv_set_orbit_covariance
 #undef vv_clear_orbit_covariance
@@ -298,6 +305,7 @@ VV_GUARD_RESULT(read, int, vv_event_contacts, (int type, int body, double peak, 
 VV_GUARD_RESULT(read, int, vv_next_event_at_site, (int type, int body, double start, double end, double lat, double lon, double height, double horizon, double out[5]), vv_impl_next_event_at_site(type, body, start, end, lat, lon, height, horizon, out))
 VV_GUARD_RESULT(read, int, vv_event_contacts_at_site, (int type, int body, double peak, double lat, double lon, double height, double out[6]), vv_impl_event_contacts_at_site(type, body, peak, lat, lon, height, out))
 VV_GUARD_RESULT(read, int, vv_solar_contacts_profile, (double peak, double lat, double lon, double height, const double *limb, int limb_count, const double *horizon, int horizon_count, double out[5]), vv_impl_solar_contacts_profile(peak, lat, lon, height, limb, limb_count, horizon, horizon_count, out))
+VV_GUARD_RESULT(read, int, vv_solar_contacts_profile_series, (double peak, double lat, double lon, double height, const double *epochs, int epoch_count, const double *limb, int limb_count, const double *horizon, int horizon_count, double out[5]), vv_impl_solar_contacts_profile_series(peak, lat, lon, height, epochs, epoch_count, limb, limb_count, horizon, horizon_count, out))
 VV_GUARD_RESULT(read, int, vv_eclipse_attributes, (int type, double jd, double lat, double lon, double out[8]), vv_impl_eclipse_attributes(type, jd, lat, lon, out))
 VV_GUARD_RESULT(read, int, vv_besselian_elements, (double tt, double out[9]), vv_impl_besselian_elements(tt, out))
 VV_GUARD_RESULT(read, int, vv_solar_track_at, (double jd, double out[6]), vv_impl_solar_track_at(jd, out))
@@ -309,6 +317,8 @@ VV_GUARD_RESULT(write, int, vv_load_eop, (const char *path), vv_impl_load_eop(pa
 VV_GUARD_RESULT(write, int, vv_load_eop_memory, (const char *text, size_t size), vv_impl_load_eop_memory(text, size))
 VV_GUARD_VOID(write, void, vv_unload_eop, (void), vv_impl_unload_eop())
 VV_GUARD_RESULT(read, int, vv_eop, (double jd, double out[4]), vv_impl_eop(jd, out))
+VV_GUARD_RESULT(read, int, vv_eop_tidal_correction, (double tt1, double tt2, double ut1, double ut2, double out[4]), vv_impl_eop_tidal_correction(tt1, tt2, ut1, ut2, out))
+VV_GUARD_RESULT(write, int, vv_set_eop_tides, (int enabled), vv_impl_set_eop_tides(enabled))
 VV_GUARD_RESULT(read, int, vv_eop_full, (double jd, double out[6]), vv_impl_eop_full(jd, out))
 VV_GUARD_RESULT(read, int, vv_eop_range, (double *first, double *last), vv_impl_eop_range(first, last))
 VV_GUARD_RESULT(write, int, vv_set_delta_t_model, (int model), vv_impl_set_delta_t_model(model))
@@ -328,6 +338,9 @@ VV_GUARD_RESULT(read, int, vv_gauquelin_sector_rise, (double jd, double lat, dou
 VV_GUARD_RESULT(read, int, vv_star_position, (double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, vv_position_result *out), vv_impl_star_position(jd, ra, dec, pm_ra_cos_dec, pm_dec, out))
 VV_GUARD_RESULT(read, int, vv_star_position_full, (double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, vv_position_result *out), vv_impl_star_position_full(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, out))
 VV_GUARD_RESULT(read, int, vv_star_position_epoch, (double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, double epoch, vv_position_result *out), vv_impl_star_position_epoch(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, epoch, out))
+VV_GUARD_RESULT(read, int, vv_gaia_catalogue_row, (const char *path, const char *source_id, double out[7]), vv_impl_gaia_catalogue_row(path, source_id, out))
+VV_GUARD_RESULT(read, int, vv_gaia_star_position, (double jd, const char *path, const char *source_id, vv_position_result *out), vv_impl_gaia_star_position(jd, path, source_id, out))
+VV_GUARD_RESULT(read, int, vv_star_covariance_epoch, (double jd, double ra, double dec, double pm_ra, double pm_dec, double parallax, double radial_velocity, double epoch, const double *covariance, double out[3]), vv_impl_star_covariance_epoch(jd, ra, dec, pm_ra, pm_dec, parallax, radial_velocity, epoch, covariance, out))
 VV_GUARD_RESULT(read, int, vv_named_star_position, (double jd, const char *name, vv_position_result *out), vv_impl_named_star_position(jd, name, out))
 VV_GUARD_RESULT(read, int, vv_star_catalogue_count, (void), vv_impl_star_catalogue_count())
 VV_GUARD_RESULT(read, int, vv_find_star, (const char *name), vv_impl_find_star(name))
@@ -424,6 +437,7 @@ VV_GUARD_RESULT(write, int, vv_set_user_comet, (int slot, double epoch, double q
 VV_GUARD_RESULT(write, int, vv_set_user_barycentric_state, (int slot, double epoch, double x, double y, double z, double vx, double vy, double vz), vv_impl_set_user_barycentric_state(slot, epoch, x, y, z, vx, vy, vz))
 VV_GUARD_RESULT(write, int, vv_clear_user_orbit, (int slot), vv_impl_clear_user_orbit(slot))
 VV_GUARD_RESULT(write, int, vv_set_nongrav, (int body, double a1, double a2, double a3), vv_impl_set_nongrav(body, a1, a2, a3))
+VV_GUARD_RESULT(write, int, vv_set_earth_j2, (int enabled), vv_impl_set_earth_j2(enabled))
 VV_GUARD_RESULT(write, int, vv_set_nongrav_law, (int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k), vv_impl_set_nongrav_law(body, a1, a2, a3, alpha, r0, m, n, k))
 VV_GUARD_RESULT(write, int, vv_set_orbit_covariance, (int body, int row, int column, double value), vv_impl_set_orbit_covariance(body, row, column, value))
 VV_GUARD_RESULT(write, int, vv_clear_orbit_covariance, (int body), vv_impl_clear_orbit_covariance(body))
@@ -569,6 +583,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_next_event_at_site vv_impl_next_event_at_site
 #define vv_event_contacts_at_site vv_impl_event_contacts_at_site
 #define vv_solar_contacts_profile vv_impl_solar_contacts_profile
+#define vv_solar_contacts_profile_series vv_impl_solar_contacts_profile_series
 #define vv_eclipse_attributes vv_impl_eclipse_attributes
 #define vv_besselian_elements vv_impl_besselian_elements
 #define vv_solar_track_at vv_impl_solar_track_at
@@ -580,6 +595,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_load_eop_memory vv_impl_load_eop_memory
 #define vv_unload_eop vv_impl_unload_eop
 #define vv_eop vv_impl_eop
+#define vv_eop_tidal_correction vv_impl_eop_tidal_correction
+#define vv_set_eop_tides vv_impl_set_eop_tides
 #define vv_eop_full vv_impl_eop_full
 #define vv_eop_range vv_impl_eop_range
 #define vv_set_delta_t_model vv_impl_set_delta_t_model
@@ -599,6 +616,9 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_star_position vv_impl_star_position
 #define vv_star_position_full vv_impl_star_position_full
 #define vv_star_position_epoch vv_impl_star_position_epoch
+#define vv_gaia_catalogue_row vv_impl_gaia_catalogue_row
+#define vv_gaia_star_position vv_impl_gaia_star_position
+#define vv_star_covariance_epoch vv_impl_star_covariance_epoch
 #define vv_named_star_position vv_impl_named_star_position
 #define vv_star_catalogue_count vv_impl_star_catalogue_count
 #define vv_find_star vv_impl_find_star
@@ -695,6 +715,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_set_user_barycentric_state vv_impl_set_user_barycentric_state
 #define vv_clear_user_orbit vv_impl_clear_user_orbit
 #define vv_set_nongrav vv_impl_set_nongrav
+#define vv_set_earth_j2 vv_impl_set_earth_j2
 #define vv_set_nongrav_law vv_impl_set_nongrav_law
 #define vv_set_orbit_covariance vv_impl_set_orbit_covariance
 #define vv_clear_orbit_covariance vv_impl_clear_orbit_covariance

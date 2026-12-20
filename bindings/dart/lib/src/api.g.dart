@@ -295,7 +295,13 @@ const int FEST_GOVARDHAN_PUJA = 23;
 const int FEST_BHAI_DOOJ = 24;
 const int FEST_CHHATH = 25;
 const int FEST_KARTIKA_PURNIMA = 26;
-const int FEST_COUNT = 27;
+const int FEST_ONAM = 27;
+const int FEST_PONGAL = 28;
+const int FEST_THAIPUSAM = 29;
+const int FEST_DURGA_SHASHTHI = 30;
+const int FEST_DURGA_SAPTAMI = 31;
+const int FEST_BENGAL_MAHA_NAVAMI = 32;
+const int FEST_COUNT = 33;
 const int EKADASHI_VAISHNAVA = 1;
 const int SOLAR_TAMIL = 0;
 const int SOLAR_MALAYALAM = 1;
@@ -517,6 +523,12 @@ external int _vv_load_eop(Pointer<Utf8> path);
 @Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_eop', assetId: _asset)
 external int _vv_eop(double jd, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_eop_tidal_correction', assetId: _asset)
+external int _vv_eop_tidal_correction(double tt1, double tt2, double ut1, double ut2, Pointer<Double> out);
+
+@Native<Int32 Function(Int32)>(symbol: 'vv_set_eop_tides', assetId: _asset)
+external int _vv_set_eop_tides(int enabled);
+
 @Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_eop_full', assetId: _asset)
 external int _vv_eop_full(double jd, Pointer<Double> out);
 
@@ -573,6 +585,12 @@ external int _vv_star_position_full(double jd, double ra, double dec, double pm_
 
 @Native<Int32 Function(Double, Double, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_star_position_epoch', assetId: _asset)
 external int _vv_star_position_epoch(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, double epoch, Pointer<Double> out);
+
+@Native<Int32 Function(Pointer<Utf8>, Pointer<Utf8>, Pointer<Double>)>(symbol: 'vv_gaia_catalogue_row', assetId: _asset)
+external int _vv_gaia_catalogue_row(Pointer<Utf8> path, Pointer<Utf8> source_id, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Pointer<Utf8>, Pointer<Utf8>, Pointer<Double>)>(symbol: 'vv_gaia_star_position', assetId: _asset)
+external int _vv_gaia_star_position(double jd, Pointer<Utf8> path, Pointer<Utf8> source_id, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Pointer<Utf8>, Pointer<Double>)>(symbol: 'vv_named_star_position', assetId: _asset)
 external int _vv_named_star_position(double jd, Pointer<Utf8> name, Pointer<Double> out);
@@ -840,6 +858,9 @@ external int _vv_clear_user_orbit(int slot);
 
 @Native<Int32 Function(Int32, Double, Double, Double)>(symbol: 'vv_set_nongrav', assetId: _asset)
 external int _vv_set_nongrav(int body, double a1, double a2, double a3);
+
+@Native<Int32 Function(Int32)>(symbol: 'vv_set_earth_j2', assetId: _asset)
+external int _vv_set_earth_j2(int enabled);
 
 @Native<Int32 Function(Int32, Double, Double, Double, Double, Double, Double, Double, Double)>(symbol: 'vv_set_nongrav_law', assetId: _asset)
 external int _vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k);
@@ -1376,6 +1397,22 @@ List<double>? eop(double jd) {
   });
 }
 
+List<double>? eopTidalCorrection(double tt1, double tt2, double ut1, double ut2) {
+  return using((arena) {
+    final o_out = arena<Double>(4);
+    final r = _vv_eop_tidal_correction(tt1, tt2, ut1, ut2, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_eop_tidal_correction', r);
+    return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
+  });
+}
+
+int setEopTides(int enabled) {
+  return using((arena) {
+    return _vv_set_eop_tides(enabled);
+  });
+}
+
 List<double>? eopFull(double jd) {
   return using((arena) {
     final o_out = arena<Double>(6);
@@ -1544,6 +1581,30 @@ List<double>? starPositionEpoch(double jd, double ra, double dec, double pm_ra_c
     final r = _vv_star_position_epoch(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, epoch, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_star_position_epoch', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? gaiaCatalogueRow(String path, String source_id) {
+  return using((arena) {
+    final c_path = path.toNativeUtf8(allocator: arena);
+    final c_source_id = source_id.toNativeUtf8(allocator: arena);
+    final o_out = arena<Double>(7);
+    final r = _vv_gaia_catalogue_row(c_path, c_source_id, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_gaia_catalogue_row', r);
+    return <double>[...o_out.asTypedList(7).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? gaiaStarPosition(double jd, String path, String source_id) {
+  return using((arena) {
+    final c_path = path.toNativeUtf8(allocator: arena);
+    final c_source_id = source_id.toNativeUtf8(allocator: arena);
+    final o_out = arena<Double>(3);
+    final r = _vv_gaia_star_position(jd, c_path, c_source_id, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_gaia_star_position', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
   });
 }
@@ -2400,6 +2461,12 @@ int clearUserOrbit(int slot) {
 int setNongrav(int body, double a1, double a2, double a3) {
   return using((arena) {
     return _vv_set_nongrav(body, a1, a2, a3);
+  });
+}
+
+int setEarthJ2(int enabled) {
+  return using((arena) {
+    return _vv_set_earth_j2(enabled);
   });
 }
 

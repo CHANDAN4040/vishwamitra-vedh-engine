@@ -85,3 +85,19 @@ Boishakh (Kolkata) and Pana Sankranti (Bhubaneswar).
   `vv_julday_switch`, `vv_revjul_switch`); dates from the regions' decrees.
 
 Checked in `tests/check_calendars.py`.
+
+
+### Regional presets
+
+| Festival | Rule |
+| --- | --- |
+| Onam / Thiruvonam | Shravana in Malayalam Chingam, using the site sunrise. |
+| Thai Pongal | The first day of Thai by the Tamil solar calendar rule. |
+| Thaipusam | Pushya for the full-moon observance of Tamil Thai, using the site sunrise. |
+| Durga Shashthi / Akal Bodhon | Ashvin Shukla Shashthi in pradosha. |
+| Durga Saptami / Nabapatrika | Ashvin Shukla Saptami at sunrise. |
+| Bengal Maha Navami | Ashvin Shukla Navami at sunrise. |
+
+Onam and Thaipusam return the nakshatra span in slots 4–5. Pongal returns
+the start and end of the Makara Sun-rashi span in those slots. The date and
+observance slots follow the same conventions as the other presets.

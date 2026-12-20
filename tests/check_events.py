@@ -108,6 +108,24 @@ def check_observer_events(lib):
     for actual, plain, expected in zip(profile_out, spherical, fixture['expected_contact_shifts_s']):
         assert abs((actual - plain) * 86400 - expected) < 0.08
     assert profile_out[4] == 15
+    # Static and series paths agree when both frames are identical.
+    series = lib.vv_solar_contacts_profile_series
+    series.argtypes = [D] * 4 + [P(D), I, P(D), I, P(D), I, P(D)]
+    fixed = profile_out[:4]
+    peak = site[0]
+    epochs = (D * 2)(peak - 0.1, peak + 0.1)
+    values = (D * (2 * len(lunar)))(*lunar, *lunar)
+    assert series(*site, epochs, 2, values, len(lunar), None, 0, profile_out) == 0
+    assert max(abs(a - b) * 86400 for a, b in zip(fixed, profile_out)) < 0.02
+    # Grow the late limb. Ingress samples were kept identical.
+    epochs = (D * 3)(peak - 0.1, peak, peak + 0.1)
+    values = (D * (3 * len(lunar)))(*lunar, *lunar, *(x + 9000 for x in lunar))
+    assert series(*site, epochs, 3, values, len(lunar), None, 0, profile_out) == 0
+    assert abs(profile_out[0] - fixed[0]) * 86400 < 0.02
+    assert (profile_out[3] - fixed[3]) * 86400 > 2
+    short_epochs = (D * 2)(peak - 0.01, peak + 0.01)
+    assert series(*site, short_epochs, 2, values, len(lunar), None, 0, profile_out) == -1
+
 
     # A modeled graze near the edge of the path gives less than 25 seconds
     # of totality. A nearby site just outside the path has only C1 and C4.

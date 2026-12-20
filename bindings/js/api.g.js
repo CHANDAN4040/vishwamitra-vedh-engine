@@ -286,7 +286,13 @@ export const CONSTANTS = {
  "VV_FEST_BHAI_DOOJ": 24,
  "VV_FEST_CHHATH": 25,
  "VV_FEST_KARTIKA_PURNIMA": 26,
- "VV_FEST_COUNT": 27,
+ "VV_FEST_ONAM": 27,
+ "VV_FEST_PONGAL": 28,
+ "VV_FEST_THAIPUSAM": 29,
+ "VV_FEST_DURGA_SHASHTHI": 30,
+ "VV_FEST_DURGA_SAPTAMI": 31,
+ "VV_FEST_BENGAL_MAHA_NAVAMI": 32,
+ "VV_FEST_COUNT": 33,
  "VV_EKADASHI_VAISHNAVA": 1,
  "VV_SOLAR_TAMIL": 0,
  "VV_SOLAR_MALAYALAM": 1,
@@ -957,6 +963,52 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_eop_tidal_correction": {
+  "ret": "int",
+  "params": [
+   [
+    "tt1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "tt2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "ut1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "ut2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    4
+   ]
+  ]
+ },
+ "vv_set_eop_tides": {
+  "ret": "int",
+  "params": [
+   [
+    "enabled",
+    "in",
+    "int",
+    null
+   ]
+  ]
+ },
  "vv_eop_full": {
   "ret": "int",
   "params": [
@@ -1528,6 +1580,58 @@ export const SIGNATURES = {
     "epoch",
     "in",
     "double",
+    null
+   ],
+   [
+    "out",
+    "out",
+    "vv_position_result*",
+    null
+   ]
+  ]
+ },
+ "vv_gaia_catalogue_row": {
+  "ret": "int",
+  "params": [
+   [
+    "path",
+    "in",
+    "const char *",
+    null
+   ],
+   [
+    "source_id",
+    "in",
+    "const char *",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    7
+   ]
+  ]
+ },
+ "vv_gaia_star_position": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "path",
+    "in",
+    "const char *",
+    null
+   ],
+   [
+    "source_id",
+    "in",
+    "const char *",
     null
    ],
    [
@@ -4503,6 +4607,17 @@ export const SIGNATURES = {
     "a3",
     "in",
     "double",
+    null
+   ]
+  ]
+ },
+ "vv_set_earth_j2": {
+  "ret": "int",
+  "params": [
+   [
+    "enabled",
+    "in",
+    "int",
     null
    ]
   ]

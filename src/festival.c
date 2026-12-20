@@ -216,11 +216,82 @@ static const struct {
     [VV_FEST_BHAI_DOOJ] = {8, 2, VV_KALA_APARAHNA, VV_OBSERVE_GREATER},
     [VV_FEST_CHHATH] = {8, 6, VV_KALA_SUNRISE, VV_OBSERVE_FIRST},
     [VV_FEST_KARTIKA_PURNIMA] = {8, 15, VV_KALA_SUNRISE, VV_OBSERVE_FIRST},
+    [VV_FEST_DURGA_SHASHTHI] = {7, 6, VV_KALA_PRADOSHA, VV_OBSERVE_FIRST},
+    [VV_FEST_DURGA_SAPTAMI] = {7, 7, VV_KALA_SUNRISE, VV_OBSERVE_FIRST},
+    [VV_FEST_BENGAL_MAHA_NAVAMI] = {7, 9, VV_KALA_SUNRISE, VV_OBSERVE_FIRST},
 };
+
+/* Three regional observances keyed to the solar month start, or a
+ * nakshatra within it. The nakshatra presets use local sunrise. */
+static int regional_festival(int festival, int year, double lat, double lon,
+                             double tz, int mode, double out[8]) {
+    if (year < -99999 || year > 99999 || !isfinite(tz) || fabs(tz) > 14) return VV_INVALID;
+    const int onam = festival == VV_FEST_ONAM;
+    const int pongal = festival == VV_FEST_PONGAL;
+    const int scheme = onam ? VV_SOLAR_MALAYALAM : VV_SOLAR_TAMIL;
+    const int month = onam ? 5 : 10;
+    double start, end;
+    if (vv_julday(year, onam ? 8 : 1, 1, 0, VV_GREGORIAN_CALENDAR, &start) ||
+        vv_julday(year, onam ? 10 : 3, 1, 0, VV_GREGORIAN_CALENDAR, &end))
+        return VV_INVALID;
+    if (pongal) {
+        double span[2], solar[7], day[12], noon;
+        int status = vv_next_panchang(VV_LIMB_SUN_RASHI, month, mode, start, end, span);
+        if (status) return status;
+        /* Evaluate after the ingress to recover the regional first day. */
+        if (vv_solar_date(span[0] + 2, lat, lon, tz, mode, scheme, solar) ||
+            vv_julday((int)solar[3], (int)solar[4], (int)solar[5], 12 - tz,
+                      VV_GREGORIAN_CALENDAR, &noon) ||
+            vv_hindu_day(noon, lat, lon, mode, day)) return VV_INVALID;
+        local_date(day[0], tz, out);
+        out[3] = day[0];
+        out[4] = span[0];
+        out[5] = span[1];
+        out[6] = out[7] = day[0];
+        return VV_OK;
+    }
+    double best = INFINITY;
+    while (start < end) {
+        double span[2], day[8], solar[7];
+        const int status = vv_next_panchang(VV_LIMB_NAKSHATRA, onam ? 22 : 8, mode, start, end, span);
+        if (status == VV_NO_EVENT) break;
+        if (status) return status;
+        if (observe_span(span[0], span[1], VV_KALA_SUNRISE, VV_OBSERVE_FIRST, lat, lon, mode, tz, day) == VV_OK &&
+            vv_solar_date(day[3] + 0.01, lat, lon, tz, mode, scheme, solar) == VV_OK &&
+            (int)solar[1] == month && (int)day[0] == year) {
+            double score = 0;
+            if (!onam) {
+                /* Adjacent Pushya spans can both fall in Thai. Choose the
+                 * full moon of Thai, using the same sunrise day boundary. */
+                double full, full_date[7];
+                const int full_status = vv_next_alignment(VV_MOON, VV_SUN, 180, span[0] - 4,
+                                                          span[1] + 4, &full);
+                if (full_status == VV_INVALID) return VV_INVALID;
+                if (full_status == VV_NO_EVENT) {
+                    start = span[1] + 1;
+                    continue;
+                }
+                if (vv_solar_date(full, lat, lon, tz, mode, scheme, full_date))
+                    return VV_INVALID;
+                /* At a boundary retain a valid Pushya day when the only
+                 * nearby full moon belongs to a neighbouring solar month. */
+                score = (int)full_date[1] == month ? 0 : 1;
+            }
+            if (score < best) {
+                best = score;
+                for (int i = 0; i < 8; ++i) out[i] = day[i];
+            }
+        }
+        start = span[1] + 1;
+    }
+    return isfinite(best) ? VV_OK : VV_NO_EVENT;
+}
 
 VV_EXPORT int vv_festival(int festival, int year, double lat, double lon, double tz, int mode,
                           double out[8]) {
     if (!out || festival < VV_FEST_VASANT_PANCHAMI || festival >= VV_FEST_COUNT) return VV_INVALID;
+    if (festival >= VV_FEST_ONAM && festival <= VV_FEST_THAIPUSAM)
+        return regional_festival(festival, year, lat, lon, tz, mode, out);
     const int status = vv_tithi_observance(year, presets[festival].month, presets[festival].tithi,
                                            presets[festival].kala, presets[festival].rule, 0,
                                            lat, lon, tz, mode, out);

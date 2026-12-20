@@ -103,6 +103,15 @@ int vv_solar_contacts_profile(double peak, double lat, double lon, double height
                                     const double *horizon, int horizon_count, double out[5]);
 ```
 
+The same contacts with a time series of lunar silhouettes. Use 2 to 1024 increasing UT Julian days within 12 hours of peak, with peak and every requested contact bracketed by the epochs. Each consecutive row contains limb_count radial offsets at the same position angles. Interpolation is linear in time. An interval too short to bracket a contact is invalid.
+
+```c
+int vv_solar_contacts_profile_series(double peak, double lat, double lon, double height,
+                                           const double *epochs, int epoch_count, const double *limb,
+                                           int limb_count, const double *horizon, int horizon_count,
+                                           double out[5]);
+```
+
 Circumstances of a solar eclipse at a site, or of a lunar eclipse, at a UT moment (for example the peak from vv_next_event). lat and lon (degrees) name the site; a solar eclipse needs one, a lunar one takes NaN for none. Solar: magnitude (fraction of the Sun's diameter covered), ratio of the Moon's to the Sun's apparent diameter, obscuration (fraction of the disc's area), separation of centres (degrees), Sun's altitude. Lunar: umbral magnitude, penumbral magnitude, umbra radius and separation of the Moon from the shadow axis (km, at the Moon), Moon's altitude at the site (else NaN). Both: out[5] Saros series, out[6] member number in the series (NaN for series that began before 3000 BCE); out[7] is reserved. Magnitudes are zero when there is no eclipse at that time.
 
 ```c
@@ -206,6 +215,18 @@ void vv_unload_eop(void);
 int vv_eop(double jd, double out[4]);
 ```
 
+IERS 2010 ocean tides and subdaily libration, evaluated using the supplied two-part TT and UT1 Julian days. The corrections to polar motion, UT1-UTC and length of day are in arcseconds, seconds and milliseconds, as in vv_eop.
+
+```c
+int vv_eop_tidal_correction(double tt1, double tt2, double ut1, double ut2, double out[4]);
+```
+
+Opt into the above corrections after interpolation of loaded IERS rows. 0 (default) preserves the tabulated/interpolated values, 1 adds the corrections at dates covered by the table since 1972. Process-wide.
+
+```c
+int vv_set_eop_tides(int enabled);
+```
+
 As vv_eop with the celestial pole offsets dX and dY (arcsec; NaN where the table has none, as in its predictions): out[6]. Values between rows are four-point Lagrange interpolations (IERS Conventions 2010, without the tidal terms), linear at the ends of the table.
 
 ```c
@@ -303,6 +324,27 @@ The same for a catalogue at another epoch (TT Julian day): Gaia DR3 and DR2 give
 int vv_star_position_epoch(double jd, double ra, double dec, double pm_ra_cos_dec,
                                   double pm_dec, double parallax, double radial_velocity,
                                   double epoch, vv_position_result *out);
+```
+
+Optional Gaia DR3 catalogue built by tools/make_gaia_pack.py. Source IDs are decimal strings so clients can preserve every bit. out is ICRS RA, Dec (degrees), pmRA*cos(Dec), pmDec (mas/year), parallax (mas), radial velocity (km/s), and G magnitude. Missing optional values are NaN. Returns VV_NO_EVENT if a valid pack does not contain the requested ID.
+
+```c
+int vv_gaia_catalogue_row(const char *path, const char *source_id, double out[7]);
+```
+
+Propagate a Gaia DR3 record from J2016.0. Both proper motions are required. Unknown parallaxes and radial velocities are treated as zero for this calculation; use vv_gaia_catalogue_row to distinguish missing values.
+
+```c
+int vv_gaia_star_position(double jd, const char *path, const char *source_id,
+                                vv_position_result *out);
+```
+
+Linear propagation of formal astrometric covariance through the apparent star calculation above. Input is the upper triangle in row order of the 5x5 covariance for alpha*cos(dec), dec, parallax, pmRA*cos(dec), pmDec in mas and mas/year. Supply 15 doubles. Output is east variance, east/north covariance and north variance (mas^2) in the resulting ecliptic tangent plane. Radial velocity is fixed. Requires a positive measured parallax greater than 0.001 mas, and an input away from the celestial poles.
+
+```c
+int vv_star_covariance_epoch(double jd, double ra, double dec, double pm_ra, double pm_dec,
+                                   double parallax, double radial_velocity, double epoch,
+                                   const double *covariance, double out[3]);
 ```
 
 By name: the seven bundled stars, then the catalogue of 5,070 stars to magnitude 6 (HYG v4.1, with parallax and radial velocity) by name in any case ("Sirius"; Bayer/Flamsteed names such as "Bet Ori" where HYG has no proper name), "HR 2491" or "HIP 32349".
@@ -1014,6 +1056,13 @@ Non-gravitational forces for a minor body or user orbit (body id as in vv_calc):
 
 ```c
 int vv_set_nongrav(int body, double a1, double a2, double a3);
+```
+
+Opt into the exterior Earth's J2 term for numerical minor-body orbits. 0 (default) keeps the point-mass model, 1 enables oblateness about the pole of date. Updates the process-wide model and invalidates cached integrations. The exterior model ends at the Earth reference radius.
+
+```c
+int vv_set_earth_j2(int enabled);
+
 int vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0,
                        double m, double n, double k);
 ```
@@ -1241,7 +1290,7 @@ int vv_tithi_observance(int year, int month, int tithi, int kala, int rule, int 
                                double lat, double lon, double tz, int mode, double out[8]);
 ```
 
-Preset festivals, Smarta and North Indian by default; out as vv_tithi_observance. Each preset's month, tithi, karmakala and rule are listed in docs/FESTIVALS.md. Holi is the day after Holika Dahan.
+Preset festivals, Smarta and North Indian by default; out as vv_tithi_observance. Each preset's month, tithi, karmakala and rule are listed in docs/FESTIVALS.md. For Onam and Thaipusam, the span is the nakshatra; for Pongal it is the Sun’s sidereal Makara span.
 
 ```c
 enum vv_festival {
@@ -1252,7 +1301,9 @@ enum vv_festival {
     VV_FEST_GANESH_CHATURTHI, VV_FEST_ANANT_CHATURDASHI, VV_FEST_SHARAD_NAVRATRI,
     VV_FEST_DURGA_ASHTAMI, VV_FEST_DUSSEHRA, VV_FEST_SHARAD_PURNIMA, VV_FEST_KARWA_CHAUTH,
     VV_FEST_DHANTERAS, VV_FEST_DIWALI, VV_FEST_GOVARDHAN_PUJA, VV_FEST_BHAI_DOOJ,
-    VV_FEST_CHHATH, VV_FEST_KARTIKA_PURNIMA, VV_FEST_COUNT
+    VV_FEST_CHHATH, VV_FEST_KARTIKA_PURNIMA,
+    VV_FEST_ONAM, VV_FEST_PONGAL, VV_FEST_THAIPUSAM, VV_FEST_DURGA_SHASHTHI,
+    VV_FEST_DURGA_SAPTAMI, VV_FEST_BENGAL_MAHA_NAVAMI, VV_FEST_COUNT
 };
 int vv_festival(int festival, int year, double lat, double lon, double tz, int mode,
                        double out[8]);

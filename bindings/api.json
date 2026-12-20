@@ -286,7 +286,13 @@
   "VV_FEST_BHAI_DOOJ": 24,
   "VV_FEST_CHHATH": 25,
   "VV_FEST_KARTIKA_PURNIMA": 26,
-  "VV_FEST_COUNT": 27,
+  "VV_FEST_ONAM": 27,
+  "VV_FEST_PONGAL": 28,
+  "VV_FEST_THAIPUSAM": 29,
+  "VV_FEST_DURGA_SHASHTHI": 30,
+  "VV_FEST_DURGA_SAPTAMI": 31,
+  "VV_FEST_BENGAL_MAHA_NAVAMI": 32,
+  "VV_FEST_COUNT": 33,
   "VV_EKADASHI_VAISHNAVA": 1,
   "VV_SOLAR_TAMIL": 0,
   "VV_SOLAR_MALAYALAM": 1,
@@ -919,6 +925,49 @@
    ]
   },
   {
+   "name": "vv_eop_tidal_correction",
+   "ret": "int",
+   "params": [
+    {
+     "name": "tt1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "tt2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ut1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "ut2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_set_eop_tides",
+   "ret": "int",
+   "params": [
+    {
+     "name": "enabled",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
    "name": "vv_eop_full",
    "ret": "int",
    "params": [
@@ -1433,6 +1482,54 @@
     {
      "name": "epoch",
      "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "vv_position_result*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_gaia_catalogue_row",
+   "ret": "int",
+   "params": [
+    {
+     "name": "path",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "source_id",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 7
+    }
+   ]
+  },
+  {
+   "name": "vv_gaia_star_position",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "path",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "source_id",
+     "type": "const char *",
      "kind": "in"
     },
     {
@@ -4123,6 +4220,17 @@
     {
      "name": "a3",
      "type": "double",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_earth_j2",
+   "ret": "int",
+   "params": [
+    {
+     "name": "enabled",
+     "type": "int",
      "kind": "in"
     }
    ]

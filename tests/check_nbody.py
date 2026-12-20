@@ -9,8 +9,8 @@ the input. No network or third-party modules.
 
 Limits are about 1.5 times what was measured. What remains comes from
 models the engine leaves out: the big asteroids when no asteroid pack is
-loaded, the Earth's oblateness during the 2029 flyby (Horizons uses J2),
-and the comets' delay term DT (zero for Encke)."""
+loaded, the optional Earth's oblateness term during the 2029 flyby, and the
+comets’ delay term DT (zero for Encke)."""
 import ctypes as ct
 import json
 import math
@@ -75,6 +75,21 @@ def check_horizons(lib, cases):
     dd = (out[1] - enc['distance_au']) * AU_KM
     dv = out[2] - enc['speed_km_s']
     assert abs(dt) < 5 and abs(dd) < 10 and abs(dv) < 0.001, (dt, dd, dv)
+    # J2 is optional. Toggling it changes the encounter and discards the
+    # previous integration cache; disabling it recovers the original result.
+    baseline = list(out)
+    assert lib.vv_set_earth_j2(-1) == -1
+    assert lib.vv_set_earth_j2(1) == 0
+    try:
+        assert lib.vv_next_close_approach(USER + 1, EARTH, enc['start_tdb'],
+                                         enc['start_tdb'] + 15, out) == 0
+        assert 0.025 < (out[0] - baseline[0]) * 86400 < 0.065
+        assert 0.05 < (baseline[1] - out[1]) * AU_KM < 0.16
+    finally:
+        assert lib.vv_set_earth_j2(0) == 0
+    assert lib.vv_next_close_approach(USER + 1, EARTH, enc['start_tdb'],
+                                     enc['start_tdb'] + 15, out) == 0
+    assert list(out) == baseline
     # No approach in an interval where the distance only grows.
     assert lib.vv_next_close_approach(USER + 1, EARTH, enc['closest_tdb'] + 0.01,
                                       enc['closest_tdb'] + 1, out) == -2
