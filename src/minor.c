@@ -771,6 +771,13 @@ static int state_of_orbit(int body, const vv_orbit *o, int perturbed, const doub
         kepler_state(o, tt, out);
         return VV_OK;
     }
+    /* Both ends inside the loaded planets, checked before integrating (a
+     * date millennia outside once integrated for minutes, 18 times over,
+     * before failing at the data's edge). */
+    double first, last;
+    if (vv_data_range(&first, &last) || !(tt >= first && tt <= last) ||
+        !(o->epoch >= first && o->epoch <= last))
+        return VV_INVALID;
     system_state sys;
     double y[6 * MAX_OBJECTS], sun[6];
     if (start_system(body, o, NULL, &sys, y)) return VV_INVALID;

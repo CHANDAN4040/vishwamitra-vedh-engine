@@ -117,6 +117,23 @@ def main(path):
         assert lib.vv_sudarshan(birth, 28.6, 77.2, 1, jd, out) == INVALID, jd
     assert time.perf_counter() - started < 2
 
+    # Orbit covariance for a perturbed orbit at a date far outside the loaded
+    # planets: refused at once (it once integrated for minutes first).
+    lib.vv_set_user_comet.argtypes = [I, D, D, D, D, D, D, D, I]
+    lib.vv_set_orbit_covariance.argtypes = [I, I, I, D]
+    lib.vv_orbit_covariance_at.argtypes = [I, D, D * 64]
+    assert lib.vv_set_user_comet(3, 2460000.5, 0.9, 0.3, 12.0, 80.0, 40.0, 2459950.5, 1) == 0
+    try:
+        assert lib.vv_set_orbit_covariance(63, 2, 2, 0.01) == 0
+        assert lib.vv_orbit_covariance_at(63, 2460100.5, out) == 0
+        started = time.perf_counter()
+        for tt in (180.0, 2287000.0, 3e6):
+            assert lib.vv_orbit_covariance_at(63, tt, out) == INVALID, tt
+        assert time.perf_counter() - started < 0.05    # was 0.5 s each natively, ~60 s fuzzed
+    finally:
+        lib.vv_clear_orbit_covariance(63)
+        lib.vv_clear_user_orbit(3)
+
     # 4. Hostile doubles through a spread of entry points: every result is
     # a clean status (no crash, no hang), and VV_OK only with finite output.
     lib.vv_calc.argtypes = [D, I, I, I, D * 64]
