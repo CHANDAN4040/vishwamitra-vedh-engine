@@ -551,6 +551,8 @@ static double delayed_radius(const double r[3], const double v[3], double radius
     return hypot(hypot(delayed[0], delayed[1]), delayed[2]);
 }
 
+enum { INSIDE_SOLAR_PHOTOSPHERE = 1 };
+
 /* Accelerations on every object from the Sun, planets, Pluto, Moon, the
  * other objects, and the Sun's relativistic (Schwarzschild) term. */
 static void derivative(system_state *sys, double t, const double *y, double *dy) {
@@ -605,6 +607,12 @@ static void derivative(system_state *sys, double t, const double *y, double *dy)
         const double h[3] = {r[0] - pos[0][0], r[1] - pos[0][1], r[2] - pos[0][2]};
         const double *v = r + 3;
         const double hr = sqrt(h[0] * h[0] + h[1] * h[1] + h[2] * h[2]);
+        if (!(hr > 695700.0 / VV_AU_KM) || !isfinite(hr)) {
+            /* The exterior gravity and sublimation laws end at the photosphere. */
+            sys->status = isfinite(hr) ? INSIDE_SOLAR_PHOTOSPHERE : VV_INVALID;
+            for (int i = 0; i < 6 * n; ++i) dy[i] = 0;
+            return;
+        }
         const double v2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
         const double rv = h[0] * v[0] + h[1] * v[1] + h[2] * v[2];
         const double k = gm[0] / (c_au_day * c_au_day * hr * hr * hr);
@@ -665,6 +673,7 @@ static int integrate(system_state *sys, double t0, double *y, double t1) {
     double ys[6 * MAX_OBJECTS], ynew[6 * MAX_OBJECTS], fnew[6 * MAX_OBJECTS];
     sys->status = VV_OK;
     derivative(sys, t, y, f);
+    if (sys->status) return VV_INVALID;
     for (long steps = 0; sys->status == VV_OK && t != t1; ++steps) {
         if (steps > 2000000) return VV_INVALID;
         if ((h > 0 && t + h > t1) || (h < 0 && t + h < t1)) h = t1 - t;
@@ -676,14 +685,24 @@ static int integrate(system_state *sys, double t0, double *y, double t1) {
                 ys[i] = y[i] + h * sum;
             }
             derivative(sys, t + dop_c[s] * h, ys, k[s]);
+            if (sys->status) break;
         }
-        for (int i = 0; i < dim; ++i) {
-            double sum = 0;
-            for (int j = 0; j < DOP_STAGES; ++j) sum += dop_b[j] * k[j][i];
-            ynew[i] = y[i] + h * sum;
+        if (!sys->status) {
+            for (int i = 0; i < dim; ++i) {
+                double sum = 0;
+                for (int j = 0; j < DOP_STAGES; ++j) sum += dop_b[j] * k[j][i];
+                ynew[i] = y[i] + h * sum;
+            }
+            derivative(sys, t + h, ynew, fnew);
         }
-        derivative(sys, t + h, ynew, fnew);
-        if (sys->status) return sys->status;
+        if (sys->status == INSIDE_SOLAR_PHOTOSPHERE) {
+            /* Retry a trial stage that crossed the photosphere with a smaller step. */
+            h *= 0.2;
+            if (fabs(h) < 1e-8) return VV_INVALID;
+            sys->status = VV_OK;
+            continue;
+        }
+        if (sys->status) return VV_INVALID;
         for (int i = 0; i < dim; ++i) k[DOP_STAGES][i] = fnew[i];
         /* Error control on the target alone; perturbers need less. */
         double e5 = 0, e3 = 0;
@@ -698,6 +717,7 @@ static int integrate(system_state *sys, double t0, double *y, double t1) {
             e3 += (s3 / scale) * (s3 / scale);
         }
         const double denominator = e5 + 0.01 * e3;
+        if (!isfinite(denominator)) return VV_INVALID;
         const double error = denominator > 0 ? fabs(h) * e5 / sqrt(denominator * 6) : 0;
         if (error <= 1) {
             t += h;

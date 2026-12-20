@@ -15,6 +15,9 @@ EXCLUDE = {'vv_load_data', 'vv_add_data', 'vv_load_eop', 'vv_load_asteroids', 'v
            'vv_unload_data', 'vv_unload_eop', 'vv_unload_asteroids',
            'vv_gaia_catalogue_row', 'vv_gaia_star_position',
            'vv_orbit_covariance_monte_carlo', 'vv_close_approach_monte_carlo'}
+ORBIT_SETTERS = {'vv_set_user_orbit', 'vv_set_user_comet', 'vv_set_user_barycentric_state'}
+MINOR_BODY_SETTERS = {'vv_set_nongrav', 'vv_set_nongrav_law', 'vv_set_nongrav_lag',
+                      'vv_set_orbit_covariance'}
 TIME_WORDS = ('jd', 'start', 'end', 'epoch', 't0', 'birth', 'moment', 'tt', 'ut')
 
 
@@ -73,7 +76,14 @@ def main():
         fmt = ', '.join('%.17g' if p['type'] == 'double' and p['kind'] == 'in' else '%d'
                         if p['type'] == 'int' and p['kind'] == 'in' else '%d' for p in f['params'])
         lines.append(f'    TRACE("{f["name"]}({fmt})\\n"{", " if trace else ""}{trace});')
-        lines.append(f'    (void){call};' if f['ret'] != 'void' else f'    {call};')
+        if f['name'] in ORBIT_SETTERS:
+            lines.append(f'    if ({call} == VV_OK) in->orbit_slots |= 1u << a0;')
+        elif f['name'] in MINOR_BODY_SETTERS:
+            lines.append(f'    if ({call} == VV_OK) in->minor_bodies[in->minor_count++] = a0;')
+        elif f['name'] == 'vv_set_earth_j2':
+            lines.append(f'    if ({call} == VV_OK) in->earth_j2 = a0;')
+        else:
+            lines.append(f'    (void){call};' if f['ret'] != 'void' else f'    {call};')
         for k, p in enumerate(f['params']):
             if p['type'].replace(' ', '') == 'constchar**':
                 lines.append(f'    touch_text(a{k}_text);')
@@ -93,11 +103,19 @@ def main():
     lines.append('}')
     lines.append('')
     lines.append('int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {')
-    lines.append('    struct input in = {data, size};')
+    lines.append('    struct input in = {.data = data, .size = size};')
     lines.append('    for (int n = 0; n < 8 && in.size >= 2; ++n) {')
     lines.append(f'        const unsigned which = take_u16(&in) % {len(functions)}u;')
     lines.append('        calls[which](&in);')
     lines.append('    }')
+    lines.append('    /* An input can use an orbit it sets itself. Do not carry it into later inputs. */')
+    lines.append('    for (int slot = 0; slot < VV_USER_ORBIT_COUNT; ++slot)')
+    lines.append('        if (in.orbit_slots & (1u << slot)) vv_clear_user_orbit(slot);')
+    lines.append('    for (unsigned i = 0; i < in.minor_count; ++i) {')
+    lines.append('        vv_set_nongrav(in.minor_bodies[i], 0, 0, 0);')
+    lines.append('        vv_clear_orbit_covariance(in.minor_bodies[i]);')
+    lines.append('    }')
+    lines.append('    if (in.earth_j2) vv_set_earth_j2(0);')
     lines.append('    restore_settings();')
     lines.append('    return 0;')
     lines.append('}')

@@ -1331,7 +1331,7 @@ static void call_123(struct input *in) {
     double a7 = take_double(in, 0);
     const int a8 = take_int(in);
     TRACE("vv_set_user_orbit(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8);
-    (void)vv_set_user_orbit(a0, a1, a2, a3, a4, a5, a6, a7, a8);
+    if (vv_set_user_orbit(a0, a1, a2, a3, a4, a5, a6, a7, a8) == VV_OK) in->orbit_slots |= 1u << a0;
 }
 
 static void call_124(struct input *in) {
@@ -1345,7 +1345,7 @@ static void call_124(struct input *in) {
     double a7 = take_double(in, 0);
     const int a8 = take_int(in);
     TRACE("vv_set_user_comet(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8);
-    (void)vv_set_user_comet(a0, a1, a2, a3, a4, a5, a6, a7, a8);
+    if (vv_set_user_comet(a0, a1, a2, a3, a4, a5, a6, a7, a8) == VV_OK) in->orbit_slots |= 1u << a0;
 }
 
 static void call_125(struct input *in) {
@@ -1358,7 +1358,7 @@ static void call_125(struct input *in) {
     double a6 = take_double(in, 0);
     double a7 = take_double(in, 0);
     TRACE("vv_set_user_barycentric_state(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g)\n", a0, a1, a2, a3, a4, a5, a6, a7);
-    (void)vv_set_user_barycentric_state(a0, a1, a2, a3, a4, a5, a6, a7);
+    if (vv_set_user_barycentric_state(a0, a1, a2, a3, a4, a5, a6, a7) == VV_OK) in->orbit_slots |= 1u << a0;
 }
 
 static void call_126(struct input *in) {
@@ -1373,13 +1373,13 @@ static void call_127(struct input *in) {
     double a2 = take_double(in, 0);
     double a3 = take_double(in, 0);
     TRACE("vv_set_nongrav(%d, %.17g, %.17g, %.17g)\n", a0, a1, a2, a3);
-    (void)vv_set_nongrav(a0, a1, a2, a3);
+    if (vv_set_nongrav(a0, a1, a2, a3) == VV_OK) in->minor_bodies[in->minor_count++] = a0;
 }
 
 static void call_128(struct input *in) {
     const int a0 = take_int(in);
     TRACE("vv_set_earth_j2(%d)\n", a0);
-    (void)vv_set_earth_j2(a0);
+    if (vv_set_earth_j2(a0) == VV_OK) in->earth_j2 = a0;
 }
 
 static void call_129(struct input *in) {
@@ -1393,14 +1393,14 @@ static void call_129(struct input *in) {
     double a7 = take_double(in, 0);
     double a8 = take_double(in, 0);
     TRACE("vv_set_nongrav_law(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8);
-    (void)vv_set_nongrav_law(a0, a1, a2, a3, a4, a5, a6, a7, a8);
+    if (vv_set_nongrav_law(a0, a1, a2, a3, a4, a5, a6, a7, a8) == VV_OK) in->minor_bodies[in->minor_count++] = a0;
 }
 
 static void call_130(struct input *in) {
     const int a0 = take_int(in);
     double a1 = take_double(in, 0);
     TRACE("vv_set_nongrav_lag(%d, %.17g)\n", a0, a1);
-    (void)vv_set_nongrav_lag(a0, a1);
+    if (vv_set_nongrav_lag(a0, a1) == VV_OK) in->minor_bodies[in->minor_count++] = a0;
 }
 
 static void call_131(struct input *in) {
@@ -1409,7 +1409,7 @@ static void call_131(struct input *in) {
     const int a2 = take_int(in);
     double a3 = take_double(in, 0);
     TRACE("vv_set_orbit_covariance(%d, %d, %d, %.17g)\n", a0, a1, a2, a3);
-    (void)vv_set_orbit_covariance(a0, a1, a2, a3);
+    if (vv_set_orbit_covariance(a0, a1, a2, a3) == VV_OK) in->minor_bodies[in->minor_count++] = a0;
 }
 
 static void call_132(struct input *in) {
@@ -2999,11 +2999,19 @@ int LLVMFuzzerInitialize(int *argc, char ***argv) {
 }
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
-    struct input in = {data, size};
+    struct input in = {.data = data, .size = size};
     for (int n = 0; n < 8 && in.size >= 2; ++n) {
         const unsigned which = take_u16(&in) % 253u;
         calls[which](&in);
     }
+    /* An input can use an orbit it sets itself. Do not carry it into later inputs. */
+    for (int slot = 0; slot < VV_USER_ORBIT_COUNT; ++slot)
+        if (in.orbit_slots & (1u << slot)) vv_clear_user_orbit(slot);
+    for (unsigned i = 0; i < in.minor_count; ++i) {
+        vv_set_nongrav(in.minor_bodies[i], 0, 0, 0);
+        vv_clear_orbit_covariance(in.minor_bodies[i]);
+    }
+    if (in.earth_j2) vv_set_earth_j2(0);
     restore_settings();
     return 0;
 }
