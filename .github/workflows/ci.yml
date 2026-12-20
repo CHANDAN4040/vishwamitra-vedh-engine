@@ -23,8 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Linux and Windows on x86-64 and ARM64, macOS on ARM64.
-        os: ${{ fromJSON((github.ref == 'refs/heads/main' || github.event_name != 'push') && '["ubuntu-latest","ubuntu-24.04-arm","macos-latest","windows-latest","windows-11-arm"]' || '["ubuntu-latest"]') }}
+        # Run the complete native suite on both desktop architectures.
+        os: ${{ fromJSON((github.ref == 'refs/heads/main' || github.event_name != 'push') && '["ubuntu-latest","ubuntu-24.04-arm","macos-latest","macos-15-intel","windows-latest","windows-11-arm"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

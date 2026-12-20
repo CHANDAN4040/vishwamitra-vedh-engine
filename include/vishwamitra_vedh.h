@@ -210,10 +210,9 @@ VV_API int vv_eop_range(double *first, double *last);
 enum vv_delta_t_model { VV_DELTA_T_ESPENAK_MEEUS, VV_DELTA_T_SMH2016 };
 VV_API int vv_set_delta_t_model(int model);
 
-/* Threads. Calculations may run on several threads at once. Loading and
- * unloading data (packs, asteroid elements, IERS tables) and the
- * process-wide settings above are not synchronised: do them before the
- * threads start. A thread can instead keep settings of its own, which
+/* Threads. Each native call uses a consistent view of process-wide data.
+ * Explicit loads, unloads and process-wide setters take effect between
+ * calls. A thread can also keep settings of its own, which
  * take precedence for that thread only: a Delta T value (NaN to clear),
  * a Delta T model (-1 to clear) and the user ayanamsa (NaN to clear). */
 VV_API int vv_set_thread_delta_t(double seconds);
@@ -917,13 +916,13 @@ VV_API int vv_moid(int body, int target, double tt, double out[5]);
 
 /* --- Data ------------------------------------------------------------- */
 
-/* The coefficient data pack (vishwamitra-vedh-de440.vvd). Load it once at
- * start-up, before calculating, from a file (memory-mapped where the
- * platform allows) or from a buffer the caller keeps alive. Without an
+/* The coefficient data pack (vishwamitra-vedh-de440.vvd). Load from a file
+ * (memory-mapped where the platform allows) or a buffer. Do not modify or
+ * truncate a mapped file. Keep caller buffers alive and immutable until
+ * the load that replaces them or vv_unload_data returns. Without an
  * explicit load the library uses a pack compiled in with VV_EMBED_DATA, or
  * else the file named by the VISHWAMITRA_VEDH_DATA environment variable.
- * Functions that need missing data return VV_INVALID. Loading is not
- * thread-safe; do it before other threads use the library. */
+ * Functions that need missing data return VV_INVALID. */
 /* Library version, "MAJOR.MINOR.PATCH". */
 #define VV_VERSION_STRING "1.1.0"
 VV_API const char *vv_version(void);
@@ -947,8 +946,7 @@ VV_API int vv_data_range(double *first, double *last);
  * VV_DATA_CHECK_NONE (default: structure only, the pages stay unread until
  * used), VV_DATA_CHECK_PRESENT (verify the digest when the pack has one,
  * reading the whole pack, about 0.1 s for the full DE440 pack) or
- * VV_DATA_CHECK_REQUIRED (also refuse packs without one). Not thread-safe
- * against concurrent loads. */
+ * VV_DATA_CHECK_REQUIRED (also refuse packs without one). */
 enum {
     VV_DATA_CHECK_NONE = 0,
     VV_DATA_CHECK_PRESENT = 1,

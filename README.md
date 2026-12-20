@@ -256,8 +256,9 @@ verification output and, for every case of his verification file
 | Fallback ephemeris with no data pack (Schlyter's elements and perturbations; JPL approximate elements for Pluto): charts, panchang, muhurta, dashas and vargas still work | `vv_set_fallback` | `tests/check_fallback.py`: 1800-2100, Sun 0.5', planets under 3', Moon under 4'; tithi identical in 300 of 300 cases |
 | Precision modes per call: IAU 2006/2000A nutation, strict (no fallback), and the models each result rests on | `VV_FLG_IAU2000A`, `VV_FLG_STRICT`, `vv_calc_ex`, `vv_fallback_used` | `tests/check_modes.py`: nutation within 1e-4 uas of ERFA; apparent places against Horizons/SOFA 3.6-8 mas for the Sun and outer planets |
 
-Loading data and the process-wide settings are not synchronised: do them
-before starting threads, as with Swiss Ephemeris.
+A native call uses one consistent view of the active data and settings.
+Pack and Earth-orientation table changes wait for active calculations.
+Memory-backed packs must stay immutable until replaced or unloaded.
 
 ## Swiss Ephemeris and Astronomy Engine parity
 

@@ -53,8 +53,7 @@ J2000 and barycentric frames against `vv_calc`, and the 252 `bd_` aliases
 Earlier findings (still true): the SGP4/SDP4 and EOP code was extended,
 not duplicated; the 1972 UTC transition is handled by `vv_time_convert`
 (`vv_utc_to_jd` keeps UT1 before 1972 for compatibility); EOP storage is
-process-wide, and loading data while other threads compute is not
-synchronised (documented).
+process-wide, with explicit loading synchronised at native call boundaries.
 
 Each phase requires regression tests, documented units/frames/time scales, provenance, compatibility review and measured results before completion.
 
@@ -218,7 +217,8 @@ Done (`develop/platforms`), all green in CI:
 |---|---|---|---|
 | Linux x86-64 (gcc) | all 46 | yes | Python, Java, Dart, JS/WASM, Android (emulator, 4 ABIs built) |
 | Linux ARM64 | all 46 | yes | Python |
-| macOS ARM64 (clang) | all 46 | yes | Python, Java, Dart |
+| macOS ARM64 (clang) | all | yes | Python, Java, Dart |
+| macOS Intel (clang) | all | yes | Native suite |
 | Windows x86-64 (MSVC) | all | yes | Python, Java, Dart |
 | Windows ARM64 (MSVC) | all | yes | - |
 | s390x, 64-bit big-endian (qemu) | C checks | yes (worst 1.9e-9 of tolerance) | - |
@@ -234,8 +234,8 @@ Done (`develop/platforms`), all green in CI:
   the tolerances (the big-endian portable coefficient reader agrees).
 
 Open:
-- Intel macOS is not covered (no current x86-64 macOS runner); iOS is
-  covered only through the Dart/Flutter native build, not run on a device.
+- iOS is covered through the Dart/Flutter native build and still needs an
+  on-device test.
 
 ## Phase 16: Security and stability
 Done (`develop/security`):
@@ -269,9 +269,10 @@ Done (`develop/security`):
 - CI: `sanitizers` (ASan/UBSan suite, TSan) and `fuzz` (each target from
   its corpus, 90-300 s) on pull requests and main.
 
-Open:
-- Loading or unloading packs while other threads compute is not
-  synchronised (documented; loads are start-up operations).
+Native calculations now hold a shared data lock for the duration of each
+public call. Pack, asteroid and EOP changes, and process-wide setters,
+use the exclusive side. The concurrency test alternates mapped pack and
+EOP loads while checking complete batch results against serial baselines.
 
 ## Phase 15: Precision modes
 Per call, through `vv_calc` flags; every default result is unchanged.
@@ -330,7 +331,6 @@ Done (`develop/data-packs`):
   memory loads, the checker, bindings report the bundled pack as sealed).
 
 Open:
-- Thread safety of loading while other threads compute (Phase 16).
 - Signed packs (a publisher key) are out of scope: the SHA-256 detects
   damage, not tampering by someone who can also rewrite the trailer; the
   manifest digest, fetched separately, covers that.

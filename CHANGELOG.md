@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Native pack, asteroid and EOP updates are synchronised with calculations;
+  each call uses a consistent data view. Run the full native test suite on
+  an Intel macOS CI runner as well as Apple Silicon.
+
 - Preserve time conversion precision in either order of a two-part Julian
   date. Report IAU 2000B only when the calculation applies nutation, and
   carry Bulletin A UT1 errors and prediction status into uncertainty results.
