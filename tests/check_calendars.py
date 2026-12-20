@@ -53,6 +53,17 @@ def main(path):
         if month == 12 and year % 30 in leap_years:
             want = 30
         assert n == want, (year, month, n)
+    # Years before 1 AH follow the same 30-year cycle (found by fuzzing: the
+    # leap test used C's negative remainder), and huge years are refused.
+    for year in range(-89, 31):
+        long_year = lib.vv_hijri_to_gregorian(year, 12, 30, out) == 0
+        assert long_year == (year % 30 in leap_years), year
+        if long_year:
+            assert lib.vv_hijri_from_gregorian(*ints(out), back) == 0
+            assert ints(back) == (year, 12, 30), (year, ints(back))
+    for year in (687865855, -687865855, 2**31 - 1, -2**31):
+        assert lib.vv_hijri_to_gregorian(year, 12, 1, out) == -1
+        assert lib.vv_national_to_gregorian(year, 12, 1, out) == -1
     # Epoch: 1 Muharram 1 = 16 July 622 Julian = 19 July 622 Gregorian.
     assert lib.vv_hijri_to_gregorian(1, 1, 1, out) == 0 and ints(out) == (622, 7, 19)
     # 1 Muharram 1400 began on 21 November 1979.

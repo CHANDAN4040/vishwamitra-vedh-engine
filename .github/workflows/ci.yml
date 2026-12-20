@@ -45,6 +45,62 @@ jobs:
           python3 tools/generate_api_docs.py
           git diff --exit-code
 
+  # Every test under AddressSanitizer and UBSan (the Python checks load the
+  # instrumented library through the shared ASan runtime), and the C
+  # concurrency test under ThreadSanitizer.
+  sanitizers:
+    if: github.ref == 'refs/heads/main' || github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: ASan and UBSan
+        run: |
+          SAN="-fsanitize=address,undefined -fno-sanitize-recover=undefined"
+          cmake -S . -B asan -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS="-O1 -g -fno-omit-frame-pointer $SAN" \
+            -DCMAKE_EXE_LINKER_FLAGS="$SAN -shared-libasan" -DCMAKE_SHARED_LINKER_FLAGS="$SAN -shared-libasan"
+          cmake --build asan -j4
+          LD_PRELOAD=$(clang -print-file-name=libclang_rt.asan-x86_64.so) \
+          ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=print_stacktrace=1 \
+            ctest --test-dir asan -j4 --timeout 1800 --output-on-failure
+      - name: TSan
+        run: |
+          cmake -S . -B tsan -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS="-O1 -g -fsanitize=thread" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread" \
+            -DCMAKE_SHARED_LINKER_FLAGS="-fsanitize=thread"
+          cmake --build tsan -j4 --target vv_concurrency_check vv_data_pack
+          TSAN_OPTIONS=halt_on_error=1 ctest --test-dir tsan -R concurrency --output-on-failure
+
+  # libFuzzer: each target from its checked-in corpus (fuzz/corpus), a few
+  # minutes per run; crashing inputs are kept as an artifact.
+  fuzz:
+    if: github.ref == 'refs/heads/main' || github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: |
+          cmake -S . -B fuzzbuild -DCMAKE_C_COMPILER=clang -DCMAKE_BUILD_TYPE=RelWithDebInfo -DVV_FUZZ=ON
+          cmake --build fuzzbuild -j4
+      - name: Fuzz
+        run: |
+          export VISHWAMITRA_VEDH_DATA=$PWD/fuzzbuild/vishwamitra-vedh-de440.vvd
+          mkdir -p crashes
+          for t in data_pack eop asteroids satellite api; do
+            seconds=90; [ $t = api ] && seconds=300
+            mkdir -p work/$t
+            ./fuzzbuild/fuzz_$t work/$t fuzz/corpus/$t -max_total_time=$seconds -timeout=60 \
+              -rss_limit_mb=4096 -artifact_prefix=crashes/$t- -print_final_stats=1
+          done
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: fuzz-crashes, path: crashes }
+
   python:
     if: github.ref == 'refs/heads/main' || github.event_name != 'push'
     runs-on: ubuntu-latest

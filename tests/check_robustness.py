@@ -1,0 +1,102 @@
+"""Regression cases from fuzzing (fuzz/README.md): each input once crashed,
+hung or invoked undefined behaviour, and must now give a clean error.
+Also hostile inputs every public API must survive: NaN, infinities and
+extremes for every double argument of a set of entry points. No network
+or third-party modules."""
+import ctypes as ct
+import json
+import math
+from pathlib import Path
+import sys
+import time
+
+D, I = ct.c_double, ct.c_int
+INVALID = -1
+
+
+def with_checksum(line):
+    total = sum(int(c) if c.isdigit() else c == '-' for c in line[:68])
+    return line[:68] + str(total % 10)
+
+
+def main(path):
+    lib = ct.CDLL(path)
+    out = (D * 64)()
+
+    # 1. A user ayanamsa anchored at an absurd epoch: no angle, so charts
+    # built on it fail instead of converting NaN to a nakshatra number.
+    lib.vv_set_user_ayanamsa.argtypes = [D, D]
+    lib.vv_get_ayanamsa.argtypes = [D, I, ct.POINTER(D)]
+    lib.vv_sarvatobhadra.argtypes = [D, I, D * 64]
+    user = 48
+    value = D()
+    try:
+        assert lib.vv_set_user_ayanamsa(1e300, 0.0) == 0
+        assert lib.vv_get_ayanamsa(2451545.0, user, ct.byref(value)) == INVALID
+        assert lib.vv_sarvatobhadra(2451545.0, user, out) == INVALID
+    finally:
+        lib.vv_set_user_ayanamsa(2451545.0, 0.0)
+    assert lib.vv_get_ayanamsa(2451545.0, user, ct.byref(value)) == 0 and abs(value.value) < 1e-6
+
+    # 2. Two-line elements whose fields atof reads as huge or NaN, and a
+    # deep-space orbit propagated absurdly far: refused, and quickly (the
+    # 12-hour resonance integrator once looped for minutes).
+    lib.vv_satellite.argtypes = [ct.c_char_p, ct.c_char_p, D, D * 64]
+    lib.vv_satellite_since_epoch.argtypes = [ct.c_char_p, ct.c_char_p, D, D * 64]
+    cases = json.loads(Path(__file__).with_name('satellite_cases.json').read_text())
+    deep = next(c for c in cases if float(c['line2'][52:63]) < 2.5)     # resonant, deep space
+    l1, l2 = deep['line1'], deep['line2']
+    assert lib.vv_satellite_since_epoch(l1.encode(), l2.encode(), 1440.0, out) == 0
+    started = time.perf_counter()
+    for minutes in (1e9, -1e9, 1e300, math.inf, math.nan):
+        assert lib.vv_satellite_since_epoch(l1.encode(), l2.encode(), minutes, out) == INVALID
+    assert lib.vv_satellite(l1.encode(), l2.encode(), 2451545.0 + 1e6, out) == INVALID
+    assert time.perf_counter() - started < 1
+    for start, end, text in ((20, 32, ' 1e300      '), (20, 32, ' nan        '),
+                             (20, 32, '-5.00000000 '), (8, 16, '     nan'), (52, 63, '        inf')):
+        line = l1 if start == 20 else l2
+        bad = with_checksum(line[:start] + text + line[end:])
+        pair = (bad, l2) if line is l1 else (l1, bad)
+        assert lib.vv_satellite_since_epoch(pair[0].encode(), pair[1].encode(), 0.0, out) == INVALID, text
+
+    # OMM epochs with an endless day-of-year field or negative hours.
+    lib.vv_sat_elements.argtypes = [ct.c_char_p, D * 64]
+    good = ('{"EPOCH":"2008-264T12:25:40.104192","MEAN_MOTION":15.72125391,"ECCENTRICITY":0.0006703,'
+            '"INCLINATION":51.6416,"RA_OF_ASC_NODE":247.4627,"ARG_OF_PERICENTER":130.536,'
+            '"MEAN_ANOMALY":325.0288,"BSTAR":-1.1606e-05}')
+    assert lib.vv_sat_elements(good.encode(), out) == 0
+    for epoch in ('2008-9120527771T00:00:00', '2008-264T-1:25:40', '2008-264T12:-5:40', '+208-264T12:25:40',
+                  '2008-264T12:25:nan'):
+        assert lib.vv_sat_elements(good.replace('2008-264T12:25:40.104192', epoch).encode(), out) == INVALID
+
+    # 3. Mudda dasha with a NaN or absurd annual chart moment.
+    lib.vv_mudda_dasha.argtypes = [D, D, I, D, D * 64]
+    assert lib.vv_mudda_dasha(2451545.0, 2451545.0 + 365.25 * 30, 1, 0, out) == 0
+    for annual in (math.nan, math.inf, 1e308, 2451545.0 + 1e7):
+        assert lib.vv_mudda_dasha(2451545.0, annual, 1, 0, out) == INVALID, annual
+
+    # 4. Hostile doubles through a spread of entry points: every result is
+    # a clean status (no crash, no hang), and VV_OK only with finite output.
+    lib.vv_calc.argtypes = [D, I, I, I, D * 64]
+    lib.vv_chart_ex.argtypes = [D, D, D, I, I, D * 64]
+    lib.vv_panchang.argtypes = [D, I, D * 64]
+    hostile = (math.nan, math.inf, -math.inf, 1e308, -1e308, 5e-324, -0.0, 1e17, -1e17)
+    started = time.perf_counter()
+    for x in hostile:
+        checks = (
+            (lib.vv_calc(x, 4, 2048, 0, out), 6),
+            (lib.vv_chart_ex(x, 28.6, 77.2, 1, 1, out), 17),
+            (lib.vv_chart_ex(2451545.0, x, 77.2, 1, 1, out), 17),
+            (lib.vv_chart_ex(2451545.0, 28.6, x, 1, 1, out), 17),
+            (lib.vv_panchang(x, 1, out), 12),
+        )
+        for status, size in checks:
+            assert status in (0, -1, -2), (x, status)
+            if status == 0:
+                assert all(math.isfinite(v) for v in out[:size]), x
+    assert time.perf_counter() - started < 5
+    print('robustness: fuzz regressions and hostile inputs give clean errors')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else 'build/libvishwamitra_vedh.so')

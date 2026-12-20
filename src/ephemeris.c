@@ -669,7 +669,8 @@ static int ayanamsa_at(double jd, double tt, int mode, double *degrees) {
         double t0, value;
         vv_user_ayanamsa_epoch(&t0, &value);
         *degrees = vv_wrap(value + ayanamsa(tt, 0) - ayanamsa(t0, 0));
-        return VV_OK;
+        /* A t0 far outside the precession model's range gives no angle. */
+        return isfinite(*degrees) ? VV_OK : VV_INVALID;
     }
     if (mode == VV_TROPICAL) {
         *degrees = 0;
