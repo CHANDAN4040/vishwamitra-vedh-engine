@@ -14,6 +14,7 @@
 #undef vv_event_contacts
 #undef vv_next_event_at_site
 #undef vv_event_contacts_at_site
+#undef vv_solar_contacts_profile
 #undef vv_eclipse_attributes
 #undef vv_besselian_elements
 #undef vv_solar_track_at
@@ -296,6 +297,7 @@ VV_GUARD_RESULT(read, int, vv_next_event, (int type, int body, double start, dou
 VV_GUARD_RESULT(read, int, vv_event_contacts, (int type, int body, double peak, const vv_observer *observer, double out[6]), vv_impl_event_contacts(type, body, peak, observer, out))
 VV_GUARD_RESULT(read, int, vv_next_event_at_site, (int type, int body, double start, double end, double lat, double lon, double height, double horizon, double out[5]), vv_impl_next_event_at_site(type, body, start, end, lat, lon, height, horizon, out))
 VV_GUARD_RESULT(read, int, vv_event_contacts_at_site, (int type, int body, double peak, double lat, double lon, double height, double out[6]), vv_impl_event_contacts_at_site(type, body, peak, lat, lon, height, out))
+VV_GUARD_RESULT(read, int, vv_solar_contacts_profile, (double peak, double lat, double lon, double height, const double *limb, int limb_count, const double *horizon, int horizon_count, double out[5]), vv_impl_solar_contacts_profile(peak, lat, lon, height, limb, limb_count, horizon, horizon_count, out))
 VV_GUARD_RESULT(read, int, vv_eclipse_attributes, (int type, double jd, double lat, double lon, double out[8]), vv_impl_eclipse_attributes(type, jd, lat, lon, out))
 VV_GUARD_RESULT(read, int, vv_besselian_elements, (double tt, double out[9]), vv_impl_besselian_elements(tt, out))
 VV_GUARD_RESULT(read, int, vv_solar_track_at, (double jd, double out[6]), vv_impl_solar_track_at(jd, out))
@@ -566,6 +568,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_event_contacts vv_impl_event_contacts
 #define vv_next_event_at_site vv_impl_next_event_at_site
 #define vv_event_contacts_at_site vv_impl_event_contacts_at_site
+#define vv_solar_contacts_profile vv_impl_solar_contacts_profile
 #define vv_eclipse_attributes vv_impl_eclipse_attributes
 #define vv_besselian_elements vv_impl_besselian_elements
 #define vv_solar_track_at vv_impl_solar_track_at

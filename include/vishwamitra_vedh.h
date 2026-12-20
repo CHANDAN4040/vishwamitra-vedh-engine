@@ -91,6 +91,21 @@ VV_API int vv_next_event_at_site(int type, int body, double start, double end,
 VV_API int vv_event_contacts_at_site(int type, int body, double peak, double lat,
                                     double lon, double height, double out[6]);
 
+/* Local solar contacts around an eclipse peak (UT), with optional sampled
+ * profiles. Lunar samples are radial offsets in metres from 1737.4 km at
+ * equal position angles, from mean celestial north toward east. Supply a
+ * silhouette for this observer and eclipse. Horizon samples are elevations
+ * in degrees at equal azimuths, from true north clockwise. Each pointer may
+ * be NULL with count zero, for a spherical Moon or level horizon. Otherwise
+ * use 8 to 4096 samples without repeating the first at the end.
+ * out[0..3] are C1, C2, C3 and C4 in UT; C2 and C3 are NaN for a partial
+ * eclipse. out[4] is a four-bit mask of contacts above the local horizon,
+ * using the solar upper limb and standard refraction. Contacts remain
+ * geometric, including those below the horizon. */
+VV_API int vv_solar_contacts_profile(double peak, double lat, double lon, double height,
+                                    const double *limb, int limb_count,
+                                    const double *horizon, int horizon_count, double out[5]);
+
 /* Circumstances of a solar eclipse at a site, or of a lunar eclipse, at a
  * UT moment (for example the peak from vv_next_event). lat and lon (degrees)
  * name the site; a solar eclipse needs one, a lunar one takes NaN for none.

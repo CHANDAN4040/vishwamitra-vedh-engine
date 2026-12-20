@@ -172,6 +172,10 @@ static vector subtract(vector a, vector b) {
     return (vector){a.x - b.x, a.y - b.y, a.z - b.z};
 }
 
+static vector sum(vector a, vector b) {
+    return (vector){a.x + b.x, a.y + b.y, a.z + b.z};
+}
+
 static double dot(vector a, vector b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
@@ -439,10 +443,70 @@ VV_EXPORT int vv_next_event_at_site(int type, int body, double start, double end
 typedef struct {
     eclipse_query eclipse;
     int phase;
+    const double *limb;
+    int limb_count;
 } contact_query;
+
+static double profile_sample(const double *profile, int count, double angle) {
+    const double position = vv_wrap(angle / VV_RAD) * count / 360;
+    const int lo = (int)position % count;
+    const int hi = (lo + 1) % count;
+    return profile[lo] + (position - floor(position)) * (profile[hi] - profile[lo]);
+}
+
+static vector limb_direction(vector centre, vector north, vector east, double angle,
+                             double radius, double distance) {
+    const double sine = radius / distance;
+    const vector tangent = sum(scale(north, cos(angle)), scale(east, sin(angle)));
+    return sum(scale(centre, sqrt(1 - sine * sine)), scale(tangent, sine));
+}
+
+/* The apparent lunar polygon is joined by short great-circle arcs. The
+ * closest and farthest boundary points from the Sun determine whether the
+ * two discs intersect or one contains the other. */
+static double limb_clearance(double jd, const contact_query *query) {
+    vv_position_result solar, lunar;
+    if (vv_position(jd, VV_SUN, &solar) || vv_position(jd, VV_MOON, &lunar)) return NAN;
+    const eclipse_query *q = &query->eclipse;
+    const vector offset = observer_ecliptic(jd, *q->observer, q->height, 0);
+    const vector a = subtract(ecliptic_vector(solar), offset);
+    const vector b = subtract(ecliptic_vector(lunar), offset);
+    const double ds = norm(a), dm = norm(b);
+    const double rs = asin(sun_radius / ds);
+    const vector sun = scale(a, 1 / ds), moon = scale(b, 1 / dm);
+    const double eps = vv_obliquity(vv_terrestrial(jd));
+    const vector axis = cross((vector){0, sin(eps), cos(eps)}, moon);
+    const vector east = scale(axis, 1 / norm(axis)), north = cross(moon, east);
+    const double angle = atan2(dot(sun, east), dot(sun, north));
+    const double separation = atan2(norm(cross(sun, moon)), dot(sun, moon));
+    const double local_radius = moon_radius + profile_sample(query->limb, query->limb_count, angle) / 1000;
+    const int inside = separation <= asin(local_radius / dm);
+    const double step = 2 * VV_PI / query->limb_count;
+    const vector first = limb_direction(moon, north, east, 0, moon_radius + query->limb[0] / 1000, dm);
+    vector previous = first;
+    double nearest = dot(first, sun), farthest = nearest;
+    for (int i = 1; i <= query->limb_count; ++i) {
+        const vector next = i == query->limb_count ? first :
+            limb_direction(moon, north, east, i * step, moon_radius + query->limb[i] / 1000, dm);
+        const double a_dot = dot(previous, sun), b_dot = dot(next, sun);
+        nearest = fmax(nearest, b_dot);
+        farthest = fmin(farthest, b_dot);
+        const double cosine = dot(previous, next);
+        const vector tangent = subtract(next, scale(previous, cosine));
+        const double sine = norm(tangent), forward = dot(tangent, sun) / sine;
+        if (forward > 0 && forward * cosine <= a_dot * sine)
+            nearest = fmax(nearest, hypot(a_dot, forward));
+        previous = next;
+    }
+    const double near_angle = acos(fmin(1, fmax(-1, nearest)));
+    if (query->phase != 2) return (inside ? -near_angle : near_angle) - rs;
+    const double far_angle = acos(fmin(1, fmax(-1, farthest)));
+    return fmin(rs + (inside ? -near_angle : near_angle), far_angle - rs);
+}
 
 static double phase_clearance(double jd, const void *context) {
     const contact_query *q = context;
+    if (q->limb) return limb_clearance(jd, q);
     geometry g;
     const int status = geometric_event(jd, &q->eclipse, &g);
     if (status != VV_OK) return status == VV_NO_EVENT ? INFINITY : NAN;
@@ -467,7 +531,7 @@ static double phase_edge(double peak, int direction, const contact_query *q) {
 }
 
 static int event_contacts(int type, int body, double peak, const vv_observer *observer,
-                          double height, double out[6]) {
+                          double height, const double *limb, int limb_count, double out[6]) {
     if (!out || !isfinite(peak) || type < VV_SOLAR_ECLIPSE || type > VV_SOLAR_TRANSIT ||
         (type == VV_SOLAR_ECLIPSE && !observer)) return VV_INVALID;
     if (observer && (!isfinite(observer->latitude) || !isfinite(observer->longitude) ||
@@ -479,7 +543,7 @@ static int event_contacts(int type, int body, double peak, const vv_observer *ob
     /* Re-centre a transit for positions using topocentric contacts. */
     if (type == VV_SOLAR_TRANSIT && observer) peak = eclipse_peak(peak, &eclipse);
     const int first_phase = type == VV_LUNAR_ECLIPSE ? 0 : 1;
-    contact_query query = {eclipse, first_phase};
+    contact_query query = {eclipse, first_phase, limb, limb_count};
     const double outer = phase_clearance(peak, &query);
     if (isnan(outer)) return VV_INVALID;
     if (outer >= 0) return VV_NO_EVENT;
@@ -496,18 +560,56 @@ static int event_contacts(int type, int body, double peak, const vv_observer *ob
 
 VV_EXPORT int vv_event_contacts(int type, int body, double peak,
                                 const vv_observer *observer, double out[6]) {
-    return event_contacts(type, body, peak, observer, 0, out);
+    return event_contacts(type, body, peak, observer, 0, NULL, 0, out);
 }
 
 VV_EXPORT int vv_event_contacts_at_site(int type, int body, double peak,
                                        double lat, double lon, double height, double out[6]) {
     if (!isfinite(height) || height <= -1000 * earth_polar_radius) return VV_INVALID;
     const vv_observer observer = {lat, lon};
-    return event_contacts(type, body, peak, &observer, height, out);
+    return event_contacts(type, body, peak, &observer, height, NULL, 0, out);
 }
 
-static vector sum(vector a, vector b) {
-    return (vector){a.x + b.x, a.y + b.y, a.z + b.z};
+static int valid_profile(const double *values, int count, double limit) {
+    if (count == 0) return !values;
+    if (!values || count < 8 || count > 4096) return 0;
+    for (int i = 0; i < count; ++i)
+        if (!isfinite(values[i]) || fabs(values[i]) > limit) return 0;
+    return 1;
+}
+
+VV_EXPORT int vv_solar_contacts_profile(double peak, double lat, double lon, double height,
+                                       const double *limb, int limb_count,
+                                       const double *horizon, int horizon_count, double out[5]) {
+    if (!out || !isfinite(height) || height <= -1000 * earth_polar_radius ||
+        !valid_profile(limb, limb_count, 50000) || !valid_profile(horizon, horizon_count, 90))
+        return VV_INVALID;
+    const vv_observer observer = {lat, lon};
+    double times[6];
+    const int status = event_contacts(VV_SOLAR_ECLIPSE, VV_MOON, peak, &observer,
+                                      height, limb, limb_count, times);
+    if (status) return status;
+    int visible = 0;
+    const double contacts[4] = {times[2], times[4], times[5], times[3]};
+    for (int i = 0; i < 4; ++i) {
+        const double jd = contacts[i];
+        if (!isfinite(jd)) continue;
+        vv_position_result solar;
+        if (vv_position(jd, VV_SUN, &solar)) return VV_INVALID;
+        const vector sun = subtract(ecliptic_vector(solar), observer_ecliptic(jd, observer, height, 0));
+        const vector zenith = observer_ecliptic(jd, observer, 0, 1);
+        const vv_observer east_site = {0, lon + 90};
+        const vector east = observer_ecliptic(jd, east_site, 0, 1);
+        const vector north = cross(zenith, east);
+        const double az = atan2(dot(sun, east), dot(sun, north));
+        const double altitude = atan2(dot(sun, zenith), hypot(dot(sun, east), dot(sun, north))) / VV_RAD;
+        const double upper_limb = altitude + asin(sun_radius / norm(sun)) / VV_RAD + 34.0 / 60;
+        const double skyline = horizon ? profile_sample(horizon, horizon_count, az) : 0;
+        if (upper_limb > skyline) visible |= 1 << i;
+    }
+    for (int i = 0; i < 4; ++i) out[i] = contacts[i];
+    out[4] = visible;
+    return VV_OK;
 }
 
 static int shadow_intersection(double jd, vv_observer *site) {
