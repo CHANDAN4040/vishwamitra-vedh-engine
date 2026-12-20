@@ -1038,16 +1038,58 @@ VV_API int vv_hora(double jd, double lat, double lon, double out[72]);
  * (drekkana), 4 (chaturthamsha), 7 (saptamsha), 9 (navamsha), 10
  * (dashamsha), 12 (dvadashamsha), 16 (shodashamsha), 20 (vimshamsha), 24
  * (chaturvimshamsha), 27 (bhamsha), 30 (trimshamsha), 40 (khavedamsha), 45
- * (akshavedamsha), 60 (shashtyamsha) and 81 (navanavamsha). out: sign 1-12
+ * (akshavedamsha), 60 (shashtyamsha) and 81 (navanavamsha); and outside
+ * BPHS's sixteen, after P. V. R. Narasimha Rao (Vedic Astrology: An
+ * Integrated Approach, 6.2), 5 (panchamsha: Ar Aq Sg Ge Li in odd signs, Ta
+ * Vi Pi Cp Sc in even), 6 (shashthamsha: from Ar or Li), 8 (ashtamsha: from
+ * Ar, Sg or Le in movable, fixed or dual signs) and 11 (rudramsha: from the
+ * sign as far back from Aries as the sign is ahead of it). out: sign 1-12
  * and the longitude in the varga (sign plus the part's fraction spread
  * over 30°). VV_INVALID for other divisions. */
 VV_API int vv_varga(double longitude, int division, double out[2]);
+
+/* Schemes for vv_varga_ex, as Jagannatha Hora names them:
+ * VV_VARGA_PARASHARA          vv_varga (the default);
+ * VV_VARGA_PARIVRITTI         the N parts of every sign run on through the
+ *                             zodiac from Aries (part p of sign s in sign
+ *                             N s + p, mod 12): parivritti dwaya hora for D2,
+ *                             parivritti traya drekkana for D3, BPHS's own
+ *                             D9, D27 and D81; any division 1-300 (D108, D144
+ *                             and the rest; for the Chandra Kala Nadi count
+ *                             of D150 use vv_nadi_amsha);
+ * VV_VARGA_PARIVRITTI_EVEN_REVERSED the same with the parts of even signs in
+ *                             reverse order and the degree counted back: the
+ *                             Uma-Shambhu hora (D2), Uniform Krishna Mishra
+ *                             navamsha (D9); any division;
+ * VV_VARGA_SOMANATHA          odd signs on from Aries, even signs back from
+ *                             Pisces, each pair taking the next N parts
+ *                             (Somanatha's alternate parivritti); any division;
+ * VV_VARGA_JAGANNATHA         D3 only: from the movable sign of the sign's
+ *                             element, then its 5th and 9th;
+ * VV_VARGA_KASHINATHA         D2 only: the two signs of the sign's lord (Mars
+ *                             for Scorpio, Saturn for Aquarius) in Kashinatha's
+ *                             order (Mercury Virgo then Gemini, Venus Libra
+ *                             then Taurus, Mars Scorpio then Aries, Jupiter
+ *                             Pisces then Sagittarius, Saturn Aquarius then
+ *                             Capricorn; Sun Leo, Moon Cancer for both
+ *                             halves), reversed in even signs;
+ * VV_VARGA_NADI               D9 only: fire from Aries and air from Libra
+ *                             forward, earth from Capricorn and water from
+ *                             Cancer backward (Rangacharya's Krishna Mishra or
+ *                             Sanjay Rath's nadi navamsha).
+ * Divisions a scheme does not cover give VV_INVALID. */
+enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRITTI_EVEN_REVERSED,
+                       VV_VARGA_SOMANATHA, VV_VARGA_JAGANNATHA, VV_VARGA_KASHINATHA,
+                       VV_VARGA_NADI };
+VV_API int vv_varga_ex(double longitude, int division, int scheme, double out[2]);
 
 /* A varga chart: the ascendant, Sun, Moon, Mercury, Venus, Mars, Jupiter,
  * Saturn, Rahu (mean or true node) and Ketu, each as varga sign and varga
  * longitude, from vv_chart_ex with the ayanamsa mode. */
 VV_API int vv_varga_chart(double jd, double lat, double lon, int mode, int true_node,
                           int division, double out[20]);
+VV_API int vv_varga_chart_ex(double jd, double lat, double lon, int mode, int true_node,
+                             int division, int scheme, double out[20]);
 
 /* Upagrahas at a UT moment and site, sidereal longitudes in degrees.
  * Time-based ones use the half of the Hindu day (vv_hindu_day) holding the
@@ -1102,6 +1144,32 @@ VV_API int vv_special_lagnas(double jd, double lat, double lon, int mode, double
  * "With" means in the same sign. VV_MOOLATRIKONA_BY_SIGN may be added to
  * mode. The Shayanadi avasthas are not given. */
 VV_API int vv_avasthas(double jd, double lat, double lon, int mode, double out[28]);
+
+/* Combustion (asta) of Moon, Mars, Mercury, Jupiter, Venus and Saturn at a
+ * UT moment: for each, the elongation from the Sun (degrees, 0-180), the
+ * orb that applies (the retrograde orb when the planet is retrograde) and
+ * 1 if combust (closer than the orb). vv_combustion uses the orbs
+ * attributed to the Surya Siddhanta: Moon 12, Mars 17, Mercury 14 (12
+ * retrograde), Jupiter 11, Venus 10 (8 retrograde), Saturn 15;
+ * vv_combustion_orbs takes any (degrees, 0-180), for the traditions that
+ * differ (some give Mars 8 when retrograde). */
+VV_API int vv_combustion(double jd, double out[18]);
+VV_API int vv_combustion_orbs(double jd, double moon, double mars, double mars_retro,
+                              double mercury, double mercury_retro, double jupiter,
+                              double venus, double venus_retro, double saturn, double out[18]);
+
+/* Graha drishti (BPHS ch. 26) of Sun, Moon, Mars, Mercury, Jupiter, Venus,
+ * Saturn, Rahu and Ketu (mean node) on the signs Aries to Pisces, by whole
+ * signs: out[12 p + s] the strength of the aspect, 1 full. By default the
+ * full aspects only: the 7th for all, also the 4th and 8th for Mars, the
+ * 5th and 9th for Jupiter, the 3rd and 10th for Saturn; the nodes none.
+ * VV_DRISHTI_PARTIAL adds BPHS 26.3-4's partial aspects (3rd and 10th a
+ * quarter, 5th and 9th a half, 4th and 8th three quarters);
+ * VV_DRISHTI_NODES gives Rahu and Ketu full 5th, 7th and 9th aspects, as
+ * many follow. */
+enum vv_drishti_flags { VV_DRISHTI_PARTIAL = 1, VV_DRISHTI_NODES = 2 };
+VV_API int vv_graha_drishti(double jd, double lat, double lon, int mode, int flags,
+                            double out[108]);
 
 /* Shayanadi avasthas (BPHS 45) at a birth moment and site: for Sun, Moon,
  * Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu (numbers 1-9, mean

@@ -1591,11 +1591,33 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 2);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_vargaEx(JNIEnv *env, jclass cls, jdouble longitude, jint division, jint scheme) {
+    double o_out[2];
+    int r = vv_varga_ex(longitude, division, scheme, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_varga_ex", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_vargaChart(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint true_node, jint division) {
     double o_out[20];
     int r = vv_varga_chart(jd, lat, lon, mode, true_node, division, o_out);
     if (r == VV_NO_EVENT) return NULL;
     if (r < 0) { fail(env, "vv_varga_chart", r); return NULL; }
+    double all[20];
+    int k = 0;
+    for (int i = 0; i < 20; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 20);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_vargaChartEx(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint true_node, jint division, jint scheme) {
+    double o_out[20];
+    int r = vv_varga_chart_ex(jd, lat, lon, mode, true_node, division, scheme, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_varga_chart_ex", r); return NULL; }
     double all[20];
     int k = 0;
     for (int i = 0; i < 20; ++i) all[k++] = o_out[i];
@@ -1633,6 +1655,39 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int k = 0;
     for (int i = 0; i < 28; ++i) all[k++] = o_out[i];
     return to_array(env, all, 28);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_combustion(JNIEnv *env, jclass cls, jdouble jd) {
+    double o_out[18];
+    int r = vv_combustion(jd, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_combustion", r); return NULL; }
+    double all[18];
+    int k = 0;
+    for (int i = 0; i < 18; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 18);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_combustionOrbs(JNIEnv *env, jclass cls, jdouble jd, jdouble moon, jdouble mars, jdouble mars_retro, jdouble mercury, jdouble mercury_retro, jdouble jupiter, jdouble venus, jdouble venus_retro, jdouble saturn) {
+    double o_out[18];
+    int r = vv_combustion_orbs(jd, moon, mars, mars_retro, mercury, mercury_retro, jupiter, venus, venus_retro, saturn, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_combustion_orbs", r); return NULL; }
+    double all[18];
+    int k = 0;
+    for (int i = 0; i < 18; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 18);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_grahaDrishti(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint flags) {
+    double o_out[108];
+    int r = vv_graha_drishti(jd, lat, lon, mode, flags, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_graha_drishti", r); return NULL; }
+    double all[108];
+    int k = 0;
+    for (int i = 0; i < 108; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 108);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_shayanadi(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint name_value) {

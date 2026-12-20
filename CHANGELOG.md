@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Vargas 5 (panchamsha), 6 (shashthamsha), 8 (ashtamsha) and 11
+  (rudramsha) after P. V. R. Narasimha Rao's rules; `vv_varga_ex` and
+  `vv_varga_chart_ex` with parivritti schemes for any division 1-300.
+  `vv_varga` keeps BPHS results for every division it had. Named
+  schemes: Somanatha, Jagannatha drekkana, Kashinatha hora, nadi navamsha.
+- `vv_combustion` and `vv_combustion_orbs` (asta with the Surya Siddhanta
+  orbs or any), `vv_graha_drishti` (BPHS ch. 26 sign aspects, with partial
+  and node aspects as options). Sources in docs/JYOTISH_SOURCES.md.
+
 - NEOs: `vv_moid_elements` and `vv_moid` (minimum orbit intersection
   distance, every local minimum polished by Newton's method; the number of
   minima and the second least) and `vv_close_approach_uncertainty` (an

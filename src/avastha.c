@@ -159,3 +159,81 @@ VV_EXPORT int vv_shayanadi(double jd, double lat, double lon, int mode, int name
     }
     return VV_OK;
 }
+
+/* --- Combustion (asta) -------------------------------------------------- */
+
+/* Moon, Mars, Mercury, Jupiter, Venus, Saturn: elongation from the Sun
+ * (degrees, 0-180), the orb that applies (the retrograde one when the
+ * planet is retrograde) and 1 if within it. The default orbs are those
+ * attributed to the Surya Siddhanta: Moon 12, Mars 17, Mercury 14 (12
+ * retrograde), Jupiter 11, Venus 10 (8 retrograde), Saturn 15. */
+static int combustion(double jd, const double orb[6], const double retro_orb[6], double out[18]) {
+    double chart[17];
+    if (!out || vv_chart_ex(jd, 0, 0, VV_TROPICAL, 0, chart)) return VV_INVALID;
+    static const int slot[6] = {1, 4, 2, 5, 3, 6};   /* Mo Ma Me Ju Ve Sa in vv_chart order */
+    const double sun = chart[1];
+    for (int i = 0; i < 6; ++i) {
+        const double lon = chart[1 + 2 * slot[i]], speed = chart[2 + 2 * slot[i]];
+        double d = fabs(vv_wrap(lon - sun));
+        if (d > 180) d = 360 - d;
+        const double use = speed < 0 ? retro_orb[i] : orb[i];
+        out[3 * i] = d;
+        out[3 * i + 1] = use;
+        out[3 * i + 2] = d < use;
+    }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_combustion(double jd, double out[18]) {
+    static const double orb[6] = {12, 17, 14, 11, 10, 15}, retro[6] = {12, 17, 12, 11, 8, 15};
+    return combustion(jd, orb, retro, out);
+}
+
+VV_EXPORT int vv_combustion_orbs(double jd, double moon, double mars, double mars_retro,
+                                 double mercury, double mercury_retro, double jupiter,
+                                 double venus, double venus_retro, double saturn,
+                                 double out[18]) {
+    const double orb[6] = {moon, mars, mercury, jupiter, venus, saturn};
+    const double retro[6] = {moon, mars_retro, mercury_retro, jupiter, venus_retro, saturn};
+    for (int i = 0; i < 6; ++i)
+        if (!(orb[i] >= 0 && orb[i] <= 180) || !(retro[i] >= 0 && retro[i] <= 180))
+            return VV_INVALID;
+    return combustion(jd, orb, retro, out);
+}
+
+/* --- Graha drishti ------------------------------------------------------ */
+
+/* Sign aspects of Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu
+ * and Ketu on the twelve signs (BPHS ch. 26): the 7th fully for all, and
+ * fully the 4th and 8th for Mars, the 5th and 9th for Jupiter, the 3rd and
+ * 10th for Saturn. VV_DRISHTI_PARTIAL adds the partial aspects of BPHS
+ * 26.3-4 (3rd and 10th a quarter, 5th and 9th a half, 4th and 8th three
+ * quarters); VV_DRISHTI_NODES gives Rahu and Ketu Jupiter's aspects (the
+ * 5th, 7th and 9th), as many follow; without it the nodes cast none. */
+VV_EXPORT int vv_graha_drishti(double jd, double lat, double lon, int mode, int flags,
+                               double out[108]) {
+    double chart[17];
+    if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
+        (flags & ~(VV_DRISHTI_PARTIAL | VV_DRISHTI_NODES)) ||
+        vv_chart_ex(jd, lat, lon, mode, 0, chart))
+        return VV_INVALID;
+    int sign[9];
+    for (int p = 0; p < 7; ++p) sign[p] = sign_of(chart[1 + 2 * chart_slot[p]]);
+    sign[7] = sign_of(chart[15]);
+    sign[8] = sign_of(chart[15] + 180);
+    for (int p = 0; p < 9; ++p)
+        for (int s = 0; s < 12; ++s) {
+            const int h = (s - sign[p] + 12) % 12 + 1;
+            double v = 0;
+            if (p < 7) {
+                if (aspects(p, sign[p], s)) v = 1;
+                else if (flags & VV_DRISHTI_PARTIAL)
+                    v = (h == 3 || h == 10) ? 0.25 : (h == 5 || h == 9) ? 0.5
+                      : (h == 4 || h == 8) ? 0.75 : 0;
+            } else if (flags & VV_DRISHTI_NODES) {
+                v = (h == 5 || h == 7 || h == 9) ? 1 : 0;
+            }
+            out[12 * p + s] = v;
+        }
+    return VV_OK;
+}

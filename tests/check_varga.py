@@ -1,6 +1,9 @@
 """Check vargas against the rules of Brihat Parashara Hora Shastra written
-out independently (sign by sign, as the text states them), and the
-upagrahas against their definitions. No network or third-party modules."""
+out independently (sign by sign, as the text states them), the further
+divisions 5, 6, 8 and 11 against P. V. R. Narasimha Rao's wording (Vedic
+Astrology: An Integrated Approach, 6.2.5-6.2.11), the parivritti schemes
+of vv_varga_ex against their definition, and the upagrahas against their
+definitions. No network or third-party modules."""
 import ctypes as ct
 import math
 import random
@@ -34,6 +37,12 @@ def first_sign(n, s):
         return [AR, CN, LI, CP][s % 4]
     if n == 40:
         return AR if odd else LI
+    if n == 6:  # "starting from Ar or Li, based on whether the rasi is odd or even"
+        return AR if odd else LI
+    if n == 8:  # "starting from Ar, Sg or Le" for movable, fixed, dual
+        return AR if s in MOVABLE else SG if s in FIXED else LE
+    if n == 11:  # count Ar to the rasi, then as many back from Ar
+        return (AR - s) % 12
     raise ValueError(n)
 
 
@@ -57,6 +66,9 @@ def expected(n, lon):
     if n == 81:  # the navamsha of the navamsha
         s9, f9 = expected(9, lon)
         return expected(9, 30 * s9 + 30 * f9)
+    if n == 5:  # "Ar, Aq, Sg, Ge and Li" in odd rasis, "Ta, Vi, Pi, Cp and Sc" in even
+        part, frac = divmod(deg / 6, 1)
+        return ([AR, AQ, SG, GE, LI] if odd else [TA, VI, PI, CP, SC])[int(part)], frac
     if n == 4:  # kendras: 1st, 4th, 7th, 10th
         part = int(deg // 7.5)
         return (s + 3 * part) % 12, (deg % 7.5) / 7.5
@@ -77,7 +89,7 @@ def main(path):
     lib.vv_ashtakavarga.argtypes = [D, D, D, I, P(D)]
     rng = random.Random(15122026)
     out = (D * 2)()
-    divisions = [1, 2, 3, 4, 7, 9, 10, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81]
+    divisions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81]
     lons = [rng.uniform(0, 360) for _ in range(5000)]
     # Part edges, where rounding matters most.
     lons += [30 * s + 30 * k / n + e for s in range(12) for n in (9, 60)
@@ -89,7 +101,7 @@ def main(path):
             assert int(out[0]) == sign + 1, (n, lon, out[0], sign + 1)
             want = 30 * sign + 30 * frac
             assert abs((out[1] - want + 180) % 360 - 180) < 1e-6, (n, lon, out[1], want)
-    for bad in (0, 5, 8, 11, 108, -9):
+    for bad in (0, 13, 108, -9):
         assert lib.vv_varga(10, bad, out) != 0
     # Worked examples: Taurus 0° is Capricorn navamsha, Gemini 0° Libra,
     # Aries 29°59' is the 60th shashtyamsha, counted from Aries: Pisces.
@@ -108,7 +120,75 @@ def main(path):
     for i, lon in enumerate(points):
         lib.vv_varga(lon, 9, out)
         assert vchart[2 * i] == out[0] and abs(vchart[2 * i + 1] - out[1]) < 1e-9
-    assert lib.vv_varga_chart(jd.value, *delhi, 1, 1, 5, vchart) != 0
+    assert lib.vv_varga_chart(jd.value, *delhi, 1, 1, 13, vchart) != 0
+
+    # Parivritti schemes: part p of sign s in sign (n s + p) mod 12, and
+    # for the even-reversed scheme the parts of even signs taken backwards.
+    # BPHS's own D9, D27 and D81 are parivritti.
+    lib.vv_varga_ex.argtypes = [D, I, I, P(D)]
+    lib.vv_varga_chart_ex.argtypes = [D, D, D, I, I, I, I, P(D)]
+    ex = (D * 2)()
+    for n in (2, 3, 9, 27, 81, 108, 144, 150, 300):
+        for lon in lons[:2000]:
+            s, deg = int(lon // 30), lon % 30
+            part, frac = divmod(deg * n / 30, 1)
+            part = int(part)
+            assert lib.vv_varga_ex(lon, n, 1, ex) == 0
+            assert int(ex[0]) == (n * s + part) % 12 + 1, (n, lon)
+            assert abs(ex[1] - 30 * ((n * s + part) % 12) - 30 * frac) < 1e-6
+            if s % 2:
+                part, frac = n - 1 - part, 1 - frac
+            assert lib.vv_varga_ex(lon, n, 2, ex) == 0
+            assert int(ex[0]) == (n * s + part) % 12 + 1, (n, lon)
+            if n in (9, 27, 81):
+                lib.vv_varga(lon, n, out)
+                lib.vv_varga_ex(lon, n, 1, ex)
+                assert list(out) == list(ex), (n, lon)
+    for lon in lons[:500]:
+        lib.vv_varga(lon, 11, out)
+        lib.vv_varga_ex(lon, 11, 0, ex)
+        assert list(out) == list(ex)
+    # Somanatha: odd signs on from Aries, even signs back from Pisces, the
+    # k-th pair of signs taking parts n k ... (written out as two running
+    # counters, as the scheme is described).
+    for n in (2, 3, 4, 9, 108):
+        up, down, table = 0, 11, {}
+        for pair in range(6):
+            table[2 * pair] = [(up + p) % 12 for p in range(n)]
+            table[2 * pair + 1] = [(down - p) % 12 for p in range(n)]
+            up, down = (up + n) % 12, (down - n) % 12
+        for lon in lons[:1500]:
+            s_, deg = int(lon // 30), lon % 30
+            assert lib.vv_varga_ex(lon, n, 3, ex) == 0
+            assert int(ex[0]) == table[s_][int(deg * n / 30)] + 1, (n, lon)
+    # Jagannatha drekkana: Ar (Ar Le Sg), Ta (Cp Ta Vi), Ge (Li Aq Ge),
+    # Cn (Cn Sc Pi), repeating by element.
+    jag = [(AR, LE, SG), (CP, TA, VI), (LI, AQ, GE), (CN, SC, PI)]
+    # Kashinatha hora: the lord's two signs, odd signs first-second.
+    kash = {AR: (SC, AR), TA: (LI, TA), GE: (VI, GE), CN: (CN, CN), LE: (LE, LE), VI: (VI, GE),
+            LI: (LI, TA), SC: (SC, AR), SG: (PI, SG), CP: (AQ, CP), AQ: (AQ, CP), PI: (PI, SG)}
+    # Nadi navamsha: fire from Ar, air from Li forward; earth from Cp,
+    # water from Cn backward.
+    nadi = {0: (AR, 1), 1: (CP, -1), 2: (LI, 1), 3: (CN, -1)}
+    for lon in lons[:3000]:
+        s_, deg = int(lon // 30), lon % 30
+        assert lib.vv_varga_ex(lon, 3, 4, ex) == 0
+        assert int(ex[0]) == jag[s_ % 4][int(deg // 10)] + 1, lon
+        assert lib.vv_varga_ex(lon, 2, 5, ex) == 0
+        first, second = kash[s_]
+        if s_ % 2:
+            first, second = second, first
+        assert int(ex[0]) == (first if deg < 15 else second) + 1, lon
+        assert lib.vv_varga_ex(lon, 9, 6, ex) == 0
+        seed, step = nadi[s_ % 4]
+        assert int(ex[0]) == (seed + step * int(deg * 9 / 30)) % 12 + 1, lon
+    for bad in ((10, 0, 1), (10, 301, 1), (10, 9, 7), (10, 108, 0), (math.nan, 9, 1),
+                (10, 9, 4), (10, 3, 5), (10, 3, 6)):
+        assert lib.vv_varga_ex(*bad, ex) != 0, bad
+    assert lib.vv_varga_chart_ex(jd.value, *delhi, 1, 1, 150, 1, vchart) == 0
+    for i, lon in enumerate(points):
+        lib.vv_varga_ex(lon, 150, 1, ex)
+        assert vchart[2 * i] == ex[0] and abs(vchart[2 * i + 1] - ex[1]) < 1e-9
 
     # Upagrahas: Wednesday 14 January 2026 at 10:00 IST, New Delhi (day).
     up, day, mu = (D * 13)(), (D * 12)(), (D * 14)()

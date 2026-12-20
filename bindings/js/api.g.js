@@ -236,7 +236,16 @@ export const CONSTANTS = {
  "VV_KAAL": 5,
  "VV_SHUBH": 6,
  "VV_ROG": 7,
+ "VV_VARGA_PARASHARA": 0,
+ "VV_VARGA_PARIVRITTI": 1,
+ "VV_VARGA_PARIVRITTI_EVEN_REVERSED": 2,
+ "VV_VARGA_SOMANATHA": 3,
+ "VV_VARGA_JAGANNATHA": 4,
+ "VV_VARGA_KASHINATHA": 5,
+ "VV_VARGA_NADI": 6,
  "VV_SUN_AT_BIRTH": 131072,
+ "VV_DRISHTI_PARTIAL": 1,
+ "VV_DRISHTI_NODES": 2,
  "VV_MOOLATRIKONA_BY_SIGN": 65536,
  "VV_SAT_TEME": 0,
  "VV_SAT_ITRS": 1,
@@ -5108,6 +5117,35 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_varga_ex": {
+  "ret": "int",
+  "params": [
+   [
+    "longitude",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "division",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "scheme",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
+   ]
+  ]
+ },
  "vv_varga_chart": {
   "ret": "int",
   "params": [
@@ -5143,6 +5181,59 @@ export const SIGNATURES = {
    ],
    [
     "division",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    20
+   ]
+  ]
+ },
+ "vv_varga_chart_ex": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "true_node",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "division",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "scheme",
     "in",
     "int",
     null
@@ -5257,6 +5348,135 @@ export const SIGNATURES = {
     "out_array",
     "double",
     28
+   ]
+  ]
+ },
+ "vv_combustion": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    18
+   ]
+  ]
+ },
+ "vv_combustion_orbs": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mars_retro",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mercury_retro",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "venus_retro",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    18
+   ]
+  ]
+ },
+ "vv_graha_drishti": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    108
    ]
   ]
  },

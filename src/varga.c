@@ -3,7 +3,13 @@
  * Vargas follow Brihat Parashara Hora Shastra (BPHS, chapter 6): a sign is
  * cut into N equal parts (unequal for the trimshamsha) and each part is
  * mapped to a sign by the rule for that varga. The degree inside the varga
- * sign is the part's own fraction spread over 30°, as in Jagannatha Hora. */
+ * sign is the part's own fraction spread over 30°, as in Jagannatha Hora.
+ *
+ * The divisions outside BPHS's sixteen (5, 6, 8, 11) follow P. V. R.
+ * Narasimha Rao, "Vedic Astrology: An Integrated Approach" (2005), section
+ * 6.2: panchamsha 6.2.5, shashthamsha 6.2.6, ashtamsha 6.2.8, rudramsha
+ * 6.2.11. vv_varga_ex adds the parivritti (cyclic) schemes for any
+ * division. */
 #include "internal.h"
 
 #include <math.h>
@@ -46,6 +52,16 @@ VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
         return VV_OK;
     case 3: start = sign; part *= 4; break;           /* 1st, 5th, 9th */
     case 4: start = sign; part *= 3; break;           /* 1st, 4th, 7th, 10th */
+    case 5: { /* Ar Aq Sg Ge Li in odd signs, Ta Vi Pi Cp Sc in even */
+        static const int odd_sign[5] = {0, 10, 8, 2, 6}, even_sign[5] = {1, 5, 11, 9, 7};
+        const int target = (odd ? odd_sign : even_sign)[part];
+        out[0] = target + 1;
+        out[1] = 30 * target + 30 * frac;
+        return VV_OK;
+    }
+    case 6: start = odd ? 0 : 6; break;               /* from Aries or Libra */
+    case 8: start = kind == 0 ? 0 : kind == 1 ? 8 : 4; break; /* Ar, Sg, Le */
+    case 11: start = (12 - sign) % 12; break;         /* as many signs back from Ar */
     case 7: start = odd ? sign : sign + 6; break;
     case 9: start = sign * 9; break;                   /* continuous from Aries */
     case 10: start = odd ? sign : sign + 8; break;
@@ -71,10 +87,85 @@ VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
     return VV_OK;
 }
 
-VV_EXPORT int vv_varga_chart(double jd, double lat, double lon, int mode, int true_node,
-                             int division, double out[20]) {
+/* Parivritti (cyclic) schemes: the N parts of each sign run on through the
+ * zodiac from Aries, part p of sign s falling in sign (N s + p) mod 12
+ * (Parashara's own rule for D9, D27 and D81). VV_VARGA_PARIVRITTI_EVEN_REVERSED
+ * takes the parts of even signs in reverse order (as the Uma-Shambhu hora
+ * does for D2). Any division from 1 to 300. */
+/* Lords of the signs Aries to Pisces (enum vv_body), Mars for Scorpio and
+ * Saturn for Aquarius. */
+static const int sign_lord[12] = {VV_MARS, VV_VENUS, VV_MERCURY, VV_MOON, VV_SUN, VV_MERCURY,
+                                  VV_VENUS, VV_MARS, VV_JUPITER, VV_SATURN, VV_SATURN, VV_JUPITER};
+
+VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out[2]) {
+    if (!out || !isfinite(longitude)) return VV_INVALID;
+    if (scheme == VV_VARGA_PARASHARA) return vv_varga(longitude, division, out);
+    if (division < 1 || division > 300 || scheme < VV_VARGA_PARIVRITTI || scheme > VV_VARGA_NADI ||
+        (scheme == VV_VARGA_JAGANNATHA && division != 3) ||
+        (scheme == VV_VARGA_KASHINATHA && division != 2) ||
+        (scheme == VV_VARGA_NADI && division != 9))
+        return VV_INVALID;
+    const double lon = vv_wrap(longitude);
+    const int sign = (int)floor(lon / 30) % 12;
+    const double scaled = (lon - 30 * sign) * division / 30;
+    int part = (int)floor(scaled);
+    if (part >= division) part = division - 1;
+    double frac = scaled - part;
+    const int odd = sign % 2 == 0;
+    long result;
+    switch (scheme) {
+    case VV_VARGA_PARIVRITTI_EVEN_REVERSED:
+        if (!odd) {
+            part = division - 1 - part;
+            frac = 1 - frac;
+        }
+        /* fall through */
+    case VV_VARGA_PARIVRITTI:
+        result = (long)division * sign + part;
+        break;
+    case VV_VARGA_SOMANATHA: {
+        /* Odd signs run on from Aries, even signs back from Pisces, each
+         * pair of signs taking the next division parts. */
+        const long k = (long)division * (sign / 2) + part;
+        result = odd ? k : 11 - k % 12 + 12;
+        break;
+    }
+    case VV_VARGA_JAGANNATHA: {
+        /* From the movable sign of the sign's element, then its 5th, 9th. */
+        static const int movable[4] = {0, 9, 6, 3};   /* fire Ar, earth Cp, air Li, water Cn */
+        result = movable[sign % 4] + 4 * part;
+        break;
+    }
+    case VV_VARGA_KASHINATHA: {
+        /* The two signs of the sign's lord in Kashinatha's order (as
+         * Jagannatha Hora tabulates it): Sun Leo, Moon Cancer, Mercury Virgo
+         * then Gemini, Venus Libra then Taurus, Mars Scorpio then Aries,
+         * Jupiter Pisces then Sagittarius, Saturn Aquarius then Capricorn;
+         * that order in odd signs, reversed in even. */
+        static const int first_of[7] = {4, 3, 5, 6, 7, 11, 10};    /* Su Mo Me Ve Ma Ju Sa */
+        static const int second_of[7] = {4, 3, 2, 1, 0, 8, 9};
+        const int lord = sign_lord[sign];
+        const int first = odd ? first_of[lord] : second_of[lord];
+        const int second = odd ? second_of[lord] : first_of[lord];
+        result = part ? second : first;
+        break;
+    }
+    default: { /* VV_VARGA_NADI: water and earth signs counted backward */
+        static const int seed[4] = {0, 9, 6, 3}, direction[4] = {1, -1, 1, -1};
+        result = seed[sign % 4] + direction[sign % 4] * part + 12;
+        break;
+    }
+    }
+    const int target = (int)(result % 12);
+    out[0] = target + 1;
+    out[1] = 30 * target + 30 * frac;
+    return VV_OK;
+}
+
+static int varga_chart(double jd, double lat, double lon, int mode, int true_node, int division,
+                       int scheme, double out[20]) {
     double chart[17], v[2];
-    if (!out || vv_varga(0, division, v) ||
+    if (!out || vv_varga_ex(0, division, scheme, v) ||
         vv_chart_ex(jd, lat, lon, mode, true_node, chart))
         return VV_INVALID;
     double points[10];
@@ -82,11 +173,21 @@ VV_EXPORT int vv_varga_chart(double jd, double lat, double lon, int mode, int tr
     for (int i = 0; i < 8; ++i) points[1 + i] = chart[1 + 2 * i];
     points[9] = vv_wrap(chart[15] + 180); /* Ketu */
     for (int i = 0; i < 10; ++i) {
-        vv_varga(points[i], division, v);
+        vv_varga_ex(points[i], division, scheme, v);
         out[2 * i] = v[0];
         out[2 * i + 1] = v[1];
     }
     return VV_OK;
+}
+
+VV_EXPORT int vv_varga_chart(double jd, double lat, double lon, int mode, int true_node,
+                             int division, double out[20]) {
+    return varga_chart(jd, lat, lon, mode, true_node, division, VV_VARGA_PARASHARA, out);
+}
+
+VV_EXPORT int vv_varga_chart_ex(double jd, double lat, double lon, int mode, int true_node,
+                                int division, int scheme, double out[20]) {
+    return varga_chart(jd, lat, lon, mode, true_node, division, scheme, out);
 }
 
 /* --- Upagrahas -------------------------------------------------------- */
