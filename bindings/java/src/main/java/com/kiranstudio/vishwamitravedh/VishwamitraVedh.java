@@ -245,7 +245,13 @@ public final class VishwamitraVedh {
     public static final int VARGA_PARASHARA = 0;
     public static final int VARGA_PARIVRITTI = 1;
     public static final int VARGA_PARIVRITTI_EVEN_REVERSED = 2;
+    public static final int VARGA_SOMANATHA = 3;
+    public static final int VARGA_JAGANNATHA = 4;
+    public static final int VARGA_KASHINATHA = 5;
+    public static final int VARGA_NADI = 6;
     public static final int SUN_AT_BIRTH = 131072;
+    public static final int DRISHTI_PARTIAL = 1;
+    public static final int DRISHTI_NODES = 2;
     public static final int MOOLATRIKONA_BY_SIGN = 65536;
     public static final int SAT_TEME = 0;
     public static final int SAT_ITRS = 1;
@@ -554,6 +560,9 @@ public final class VishwamitraVedh {
     public static native double[] upagrahas(double jd, double lat, double lon, int mode);
     public static native double[] specialLagnas(double jd, double lat, double lon, int mode);
     public static native double[] avasthas(double jd, double lat, double lon, int mode);
+    public static native double[] combustion(double jd);
+    public static native double[] combustionOrbs(double jd, double moon, double mars, double mars_retro, double mercury, double mercury_retro, double jupiter, double venus, double venus_retro, double saturn);
+    public static native double[] grahaDrishti(double jd, double lat, double lon, int mode, int flags);
     public static native double[] shayanadi(double jd, double lat, double lon, int mode, int name_value);
     public static native double[] ashtakavarga(double jd, double lat, double lon, int mode);
     public static native double[] shadbala(double jd, double lat, double lon, int mode);

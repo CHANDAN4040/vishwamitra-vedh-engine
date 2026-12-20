@@ -181,7 +181,7 @@ Scope agreed with the owner (2026-12-20): new vargas, varga variants,
 configurable rules, and checks of existing calculations with their sources;
 where traditions differ, BPHS stays the default.
 
-In progress (`develop/jyotish`):
+Done (`develop/jyotish`):
 - Vargas 5, 6, 8, 11 after P. V. R. Narasimha Rao, Vedic Astrology: An
   Integrated Approach, 6.2.5-6.2.11 (sources disagree on D8: one table online
   starts fixed signs from Leo and dual from Sagittarius; Rao's Sagittarius and
@@ -191,9 +191,25 @@ In progress (`develop/jyotish`):
 - Tests: `tests/check_varga.py` writes the new rules out from the text, the
   parivritti schemes from their definition; BPHS's D9, D27, D81 equal parivritti.
 
-Next: named drekkana, hora and navamsha variants (Jagannatha, Somanatha,
-Kashinatha, Krishna Mishra) once a primary text is in hand for each;
-configurable rules; comparison of yogas and shadbala with sources.
+- Named schemes: Somanatha (alternate parivritti, any division), Jagannatha
+  drekkana, Kashinatha hora, nadi navamsha; names and rules as Jagannatha Hora
+  lists them (PyJHora 5.0.8.5, AGPL, was read for the rule statements only and
+  is not used or shipped).
+- Configurable rules: `vv_combustion` / `vv_combustion_orbs` (Surya Siddhanta
+  orbs by default, any orbs, retrograde orbs), `vv_graha_drishti` (BPHS 26 full
+  aspects by default; partial aspects and node aspects as options). Dasha year
+  length was already a parameter.
+- Sources: `docs/JYOTISH_SOURCES.md` lists each varga and rule with its text and
+  test. Existing shadbala, yogas, dashas and KP already test against published
+  worked examples and restated rules (B. V. Raman, V. P. Jain, KP tables).
+- Tests: `tests/check_varga.py` (21 divisions, every scheme), `tests/check_rules.py`.
+
+Open:
+- Raman's hora, Kalachakra navamsha and the D10 even-sign variants wait for a
+  primary statement of the rule.
+- PyJHora could serve as an independent cross-check of the schemes, but
+  installing it was not permitted in this session; the tests restate each rule
+  from its description instead.
 
 ## Phase 10: NEO
 Done (`develop/neo`, in `src/minor.c`):

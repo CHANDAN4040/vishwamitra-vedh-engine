@@ -1054,8 +1054,9 @@ VV_API int vv_varga(double longitude, int division, double out[2]);
  *                             zodiac from Aries (part p of sign s in sign
  *                             N s + p, mod 12): parivritti dwaya hora for D2,
  *                             parivritti traya drekkana for D3, BPHS's own
- *                             D9, D27 and D81; any division 1-300 (D108, D144,
- *                             D150 and the rest);
+ *                             D9, D27 and D81; any division 1-300 (D108, D144
+ *                             and the rest; for the Chandra Kala Nadi count
+ *                             of D150 use vv_nadi_amsha);
  * VV_VARGA_PARIVRITTI_EVEN_REVERSED the same with the parts of even signs in
  *                             reverse order and the degree counted back: the
  *                             Uma-Shambhu hora (D2), Uniform Krishna Mishra

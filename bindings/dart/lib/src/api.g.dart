@@ -248,7 +248,13 @@ const int ROG = 7;
 const int VARGA_PARASHARA = 0;
 const int VARGA_PARIVRITTI = 1;
 const int VARGA_PARIVRITTI_EVEN_REVERSED = 2;
+const int VARGA_SOMANATHA = 3;
+const int VARGA_JAGANNATHA = 4;
+const int VARGA_KASHINATHA = 5;
+const int VARGA_NADI = 6;
 const int SUN_AT_BIRTH = 131072;
+const int DRISHTI_PARTIAL = 1;
+const int DRISHTI_NODES = 2;
 const int MOOLATRIKONA_BY_SIGN = 65536;
 const int SAT_TEME = 0;
 const int SAT_ITRS = 1;
@@ -861,6 +867,15 @@ external int _vv_special_lagnas(double jd, double lat, double lon, int mode, Poi
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_avasthas', assetId: _asset)
 external int _vv_avasthas(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_combustion', assetId: _asset)
+external int _vv_combustion(double jd, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_combustion_orbs', assetId: _asset)
+external int _vv_combustion_orbs(double jd, double moon, double mars, double mars_retro, double mercury, double mercury_retro, double jupiter, double venus, double venus_retro, double saturn, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_graha_drishti', assetId: _asset)
+external int _vv_graha_drishti(double jd, double lat, double lon, int mode, int flags, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_shayanadi', assetId: _asset)
 external int _vv_shayanadi(double jd, double lat, double lon, int mode, int name_value, Pointer<Double> out);
@@ -2542,6 +2557,36 @@ List<double>? avasthas(double jd, double lat, double lon, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_avasthas', r);
     return <double>[...o_out.asTypedList(28).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? combustion(double jd) {
+  return using((arena) {
+    final o_out = arena<Double>(18);
+    final r = _vv_combustion(jd, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_combustion', r);
+    return <double>[...o_out.asTypedList(18).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? combustionOrbs(double jd, double moon, double mars, double mars_retro, double mercury, double mercury_retro, double jupiter, double venus, double venus_retro, double saturn) {
+  return using((arena) {
+    final o_out = arena<Double>(18);
+    final r = _vv_combustion_orbs(jd, moon, mars, mars_retro, mercury, mercury_retro, jupiter, venus, venus_retro, saturn, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_combustion_orbs', r);
+    return <double>[...o_out.asTypedList(18).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? grahaDrishti(double jd, double lat, double lon, int mode, int flags) {
+  return using((arena) {
+    final o_out = arena<Double>(108);
+    final r = _vv_graha_drishti(jd, lat, lon, mode, flags, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_graha_drishti', r);
+    return <double>[...o_out.asTypedList(108).map((v) => v.toDouble())];
   });
 }
 

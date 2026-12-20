@@ -239,7 +239,13 @@
   "VV_VARGA_PARASHARA": 0,
   "VV_VARGA_PARIVRITTI": 1,
   "VV_VARGA_PARIVRITTI_EVEN_REVERSED": 2,
+  "VV_VARGA_SOMANATHA": 3,
+  "VV_VARGA_JAGANNATHA": 4,
+  "VV_VARGA_KASHINATHA": 5,
+  "VV_VARGA_NADI": 6,
   "VV_SUN_AT_BIRTH": 131072,
+  "VV_DRISHTI_PARTIAL": 1,
+  "VV_DRISHTI_NODES": 2,
   "VV_MOOLATRIKONA_BY_SIGN": 65536,
   "VV_SAT_TEME": 0,
   "VV_SAT_ITRS": 1,
@@ -4888,6 +4894,122 @@
      "type": "double",
      "kind": "out_array",
      "size": 28
+    }
+   ]
+  },
+  {
+   "name": "vv_combustion",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 18
+    }
+   ]
+  },
+  {
+   "name": "vv_combustion_orbs",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mars_retro",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mercury_retro",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "venus_retro",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 18
+    }
+   ]
+  },
+  {
+   "name": "vv_graha_drishti",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 108
     }
    ]
   },

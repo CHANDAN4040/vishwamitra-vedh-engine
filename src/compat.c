@@ -164,6 +164,9 @@ VV_EXPORT int bd_varga_chart_ex(double jd, double lat, double lon, int mode, int
 VV_EXPORT int bd_upagrahas(double jd, double lat, double lon, int mode, double out[13]) { return vv_upagrahas(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_special_lagnas(double jd, double lat, double lon, int mode, double out[15]) { return vv_special_lagnas(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_avasthas(double jd, double lat, double lon, int mode, double out[28]) { return vv_avasthas(jd, lat, lon, mode, out); }
+VV_EXPORT int bd_combustion(double jd, double out[18]) { return vv_combustion(jd, out); }
+VV_EXPORT int bd_combustion_orbs(double jd, double moon, double mars, double mars_retro, double mercury, double mercury_retro, double jupiter, double venus, double venus_retro, double saturn, double out[18]) { return vv_combustion_orbs(jd, moon, mars, mars_retro, mercury, mercury_retro, jupiter, venus, venus_retro, saturn, out); }
+VV_EXPORT int bd_graha_drishti(double jd, double lat, double lon, int mode, int flags, double out[108]) { return vv_graha_drishti(jd, lat, lon, mode, flags, out); }
 VV_EXPORT int bd_shayanadi(double jd, double lat, double lon, int mode, int name_value, double out[18]) { return vv_shayanadi(jd, lat, lon, mode, name_value, out); }
 VV_EXPORT int bd_ashtakavarga(double jd, double lat, double lon, int mode, double out[96]) { return vv_ashtakavarga(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_shadbala(double jd, double lat, double lon, int mode, double out[168]) { return vv_shadbala(jd, lat, lon, mode, out); }
