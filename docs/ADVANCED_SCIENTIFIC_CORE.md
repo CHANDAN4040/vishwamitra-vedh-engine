@@ -176,6 +176,32 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 17: Platforms
+Done (`develop/platforms`), all green in CI:
+
+| Platform | Engine tests | Native parity | Bindings |
+|---|---|---|---|
+| Linux x86-64 (gcc) | all 46 | yes | Python, Java, Dart, JS/WASM, Android (emulator, 4 ABIs built) |
+| Linux ARM64 | all 46 | yes | Python |
+| macOS ARM64 (clang) | all 46 | yes | Python, Java, Dart |
+| Windows x86-64 (MSVC) | all | yes | Python, Java, Dart |
+| Windows ARM64 (MSVC) | all | yes | - |
+| s390x, 64-bit big-endian (qemu) | C checks | yes (worst 1.9e-9 of tolerance) | - |
+| ARMv7, 32-bit (qemu) | C checks | yes (exact) | - |
+
+- `tests/check_parity_native.c`: the seven binding parity cases through the C
+  API, so the native build on every platform is held to the same values as
+  the four bindings; `.github/scripts/cross-check.sh` builds it and the C
+  checks (TDB, precession, satellite frames, concurrency) for a foreign
+  triple and runs them under qemu-user.
+- Findings: `pthread_barrier_t` is missing on macOS (the concurrency test
+  now uses a condition variable); otherwise no platform differences beyond
+  the tolerances (the big-endian portable coefficient reader agrees).
+
+Open:
+- Intel macOS is not covered (no current x86-64 macOS runner); iOS is
+  covered only through the Dart/Flutter native build, not run on a device.
+
 ## Phase 16: Security and stability
 Done (`develop/security`):
 - Fuzzing (`fuzz/`, clang libFuzzer with ASan and UBSan): `fuzz_api`
