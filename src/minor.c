@@ -787,8 +787,10 @@ VV_EXPORT int vv_orbit_covariance_at(int body, double tt, double out[21]) {
         return VV_INVALID;
     /* Jacobian of the state at tt with respect to the six elements, by
      * central differences; steps small against any real uncertainty. */
-    /* Steps for A1-A3 (AU/day^2): the accelerations enter linearly. */
-    static const double steps[COV_N] = {1e-7, 1e-7, 1e-4, 1e-5, 1e-5, 1e-5, 1e-15, 1e-15, 1e-15};
+    /* Steps for A1-A3 (AU/day^2): large enough that the integrator's own
+     * step-size noise does not show (1e-15 gave Apophis's 2029 sigma
+     * 10-80 % high, varying by platform), small enough to stay linear. */
+    static const double steps[COV_N] = {1e-7, 1e-7, 1e-4, 1e-5, 1e-5, 1e-5, 1e-13, 1e-13, 1e-13};
     double (*c)[COV_N] = covariances[slot].c;
     double jac[6][COV_N];
     for (int k = 0; k < COV_N; ++k) {

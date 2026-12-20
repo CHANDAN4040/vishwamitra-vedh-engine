@@ -239,10 +239,7 @@ def check_jpl(lib, cases):
             (case['des'], dt, dd)
         assert abs(ca[2] - case['v_rel']) < 0.003, case['des']
         ours, jpl = (ca[11] - ca[10]) / 2, (case['dist_max'] - case['dist_min']) / 2
-        # Apophis passes 6 Earth radii away: the model differences above
-        # bend its mapping by 10 %; elsewhere within 2 %.
-        limit = 0.12 if case['des'] == '99942' else 0.02
-        assert abs(ours / jpl - 1) < limit, (case['des'], ours * AU_KM, jpl * AU_KM)
+        assert abs(ours / jpl - 1) < 0.02, (case['des'], ours * AU_KM, jpl * AU_KM)
         halfwidth.append(abs(ours / jpl - 1))
         want = t_sigma(case['t_sigma_f'])
         if want is None:

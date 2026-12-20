@@ -208,9 +208,11 @@ Done (`develop/neo`, in `src/minor.c`):
   Earth velocity (up to 2.2e-7 AU/day from DE440).
 - The covariance now takes A1-A3 (rows 6-8) as JPL estimates them: without
   Apophis's A2 correlations its 2029 distance sigma was 17 km, with them 1.2 km.
-  CAD 3-sigma distance ranges of 7 approaches: within 0.2 % for five, 1.4 % for
-  2024 QP2 (a 67,000 km range), 10 % for Apophis (6 Earth radii; its nominal
-  path is 52 km from JPL's without the big asteroids and Earth J2). 3-sigma
+  The A steps are 1e-13 AU/day^2: at 1e-15 the integrator's step-size noise
+  made Apophis's range 10-80 % too wide, differently on each platform (caught
+  by CI). CAD 3-sigma distance ranges of 7 approaches: within 0.2 % for six
+  (Apophis among them, though its nominal path is 52 km from JPL's without the
+  big asteroids and Earth J2), 1.4 % for 2024 QP2 (a 67,000 km range). 3-sigma
   times within CAD's one-minute rounding.
 
 Open:
