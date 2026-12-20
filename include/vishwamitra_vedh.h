@@ -939,6 +939,44 @@ VV_API int vv_julday(int year, int month, int day, double hour, int calendar, do
 VV_API int vv_revjul(double jd, int calendar, int *year, int *month, int *day, double *hour);
 VV_API int vv_day_of_week(double jd, int *weekday);
 
+/* Other civil calendars, date for date (out: year, month, day):
+ * Indian national calendar (Saka era; Calendar Reform Committee 1957):
+ * Chaitra 1 is 22 March (21 March in Gregorian leap years), Saka year =
+ * Gregorian year - 78; months Chaitra 30 days (31 in leap years), Vaisakha
+ * to Bhadra 31, Asvina to Phalguna 30.
+ * Tabular Islamic (Hijri): 30-year cycle with leap years 2, 5, 7, 10, 13,
+ * 16, 18, 21, 24, 26, 29; 1 Muharram 1 AH = 16 July 622 Julian (civil
+ * epoch). Observance by moon sighting can differ by a day or two.
+ * Nanakshahi (2003): Chet 1 = 14 March, year = Gregorian year - 1468;
+ * Chet to Sawan 31 days, Bhadon to Phagun 30 (Phagun 31 when the year
+ * holds 29 February). */
+VV_API int vv_national_from_gregorian(int year, int month, int day, double out[3]);
+VV_API int vv_national_to_gregorian(int year, int month, int day, double out[3]);
+VV_API int vv_hijri_from_gregorian(int year, int month, int day, double out[3]);
+VV_API int vv_hijri_to_gregorian(int year, int month, int day, double out[3]);
+VV_API int vv_nanakshahi_from_gregorian(int year, int month, int day, double out[3]);
+VV_API int vv_nanakshahi_to_gregorian(int year, int month, int day, double out[3]);
+
+/* Historical switch from the Julian to the Gregorian calendar, which came
+ * at different dates in different places (VV_HISTORICAL_CALENDAR is Rome's
+ * of 1582): vv_gregorian_switch gives the Julian day (0h) of a region's
+ * first Gregorian day: Rome (Italy, Spain, Portugal, Poland) 15 October
+ * 1582, France 20 December 1582, Britain and its colonies (British India
+ * included) 14 September 1752, Sweden 1 March 1753, Japan 1 January 1873,
+ * China 1 January 1912, Russia 14 February 1918, Greece 1 March 1923,
+ * Turkey 1 January 1926. vv_julday_switch and vv_revjul_switch convert a
+ * date with the switch at any Julian day (dates the switch skipped are
+ * VV_INVALID). */
+enum vv_calendar_region {
+    VV_SWITCH_ROME, VV_SWITCH_FRANCE, VV_SWITCH_BRITAIN, VV_SWITCH_SWEDEN, VV_SWITCH_JAPAN,
+    VV_SWITCH_CHINA, VV_SWITCH_RUSSIA, VV_SWITCH_GREECE, VV_SWITCH_TURKEY
+};
+VV_API int vv_gregorian_switch(int region, double *jd);
+VV_API int vv_julday_switch(int year, int month, int day, double hour, double first_gregorian,
+                            double *jd);
+VV_API int vv_revjul_switch(double jd, double first_gregorian, int *year, int *month, int *day,
+                            double *hour);
+
 /* --- Panchang ---------------------------------------------------------- */
 
 /* The limbs of the panchang, each a fixed division of one angle:
@@ -1005,6 +1043,81 @@ VV_API int vv_hindu_day(double jd, double lat, double lon, int mode, double out[
  * 60 Akshaya, southern reckoning from the Shaka year), ritu (1 Vasanta to
  * 6 Shishira, two months each from Chaitra) and Kali yuga year. */
 VV_API int vv_lunar_month(double jd, int mode, double out[12]);
+
+/* --- Festivals --------------------------------------------------------- */
+
+/* The civil day on which a tithi of an amanta lunar month (1 Chaitra ...
+ * 12 Phalguna, as vv_lunar_month names them; tithi 1-15 Shukla, 16-30
+ * Krishna, so a Krishna paksha festival of purnimanta month m is amanta
+ * m - 1) is observed in a Gregorian year, by the karmakala, the part of
+ * the day its rite belongs to (Nirnaya Sindhu, Dharma Sindhu): the day
+ * whose karmakala the tithi covers; when it covers two days' karmakalas,
+ * the first, the second or the one it covers more of (rule); when it
+ * covers none, the day it begins. Days run sunrise to sunrise at the site
+ * (latitude, east longitude); tz is the site's time zone (hours east of
+ * UT) for the civil date. A nija month is used, not its adhik namesake,
+ * unless flags holds VV_OBSERVE_ADHIK.
+ * Karmakalas: sunrise; purvahna (sunrise to midday); madhyahna and
+ * aparahna (the third and fourth fifths of the day); pradosha (sunset and
+ * the first fifth of the night); nishita (the eighth of the night's
+ * fifteen muhurtas); arunodaya (four ghatikas before sunrise, scaled to
+ * the night); moonrise.
+ * out: civil year, month and day, that day's sunrise (UT), the tithi's
+ * start and end (UT) and the karmakala's start and end (UT).
+ * VV_NO_EVENT when the tithi has no observance in that year. */
+enum vv_karmakala {
+    VV_KALA_SUNRISE, VV_KALA_PURVAHNA, VV_KALA_MADHYAHNA, VV_KALA_APARAHNA, VV_KALA_PRADOSHA,
+    VV_KALA_NISHITA, VV_KALA_ARUNODAYA, VV_KALA_MOONRISE
+};
+enum vv_observe_rule { VV_OBSERVE_FIRST, VV_OBSERVE_SECOND, VV_OBSERVE_GREATER };
+enum { VV_OBSERVE_ADHIK = 1 };
+VV_API int vv_tithi_observance(int year, int month, int tithi, int kala, int rule, int flags,
+                               double lat, double lon, double tz, int mode, double out[8]);
+
+/* Preset festivals, Smarta and North Indian by default; out as
+ * vv_tithi_observance. Each preset's month, tithi, karmakala and rule are
+ * listed in docs/FESTIVALS.md. Holi is the day after Holika Dahan. */
+enum vv_festival {
+    VV_FEST_VASANT_PANCHAMI = 1, VV_FEST_MAHA_SHIVARATRI, VV_FEST_HOLIKA_DAHAN, VV_FEST_HOLI,
+    VV_FEST_CHAITRA_NAVRATRI, VV_FEST_RAMA_NAVAMI, VV_FEST_HANUMAN_JAYANTI,
+    VV_FEST_AKSHAYA_TRITIYA, VV_FEST_BUDDHA_PURNIMA, VV_FEST_GURU_PURNIMA,
+    VV_FEST_NAG_PANCHAMI, VV_FEST_RAKSHA_BANDHAN, VV_FEST_JANMASHTAMI,
+    VV_FEST_GANESH_CHATURTHI, VV_FEST_ANANT_CHATURDASHI, VV_FEST_SHARAD_NAVRATRI,
+    VV_FEST_DURGA_ASHTAMI, VV_FEST_DUSSEHRA, VV_FEST_SHARAD_PURNIMA, VV_FEST_KARWA_CHAUTH,
+    VV_FEST_DHANTERAS, VV_FEST_DIWALI, VV_FEST_GOVARDHAN_PUJA, VV_FEST_BHAI_DOOJ,
+    VV_FEST_CHHATH, VV_FEST_KARTIKA_PURNIMA, VV_FEST_COUNT
+};
+VV_API int vv_festival(int festival, int year, double lat, double lon, double tz, int mode,
+                       double out[8]);
+
+/* The next Ekadashi after a UT moment: the Smarta day is the first whose
+ * sunrise falls in Ekadashi (the day it begins when it holds no sunrise),
+ * or the second when Ekadashi holds two sunrises and Dashami still runs at
+ * the first one's arunodaya; VV_EKADASHI_VAISHNAVA takes the second when
+ * Ekadashi holds two sunrises and always passes over a day whose
+ * arunodaya still has Dashami. out as
+ * vv_tithi_observance (the karmakala is the sunrise). */
+enum { VV_EKADASHI_VAISHNAVA = 1 };
+VV_API int vv_next_ekadashi(double start, double lat, double lon, double tz, int mode, int flags,
+                            double out[8]);
+
+/* Regional solar (saura) calendars: the date of the Hindu day holding a
+ * UT moment, at a site (latitude, east longitude, time zone in hours east
+ * of UT), months beginning with the sidereal sankrantis of the ayanamsa
+ * by the regional rule for the hour of the sankranti (Sewell and Dikshit,
+ * The Indian Calendar, art. 28): VV_SOLAR_TAMIL the same day if before
+ * sunset, else the next; VV_SOLAR_MALAYALAM the same day if in the first
+ * three fifths of the daytime, else the next; VV_SOLAR_ODIA the same day if
+ * before midnight (the middle of the night), else the next;
+ * VV_SOLAR_BENGALI the next day if before midnight, else the day after.
+ * out: year (Shaka year from Mesha for Tamil and Odia, Bangabda from
+ * Boishakh for Bengali, Kollam era from Chingam for Malayalam), month as
+ * the rashi of the Sun (1 Mesha: Chithirai, Medam, Baisakha, Boishakh ...
+ * 12 Meena), day of the month (1-32), the Gregorian date of the month's
+ * first day (year, month, day) and the month's length in days. */
+enum vv_solar_scheme { VV_SOLAR_TAMIL, VV_SOLAR_MALAYALAM, VV_SOLAR_ODIA, VV_SOLAR_BENGALI };
+VV_API int vv_solar_date(double jd, double lat, double lon, double tz, int mode, int scheme,
+                         double out[7]);
 
 /* --- Muhurta ---------------------------------------------------------- */
 

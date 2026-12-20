@@ -176,6 +176,30 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 12: Calendars
+Scope agreed with the owner (2026-12-20): festival engine, regional solar
+calendars, other calendars, historical conventions; North Indian purnimanta
+and Smarta by default.
+
+Done (`develop/calendar`), detail in `docs/FESTIVALS.md`:
+- `src/festival.c`: `vv_tithi_observance` (any tithi with a karmakala and rule),
+  `vv_festival` (26 presets with the Bhadra rule), `vv_next_ekadashi` (Smarta and
+  Vaishnava), `vv_solar_date` (Tamil, Malayalam, Odia, Bengali).
+- `src/calendar.c`: Indian national calendar, tabular Hijri, Nanakshahi,
+  regional Julian-Gregorian switches.
+- Measured: 44 Drik Panchang festival dates (2025-2026, New Delhi) and the 24
+  Ekadashis of 2026 with their gauna days all agree; 21 regional solar month
+  starts of 2026; civil calendars round-trip 1900-2100 and match published
+  equivalences.
+
+Open:
+- Regional lunar festivals (Onam by nakshatra, Pongal, Thaipusam, Bengali Durga
+  Puja days) and Vaishnava (ISKCON) Janmashtami are not presets yet;
+  `vv_tithi_observance` covers any tithi-based one.
+- Vishu 2026 is published as both 14 and 15 April; the engine gives Medam 1 on
+  14 April (sankranti at 09:32 IST, Lahiri), as Drik Panchang's Malayalam page.
+- Hijri is tabular, not sighted or Umm al-Qura.
+
 ## Phase 11: Jyotish
 Scope agreed with the owner (2026-12-20): new vargas, varga variants,
 configurable rules, and checks of existing calculations with their sources;

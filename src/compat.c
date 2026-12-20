@@ -149,11 +149,24 @@ VV_EXPORT int bd_set_fallback(int on) { return vv_set_fallback(on); }
 VV_EXPORT int bd_julday(int year, int month, int day, double hour, int calendar, double *jd) { return vv_julday(year, month, day, hour, calendar, jd); }
 VV_EXPORT int bd_revjul(double jd, int calendar, int *year, int *month, int *day, double *hour) { return vv_revjul(jd, calendar, year, month, day, hour); }
 VV_EXPORT int bd_day_of_week(double jd, int *weekday) { return vv_day_of_week(jd, weekday); }
+VV_EXPORT int bd_national_from_gregorian(int year, int month, int day, double out[3]) { return vv_national_from_gregorian(year, month, day, out); }
+VV_EXPORT int bd_national_to_gregorian(int year, int month, int day, double out[3]) { return vv_national_to_gregorian(year, month, day, out); }
+VV_EXPORT int bd_hijri_from_gregorian(int year, int month, int day, double out[3]) { return vv_hijri_from_gregorian(year, month, day, out); }
+VV_EXPORT int bd_hijri_to_gregorian(int year, int month, int day, double out[3]) { return vv_hijri_to_gregorian(year, month, day, out); }
+VV_EXPORT int bd_nanakshahi_from_gregorian(int year, int month, int day, double out[3]) { return vv_nanakshahi_from_gregorian(year, month, day, out); }
+VV_EXPORT int bd_nanakshahi_to_gregorian(int year, int month, int day, double out[3]) { return vv_nanakshahi_to_gregorian(year, month, day, out); }
+VV_EXPORT int bd_gregorian_switch(int region, double *jd) { return vv_gregorian_switch(region, jd); }
+VV_EXPORT int bd_julday_switch(int year, int month, int day, double hour, double first_gregorian, double *jd) { return vv_julday_switch(year, month, day, hour, first_gregorian, jd); }
+VV_EXPORT int bd_revjul_switch(double jd, double first_gregorian, int *year, int *month, int *day, double *hour) { return vv_revjul_switch(jd, first_gregorian, year, month, day, hour); }
 VV_EXPORT int bd_panchang(double jd, int mode, double out[12]) { return vv_panchang(jd, mode, out); }
 VV_EXPORT int bd_panchang_span(double jd, int limb, int mode, double out[3]) { return vv_panchang_span(jd, limb, mode, out); }
 VV_EXPORT int bd_next_panchang(int limb, int value, int mode, double start, double end, double out[2]) { return vv_next_panchang(limb, value, mode, start, end, out); }
 VV_EXPORT int bd_hindu_day(double jd, double lat, double lon, int mode, double out[12]) { return vv_hindu_day(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_lunar_month(double jd, int mode, double out[12]) { return vv_lunar_month(jd, mode, out); }
+VV_EXPORT int bd_tithi_observance(int year, int month, int tithi, int kala, int rule, int flags, double lat, double lon, double tz, int mode, double out[8]) { return vv_tithi_observance(year, month, tithi, kala, rule, flags, lat, lon, tz, mode, out); }
+VV_EXPORT int bd_festival(int festival, int year, double lat, double lon, double tz, int mode, double out[8]) { return vv_festival(festival, year, lat, lon, tz, mode, out); }
+VV_EXPORT int bd_next_ekadashi(double start, double lat, double lon, double tz, int mode, int flags, double out[8]) { return vv_next_ekadashi(start, lat, lon, tz, mode, flags, out); }
+VV_EXPORT int bd_solar_date(double jd, double lat, double lon, double tz, int mode, int scheme, double out[7]) { return vv_solar_date(jd, lat, lon, tz, mode, scheme, out); }
 VV_EXPORT int bd_muhurta(double jd, double lat, double lon, double out[14]) { return vv_muhurta(jd, lat, lon, out); }
 VV_EXPORT int bd_choghadiya(double jd, double lat, double lon, double out[48]) { return vv_choghadiya(jd, lat, lon, out); }
 VV_EXPORT int bd_hora(double jd, double lat, double lon, double out[72]) { return vv_hora(jd, lat, lon, out); }
