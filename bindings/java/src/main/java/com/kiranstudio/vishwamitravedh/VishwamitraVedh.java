@@ -201,6 +201,13 @@ public final class VishwamitraVedh {
     public static final int FLG_SIDEREAL_SSY = 1024;
     public static final int FLG_SPEED = 2048;
     public static final int FLG_ICRF = 4096;
+    public static final int FLG_IAU2000A = 8192;
+    public static final int FLG_STRICT = 16384;
+    public static final int MODEL_DELTA_T = 1;
+    public static final int MODEL_DELTA_T_SET = 2;
+    public static final int MODEL_NUTATION_2000B = 4;
+    public static final int MODEL_FALLBACK = 8;
+    public static final int MODEL_LONG_TERM = 16;
     public static final int AST_OFFSET = 10000;
     public static final int MINOR_OFFSET = 100000000;
     public static final int USER_ORBIT = 60;
@@ -572,6 +579,7 @@ public final class VishwamitraVedh {
     public static native double[] equatorialToHorizontal(double jd, double lat, double lon, double ra, double dec);
     public static native double[] cotrans(double lon, double lat, double eps);
     public static native double[] calc(double jd, int body, int flags, int mode);
+    public static native double[] calcEx(double jd, int body, int flags, int mode);
     public static native double[] nextCrossing(int body, double longitude, int flags, int mode, double start, double end);
     public static native int loadAsteroids(String path);
     public static native int addAsteroids(String path);
@@ -602,6 +610,7 @@ public final class VishwamitraVedh {
     public static native double[] dataPackInfo(int index);
     public static native int dataVerify(int index);
     public static native int setFallback(int on);
+    public static native int fallbackUsed();
     public static native double[] julday(int year, int month, int day, double hour, int calendar);
     public static native double[] revjul(double jd, int calendar);
     public static native double[] dayOfWeek(double jd);

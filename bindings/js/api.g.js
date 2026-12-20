@@ -195,6 +195,13 @@ export const CONSTANTS = {
  "VV_FLG_SIDEREAL_SSY": 1024,
  "VV_FLG_SPEED": 2048,
  "VV_FLG_ICRF": 4096,
+ "VV_FLG_IAU2000A": 8192,
+ "VV_FLG_STRICT": 16384,
+ "VV_MODEL_DELTA_T": 1,
+ "VV_MODEL_DELTA_T_SET": 2,
+ "VV_MODEL_NUTATION_2000B": 4,
+ "VV_MODEL_FALLBACK": 8,
+ "VV_MODEL_LONG_TERM": 16,
  "VV_AST_OFFSET": 10000,
  "VV_MINOR_OFFSET": 100000000,
  "VV_USER_ORBIT": 60,
@@ -4069,6 +4076,47 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_calc_ex": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ],
+   [
+    "models",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
  "vv_next_crossing": {
   "ret": "int",
   "params": [
@@ -4855,6 +4903,10 @@ export const SIGNATURES = {
     null
    ]
   ]
+ },
+ "vv_fallback_used": {
+  "ret": "int",
+  "params": []
  },
  "vv_julday": {
   "ret": "int",

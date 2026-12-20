@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 D, I = ct.c_double, ct.c_int
-EQUATORIAL, NOABERR, NUTATION, ICRF = 8, 64, 128, 4096
+EQUATORIAL, NOABERR, NUTATION, ICRF, IAU2000A = 8, 64, 128, 4096, 8192
 NAMES = 'Sun Moon Mercury Venus Mars Jupiter Saturn Uranus Neptune Pluto'.split()
 # Body: (astrometric, apparent) limits in mas; the Moon's apply 1850-2150.
 LIMITS = {0: (12, 28), 1: (12, 12), 2: (30, 34), 3: (58, 60), 4: (31, 38), 5: (11, 26),
@@ -53,7 +53,7 @@ def main(path):
     try:
         for key, rows in sorted(cases['bodies'].items(), key=lambda kv: int(kv[0])):
             body = int(key)
-            worst = [0.0, 0.0]
+            worst = [0.0, 0.0, 0.0]
             for row in rows:
                 year = 2000 + (row['jd_tt'] - 2451545.0) / 365.25
                 limit = LIMITS[body]
@@ -63,11 +63,16 @@ def main(path):
                 astrometric = separation(out[:2], row['icrf'])
                 assert lib.vv_calc(row['jd_tt'], body, EQUATORIAL | NUTATION, 0, out) == 0
                 apparent = separation(out[:2], row['sofa_apparent'])
+                # The same with the full nutation series (VV_FLG_IAU2000A):
+                # no worse than the astrometric place plus 2 mas.
+                assert lib.vv_calc(row['jd_tt'], body, EQUATORIAL | NUTATION | IAU2000A, 0, out) == 0
+                full = separation(out[:2], row['sofa_apparent'])
                 assert astrometric <= limit[0] and apparent <= limit[1], (
                     NAMES[body], round(year), astrometric, apparent)
+                assert full <= max(limit[0], astrometric + 2), (NAMES[body], round(year), full)
                 if body != 1 or 1850 <= year <= 2150:
-                    worst = [max(worst[0], astrometric), max(worst[1], apparent)]
-            print('  %-8s astrometric %6.1f   apparent %6.1f' % (NAMES[body], *worst))
+                    worst = [max(worst[0], astrometric), max(worst[1], apparent), max(worst[2], full)]
+            print('  %-8s astrometric %6.1f   apparent %6.1f   apparent 2000A %6.1f' % (NAMES[body], *worst))
     finally:
         lib.vv_set_delta_t(math.nan)
 

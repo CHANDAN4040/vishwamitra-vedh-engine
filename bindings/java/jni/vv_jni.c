@@ -1245,6 +1245,19 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 6);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_calcEx(JNIEnv *env, jclass cls, jdouble jd, jint body, jint flags, jint mode) {
+    double o_out[6];
+    int o_models;
+    int r = vv_calc_ex(jd, body, flags, mode, o_out, &o_models);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_calc_ex", r); return NULL; }
+    double all[7];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    all[k++] = (double)o_models;
+    return to_array(env, all, 7);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextCrossing(JNIEnv *env, jclass cls, jint body, jdouble longitude, jint flags, jint mode, jdouble start, jdouble end) {
     double o_out[2];
     int r = vv_next_crossing(body, longitude, flags, mode, start, end, o_out);
@@ -1476,6 +1489,11 @@ JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_data
 
 JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setFallback(JNIEnv *env, jclass cls, jint on) {
     int r = vv_set_fallback(on);
+    return r;
+}
+
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_fallbackUsed(JNIEnv *env, jclass cls) {
+    int r = vv_fallback_used();
     return r;
 }
 

@@ -100,6 +100,27 @@ static void nutation_2006a(double t, double *dpsi, double *deps) {
     *deps = de + de * fj2;
 }
 
+/* IAU 2006/2000A nutation in degrees at a TT Julian day, the last two
+ * moments kept per thread (for VV_FLG_IAU2000A). */
+void vv_nutation_2006a_deg(double tt, double *dpsi, double *deps) {
+    static VV_THREAD_LOCAL struct { double tt[2], psi[2], eps[2]; int next; } c = {
+        {NAN, NAN}, {0, 0}, {0, 0}, 0};
+    for (int i = 0; i < 2; ++i)
+        if (c.tt[i] == tt) {
+            *dpsi = c.psi[i];
+            *deps = c.eps[i];
+            return;
+        }
+    double dp, de;
+    nutation_2006a((tt - 2451545.0) / 36525, &dp, &de);
+    *dpsi = dp / VV_RAD;
+    *deps = de / VV_RAD;
+    c.tt[c.next] = tt;
+    c.psi[c.next] = *dpsi;
+    c.eps[c.next] = *deps;
+    c.next ^= 1;
+}
+
 static void identity(double r[3][3]) {
     for (int i = 0; i < 3; ++i)
         for (int j = 0; j < 3; ++j) r[i][j] = i == j;

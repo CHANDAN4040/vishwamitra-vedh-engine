@@ -94,6 +94,11 @@ def test_binding_parity_and_failed_reload(tmp_path):
     with pytest.raises(vv.VedhError):
         vv.load_data(invalid)
     assert vv.data_range() == first
+    # Precision modes: the full nutation series on request, and what a result rests on.
+    place, models = vv.calc_ex(jd, vv.MARS, vv.FLG_NUTATION | vv.FLG_IAU2000A, vv.TROPICAL)
+    assert models == vv.MODEL_DELTA_T and abs(place[0] - vv.calc(jd, vv.MARS, vv.FLG_NUTATION, vv.TROPICAL)[0]) < 1e-5
+    assert vv.calc_ex(jd, vv.MARS, vv.FLG_NUTATION, vv.TROPICAL)[1] == vv.MODEL_DELTA_T | vv.MODEL_NUTATION_2000B
+    assert vv.fallback_used() == 0
     # The bundled pack carries its SHA-256 trailer.
     assert vv.data_pack_count() == 1 and vv.data_pack_info(0)[4] == 1
     assert vv.data_verify(0) == vv.OK

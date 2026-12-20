@@ -251,6 +251,13 @@ static double effective_delta_t(double jd) {
     return isnan(delta_t_override) ? delta_t(jd) : delta_t_override;
 }
 
+/* 0 from a loaded IERS table, 1 from the Delta T model, 2 set by the caller. */
+int vv_delta_t_source(double jd) {
+    if (!isnan(thread_delta_t) || !isnan(delta_t_override)) return 2;
+    double observed;
+    return vv_eop_delta_t(jd, &observed) ? 1 : 0;
+}
+
 VV_EXPORT int vv_delta_t(double jd, double *seconds) {
     if (!seconds || !isfinite(jd)) return VV_INVALID;
     *seconds = effective_delta_t(jd);

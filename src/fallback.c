@@ -18,7 +18,33 @@ VV_EXPORT int vv_set_fallback(int on) {
     return VV_OK;
 }
 
-int vv_fallback_enabled(void) { return enabled; }
+/* Per call (vv_calc_ex): VV_FLG_STRICT turns the fallback off for this
+ * thread, and every use is counted so the caller can be told. */
+static VV_THREAD_LOCAL int strict, used;
+
+int vv_fallback_enabled(void) { return enabled && !strict; }
+
+void vv_model_begin(int strict_call, int *saved_strict, int *saved_used) {
+    *saved_strict = strict;
+    *saved_used = used;
+    strict = strict_call || strict;
+    used = 0;
+}
+
+int vv_model_end(int saved_strict, int saved_used) {
+    const int fallback = used;
+    strict = saved_strict;
+    used = saved_used || fallback;
+    return fallback;
+}
+
+void vv_fallback_note_use(void) { used = 1; }
+
+VV_EXPORT int vv_fallback_used(void) {
+    const int was = used;
+    used = 0;
+    return was;
+}
 
 static double rev(double x) { return x - 360 * floor(x / 360); }
 static double sind(double x) { return sin(x * VV_RAD); }
@@ -140,6 +166,7 @@ static void moon_of(double d, double *lon, double *lat, double *dist_au) {
 /* Apparent geocentric longitude, latitude (degrees) and distance (AU) in
  * the mean ecliptic of date. */
 int vv_fallback_geocentric(double tt, int body, double *lon, double *lat, double *dist) {
+    vv_fallback_note_use();
     if (body < VV_SUN || body > VV_PLUTO) return VV_INVALID;
     const double d = tt - 2451543.5;
     double sl, sr, ms;

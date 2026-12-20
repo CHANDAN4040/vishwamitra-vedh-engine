@@ -204,6 +204,13 @@ const int FLG_SIDEREAL_ECL_T0 = 512;
 const int FLG_SIDEREAL_SSY = 1024;
 const int FLG_SPEED = 2048;
 const int FLG_ICRF = 4096;
+const int FLG_IAU2000A = 8192;
+const int FLG_STRICT = 16384;
+const int MODEL_DELTA_T = 1;
+const int MODEL_DELTA_T_SET = 2;
+const int MODEL_NUTATION_2000B = 4;
+const int MODEL_FALLBACK = 8;
+const int MODEL_LONG_TERM = 16;
 const int AST_OFFSET = 10000;
 const int MINOR_OFFSET = 100000000;
 const int USER_ORBIT = 60;
@@ -792,6 +799,9 @@ external int _vv_cotrans(double lon, double lat, double eps, Pointer<Double> out
 @Native<Int32 Function(Double, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_calc', assetId: _asset)
 external int _vv_calc(double jd, int body, int flags, int mode, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Int32, Int32, Int32, Pointer<Double>, Pointer<Int32>)>(symbol: 'vv_calc_ex', assetId: _asset)
+external int _vv_calc_ex(double jd, int body, int flags, int mode, Pointer<Double> out, Pointer<Int32> models);
+
 @Native<Int32 Function(Int32, Double, Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_next_crossing', assetId: _asset)
 external int _vv_next_crossing(int body, double longitude, int flags, int mode, double start, double end, Pointer<Double> out);
 
@@ -881,6 +891,9 @@ external int _vv_data_verify(int index);
 
 @Native<Int32 Function(Int32)>(symbol: 'vv_set_fallback', assetId: _asset)
 external int _vv_set_fallback(int on);
+
+@Native<Int32 Function()>(symbol: 'vv_fallback_used', assetId: _asset)
+external int _vv_fallback_used();
 
 @Native<Int32 Function(Int32, Int32, Int32, Double, Int32, Pointer<Double>)>(symbol: 'vv_julday', assetId: _asset)
 external int _vv_julday(int year, int month, int day, double hour, int calendar, Pointer<Double> jd);
@@ -2277,6 +2290,17 @@ List<double>? calc(double jd, int body, int flags, int mode) {
   });
 }
 
+List<double>? calcEx(double jd, int body, int flags, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final o_models = arena<Int32>(1);
+    final r = _vv_calc_ex(jd, body, flags, mode, o_out, o_models);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_calc_ex', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble()), ...o_models.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? nextCrossing(int body, double longitude, int flags, int mode, double start, double end) {
   return using((arena) {
     final o_out = arena<Double>(2);
@@ -2509,6 +2533,12 @@ int dataVerify(int index) {
 int setFallback(int on) {
   return using((arena) {
     return _vv_set_fallback(on);
+  });
+}
+
+int fallbackUsed() {
+  return using((arena) {
+    return _vv_fallback_used();
   });
 }
 

@@ -283,7 +283,8 @@ static int frame(double tt, double jd, const double in[3], int flags, int mode, 
     if (!(flags & (VV_FLG_J2000 | VV_FLG_ICRF))) {
         to_date(tt, v);
         if (flags & VV_FLG_NUTATION) {
-            vv_nutation_deg(tt, &dpsi, &deps);
+            if (flags & VV_FLG_IAU2000A) vv_nutation_2006a_deg(tt, &dpsi, &deps);
+            else vv_nutation_deg(tt, &dpsi, &deps);
             rotate_z(v, dpsi * VV_RAD);
         }
     }
@@ -317,7 +318,34 @@ static int position_at(double jd, int body, int flags, int mode, double out[3]) 
     return frame(tt, jd, v, flags, mode, out);
 }
 
+static int calc(double jd, int body, int flags, int mode, double out[6]);
+
+VV_EXPORT int vv_calc_ex(double jd, int body, int flags, int mode, double out[6], int *models) {
+    int saved_strict, saved_used;
+    vv_model_begin(flags & VV_FLG_STRICT, &saved_strict, &saved_used);
+    const int status = calc(jd, body, flags, mode, out);
+    const int fallback = vv_model_end(saved_strict, saved_used);
+    if (models) {
+        int m = fallback ? VV_MODEL_FALLBACK : 0;
+        if (status == VV_OK) {
+            const int source = vv_delta_t_source(jd);
+            if (source == 1) m |= VV_MODEL_DELTA_T;
+            if (source == 2) m |= VV_MODEL_DELTA_T_SET;
+            const double tt = vv_terrestrial(jd);
+            if ((flags & VV_FLG_NUTATION) && !(flags & VV_FLG_IAU2000A)) m |= VV_MODEL_NUTATION_2000B;
+            if (!(flags & (VV_FLG_J2000 | VV_FLG_ICRF)) && vv_longterm_weight((tt - 2451545.0) / 36525) != 0)
+                m |= VV_MODEL_LONG_TERM;
+        }
+        *models = m;
+    }
+    return status;
+}
+
 VV_EXPORT int vv_calc(double jd, int body, int flags, int mode, double out[6]) {
+    return vv_calc_ex(jd, body, flags, mode, out, NULL);
+}
+
+static int calc(double jd, int body, int flags, int mode, double out[6]) {
     if (!out || !isfinite(jd) || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
         ((flags & VV_FLG_HELIOCENTRIC) && (flags & VV_FLG_BARYCENTRIC)))
         return VV_INVALID;

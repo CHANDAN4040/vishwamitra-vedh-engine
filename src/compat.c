@@ -120,6 +120,7 @@ VV_EXPORT int bd_horizontal_to_equatorial(double jd, double lat, double lon, dou
 VV_EXPORT int bd_equatorial_to_horizontal(double jd, double lat, double lon, double ra, double dec, double out[2]) { return vv_equatorial_to_horizontal(jd, lat, lon, ra, dec, out); }
 VV_EXPORT int bd_cotrans(double lon, double lat, double eps, double out[2]) { return vv_cotrans(lon, lat, eps, out); }
 VV_EXPORT int bd_calc(double jd, int body, int flags, int mode, double out[6]) { return vv_calc(jd, body, flags, mode, out); }
+VV_EXPORT int bd_calc_ex(double jd, int body, int flags, int mode, double out[6], int *models) { return vv_calc_ex(jd, body, flags, mode, out, models); }
 VV_EXPORT int bd_next_crossing(int body, double longitude, int flags, int mode, double start, double end, double out[2]) { return vv_next_crossing(body, longitude, flags, mode, start, end, out); }
 VV_EXPORT int bd_add_asteroids(const char *path) { return vv_add_asteroids(path); }
 VV_EXPORT int bd_add_asteroids_memory(const void *data, size_t size) { return vv_add_asteroids_memory(data, size); }
@@ -147,6 +148,7 @@ VV_EXPORT int bd_add_data(const char *path) { return vv_add_data(path); }
 VV_EXPORT int bd_add_data_memory(const void *data, size_t size) { return vv_add_data_memory(data, size); }
 VV_EXPORT int bd_set_data_check(int mode) { return vv_set_data_check(mode); }
 VV_EXPORT int bd_set_fallback(int on) { return vv_set_fallback(on); }
+VV_EXPORT int bd_fallback_used(void) { return vv_fallback_used(); }
 VV_EXPORT int bd_julday(int year, int month, int day, double hour, int calendar, double *jd) { return vv_julday(year, month, day, hour, calendar, jd); }
 VV_EXPORT int bd_revjul(double jd, int calendar, int *year, int *month, int *day, double *hour) { return vv_revjul(jd, calendar, year, month, day, hour); }
 VV_EXPORT int bd_day_of_week(double jd, int *weekday) { return vv_day_of_week(jd, weekday); }
