@@ -11,11 +11,14 @@
   and new searches, not the linear map), and against its definitions.
 No network or third-party modules."""
 import ctypes as ct
+import gzip
 import json
 import math
 import os
 import random
+import struct
 import sys
+import tempfile
 from pathlib import Path
 
 D, I = ct.c_double, ct.c_int
@@ -250,6 +253,49 @@ def check_jpl(lib, cases):
     return worst_earth, worst_jupiter, halfwidth
 
 
+def check_earth_pack(lib, core_pack):
+    # Use a known circular Earth state with a measurable residual term.
+    # The epochs outside the extra pack must still use the existing core.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+    import make_data_pack
+
+    lib.vv_add_data.argtypes = [ct.c_char_p]
+    epoch = 2451545.0
+    radius = .75000000025
+    speed = .01720209895 / math.sqrt(radius)
+    out = (D * 5)()
+    def distance(tt):
+        assert lib.vv_moid(USER, EARTH, tt, out) == 0
+        return out[0]
+
+    assert lib.vv_set_user_comet(0, epoch, 1.0, 0, 0, 0, 0, epoch, 0) == 0
+    before, after = distance(epoch), distance(epoch + 3)
+    header = make_data_pack.HEADER.pack(epoch - 2, 4, 1, 2)
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        for axis, coefficients in zip('xyz', ((radius, 0), (0, 2 * speed), (0, 0))):
+            coarse = [round(x * 1e9) for x in coefficients]
+            residual = [round((x - c / 1e9) * 1e16) for x, c in zip(coefficients, coarse)]
+            (directory / f'neo_earth_{axis}_coarse.gz').write_bytes(
+                gzip.compress(header + struct.pack('<ii', *coarse)))
+            (directory / f'neo_earth_{axis}_residual.gz').write_bytes(
+                gzip.compress(header + struct.pack('<ii', *residual)))
+        payload = directory / 'earth.vvd'
+        payload.write_bytes(make_data_pack.build(directory))
+        missing = directory / 'neo_earth_y_residual.gz'
+        missing.unlink()
+        incomplete = directory / 'incomplete.vvd'
+        incomplete.write_bytes(make_data_pack.build(directory))
+        assert lib.vv_add_data(os.fsencode(incomplete)) == -1
+        assert distance(epoch) == before
+        assert lib.vv_add_data(os.fsencode(payload)) == 0
+        assert abs(distance(epoch) - (1 - radius)) < 1e-10
+        assert distance(epoch + 3) == after
+        assert lib.vv_load_data(os.fsencode(core_pack)) == 0
+        assert distance(epoch) == before
+    lib.vv_clear_user_orbit(0)
+
+
 def main(path):
     lib = ct.CDLL(path)
     lib.vv_load_data.argtypes = [ct.c_char_p]
@@ -270,6 +316,8 @@ def main(path):
     out, fd = check_uncertainty(lib, cases)
     jpl = json.loads(Path(__file__).with_name('neo_cases.json').read_text())
     earth, jupiter, widths = check_jpl(lib, jpl)
+    if pack:
+        check_earth_pack(lib, pack)
     print(f'MOID: 25 random pairs within {worst:.1e} AU of a polished brute force; '
           f'JPL Earth {earth:.1e} AU, Jupiter {jupiter:.1e} AU over {len(jpl["moid"])} bodies. '
           f'Apophis 2029: sigma t {out[3]:.3f} s (finite differences {fd:.3f} s). '

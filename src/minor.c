@@ -450,6 +450,8 @@ typedef struct {
     double ng[3];           /* the target's A1, A2, A3 (AU/day^2) */
     double lag;             /* days; positive delays peak activity */
     double law[5];          /* its g(r): alpha, r0, m, n, k */
+    double pole_day, pole_start[3], pole_end[3];
+    int pole_cached;
 } system_state;
 
 /* Non-gravitational accelerations (Marsden, Sekanina and Yeomans 1973):
@@ -553,6 +555,33 @@ static double delayed_radius(const double r[3], const double v[3], double radius
 
 enum { INSIDE_SOLAR_PHOTOSPHERE = 1 };
 
+/* Earth J2 depends on the slowly changing celestial pole. Interpolate
+ * daily CIP samples and renormalize on the unit sphere. */
+static void earth_pole_at(double tt, double pole[3]) {
+    vv_cip(VV_J2000, tt - VV_J2000, pole);
+    pole[0] *= VV_RAD / 3600;
+    pole[1] *= VV_RAD / 3600;
+    pole[2] = sqrt(1 - pole[0] * pole[0] - pole[1] * pole[1]);
+    vv_icrf_to_j2000_ecliptic(pole);
+}
+
+static void earth_pole(system_state *sys, double tt, double pole[3]) {
+    const double day = floor(tt), fraction = tt - day;
+    if (!sys->pole_cached || sys->pole_day != day) {
+        if (sys->pole_cached && sys->pole_day + 1 == day)
+            memcpy(sys->pole_start, sys->pole_end, sizeof sys->pole_start);
+        else
+            earth_pole_at(day, sys->pole_start);
+        earth_pole_at(day + 1, sys->pole_end);
+        sys->pole_day = day;
+        sys->pole_cached = 1;
+    }
+    for (int i = 0; i < 3; ++i)
+        pole[i] = sys->pole_start[i] + fraction * (sys->pole_end[i] - sys->pole_start[i]);
+    const double norm = sqrt(pole[0] * pole[0] + pole[1] * pole[1] + pole[2] * pole[2]);
+    for (int i = 0; i < 3; ++i) pole[i] /= norm;
+}
+
 /* Accelerations on every object from the Sun, planets, Pluto, Moon, the
  * other objects, and the Sun's relativistic (Schwarzschild) term. */
 static void derivative(system_state *sys, double t, const double *y, double *dy) {
@@ -564,13 +593,7 @@ static void derivative(system_state *sys, double t, const double *y, double *dy)
         return;
     }
     double pole[3];
-    if (earth_j2_enabled) {
-        vv_cip(VV_J2000, t - VV_J2000, pole);
-        pole[0] *= VV_RAD / 3600;
-        pole[1] *= VV_RAD / 3600;
-        pole[2] = sqrt(1 - pole[0] * pole[0] - pole[1] * pole[1]);
-        vv_icrf_to_j2000_ecliptic(pole);
-    }
+    if (earth_j2_enabled) earth_pole(sys, t, pole);
     for (int o = 0; o < n; ++o) {
         const double *r = y + 6 * o;
         double acc[3] = {0, 0, 0};
@@ -780,6 +803,7 @@ static int start_system(int body, const vv_orbit *orbit, const double *state,
                         system_state *sys, double *y) {
     sys->count = 1;
     sys->gm[0] = 0;
+    sys->pole_cached = 0;
     nongrav_of(body, sys->ng, sys->law, &sys->lag);
     if (state) memcpy(y, state, 6 * sizeof(double));
     else if (initial_state(orbit, y)) return VV_INVALID;
@@ -1070,23 +1094,6 @@ VV_EXPORT int vv_orbit_covariance_monte_carlo(int body, double tt, int samples, 
 
 /* --- Close approaches --------------------------------------------------- */
 
-/* Heliocentric J2000 ecliptic position of a major body (AU); the Moon via
- * the Earth and its geometric geocentric position. */
-static int major_position(int target, double tt, double out[3]) {
-    if (target == VV_MOON) {
-        double earth[3], moon[3];
-        if (vv_centred_j2000(tt, VV_EARTH, 0, 0, earth) || vv_moon_j2000(tt, 2, moon))
-            return VV_INVALID;
-        for (int i = 0; i < 3; ++i) out[i] = earth[i] + moon[i];
-        return VV_OK;
-    }
-    if (target == VV_SUN) {
-        out[0] = out[1] = out[2] = 0;
-        return VV_OK;
-    }
-    return vv_centred_j2000(tt, target, 0, 0, out);
-}
-
 typedef struct {
     vv_orbit orbit;
     int perturbed;
@@ -1121,14 +1128,12 @@ static int approach_clone_at(approach_clone *clone, double tt, double p[3], doub
 static int approach_at(int body, int target, double tt, double *distance, double *rate,
                        double *speed, approach_clone *clone) {
     double p[3], v[3], a[3], b[3];
-    const double h = 1.0 / 1440;
     const int status = clone ? approach_clone_at(clone, tt, p, v) : vv_minor_helio_j2000(tt, body, p, v);
-    if (status || major_position(target, tt, a) || major_position(target, tt + h, b))
-        return VV_INVALID;
+    if (status || vv_encounter_state_j2000(tt, target, a, b)) return VV_INVALID;
     double d[3], w[3];
     for (int i = 0; i < 3; ++i) {
         d[i] = p[i] - a[i];
-        w[i] = v[i] - (b[i] - a[i]) / h;
+        w[i] = v[i] - b[i];
     }
     *distance = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
     *rate = (d[0] * w[0] + d[1] * w[1] + d[2] * w[2]) / *distance;
@@ -1151,10 +1156,11 @@ static int find_approach(int body, int target, double start, double end, double 
         double d2, r2, v2;
         if (approach_at(body, target, t2, &d2, &r2, &v2, clone)) return VV_INVALID;
         if (r < 0 && r2 >= 0) {
-            /* The range rate changes sign: bisect to about 0.1 s. */
+            /* The range rate changes sign: bisect to a millisecond. */
             double lo = t, hi = t2;
-            while (hi - lo > 1e-6) {
-                const double mid = 0.5 * (lo + hi);
+            while (hi - lo > 1e-8) {
+                const double mid = lo + (hi - lo) / 2;
+                if (mid == lo || mid == hi) break;
                 double dm, rm, vm;
                 if (approach_at(body, target, mid, &dm, &rm, &vm, clone)) return VV_INVALID;
                 if (rm < 0) lo = mid;
@@ -1282,21 +1288,19 @@ VV_EXPORT int vv_close_approach_uncertainty(int body, int target, double start, 
     double S[6][6];
     for (int i = 0, k = 0; i < 6; ++i)
         for (int j = i; j < 6; ++j, ++k) S[i][j] = S[j][i] = cov[k];
-    /* Relative state at closest approach; the target's velocity by
-     * central difference. */
-    double p[3], v[3], a[3], b[3], t[3], pa[3], pb[3];
-    const double h = 1e-3;
-    if (vv_minor_helio_j2000(tca, body, p, v) || major_position(target, tca - h, a) ||
-        major_position(target, tca + h, b) || major_position(target, tca, t) ||
-        vv_minor_helio_j2000(tca - h, body, pa, NULL) || vv_minor_helio_j2000(tca + h, body, pb, NULL))
+    /* Relative acceleration from centred samples of the relative velocity. */
+    double p[3], v[3], t[3], vt[3], a[3], b[3], va[3], vb[3], unused[3];
+    const double lo = tca - 1e-3, hi = tca + 1e-3;
+    if (vv_minor_helio_j2000(tca, body, p, v) || vv_encounter_state_j2000(tca, target, t, vt) ||
+        vv_encounter_state_j2000(lo, target, unused, a) ||
+        vv_encounter_state_j2000(hi, target, unused, b) ||
+        vv_minor_helio_j2000(lo, body, NULL, va) || vv_minor_helio_j2000(hi, body, NULL, vb))
         return VV_INVALID;
-    double d[3], w[3], vt[3], acc[3];
+    double d[3], w[3], acc[3];
     for (int i = 0; i < 3; ++i) {
-        vt[i] = (b[i] - a[i]) / (2 * h);
         d[i] = p[i] - t[i];
         w[i] = v[i] - vt[i];
-        /* Relative acceleration, the target's gravity included. */
-        acc[i] = ((pb[i] - b[i]) - 2 * d[i] + (pa[i] - a[i])) / (h * h);
+        acc[i] = ((vb[i] - b[i]) - (va[i] - a[i])) / (hi - lo);
     }
     const double dn = sqrt(dot3(d, d)), wn = sqrt(dot3(w, w));
     if (!(dn > 0) || !(wn > 0)) return VV_INVALID;
@@ -1608,19 +1612,12 @@ VV_EXPORT int vv_moid_elements(double q1, double e1, double i1, double node1, do
     return moid(&a, &b, out);
 }
 
-/* Osculating heliocentric J2000 ecliptic conic of a planet or the Earth
- * with the Sun's GM alone, as JPL's small-body database computes its
- * MOIDs (with the planet's mass added, Jupiter's MOIDs move by up to
- * 0.009 AU); velocity by central difference. */
+/* Osculating heliocentric conic using the Sun's GM alone, as JPL does
+ * for MOID comparisons. */
 static int planet_conic(int target, double tt, conic *c) {
     if (!(target == VV_EARTH || (target >= VV_MERCURY && target <= VV_PLUTO))) return VV_INVALID;
-    double r[3], before[3], after[3];
-    const double h = 0.01;
-    if (vv_centred_j2000(tt, target, 0, 0, r) || vv_centred_j2000(tt - h, target, 0, 0, before) ||
-        vv_centred_j2000(tt + h, target, 0, 0, after))
-        return VV_INVALID;
-    const double v[3] = {(after[0] - before[0]) / (2 * h), (after[1] - before[1]) / (2 * h),
-                         (after[2] - before[2]) / (2 * h)};
+    double r[3], v[3];
+    if (vv_encounter_state_j2000(tt, target, r, v)) return VV_INVALID;
     return conic_from_state(r, v, gauss * gauss, c);
 }
 

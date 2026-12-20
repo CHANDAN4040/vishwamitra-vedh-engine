@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add an optional JPL Cartesian Earth pack for minor-body dynamics, closest
+  approach and Earth MOID. Use analytic planetary rates for approach timing.
+  Benchmark the pack, asteroid perturbations and Earth J2 against JPL cases.
+
 - Compute geometric Baily’s bead intervals from time-dependent lunar profiles.
 - Support the cometary Marsden time shift DT and propagate orbital uncertainty
   with Gaussian Monte Carlo samples, including close-approach quantiles.

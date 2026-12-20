@@ -135,6 +135,13 @@ static int attach(const unsigned char *data, size_t size, int owned, int replace
         for (int c = 0; c < CH_COUNT; ++c)
             if (strcmp(name, vv_channel_names[c]) == 0) found[c] = blob;
     }
+    /* Cartesian Earth coordinates are one set from one kernel and grid. */
+    const unsigned char *earth = found[CH_neo_earth_x_coarse];
+    for (int c = CH_neo_earth_x_coarse; c <= CH_neo_earth_z_residual; ++c) {
+        const unsigned char *part = found[c];
+        if ((earth != NULL) != (part != NULL) || (earth && memcmp(earth, part, 24)))
+            return VV_INVALID;
+    }
     if (sealed && data_check != VV_DATA_CHECK_NONE && !digest_matches(data, size + TRAILER))
         return VV_INVALID;
     if (replace) release();
@@ -291,6 +298,10 @@ static int covers(const unsigned char *blob, double jd) {
     const double start = read_f64le(blob), interval = read_f64le(blob + 8);
     const double record = (jd - start) / interval;
     return record >= 0 && record < read_u32le(blob + 16);
+}
+
+int vv_channel_loaded(int channel) {
+    return blob_count[channel] != 0;
 }
 
 const unsigned char *vv_channel_data(int channel, double jd) {
