@@ -20,7 +20,7 @@ add_custom_target(vv_data_pack ALL DEPENDS "${DATA_PACK}")
 set(ENGINE_SOURCES
   src/ephemeris.c src/events.c src/stars.c src/objects.c src/sky.c src/calendar.c
   src/houses.c src/orbits.c src/astro.c src/data.c src/calc.c
-  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/mutual.c src/meteors.c src/eop.c src/earth.c src/uncertainty.c src/batch.c src/fallback.c src/chakra.c src/jaimini.c src/yogas.c src/tajik.c src/yoga.c src/muhurta_search.c src/kp.c src/vimshopaka.c src/gochar.c src/naming.c src/json.c src/lagnas.c src/avastha.c src/kalachakra.c src/tajik2.c)
+  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/festival.c src/mutual.c src/meteors.c src/eop.c src/earth.c src/uncertainty.c src/batch.c src/fallback.c src/chakra.c src/jaimini.c src/yogas.c src/tajik.c src/yoga.c src/muhurta_search.c src/kp.c src/vimshopaka.c src/gochar.c src/naming.c src/json.c src/lagnas.c src/avastha.c src/kalachakra.c src/tajik2.c)
 if(VV_BD_COMPAT)
   list(APPEND ENGINE_SOURCES src/compat.c)
 endif()
@@ -74,7 +74,7 @@ if(BUILD_TESTING)
     target_link_libraries(vv_sat_frames_check PRIVATE m)
   endif()
   add_test(NAME satellite_frames COMMAND vv_sat_frames_check)
-  foreach(check ephemeris reference_cases extended_api events_and_objects panchang varga dasha shadbala suryasiddhanta satellite sky_extras threads batch fallback chakra jyotish yoga muhurta_search kp jyotish2 names_json lagnas dashas2 tajik chakras2 time_scales earth_orientation horizons uncertainty nbody besselian gaia neo jyotish_rules)
+  foreach(check ephemeris reference_cases extended_api events_and_objects panchang varga dasha shadbala suryasiddhanta satellite sky_extras threads batch fallback chakra jyotish yoga muhurta_search kp jyotish2 names_json lagnas dashas2 tajik chakras2 time_scales earth_orientation horizons uncertainty nbody besselian gaia neo jyotish_rules festivals)
     set(script_ephemeris check_ephemeris.py)
     set(script_reference_cases check_reference.py)
     set(script_extended_api check_extras.py)
@@ -109,6 +109,7 @@ if(BUILD_TESTING)
     set(script_gaia check_gaia.py)
     set(script_neo check_neo.py)
     set(script_jyotish_rules check_rules.py)
+    set(script_festivals check_festivals.py)
     add_test(NAME ${check}
       COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/${script_${check}}"
               "$<TARGET_FILE:vishwamitra_vedh>")
