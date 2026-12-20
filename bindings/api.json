@@ -200,6 +200,9 @@
   "VV_USER_ORBIT": 60,
   "VV_USER_ORBIT_COUNT": 16,
   "VV_PLANET_MOON_BODY": 100,
+  "VV_DATA_CHECK_NONE": 0,
+  "VV_DATA_CHECK_PRESENT": 1,
+  "VV_DATA_CHECK_REQUIRED": 2,
   "VV_JULIAN_CALENDAR": 0,
   "VV_GREGORIAN_CALENDAR": 1,
   "VV_HISTORICAL_CALENDAR": 2,
@@ -4393,6 +4396,50 @@
      "name": "last",
      "type": "double*",
      "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_set_data_check",
+   "ret": "int",
+   "params": [
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    }
+   ]
+  },
+  {
+   "name": "vv_data_pack_count",
+   "ret": "int",
+   "params": []
+  },
+  {
+   "name": "vv_data_pack_info",
+   "ret": "int",
+   "params": [
+    {
+     "name": "index",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_data_verify",
+   "ret": "int",
+   "params": [
+    {
+     "name": "index",
+     "type": "int",
+     "kind": "in"
     }
    ]
   },

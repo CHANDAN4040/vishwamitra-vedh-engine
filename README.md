@@ -363,6 +363,18 @@ element epochs. Propagation coverage depends on the planetary packs
 loaded and the quality of each orbit. Keep the manifest beside the
 uncompressed binary that it describes.
 
+Every pack these tools write ends with the SHA-256 of its contents (48
+bytes; earlier engines ignore it). The engine rejects a truncated pack at
+load; `vv_data_verify(i)` recomputes the digest of loaded pack `i` (about
+80 ms for the full pack), and `vv_set_data_check(VV_DATA_CHECK_PRESENT)`
+or `VV_DATA_CHECK_REQUIRED` makes every later load do so first.
+`vv_data_pack_count` and `vv_data_pack_info` list the loaded packs, their
+spans and whether each is memory-mapped (POSIX `mmap`, Windows file
+mapping) or in memory. Before shipping a pack, run
+`python tools/check_data_pack.py PACK.vvd`, which checks the structure,
+the trailer and the sidecar, including each channel's SHA-256 (manifest
+version 2). `--no-trailer` writes a pack without the trailer.
+
 For DE441 coverage beyond DE440, load the full DE440 pack first and then
 attach the needed DE441 files using `vv_add_data`. The DE441 extension
 set fills dates outside the full DE440 interval. The modern pack is

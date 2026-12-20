@@ -1448,6 +1448,32 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 2);
 }
 
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setDataCheck(JNIEnv *env, jclass cls, jint mode) {
+    int r = vv_set_data_check(mode);
+    return r;
+}
+
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_dataPackCount(JNIEnv *env, jclass cls) {
+    int r = vv_data_pack_count();
+    return r;
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_dataPackInfo(JNIEnv *env, jclass cls, jint index) {
+    double o_out[6];
+    int r = vv_data_pack_info(index, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_data_pack_info", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_dataVerify(JNIEnv *env, jclass cls, jint index) {
+    int r = vv_data_verify(index);
+    return r;
+}
+
 JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setFallback(JNIEnv *env, jclass cls, jint on) {
     int r = vv_set_fallback(on);
     return r;

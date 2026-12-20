@@ -4,6 +4,10 @@ that embeds it (--c-source, for VV_EMBED_DATA builds).
 
 Use --start-year and --end-year to keep complete coefficient records around
 a smaller interval, and --manifest to describe the resulting pack.
+
+Packs end with an integrity trailer (flag bit 0 of the header's reserved
+word; "VVSUM001", u64 bytes covered, SHA-256 of those bytes), which the
+engine checks with vv_data_verify. Earlier engines ignore it.
 """
 import argparse
 import gzip
@@ -16,6 +20,8 @@ from pathlib import Path
 
 HEADER = struct.Struct('<ddII')
 ENTRY = struct.Struct('<48sQQ')
+TRAILER = struct.Struct('<8sQ32s')
+MANIFEST_VERSION = 2
 DE440_SHA256 = 'a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5'
 
 
@@ -37,7 +43,31 @@ def crop(blob, start_jd, end_jd):
             + blob[HEADER.size + start * record_size:HEADER.size + end * record_size])
 
 
-def build(directory, window=None):
+def seal(pack):
+    """Flag the pack and append the SHA-256 of its contents."""
+    pack = bytearray(pack)
+    flags = struct.unpack_from('<I', pack, 12)[0]
+    if flags & 1:
+        raise ValueError('pack is already sealed')
+    struct.pack_into('<I', pack, 12, flags | 1)
+    pack += b'\0' * ((-len(pack)) % 8)
+    return bytes(pack) + TRAILER.pack(b'VVSUM001', len(pack), hashlib.sha256(pack).digest())
+
+
+def unseal(payload):
+    """The pack without its trailer and the stored digest (None if unsealed).
+    Raises ValueError for a flagged pack whose trailer is missing."""
+    if not struct.unpack_from('<I', payload, 12)[0] & 1:
+        return payload, None
+    if len(payload) < 16 + TRAILER.size:
+        raise ValueError('sealed pack without its trailer (truncated)')
+    magic, covered, digest = TRAILER.unpack_from(payload, len(payload) - TRAILER.size)
+    if magic != b'VVSUM001' or covered != len(payload) - TRAILER.size:
+        raise ValueError('sealed pack without its trailer (truncated)')
+    return payload[:covered], digest
+
+
+def build(directory, window=None, sealed=True):
     channels = []
     for path in sorted(directory.glob('*.gz')):
         blob = gzip.decompress(path.read_bytes())
@@ -60,7 +90,7 @@ def build(directory, window=None):
     for start, blob in blobs:
         pack += b'\0' * (start - len(pack))
         pack += blob
-    return bytes(pack)
+    return seal(pack) if sealed else bytes(pack)
 
 
 def source_hashes(paths):
@@ -81,22 +111,29 @@ def manifest_path(output):
 def write_manifest(output, pack_format, sources, requested_years=None, coverage=None):
     payload = output.read_bytes()
     description = {
-        'manifest_version': 1, 'pack_format': pack_format,
+        'manifest_version': MANIFEST_VERSION, 'pack_format': pack_format,
         'file': output.name, 'bytes': len(payload),
         'sha256': hashlib.sha256(payload).hexdigest(), 'sources': sources,
+        'licence': 'see THIRD-PARTY.md',
     }
     if requested_years is not None:
         description['requested_gregorian_years'] = {
             'start_inclusive': requested_years[0], 'end_exclusive': requested_years[1],
         }
     if pack_format == 'VVDATA01':
+        body, digest = unseal(payload)
+        description['integrity_trailer'] = (
+            {'algorithm': 'sha256', 'bytes_covered': len(body), 'sha256': digest.hex()}
+            if digest is not None else None)
         count = struct.unpack_from('<I', payload, 8)[0]
         channels = {}
         for i in range(count):
-            name, offset, _size = ENTRY.unpack_from(payload, 16 + ENTRY.size * i)
-            start, stride, records, _terms = HEADER.unpack_from(payload, offset)
+            name, offset, size = ENTRY.unpack_from(payload, 16 + ENTRY.size * i)
+            start, stride, records, terms = HEADER.unpack_from(payload, offset)
             channels[name.rstrip(b'\0').decode()] = {
                 'start_jd': start, 'end_jd_exclusive': start + records * stride,
+                'record_days': stride, 'records': records, 'terms': terms,
+                'sha256': hashlib.sha256(payload[offset:offset + size]).hexdigest(),
             }
         description['coefficient_channels'] = channels
     if coverage is not None:
@@ -124,6 +161,8 @@ def main():
     parser.add_argument('--start-year', type=int, help='first included Gregorian year')
     parser.add_argument('--end-year', type=int, help='first excluded Gregorian year')
     parser.add_argument('--manifest', action='store_true', help='write a JSON sidecar for a binary pack')
+    parser.add_argument('--no-trailer', action='store_true',
+                        help='omit the integrity trailer (byte-identical to unsealed packs)')
     args = parser.parse_args()
     years = args.start_year, args.end_year
     window = None
@@ -135,7 +174,7 @@ def main():
     if args.c_source and args.manifest:
         parser.error('--manifest requires binary output')
     try:
-        pack = build(args.directory, window)
+        pack = build(args.directory, window, sealed=not args.no_trailer)
     except ValueError as error:
         parser.error(str(error))
     if not args.c_source:

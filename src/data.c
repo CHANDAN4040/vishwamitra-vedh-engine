@@ -3,7 +3,13 @@
  * "VVDATA01", u32 channel count, u32 reserved, then per channel a 48-byte
  * NUL-padded name and u64 offset and size from the start of the pack, then
  * the channel blobs (start and stride as f64, record count and terms as
- * u32, then i32 Chebyshev coefficients). */
+ * u32, then i32 Chebyshev coefficients).
+ *
+ * Bit 0 of the reserved word marks an integrity trailer as the last 48
+ * bytes: "VVSUM001", u64 length covered (the bytes before the trailer) and
+ * the SHA-256 of those bytes. Earlier engines ignore both, so sealed packs stay loadable by them. A flagged
+ * pack without its trailer (truncated) is rejected at load; the digest
+ * itself is checked by vv_data_verify, or at load under vv_set_data_check. */
 #include "internal.h"
 
 #include <math.h>
@@ -14,7 +20,9 @@
 
 #include "channels.h"
 
-#if !defined(_WIN32) && !defined(__wasi__)
+#if defined(_WIN32)
+#include <windows.h>
+#elif !defined(__wasi__)
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -34,7 +42,9 @@ static struct pack {
     const unsigned char *data;
     size_t size;
     int owned;      /* 0 caller's, 1 malloc, 2 mmap */
+    int checked;    /* 1 when an integrity trailer is present */
 } packs[MAX_PACKS];
+static int data_check = VV_DATA_CHECK_NONE;
 static int pack_count;
 static const unsigned char *channel_blobs[CH_COUNT][MAX_PACKS];
 static int blob_count[CH_COUNT];
@@ -59,11 +69,30 @@ static double read_f64le(const unsigned char *p) {
 
 static void free_pack(const unsigned char *data, size_t size, int owned) {
     if (owned == 1) free((void *)data);
-#if !defined(_WIN32) && !defined(__wasi__)
+#if defined(_WIN32)
+    if (owned == 2) UnmapViewOfFile(data);
+    (void)size;
+#elif !defined(__wasi__)
     if (owned == 2) munmap((void *)data, size);
 #else
     (void)size;
 #endif
+}
+
+enum { TRAILER = 48 };
+
+/* 1 with a trailer, 0 without one, -1 when flagged and missing. */
+static int trailer(const unsigned char *data, size_t size) {
+    if (!(read_u32le(data + 12) & 1)) return 0;
+    if (size < 16 + TRAILER) return -1;
+    const unsigned char *t = data + size - TRAILER;
+    return memcmp(t, "VVSUM001", 8) == 0 && read_u64(t + 8) == size - TRAILER ? 1 : -1;
+}
+
+static int digest_matches(const unsigned char *data, size_t size) {
+    unsigned char digest[32];
+    vv_sha256(data, size - TRAILER, digest);
+    return memcmp(digest, data + size - TRAILER + 16, 32) == 0;
 }
 
 static void release(void) {
@@ -76,6 +105,9 @@ static void release(void) {
 static int attach(const unsigned char *data, size_t size, int owned, int replace) {
     if (!data || size < 16 || memcmp(data, "VVDATA01", 8) != 0) return VV_INVALID;
     if (!replace && pack_count == MAX_PACKS) return VV_INVALID;
+    const int sealed = trailer(data, size);
+    if (sealed < 0 || (sealed == 0 && data_check == VV_DATA_CHECK_REQUIRED)) return VV_INVALID;
+    if (sealed) size -= TRAILER;    /* channels must lie before the trailer */
     const uint32_t count = read_u32le(data + 8);
     const uint64_t directory_end = 16 + (uint64_t)count * 64;
     if (!count || count > 100000 || directory_end > size) return VV_INVALID;
@@ -97,8 +129,10 @@ static int attach(const unsigned char *data, size_t size, int owned, int replace
         for (int c = 0; c < CH_COUNT; ++c)
             if (strcmp(name, vv_channel_names[c]) == 0) found[c] = blob;
     }
+    if (sealed && data_check != VV_DATA_CHECK_NONE && !digest_matches(data, size + TRAILER))
+        return VV_INVALID;
     if (replace) release();
-    packs[pack_count++] = (struct pack){data, size, owned};
+    packs[pack_count++] = (struct pack){data, size + (sealed ? TRAILER : 0), owned, sealed};
     for (int c = 0; c < CH_COUNT; ++c)
         if (found[c]) channel_blobs[c][blob_count[c]++] = found[c];
     return VV_OK;
@@ -106,7 +140,28 @@ static int attach(const unsigned char *data, size_t size, int owned, int replace
 
 static int open_pack(const char *path, int replace) {
     if (!path) return VV_INVALID;
-#if !defined(_WIN32) && !defined(__wasi__)
+#if defined(_WIN32)
+    /* A read-only view: pages load on first use and are shared between
+     * processes, as with mmap. */
+    HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                              FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) return VV_INVALID;
+    LARGE_INTEGER length;
+    if (!GetFileSizeEx(file, &length) || length.QuadPart <= 0 ||
+        (unsigned long long)length.QuadPart > (size_t)-1) {
+        CloseHandle(file);
+        return VV_INVALID;
+    }
+    HANDLE mapping = CreateFileMappingA(file, NULL, PAGE_READONLY, 0, 0, NULL);
+    CloseHandle(file);
+    if (!mapping) return VV_INVALID;
+    const unsigned char *view = MapViewOfFile(mapping, FILE_MAP_READ, 0, 0, 0);
+    CloseHandle(mapping);    /* the view keeps the mapping open */
+    if (!view) return VV_INVALID;
+    const int status = attach(view, (size_t)length.QuadPart, 2, replace);
+    if (status) UnmapViewOfFile(view);
+    return status;
+#elif !defined(__wasi__)
     const int fd = open(path, O_RDONLY);
     if (fd < 0) return VV_INVALID;
     struct stat st;
@@ -249,6 +304,45 @@ VV_EXPORT int vv_data_range(double *first, double *last) {
     *first = lo;
     *last = hi;
     return VV_OK;
+}
+
+VV_EXPORT int vv_set_data_check(int mode) {
+    if (mode < VV_DATA_CHECK_NONE || mode > VV_DATA_CHECK_REQUIRED) return VV_INVALID;
+    data_check = mode;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_data_pack_count(void) {
+    load_default();
+    return pack_count;
+}
+
+VV_EXPORT int vv_data_pack_info(int index, double out[6]) {
+    if (!out || index < 0 || index >= vv_data_pack_count()) return VV_INVALID;
+    const struct pack *p = &packs[index];
+    const uint32_t count = read_u32le(p->data + 8);
+    double first = INFINITY, last = -INFINITY;
+    for (uint32_t i = 0; i < count; ++i) {
+        const unsigned char *blob = p->data + read_u64(p->data + 16 + (size_t)i * 64 + 48);
+        const double start = read_f64le(blob);
+        const double end = start + read_f64le(blob + 8) * read_u32le(blob + 16);
+        if (start < first) first = start;
+        if (end > last) last = end;
+    }
+    out[0] = (double)p->size;
+    out[1] = count;
+    out[2] = first;
+    out[3] = last;
+    out[4] = p->checked;
+    out[5] = p->owned;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_data_verify(int index) {
+    if (index < 0 || index >= vv_data_pack_count()) return VV_INVALID;
+    const struct pack *p = &packs[index];
+    if (!p->checked) return VV_NO_EVENT;
+    return digest_matches(p->data, p->size) ? VV_OK : VV_INVALID;
 }
 
 VV_EXPORT const char *vv_version(void) {

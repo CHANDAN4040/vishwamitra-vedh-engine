@@ -200,6 +200,9 @@ export const CONSTANTS = {
  "VV_USER_ORBIT": 60,
  "VV_USER_ORBIT_COUNT": 16,
  "VV_PLANET_MOON_BODY": 100,
+ "VV_DATA_CHECK_NONE": 0,
+ "VV_DATA_CHECK_PRESENT": 1,
+ "VV_DATA_CHECK_REQUIRED": 2,
  "VV_JULIAN_CALENDAR": 0,
  "VV_GREGORIAN_CALENDAR": 1,
  "VV_HISTORICAL_CALENDAR": 2,
@@ -4795,6 +4798,49 @@ export const SIGNATURES = {
     "last",
     "out",
     "double*",
+    null
+   ]
+  ]
+ },
+ "vv_set_data_check": {
+  "ret": "int",
+  "params": [
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ]
+  ]
+ },
+ "vv_data_pack_count": {
+  "ret": "int",
+  "params": []
+ },
+ "vv_data_pack_info": {
+  "ret": "int",
+  "params": [
+   [
+    "index",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ]
+  ]
+ },
+ "vv_data_verify": {
+  "ret": "int",
+  "params": [
+   [
+    "index",
+    "in",
+    "int",
     null
    ]
   ]

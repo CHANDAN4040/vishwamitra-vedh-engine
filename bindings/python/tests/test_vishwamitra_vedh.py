@@ -94,4 +94,7 @@ def test_binding_parity_and_failed_reload(tmp_path):
     with pytest.raises(vv.VedhError):
         vv.load_data(invalid)
     assert vv.data_range() == first
+    # The bundled pack carries its SHA-256 trailer.
+    assert vv.data_pack_count() == 1 and vv.data_pack_info(0)[4] == 1
+    assert vv.data_verify(0) == vv.OK
     assert vv.positions(jd, vv.LAHIRI, 1) == results['positions_batch']

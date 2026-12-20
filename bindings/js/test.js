@@ -76,4 +76,7 @@ test('cross-platform values, zero-padded batches and pack replacement', async ()
   assert.equal(vv.data_range(), null);
   await vv.loadData();
   assert.deepEqual(vv.positions(jd, vv.LAHIRI, 1), results.positions_batch);
+  assert.equal(vv.data_pack_count(), 1);
+  assert.equal(vv.data_pack_info(0)[4], 1);
+  assert.equal(vv.data_verify(0), vv.OK);
 });

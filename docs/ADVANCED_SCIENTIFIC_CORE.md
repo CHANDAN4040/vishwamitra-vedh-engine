@@ -176,6 +176,37 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 14: Data packs
+Extended the existing VVDATA01 format, loader and manifests; no new format.
+
+Done (`develop/data-packs`):
+- Integrity trailer: bit 0 of the header's reserved word plus a final
+  48 bytes ("VVSUM001", u64 bytes covered, SHA-256). Earlier engines never
+  read the reserved word or past the last channel, so sealed packs stay
+  loadable by them (`--no-trailer` reproduces the old bytes).
+- `src/sha256.c` (FIPS 180-4), checked against Python's hashlib at every
+  tail length class; the full 23.5 MB pack hashes in about 80 ms.
+- Load: a flagged pack whose trailer is missing (truncated) is rejected
+  without reading it; `vv_set_data_check` NONE (default, pages stay
+  unread until used), PRESENT or REQUIRED. A refused load keeps the packs
+  already loaded.
+- `vv_data_verify(i)` (OK, NO_EVENT without a trailer, INVALID when
+  corrupted, including a mapped file changed on disk), `vv_data_pack_count`,
+  `vv_data_pack_info` (bytes, channels, span, trailer, storage).
+- Windows: `CreateFileMapping`/`MapViewOfFile` instead of reading the
+  whole file into memory, matching POSIX `mmap`.
+- Manifest version 2: trailer digest and per-channel record length,
+  records, terms and SHA-256; `tools/check_data_pack.py` validates a pack
+  and its sidecar (structure, trailer, manifest).
+- Tests: `tests/check_data_packs.py` (truncation, a flipped bit, policies,
+  memory loads, the checker, bindings report the bundled pack as sealed).
+
+Open:
+- Thread safety of loading while other threads compute (Phase 16).
+- Signed packs (a publisher key) are out of scope: the SHA-256 detects
+  damage, not tampering by someone who can also rewrite the trailer; the
+  manifest digest, fetched separately, covers that.
+
 ## Phase 13: Performance
 Profiled first (callgrind, Linux x86-64, -O2), then changed only what the
 profile showed; no SIMD, threads or GPU were needed.

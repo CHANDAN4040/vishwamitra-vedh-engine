@@ -209,6 +209,9 @@ const int MINOR_OFFSET = 100000000;
 const int USER_ORBIT = 60;
 const int USER_ORBIT_COUNT = 16;
 const int PLANET_MOON_BODY = 100;
+const int DATA_CHECK_NONE = 0;
+const int DATA_CHECK_PRESENT = 1;
+const int DATA_CHECK_REQUIRED = 2;
 const int JULIAN_CALENDAR = 0;
 const int GREGORIAN_CALENDAR = 1;
 const int HISTORICAL_CALENDAR = 2;
@@ -863,6 +866,18 @@ external int _vv_data_loaded();
 
 @Native<Int32 Function(Pointer<Double>, Pointer<Double>)>(symbol: 'vv_data_range', assetId: _asset)
 external int _vv_data_range(Pointer<Double> first, Pointer<Double> last);
+
+@Native<Int32 Function(Int32)>(symbol: 'vv_set_data_check', assetId: _asset)
+external int _vv_set_data_check(int mode);
+
+@Native<Int32 Function()>(symbol: 'vv_data_pack_count', assetId: _asset)
+external int _vv_data_pack_count();
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_data_pack_info', assetId: _asset)
+external int _vv_data_pack_info(int index, Pointer<Double> out);
+
+@Native<Int32 Function(Int32)>(symbol: 'vv_data_verify', assetId: _asset)
+external int _vv_data_verify(int index);
 
 @Native<Int32 Function(Int32)>(symbol: 'vv_set_fallback', assetId: _asset)
 external int _vv_set_fallback(int on);
@@ -2460,6 +2475,34 @@ List<double>? dataRange() {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_data_range', r);
     return <double>[...o_first.asTypedList(1).map((v) => v.toDouble()), ...o_last.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+int setDataCheck(int mode) {
+  return using((arena) {
+    return _vv_set_data_check(mode);
+  });
+}
+
+int dataPackCount() {
+  return using((arena) {
+    return _vv_data_pack_count();
+  });
+}
+
+List<double>? dataPackInfo(int index) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_data_pack_info(index, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_data_pack_info', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
+int dataVerify(int index) {
+  return using((arena) {
+    return _vv_data_verify(index);
   });
 }
 

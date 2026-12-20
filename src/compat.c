@@ -145,6 +145,7 @@ VV_EXPORT int bd_moid_elements(double q1, double e1, double i1, double node1, do
 VV_EXPORT int bd_moid(int body, int target, double tt, double out[5]) { return vv_moid(body, target, tt, out); }
 VV_EXPORT int bd_add_data(const char *path) { return vv_add_data(path); }
 VV_EXPORT int bd_add_data_memory(const void *data, size_t size) { return vv_add_data_memory(data, size); }
+VV_EXPORT int bd_set_data_check(int mode) { return vv_set_data_check(mode); }
 VV_EXPORT int bd_set_fallback(int on) { return vv_set_fallback(on); }
 VV_EXPORT int bd_julday(int year, int month, int day, double hour, int calendar, double *jd) { return vv_julday(year, month, day, hour, calendar, jd); }
 VV_EXPORT int bd_revjul(double jd, int calendar, int *year, int *month, int *day, double *hour) { return vv_revjul(jd, calendar, year, month, day, hour); }
