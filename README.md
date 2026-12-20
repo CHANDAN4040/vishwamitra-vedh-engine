@@ -473,6 +473,19 @@ within 2.3 s and 6 km of Horizons' 38,011 km. The rest comes from what is
 not modelled: the Earth's oblateness during flybys, the big asteroids
 without an asteroid pack, and the comets' delay term DT.
 
+`vv_moid` gives the minimum orbit intersection distance of a minor body
+with a planet or the Earth at a date, and `vv_moid_elements` that of any
+two conics, with the true anomalies of the closest points and the other
+local minima. `vv_close_approach_uncertainty` maps a body's covariance to
+its next close approach: the sigma of the time and the distance, the
+position and uncertainty ellipse on the modified target plane, and the
+3-sigma least and greatest distance. `tests/check_neo.py` checks the MOID
+against an independent brute-force search (1e-15 AU) and the mapping
+against finite differences of perturbed re-integrations (Apophis 2029:
+3.464 s against 3.465 s), and both against JPL: Earth MOIDs of 20 bodies
+within 1.4e-5 AU of the small-body database, and the 3-sigma distance
+ranges of 7 approaches within 0.2-1.4 % of the Close Approach Data.
+
 ## Extended astronomy API
 
 All times passed to the C API are Julian days in UT. The new functions are

@@ -725,9 +725,11 @@ int vv_minor_helio_j2000(double tt, int body, double position[3], double rate[3]
 
 /* Covariance of a body's cometary elements at their epoch, in JPL small-
  * body database order and units: e, q (AU), tp (TT Julian day), node,
- * argument of perihelion, inclination (degrees, J2000 ecliptic). */
-enum { COVARIANCE_MAX = 16 };
-static struct { int body; double c[6][6]; } covariances[COVARIANCE_MAX];
+ * argument of perihelion, inclination (degrees, J2000 ecliptic), then the
+ * non-gravitational A1, A2, A3 (AU/day^2) where the solution estimates
+ * them. */
+enum { COVARIANCE_MAX = 16, COV_N = 9 };
+static struct { int body; double c[COV_N][COV_N]; } covariances[COVARIANCE_MAX];
 
 static int covariance_slot(int body, int create) {
     int free_slot = -1;
@@ -742,7 +744,7 @@ static int covariance_slot(int body, int create) {
 }
 
 VV_EXPORT int vv_set_orbit_covariance(int body, int row, int column, double value) {
-    if (body < VV_USER_ORBIT || row < 0 || row > 5 || column < 0 || column > 5 ||
+    if (body < VV_USER_ORBIT || row < 0 || row >= COV_N || column < 0 || column >= COV_N ||
         !isfinite(value))
         return VV_INVALID;
     const int slot = covariance_slot(body, 1);
@@ -759,7 +761,8 @@ VV_EXPORT int vv_clear_orbit_covariance(int body) {
 
 /* Heliocentric J2000 ecliptic state at tt of an orbit given by elements,
  * integrated as the body is (or on its fixed conic), without the cache. */
-static int state_of_orbit(int body, const vv_orbit *o, int perturbed, double tt, double out[6]) {
+static int state_of_orbit(int body, const vv_orbit *o, int perturbed, const double dng[3],
+                          double tt, double out[6]) {
     if (!perturbed) {
         kepler_state(o, tt, out);
         return VV_OK;
@@ -767,6 +770,7 @@ static int state_of_orbit(int body, const vv_orbit *o, int perturbed, double tt,
     system_state sys;
     double y[6 * MAX_OBJECTS], sun[6];
     if (start_system(body, o, NULL, &sys, y)) return VV_INVALID;
+    for (int k = 0; k < 3; ++k) sys.ng[k] += dng[k];
     if (tt != o->epoch && integrate(&sys, o->epoch, y, tt)) return VV_INVALID;
     if (sun_state(tt, sun)) return VV_INVALID;
     for (int i = 0; i < 6; ++i) out[i] = y[i] - sun[i];
@@ -783,33 +787,49 @@ VV_EXPORT int vv_orbit_covariance_at(int body, double tt, double out[21]) {
         return VV_INVALID;
     /* Jacobian of the state at tt with respect to the six elements, by
      * central differences; steps small against any real uncertainty. */
-    static const double steps[6] = {1e-7, 1e-7, 1e-4, 1e-5, 1e-5, 1e-5};
-    double jac[6][6];
-    for (int k = 0; k < 6; ++k) {
+    /* Steps for A1-A3 (AU/day^2): large enough that the integrator's own
+     * step-size noise does not show (1e-15 gave Apophis's 2029 sigma
+     * 10-80 % high, varying by platform), small enough to stay linear. */
+    static const double steps[COV_N] = {1e-7, 1e-7, 1e-4, 1e-5, 1e-5, 1e-5, 1e-13, 1e-13, 1e-13};
+    double (*c)[COV_N] = covariances[slot].c;
+    double jac[6][COV_N];
+    for (int k = 0; k < COV_N; ++k) {
         double plus[6], minus[6];
+        int used = 0;
+        for (int i = 0; i < COV_N; ++i) used |= c[k][i] != 0;
+        if (!used || (k >= 6 && !perturbed)) {
+            for (int i = 0; i < 6; ++i) jac[i][k] = 0;
+            continue;
+        }
         for (int sign = -1; sign <= 1; sign += 2) {
             vv_orbit o = orbit;
-            double *field = k == 0 ? &o.e : k == 1 ? &o.q : k == 2 ? &o.tp
-                          : k == 3 ? &o.node : k == 4 ? &o.perihelion : &o.inclination;
-            *field += sign * steps[k];
-            if (!valid_orbit(&o) || state_of_orbit(body, &o, perturbed, tt, sign > 0 ? plus : minus))
+            double dng[3] = {0, 0, 0};
+            if (k < 6) {
+                double *field = k == 0 ? &o.e : k == 1 ? &o.q : k == 2 ? &o.tp
+                              : k == 3 ? &o.node : k == 4 ? &o.perihelion : &o.inclination;
+                *field += sign * steps[k];
+            } else {
+                dng[k - 6] = sign * steps[k];
+            }
+            if (!valid_orbit(&o) ||
+                state_of_orbit(body, &o, perturbed, dng, tt, sign > 0 ? plus : minus))
                 return VV_INVALID;
         }
         for (int i = 0; i < 6; ++i) jac[i][k] = (plus[i] - minus[i]) / (2 * steps[k]);
     }
     /* P = J C J^T, upper triangle row by row. */
-    double jc[6][6];
+    double jc[6][COV_N];
     for (int i = 0; i < 6; ++i)
-        for (int j = 0; j < 6; ++j) {
+        for (int j = 0; j < COV_N; ++j) {
             double sum = 0;
-            for (int k = 0; k < 6; ++k) sum += jac[i][k] * covariances[slot].c[k][j];
+            for (int k = 0; k < COV_N; ++k) sum += jac[i][k] * c[k][j];
             jc[i][j] = sum;
         }
     int n = 0;
     for (int i = 0; i < 6; ++i)
         for (int j = i; j < 6; ++j) {
             double sum = 0;
-            for (int k = 0; k < 6; ++k) sum += jc[i][k] * jac[j][k];
+            for (int k = 0; k < COV_N; ++k) sum += jc[i][k] * jac[j][k];
             out[n++] = sum;
         }
     for (int i = 0; i < 21; ++i)
@@ -855,8 +875,7 @@ static int approach_at(int body, int target, double tt, double *distance, double
     return VV_OK;
 }
 
-VV_EXPORT int vv_next_close_approach(int body, int target, double start, double end,
-                                     double out[3]) {
+static int find_approach(int body, int target, double start, double end, double out[3]) {
     if (!out || !isfinite(start) || !isfinite(end) || end <= start ||
         !(target == VV_EARTH || (target >= VV_SUN && target <= VV_PLUTO)))
         return VV_INVALID;
@@ -891,4 +910,403 @@ VV_EXPORT int vv_next_close_approach(int body, int target, double start, double 
         v = v2;
     }
     return VV_NO_EVENT;
+}
+
+static double dot3(const double a[3], const double b[3]);
+
+VV_EXPORT int vv_next_close_approach(int body, int target, double start, double end,
+                                     double out[3]) {
+    return find_approach(body, target, start, end, out);
+}
+
+/* Least and greatest distance from the origin to the ellipse c + k (sqrt(l1)
+ * cos t e1 + sqrt(l2) sin t e2): sampled, then golden-section polished. */
+static void ellipse_extremes(const double c[2], const double e1[2], const double e2[2],
+                             double a, double b, double *least, double *most) {
+    double tmin = 0, tmax = 0, dmin = INFINITY, dmax = -1;
+    const int n = 3600;
+#define ELLIPSE_DIST(t) hypot(c[0] + a * cos(t) * e1[0] + b * sin(t) * e2[0], \
+                              c[1] + a * cos(t) * e1[1] + b * sin(t) * e2[1])
+    for (int i = 0; i < n; ++i) {
+        const double t = 2 * VV_PI * i / n, d = ELLIPSE_DIST(t);
+        if (d < dmin) { dmin = d; tmin = t; }
+        if (d > dmax) { dmax = d; tmax = t; }
+    }
+    for (int sign = -1; sign <= 1; sign += 2) {
+        double lo = (sign < 0 ? tmin : tmax) - 2 * VV_PI / n, hi = lo + 4 * VV_PI / n;
+        const double g = 0.6180339887498949;
+        for (int i = 0; i < 80; ++i) {
+            const double m1 = hi - g * (hi - lo), m2 = lo + g * (hi - lo);
+            const double d1 = sign * ELLIPSE_DIST(m1), d2 = sign * ELLIPSE_DIST(m2);
+            if (d1 < d2) hi = m2;
+            else lo = m1;
+        }
+        const double d = ELLIPSE_DIST(0.5 * (lo + hi));
+        if (sign < 0) dmin = fmin(dmin, d);
+        else dmax = fmax(dmax, d);
+    }
+#undef ELLIPSE_DIST
+    *least = dmin;
+    *most = dmax;
+}
+
+VV_EXPORT int vv_close_approach_uncertainty(int body, int target, double start, double end,
+                                            double out[12]) {
+    double ca[3], cov[21];
+    const int status = find_approach(body, target, start, end, ca);
+    if (status) return status;
+    const double tca = ca[0];
+    if (vv_orbit_covariance_at(body, tca, cov)) return VV_INVALID;
+    double S[6][6];
+    for (int i = 0, k = 0; i < 6; ++i)
+        for (int j = i; j < 6; ++j, ++k) S[i][j] = S[j][i] = cov[k];
+    /* Relative state at closest approach; the target's velocity by
+     * central difference. */
+    double p[3], v[3], a[3], b[3], t[3], pa[3], pb[3];
+    const double h = 1e-3;
+    if (vv_minor_helio_j2000(tca, body, p, v) || major_position(target, tca - h, a) ||
+        major_position(target, tca + h, b) || major_position(target, tca, t) ||
+        vv_minor_helio_j2000(tca - h, body, pa, NULL) || vv_minor_helio_j2000(tca + h, body, pb, NULL))
+        return VV_INVALID;
+    double d[3], w[3], vt[3], acc[3];
+    for (int i = 0; i < 3; ++i) {
+        vt[i] = (b[i] - a[i]) / (2 * h);
+        d[i] = p[i] - t[i];
+        w[i] = v[i] - vt[i];
+        /* Relative acceleration, the target's gravity included. */
+        acc[i] = ((pb[i] - b[i]) - 2 * d[i] + (pa[i] - a[i])) / (h * h);
+    }
+    const double dn = sqrt(dot3(d, d)), wn = sqrt(dot3(w, w));
+    if (!(dn > 0) || !(wn > 0)) return VV_INVALID;
+    /* Modified target plane: eta along the relative velocity, zeta against
+     * the target's velocity projected on the plane, xi = eta x zeta. */
+    double eta[3] = {w[0] / wn, w[1] / wn, w[2] / wn}, zeta[3], xi[3];
+    const double along = dot3(vt, eta);
+    for (int i = 0; i < 3; ++i) zeta[i] = -(vt[i] - along * eta[i]);
+    double zn = sqrt(dot3(zeta, zeta));
+    if (!(zn > 1e-12)) {
+        /* The target is at rest or moves along eta: any perpendicular. */
+        const double ref[3] = {fabs(eta[2]) < 0.9 ? 0 : 1, 0, fabs(eta[2]) < 0.9 ? 1 : 0};
+        const double k = dot3(ref, eta);
+        for (int i = 0; i < 3; ++i) zeta[i] = ref[i] - k * eta[i];
+        zn = sqrt(dot3(zeta, zeta));
+    }
+    for (int i = 0; i < 3; ++i) zeta[i] /= zn;
+    xi[0] = eta[1] * zeta[2] - eta[2] * zeta[1];
+    xi[1] = eta[2] * zeta[0] - eta[0] * zeta[2];
+    xi[2] = eta[0] * zeta[1] - eta[1] * zeta[0];
+    const double rhat[3] = {d[0] / dn, d[1] / dn, d[2] / dn};
+    /* Quadratic forms of the position covariance. */
+#define QF(x, y) ((x)[0] * (S[0][0] * (y)[0] + S[0][1] * (y)[1] + S[0][2] * (y)[2]) + \
+                  (x)[1] * (S[1][0] * (y)[0] + S[1][1] * (y)[1] + S[1][2] * (y)[2]) + \
+                  (x)[2] * (S[2][0] * (y)[0] + S[2][1] * (y)[1] + S[2][2] * (y)[2]))
+    const double cxx = QF(xi, xi), czz = QF(zeta, zeta), cxz = QF(xi, zeta);
+    const double cdd = QF(rhat, rhat);
+#undef QF
+    /* The time of closest approach moves where d.w = 0 moves:
+     * dt = -(w.dr + d.dv) / (|w|^2 + d.acc), with the full state covariance. */
+    const double rate = dot3(w, w) + dot3(d, acc);
+    if (!(rate > 0)) return VV_INVALID;
+    double g[6];
+    for (int i = 0; i < 3; ++i) { g[i] = w[i] / rate; g[3 + i] = d[i] / rate; }
+    double ctt = 0;
+    for (int i = 0; i < 6; ++i)
+        for (int j = 0; j < 6; ++j) ctt += g[i] * S[i][j] * g[j];
+    out[0] = tca;
+    out[1] = ca[1];
+    out[2] = ca[2];
+    out[3] = sqrt(fmax(0, ctt)) * 86400;
+    out[4] = sqrt(fmax(0, cdd));
+    out[5] = dot3(d, xi);
+    out[6] = dot3(d, zeta);
+    out[7] = sqrt(fmax(0, cxx));
+    out[8] = sqrt(fmax(0, czz));
+    out[9] = out[7] > 0 && out[8] > 0 ? cxz / (out[7] * out[8]) : 0;
+    /* The 3-sigma ellipse in the plane: principal axes of the 2x2. */
+    const double tr = cxx + czz, det = cxx * czz - cxz * cxz;
+    const double disc = sqrt(fmax(0, tr * tr / 4 - det));
+    const double l1 = fmax(0, tr / 2 + disc), l2 = fmax(0, tr / 2 - disc);
+    double e1[2] = {1, 0};
+    if (fabs(cxz) > 0) {
+        e1[0] = l1 - czz;
+        e1[1] = cxz;
+        const double en = hypot(e1[0], e1[1]);
+        e1[0] /= en;
+        e1[1] /= en;
+    } else if (czz > cxx) {
+        e1[0] = 0;
+        e1[1] = 1;
+    }
+    const double e2[2] = {-e1[1], e1[0]};
+    const double centre[2] = {out[5], out[6]};
+    ellipse_extremes(centre, e1, e2, 3 * sqrt(l1), 3 * sqrt(l2), &out[10], &out[11]);
+    /* The planet's centre inside the ellipse: the least distance is zero. */
+    if (l2 > 0) {
+        const double u = (centre[0] * e1[0] + centre[1] * e1[1]) / (3 * sqrt(l1));
+        const double w2 = (centre[0] * e2[0] + centre[1] * e2[1]) / (3 * sqrt(l2));
+        if (u * u + w2 * w2 <= 1) out[10] = 0;
+    }
+    for (int i = 0; i < 12; ++i)
+        if (!isfinite(out[i])) return VV_INVALID;
+    return VV_OK;
+}
+
+/* --- Minimum orbit intersection distance (MOID) -------------------------
+ *
+ * Two heliocentric Kepler orbits, each held as its semi-latus rectum p,
+ * eccentricity e and the unit vectors P (to perihelion) and Q (90 degrees
+ * ahead in the plane of motion). The squared distance between a point at
+ * true anomaly f1 on one and f2 on the other is sampled on a grid; every
+ * local minimum of the grid is polished by Newton's method on the
+ * gradient (analytic first and second derivatives), and the least is the
+ * MOID. A grid of 720 x 720 (0.5 degree) separates the at most four local
+ * minima two conics can have (Gronchi 2002) except in near-degenerate
+ * cases, where the minima merge and Newton finds the common one. */
+
+typedef struct {
+    double p, e, P[3], Q[3], fmax;   /* fmax: true anomaly limit (pi for ellipses) */
+} conic;
+
+static int conic_from_elements(double q, double e, double inclination, double node,
+                               double perihelion, conic *c) {
+    if (!(q > 0) || !(e >= 0) || !isfinite(inclination) || !isfinite(node) ||
+        !isfinite(perihelion) || inclination < 0 || inclination > 180)
+        return VV_INVALID;
+    const double i = inclination * VV_RAD, o = node * VV_RAD, w = perihelion * VV_RAD;
+    const double co = cos(o), so = sin(o), ci = cos(i), si = sin(i), cw = cos(w), sw = sin(w);
+    c->P[0] = co * cw - so * sw * ci;
+    c->P[1] = so * cw + co * sw * ci;
+    c->P[2] = sw * si;
+    c->Q[0] = -co * sw - so * cw * ci;
+    c->Q[1] = -so * sw + co * cw * ci;
+    c->Q[2] = cw * si;
+    c->p = q * (1 + e);
+    c->e = e;
+    /* Hyperbolas and parabolas: stop short of the asymptote, where the
+     * distance from the Sun passes 1000 times the perihelion distance. */
+    c->fmax = e < 1 ? VV_PI : acos(fmax(-1, (c->p / (1000 * q) - 1) / e));
+    return VV_OK;
+}
+
+/* The osculating conic of a heliocentric state (AU, AU/day) for mu. */
+static int conic_from_state(const double r[3], const double v[3], double mu, conic *c) {
+    const double h[3] = {r[1] * v[2] - r[2] * v[1], r[2] * v[0] - r[0] * v[2],
+                         r[0] * v[1] - r[1] * v[0]};
+    const double rn = sqrt(r[0] * r[0] + r[1] * r[1] + r[2] * r[2]);
+    const double h2 = h[0] * h[0] + h[1] * h[1] + h[2] * h[2], hn = sqrt(h2);
+    if (!(rn > 0) || !(hn > 0)) return VV_INVALID;
+    /* Eccentricity vector: v x h / mu - r / |r|. */
+    double ev[3] = {(v[1] * h[2] - v[2] * h[1]) / mu - r[0] / rn,
+                    (v[2] * h[0] - v[0] * h[2]) / mu - r[1] / rn,
+                    (v[0] * h[1] - v[1] * h[0]) / mu - r[2] / rn};
+    const double e = sqrt(ev[0] * ev[0] + ev[1] * ev[1] + ev[2] * ev[2]);
+    double P[3];
+    if (e > 1e-12) for (int k = 0; k < 3; ++k) P[k] = ev[k] / e;
+    else for (int k = 0; k < 3; ++k) P[k] = r[k] / rn;   /* circular: any direction */
+    const double W[3] = {h[0] / hn, h[1] / hn, h[2] / hn};
+    c->Q[0] = W[1] * P[2] - W[2] * P[1];
+    c->Q[1] = W[2] * P[0] - W[0] * P[2];
+    c->Q[2] = W[0] * P[1] - W[1] * P[0];
+    memcpy(c->P, P, sizeof P);
+    c->e = e;
+    c->p = h2 / mu;
+    const double q = c->p / (1 + e);
+    c->fmax = e < 1 ? VV_PI : acos(fmax(-1, (c->p / (1000 * q) - 1) / e));
+    return VV_OK;
+}
+
+/* Position and its first two derivatives with respect to true anomaly. */
+static void conic_point(const conic *c, double f, double r[3], double d1[3], double d2[3]) {
+    const double cf = cos(f), sf = sin(f), k = 1 + c->e * cf;
+    const double rho = c->p / k;
+    const double drho = c->p * c->e * sf / (k * k);
+    const double d2rho = c->p * c->e * (cf * k + 2 * c->e * sf * sf) / (k * k * k);
+    for (int i = 0; i < 3; ++i) {
+        const double u = cf * c->P[i] + sf * c->Q[i], du = -sf * c->P[i] + cf * c->Q[i];
+        r[i] = rho * u;
+        if (d1) d1[i] = drho * u + rho * du;
+        if (d2) d2[i] = d2rho * u + 2 * drho * du - rho * u;
+    }
+}
+
+static double dot3(const double a[3], const double b[3]) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+static double squared_gap(const conic *a, const conic *b, double f1, double f2) {
+    double r1[3], r2[3];
+    conic_point(a, f1, r1, NULL, NULL);
+    conic_point(b, f2, r2, NULL, NULL);
+    const double d[3] = {r1[0] - r2[0], r1[1] - r2[1], r1[2] - r2[2]};
+    return dot3(d, d);
+}
+
+static double clamp_anomaly(const conic *c, double f) {
+    if (c->e < 1) return f;
+    return fmax(-c->fmax, fmin(c->fmax, f));
+}
+
+/* Newton on the gradient of the squared distance, with backtracking. */
+static double polish(const conic *a, const conic *b, double *f1, double *f2) {
+    double g = squared_gap(a, b, *f1, *f2);
+    for (int it = 0; it < 60; ++it) {
+        double r1[3], t1[3], s1[3], r2[3], t2[3], s2[3];
+        conic_point(a, *f1, r1, t1, s1);
+        conic_point(b, *f2, r2, t2, s2);
+        const double d[3] = {r1[0] - r2[0], r1[1] - r2[1], r1[2] - r2[2]};
+        /* Half the gradient and half the Hessian of |d|^2. */
+        const double g1 = dot3(d, t1), g2 = -dot3(d, t2);
+        const double h11 = dot3(t1, t1) + dot3(d, s1), h22 = dot3(t2, t2) - dot3(d, s2);
+        const double h12 = -dot3(t1, t2);
+        const double det = h11 * h22 - h12 * h12;
+        double x, y;
+        if (det > 0 && h11 > 0) {
+            x = -(h22 * g1 - h12 * g2) / det;
+            y = -(h11 * g2 - h12 * g1) / det;
+        } else {
+            /* Not convex here: a gradient step scaled to the curvature. */
+            const double scale = fmax(fabs(h11) + fabs(h12), fabs(h22) + fabs(h12));
+            if (!(scale > 0)) break;
+            x = -g1 / scale;
+            y = -g2 / scale;
+        }
+        double step = 1, best = g, n1 = *f1, n2 = *f2;
+        for (int k = 0; k < 30; ++k, step *= 0.5) {
+            const double c1 = clamp_anomaly(a, *f1 + step * x), c2 = clamp_anomaly(b, *f2 + step * y);
+            const double gn = squared_gap(a, b, c1, c2);
+            if (gn <= best) { best = gn; n1 = c1; n2 = c2; break; }
+        }
+        const double moved = fabs(n1 - *f1) + fabs(n2 - *f2);
+        *f1 = n1;
+        *f2 = n2;
+        g = best;
+        if (moved < 1e-15) break;
+    }
+    return g;
+}
+
+enum { MOID_GRID = 720, MOID_MINIMA = 16 };
+
+/* MOID of two conics: out[0] distance (AU), out[1], out[2] the true
+ * anomalies (degrees) at the closest points, out[3] the number of distinct
+ * local minima, out[4] the second least of them (AU; NaN when only one). */
+static int moid(const conic *a, const conic *b, double out[5]) {
+    const int n = MOID_GRID;
+    float (*grid)[MOID_GRID] = malloc(sizeof(float[MOID_GRID][MOID_GRID]));
+    if (!grid) return VV_INVALID;
+    double fa[MOID_GRID], fb[MOID_GRID];
+    for (int i = 0; i < n; ++i) {
+        fa[i] = a->e < 1 ? i * 2 * VV_PI / n : -a->fmax + 2 * a->fmax * i / (n - 1);
+        fb[i] = b->e < 1 ? i * 2 * VV_PI / n : -b->fmax + 2 * b->fmax * i / (n - 1);
+    }
+    double pb[MOID_GRID][3];
+    for (int j = 0; j < n; ++j) conic_point(b, fb[j], pb[j], NULL, NULL);
+    for (int i = 0; i < n; ++i) {
+        double r[3];
+        conic_point(a, fa[i], r, NULL, NULL);
+        for (int j = 0; j < n; ++j) {
+            const double dx = r[0] - pb[j][0], dy = r[1] - pb[j][1], dz = r[2] - pb[j][2];
+            grid[i][j] = (float)(dx * dx + dy * dy + dz * dz);
+        }
+    }
+    /* Local minima of the grid (periodic for ellipses). */
+    double found[MOID_MINIMA][3];
+    int count = 0;
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < n; ++j) {
+            const float v = grid[i][j];
+            int minimum = 1;
+            for (int di = -1; di <= 1 && minimum; ++di)
+                for (int dj = -1; dj <= 1; ++dj) {
+                    if (!di && !dj) continue;
+                    int ii = i + di, jj = j + dj;
+                    if (a->e < 1) ii = (ii + n) % n;
+                    else if (ii < 0 || ii >= n) continue;
+                    if (b->e < 1) jj = (jj + n) % n;
+                    else if (jj < 0 || jj >= n) continue;
+                    /* Ties: keep the first of equal cells only. */
+                    if (grid[ii][jj] < v || (grid[ii][jj] == v && (ii < i || (ii == i && jj < j)))) {
+                        minimum = 0;
+                        break;
+                    }
+                }
+            if (!minimum) continue;
+            double f1 = fa[i], f2 = fb[j];
+            const double g = polish(a, b, &f1, &f2);
+            /* Merge minima that polish to the same point. */
+            int same = -1;
+            for (int k = 0; k < count; ++k) {
+                const double d1 = fabs(remainder(found[k][1] - f1, 2 * VV_PI));
+                const double d2 = fabs(remainder(found[k][2] - f2, 2 * VV_PI));
+                if (d1 < 1e-6 && d2 < 1e-6) { same = k; break; }
+            }
+            if (same >= 0) {
+                if (g < found[same][0]) { found[same][0] = g; found[same][1] = f1; found[same][2] = f2; }
+                continue;
+            }
+            if (count < MOID_MINIMA) {
+                found[count][0] = g;
+                found[count][1] = f1;
+                found[count][2] = f2;
+                ++count;
+            } else {
+                int worst = 0;
+                for (int k = 1; k < count; ++k)
+                    if (found[k][0] > found[worst][0]) worst = k;
+                if (g < found[worst][0]) {
+                    found[worst][0] = g; found[worst][1] = f1; found[worst][2] = f2;
+                }
+            }
+        }
+    free(grid);
+    if (!count) return VV_INVALID;
+    int best = 0;
+    for (int k = 1; k < count; ++k)
+        if (found[k][0] < found[best][0]) best = k;
+    double second = NAN;
+    for (int k = 0; k < count; ++k)
+        if (k != best && (isnan(second) || found[k][0] < second)) second = found[k][0];
+    out[0] = sqrt(found[best][0]);
+    out[1] = vv_wrap(found[best][1] / VV_RAD);
+    out[2] = vv_wrap(found[best][2] / VV_RAD);
+    if (a->e >= 1) out[1] = vv_signed_angle(out[1]);
+    if (b->e >= 1) out[2] = vv_signed_angle(out[2]);
+    out[3] = count;
+    out[4] = isnan(second) ? NAN : sqrt(second);
+    return VV_OK;
+}
+
+VV_EXPORT int vv_moid_elements(double q1, double e1, double i1, double node1, double peri1,
+                               double q2, double e2, double i2, double node2, double peri2,
+                               double out[5]) {
+    conic a, b;
+    if (!out || conic_from_elements(q1, e1, i1, node1, peri1, &a) ||
+        conic_from_elements(q2, e2, i2, node2, peri2, &b))
+        return VV_INVALID;
+    return moid(&a, &b, out);
+}
+
+/* Osculating heliocentric J2000 ecliptic conic of a planet or the Earth
+ * with the Sun's GM alone, as JPL's small-body database computes its
+ * MOIDs (with the planet's mass added, Jupiter's MOIDs move by up to
+ * 0.009 AU); velocity by central difference. */
+static int planet_conic(int target, double tt, conic *c) {
+    if (!(target == VV_EARTH || (target >= VV_MERCURY && target <= VV_PLUTO))) return VV_INVALID;
+    double r[3], before[3], after[3];
+    const double h = 0.01;
+    if (vv_centred_j2000(tt, target, 0, 0, r) || vv_centred_j2000(tt - h, target, 0, 0, before) ||
+        vv_centred_j2000(tt + h, target, 0, 0, after))
+        return VV_INVALID;
+    const double v[3] = {(after[0] - before[0]) / (2 * h), (after[1] - before[1]) / (2 * h),
+                         (after[2] - before[2]) / (2 * h)};
+    return conic_from_state(r, v, gauss * gauss, c);
+}
+
+VV_EXPORT int vv_moid(int body, int target, double tt, double out[5]) {
+    conic a, b;
+    double r[3], v[3];
+    if (!out || !isfinite(tt) || vv_minor_helio_j2000(tt, body, r, v) ||
+        conic_from_state(r, v, gauss * gauss, &a) || planet_conic(target, tt, &b))
+        return VV_INVALID;
+    return moid(&a, &b, out);
 }

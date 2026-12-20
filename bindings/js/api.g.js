@@ -4551,6 +4551,141 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_close_approach_uncertainty": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "target",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    12
+   ]
+  ]
+ },
+ "vv_moid_elements": {
+  "ret": "int",
+  "params": [
+   [
+    "q1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "e1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "i1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "node1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "peri1",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "q2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "e2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "i2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "node2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "peri2",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    5
+   ]
+  ]
+ },
+ "vv_moid": {
+  "ret": "int",
+  "params": [
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "target",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tt",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    5
+   ]
+  ]
+ },
  "vv_version": {
   "ret": "const char *",
   "params": []

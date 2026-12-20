@@ -529,6 +529,9 @@
 #define bd_clear_orbit_covariance vv_clear_orbit_covariance
 #define bd_orbit_covariance_at vv_orbit_covariance_at
 #define bd_next_close_approach vv_next_close_approach
+#define bd_close_approach_uncertainty vv_close_approach_uncertainty
+#define bd_moid_elements vv_moid_elements
+#define bd_moid vv_moid
 #define bd_add_data vv_add_data
 #define bd_add_data_memory vv_add_data_memory
 #define bd_set_fallback vv_set_fallback

@@ -983,7 +983,7 @@ int vv_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, 
                        double m, double n, double k);
 ```
 
-Orbit uncertainty: the covariance of a body's cometary elements at their epoch, set entry by entry (symmetric), in JPL small-body database order and units: 0 e, 1 q (AU), 2 tp (TT Julian day), 3 node, 4 argument of perihelion, 5 inclination (degrees, J2000 ecliptic). Up to 16 bodies, process-wide. vv_orbit_covariance_at propagates it linearly (numerical Jacobian of the integrated orbit) to a TT Julian day: out is the upper triangle, row by row, of the 6x6 covariance of the heliocentric J2000 ecliptic state x, y, z (AU), vx, vy, vz (AU/day). Not for orbits seeded with a state.
+Orbit uncertainty: the covariance of a body's cometary elements at their epoch, set entry by entry (symmetric), in JPL small-body database order and units: 0 e, 1 q (AU), 2 tp (TT Julian day), 3 node, 4 argument of perihelion, 5 inclination (degrees, J2000 ecliptic), and where the orbit solution estimates them 6 A1, 7 A2, 8 A3 (AU/day^2), so that their correlations with the elements count (Apophis: 17 km of 2029 distance sigma without A2's, 1.1 km with). Up to 16 bodies, process-wide. vv_orbit_covariance_at propagates it linearly (numerical Jacobian of the integrated orbit) to a TT Julian day: out is the upper triangle, row by row, of the 6x6 covariance of the heliocentric J2000 ecliptic state x, y, z (AU), vx, vy, vz (AU/day). Not for orbits seeded with a state.
 
 ```c
 int vv_set_orbit_covariance(int body, int row, int column, double value);
@@ -995,6 +995,27 @@ The first closest approach of a minor body or user orbit to the Sun, the Moon, M
 
 ```c
 int vv_next_close_approach(int body, int target, double start, double end, double out[3]);
+```
+
+The same approach with the body's orbit uncertainty (set with vv_set_orbit_covariance) mapped linearly to the time of closest approach and onto the modified target plane, the plane through the target's centre perpendicular to the relative velocity at closest approach (as JPL's close-approach data; the target's own uncertainty and gravitational focusing are not included). Axes after Valsecchi et al. (2003): eta along the relative velocity, zeta opposite to the target's heliocentric velocity projected on the plane, xi = eta x zeta. out[0..2] as vv_next_close_approach; out[3] the time's standard deviation (seconds); out[4] the distance's (AU); out[5], out[6] xi and zeta of the nominal approach (AU); out[7], out[8] their standard deviations (AU) and out[9] their correlation; out[10], out[11] the least and greatest distance from the target's centre to the 3-sigma ellipse in the plane (AU; the least is zero when the ellipse covers the centre).
+
+```c
+int vv_close_approach_uncertainty(int body, int target, double start, double end,
+                                         double out[12]);
+```
+
+Minimum orbit intersection distance (MOID) between two heliocentric conics, each given as perihelion distance q (AU), eccentricity e and inclination i, node and argument of perihelion (degrees, in one frame): out[0] the MOID (AU), out[1] and out[2] the true anomalies (degrees; signed for hyperbolas) of the closest points on the first and second orbit, out[3] how many distinct local minima the distance has (one to four for two ellipses), out[4] the second least of them (AU; NaN when there is one). Every local minimum of a 0.5 degree grid is polished by Newton's method to machine precision. Hyperbolic and parabolic orbits are searched to 1000 times their perihelion distance.
+
+```c
+int vv_moid_elements(double q1, double e1, double i1, double node1, double peri1,
+                            double q2, double e2, double i2, double node2, double peri2,
+                            double out[5]);
+```
+
+The MOID of a minor body or user orbit with Mercury to Pluto or VV_EARTH at TT jd: both osculating heliocentric conics in the J2000 ecliptic with the Sun's GM alone, and the Earth itself rather than the Earth-Moon barycentre, as JPL's small-body database computes its MOIDs. out as vv_moid_elements, the first orbit being the minor body's.
+
+```c
+int vv_moid(int body, int target, double tt, double out[5]);
 ```
 
 
