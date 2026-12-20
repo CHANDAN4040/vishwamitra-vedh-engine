@@ -304,6 +304,14 @@ public final class VishwamitraVedh {
     public static final int SOLAR_MALAYALAM = 1;
     public static final int SOLAR_ODIA = 2;
     public static final int SOLAR_BENGALI = 3;
+    public static final int PERIOD_DURMUHURTA = 1;
+    public static final int PERIOD_VARJYAM = 2;
+    public static final int PERIOD_AMRIT_KAAL = 3;
+    public static final int PERIOD_SARVARTHA_SIDDHI = 4;
+    public static final int PERIOD_AMRIT_SIDDHI = 5;
+    public static final int PERIOD_RAVI_YOGA = 6;
+    public static final int PERIOD_DWIPUSHKAR = 7;
+    public static final int PERIOD_TRIPUSHKAR = 8;
     public static final int UDVEG = 1;
     public static final int CHAR = 2;
     public static final int LABH = 3;
@@ -465,6 +473,8 @@ public final class VishwamitraVedh {
     public static final int LAGNA_SHUDDHI = 64;
     public static final int DAYTIME = 128;
     public static final int AVOID_ADHIK = 256;
+    public static final int REQUIRE_TARABALA = 1;
+    public static final int REQUIRE_CHANDRABALA = 2;
 
     /** Load a data pack file. */
     public static native void loadData(String path);
@@ -647,6 +657,8 @@ public final class VishwamitraVedh {
     public static native double[] nextEkadashi(double start, double lat, double lon, double tz, int mode, int flags);
     public static native double[] solarDate(double jd, double lat, double lon, double tz, int mode, int scheme);
     public static native double[] muhurta(double jd, double lat, double lon);
+    public static native double[] panchangPeriods(double jd, double lat, double lon, int mode, int kind);
+    public static native double[] panchangBala(int birth_nak, int transit_nak, int birth_rashi, int transit_rashi);
     public static native double[] choghadiya(double jd, double lat, double lon);
     public static native double[] hora(double jd, double lat, double lon);
     public static native double[] varga(double longitude, int division);
@@ -716,6 +728,7 @@ public final class VishwamitraVedh {
     public static native double[] yogas(double jd, double lat, double lon, int mode);
     public static native double[] muhurtaPreset(int kind);
     public static native double[] muhurtaSearch(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags);
+    public static native double[] muhurtaSearchBala(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala);
     public static native double[] kpLords(double lon);
     public static native double[] kpChart(double jd, double lat, double lon, int mode);
     public static native double[] kpSignificators(double jd, double lat, double lon, int mode);

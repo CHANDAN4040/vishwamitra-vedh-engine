@@ -27,11 +27,12 @@ static int sidereal_pair(double jd, int mode, pair *out) {
 }
 
 /* Width of one part of the limb, in degrees, and its mean daily motion. */
-static const double limb_width[VV_LIMB_COUNT] = {
-    12, 360.0 / 27, 360.0 / 108, 360.0 / 27, 6, 30, 30
+enum { SUN_NAKSHATRA = VV_LIMB_COUNT };
+static const double limb_width[VV_LIMB_COUNT + 1] = {
+    12, 360.0 / 27, 360.0 / 108, 360.0 / 27, 6, 30, 30, 360.0 / 27
 };
-static const double limb_rate[VV_LIMB_COUNT] = {
-    12.19, 13.18, 13.18, 14.17, 12.19, 13.18, 0.9856
+static const double limb_rate[VV_LIMB_COUNT + 1] = {
+    12.19, 13.18, 13.18, 14.17, 12.19, 13.18, 0.9856, 0.9856
 };
 
 static double limb_angle(int limb, const pair *p) {
@@ -39,7 +40,8 @@ static double limb_angle(int limb, const pair *p) {
     case VV_LIMB_TITHI:
     case VV_LIMB_KARANA: return vv_wrap(p->moon - p->sun);
     case VV_LIMB_YOGA: return vv_wrap(p->moon + p->sun);
-    case VV_LIMB_SUN_RASHI: return p->sun;
+    case VV_LIMB_SUN_RASHI:
+    case SUN_NAKSHATRA: return p->sun;
     default: return p->moon;
     }
 }
@@ -90,7 +92,7 @@ static int crossing(int limb, int mode, double target, double guess, double *out
     double jd = guess;
     for (int i = 0; i < 40; ++i) {
         double a, before, after;
-        const double h = limb == VV_LIMB_SUN_RASHI ? 0.05 : 0.01;
+        const double h = limb_rate[limb] < 1 ? 0.05 : 0.01;
         if (angle_at(jd, limb, mode, &a) || angle_at(jd - h, limb, mode, &before) ||
             angle_at(jd + h, limb, mode, &after))
             return VV_INVALID;
@@ -144,8 +146,7 @@ VV_EXPORT int vv_panchang(double jd, int mode, double out[12]) {
     return VV_OK;
 }
 
-VV_EXPORT int vv_panchang_span(double jd, int limb, int mode, double out[3]) {
-    if (!out || !isfinite(jd) || !valid_limb(limb, mode)) return VV_INVALID;
+static int panchang_span(double jd, int limb, int mode, double out[3]) {
     double a;
     if (angle_at(jd, limb, mode, &a)) return VV_INVALID;
     const double w = limb_width[limb];
@@ -161,6 +162,11 @@ VV_EXPORT int vv_panchang_span(double jd, int limb, int mode, double out[3]) {
     out[1] = start;
     out[2] = end;
     return VV_OK;
+}
+
+VV_EXPORT int vv_panchang_span(double jd, int limb, int mode, double out[3]) {
+    if (!out || !isfinite(jd) || !valid_limb(limb, mode)) return VV_INVALID;
+    return panchang_span(jd, limb, mode, out);
 }
 
 VV_EXPORT int vv_next_panchang(int limb, int value, int mode, double start, double end,
@@ -377,6 +383,131 @@ VV_EXPORT int vv_muhurta(double jd, double lat, double lon, double out[14]) {
     out[11] = rise + 11 * day_muhurta;
     out[12] = set + 7 * night_muhurta;      /* Nishita: 8th muhurta of the night */
     out[13] = set + 8 * night_muhurta;
+    return VV_OK;
+}
+
+/* Muhurta Chintamani weekday table. A negative slot counts from sunset.
+ * The Saturday slots are contiguous and are written as one interval. */
+static const int durmuhurta[7][2] = {
+    {14, 0}, {9, 12}, {4, -7}, {8, 0}, {6, 12}, {4, 9}, {1, 2}
+};
+/* Almanac Tyajya variant: Ardra 21, Hasta 21, both Mula windows.
+ * Amrita follows the Prashna Marga commentary with Anuradha at 34. */
+static const int varjyam[27] = {
+    50,24,30,40,14,21,30,20,32,30,20,18,21,20,14,14,10,14,20,24,20,10,10,18,16,24,30
+};
+static const int amrit[27] = {
+    42,48,54,52,38,35,54,44,56,54,44,42,45,44,38,38,34,38,44,48,44,34,34,42,40,48,54
+};
+#define NAK(n) (1u << ((n) - 1))
+static int yoga_present(int kind, int weekday, int nak, int tithi, int sun_nak) {
+    static const unsigned sarvartha[7] = {
+        NAK(13) | NAK(19) | NAK(12) | NAK(21) | NAK(26) | NAK(8) | NAK(1),
+        NAK(22) | NAK(4) | NAK(5) | NAK(8) | NAK(17),
+        NAK(1) | NAK(26) | NAK(3) | NAK(9),
+        NAK(4) | NAK(17) | NAK(13) | NAK(3) | NAK(5),
+        NAK(27) | NAK(17) | NAK(1) | NAK(7) | NAK(8),
+        NAK(27) | NAK(17) | NAK(1) | NAK(7) | NAK(22),
+        NAK(22) | NAK(4) | NAK(15)
+    };
+    static const int amrit_siddhi[7] = {13, 5, 1, 17, 8, 27, 4};
+    if (kind == VV_PERIOD_SARVARTHA_SIDDHI) return (sarvartha[weekday] & NAK(nak)) != 0;
+    if (kind == VV_PERIOD_AMRIT_SIDDHI)
+        return nak == amrit_siddhi[weekday] && tithi != weekday + 5;
+    if (kind == VV_PERIOD_RAVI_YOGA) {
+        const int distance = (nak - sun_nak + 27) % 27 + 1;
+        return ((NAK(4) | NAK(6) | NAK(9) | NAK(10) | NAK(13) | NAK(20)) & NAK(distance)) != 0;
+    }
+    if ((weekday != 0 && weekday != 2 && weekday != 6) ||
+        (tithi != 2 && tithi != 7 && tithi != 12)) return 0;
+    const unsigned two = NAK(5) | NAK(14) | NAK(23);
+    const unsigned three = NAK(3) | NAK(7) | NAK(12) | NAK(16) | NAK(21) | NAK(25);
+    return ((kind == VV_PERIOD_DWIPUSHKAR ? two : three) & NAK(nak)) != 0;
+}
+#undef NAK
+
+static int add_period(double out[16], int *count, double from, double to,
+                      double rise, double next) {
+    from = fmax(from, rise);
+    to = fmin(to, next);
+    if (!(to > from)) return VV_OK;
+    if (*count && from <= out[2 * *count - 1]) {
+        out[2 * *count - 1] = fmax(to, out[2 * *count - 1]);
+        return VV_OK;
+    }
+    if (*count == 8) return VV_INVALID;
+    out[2 * *count] = from;
+    out[2 * *count + 1] = to;
+    ++*count;
+    return VV_OK;
+}
+
+static int refresh_span(double jd, int limb, int mode, double span[3]) {
+    return jd < span[2] ? VV_OK : panchang_span(jd, limb, mode, span);
+}
+
+VV_EXPORT int vv_panchang_periods(double jd, double lat, double lon, int mode, int kind,
+                                  double out[16]) {
+    if (!out || !valid_limb(0, mode) || kind < VV_PERIOD_DURMUHURTA ||
+        kind > VV_PERIOD_TRIPUSHKAR) return VV_INVALID;
+    double rise, set, next;
+    int vara;
+    const int status = day_frame(jd, lat, lon, &rise, &set, &next, &vara);
+    if (status) return status;
+    if (next - rise > 2) return VV_NO_EVENT;
+    for (int i = 0; i < 16; ++i) out[i] = NAN;
+    int count = 0;
+    if (kind == VV_PERIOD_DURMUHURTA) {
+        for (int i = 0; i < 2; ++i) {
+            const int slot = durmuhurta[vara - 1][i];
+            if (!slot) break;
+            const double unit = (slot > 0 ? set - rise : next - set) / 15;
+            const double base = slot > 0 ? rise : set;
+            const int part = slot > 0 ? slot : -slot;
+            if (add_period(out, &count, base + (part - 1) * unit,
+                           base + part * unit, rise, next)) return VV_INVALID;
+        }
+        return VV_OK;
+    }
+    const int kaal = kind == VV_PERIOD_VARJYAM || kind == VV_PERIOD_AMRIT_KAAL;
+    const int needs_tithi = kind == VV_PERIOD_AMRIT_SIDDHI || kind >= VV_PERIOD_DWIPUSHKAR;
+    const int needs_sun = kind == VV_PERIOD_RAVI_YOGA;
+    double moon[3] = {0, 0, -INFINITY}, tithi[3] = {1, 0, INFINITY}, sun[3] = {1, 0, INFINITY};
+    if (needs_tithi) tithi[2] = -INFINITY;
+    if (needs_sun) sun[2] = -INFINITY;
+    for (double from = rise; from < next;) {
+        if (refresh_span(from, VV_LIMB_NAKSHATRA, mode, moon) ||
+            refresh_span(from, VV_LIMB_TITHI, mode, tithi) ||
+            refresh_span(from, SUN_NAKSHATRA, mode, sun)) return VV_INVALID;
+        const int nak = (int)moon[0];
+        const double to = fmin(next, fmin(moon[2], fmin(tithi[2], sun[2])));
+        if (!(to > from)) return VV_INVALID;
+        if (kaal) {
+            const double unit = (moon[2] - moon[1]) / 60;
+            const int part = (kind == VV_PERIOD_VARJYAM ? varjyam : amrit)[nak - 1];
+            if (add_period(out, &count, moon[1] + part * unit,
+                           moon[1] + (part + 4) * unit, rise, next)) return VV_INVALID;
+            if (kind == VV_PERIOD_VARJYAM && nak == 19 &&
+                add_period(out, &count, moon[1] + 56 * unit, moon[2], rise, next))
+                return VV_INVALID;
+        } else if (yoga_present(kind, vara - 1, nak, ((int)tithi[0] - 1) % 15 + 1, (int)sun[0]) &&
+                   add_period(out, &count, from, to, rise, next)) return VV_INVALID;
+        from = to;
+    }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_panchang_bala(int birth_nak, int transit_nak, int birth_rashi,
+                               int transit_rashi, double out[4]) {
+    if (!out || birth_nak < 1 || birth_nak > 27 || transit_nak < 1 || transit_nak > 27 ||
+        birth_rashi < 1 || birth_rashi > 12 || transit_rashi < 1 || transit_rashi > 12)
+        return VV_INVALID;
+    const int tara = (transit_nak - birth_nak + 27) % 9 + 1;
+    const int moon = (transit_rashi - birth_rashi + 12) % 12 + 1;
+    out[0] = tara;
+    out[1] = tara == 2 || tara == 4 || tara == 6 || tara == 8 || tara == 9;
+    out[2] = moon;
+    out[3] = moon == 1 || moon == 3 || moon == 6 || moon == 7 || moon == 10 || moon == 11;
     return VV_OK;
 }
 

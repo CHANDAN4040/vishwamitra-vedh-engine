@@ -1363,6 +1363,29 @@ Periods of the Hindu day (vv_hindu_day) containing a UT moment at a site, each a
 int vv_muhurta(double jd, double lat, double lon, double out[14]);
 ```
 
+Additional windows of the Hindu day, sunrise to next sunrise.
+
+```c
+enum vv_panchang_period_kind {
+    VV_PERIOD_DURMUHURTA = 1, VV_PERIOD_VARJYAM, VV_PERIOD_AMRIT_KAAL,
+    VV_PERIOD_SARVARTHA_SIDDHI, VV_PERIOD_AMRIT_SIDDHI, VV_PERIOD_RAVI_YOGA,
+    VV_PERIOD_DWIPUSHKAR, VV_PERIOD_TRIPUSHKAR
+};
+```
+
+Windows (UT start/end pairs), clipped to the Hindu day containing jd. Unused pairs are NaN; VV_NO_EVENT where there is no daily solar frame. Kind selects a rule from enum vv_panchang_period_kind.
+
+```c
+int vv_panchang_periods(double jd, double lat, double lon, int mode, int kind, double out[16]);
+```
+
+All inputs are one-based: nakshatras 1–27 and rashis 1–12. Output: tara 1–9, favourable tara flag, inclusive Moon-sign count 1–12, favourable Moon-sign flag. Janma tara is treated as mixed.
+
+```c
+int vv_panchang_bala(int birth_nak, int transit_nak, int birth_rashi, int transit_rashi,
+                            double out[4]);
+```
+
 The 16 choghadiyas of the Hindu day containing a UT moment, eight from sunrise to sunset and eight to the next sunrise: for each, its kind (enum vv_choghadiya_kind) and UT start and end.
 
 ```c
@@ -1970,6 +1993,16 @@ Windows between UT moments start and end (at most 400 days apart) at a site with
 int vv_muhurta_search(double start, double end, double lat, double lon, int mode,
                              int nakshatras, int tithis, int varas, int lagnas, int flags,
                              double out[200]);
+
+enum vv_bala_filter { VV_REQUIRE_TARABALA = 1, VV_REQUIRE_CHANDRABALA = 2 };
+```
+
+The same muhurta search with optional birth-relative filters. Supply a one-based birth nakshatra or rashi for the corresponding filter. Pass zero for an unused birth value.
+
+```c
+int vv_muhurta_search_bala(double start, double end, double lat, double lon, int mode,
+                                  int nakshatras, int tithis, int varas, int lagnas, int flags,
+                                  int birth_nak, int birth_rashi, int bala, double out[200]);
 ```
 
 

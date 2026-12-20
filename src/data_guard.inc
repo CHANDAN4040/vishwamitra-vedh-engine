@@ -196,6 +196,8 @@
 #undef vv_next_ekadashi
 #undef vv_solar_date
 #undef vv_muhurta
+#undef vv_panchang_periods
+#undef vv_panchang_bala
 #undef vv_choghadiya
 #undef vv_hora
 #undef vv_varga
@@ -266,6 +268,7 @@
 #undef vv_yoga_name
 #undef vv_muhurta_preset
 #undef vv_muhurta_search
+#undef vv_muhurta_search_bala
 #undef vv_kp_lords
 #undef vv_kp_chart
 #undef vv_kp_significators
@@ -490,6 +493,8 @@ VV_GUARD_RESULT(read, int, vv_festival, (int festival, int year, double lat, dou
 VV_GUARD_RESULT(read, int, vv_next_ekadashi, (double start, double lat, double lon, double tz, int mode, int flags, double out[8]), vv_impl_next_ekadashi(start, lat, lon, tz, mode, flags, out))
 VV_GUARD_RESULT(read, int, vv_solar_date, (double jd, double lat, double lon, double tz, int mode, int scheme, double out[7]), vv_impl_solar_date(jd, lat, lon, tz, mode, scheme, out))
 VV_GUARD_RESULT(read, int, vv_muhurta, (double jd, double lat, double lon, double out[14]), vv_impl_muhurta(jd, lat, lon, out))
+VV_GUARD_RESULT(read, int, vv_panchang_periods, (double jd, double lat, double lon, int mode, int kind, double out[16]), vv_impl_panchang_periods(jd, lat, lon, mode, kind, out))
+VV_GUARD_RESULT(read, int, vv_panchang_bala, (int birth_nak, int transit_nak, int birth_rashi, int transit_rashi, double out[4]), vv_impl_panchang_bala(birth_nak, transit_nak, birth_rashi, transit_rashi, out))
 VV_GUARD_RESULT(read, int, vv_choghadiya, (double jd, double lat, double lon, double out[48]), vv_impl_choghadiya(jd, lat, lon, out))
 VV_GUARD_RESULT(read, int, vv_hora, (double jd, double lat, double lon, double out[72]), vv_impl_hora(jd, lat, lon, out))
 VV_GUARD_RESULT(read, int, vv_varga, (double longitude, int division, double out[2]), vv_impl_varga(longitude, division, out))
@@ -560,6 +565,7 @@ VV_GUARD_RESULT(read, int, vv_yogas, (double jd, double lat, double lon, int mod
 VV_GUARD_RESULT(read, int, vv_yoga_name, (int yoga, const char **name), vv_impl_yoga_name(yoga, name))
 VV_GUARD_RESULT(read, int, vv_muhurta_preset, (int kind, double out[5]), vv_impl_muhurta_preset(kind, out))
 VV_GUARD_RESULT(read, int, vv_muhurta_search, (double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, double out[200]), vv_impl_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, out))
+VV_GUARD_RESULT(read, int, vv_muhurta_search_bala, (double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, double out[200]), vv_impl_muhurta_search_bala(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, out))
 VV_GUARD_RESULT(read, int, vv_kp_lords, (double lon, double out[4]), vv_impl_kp_lords(lon, out))
 VV_GUARD_RESULT(read, int, vv_kp_chart, (double jd, double lat, double lon, int mode, double out[105]), vv_impl_kp_chart(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_kp_significators, (double jd, double lat, double lon, int mode, double out[48]), vv_impl_kp_significators(jd, lat, lon, mode, out))
@@ -772,6 +778,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_next_ekadashi vv_impl_next_ekadashi
 #define vv_solar_date vv_impl_solar_date
 #define vv_muhurta vv_impl_muhurta
+#define vv_panchang_periods vv_impl_panchang_periods
+#define vv_panchang_bala vv_impl_panchang_bala
 #define vv_choghadiya vv_impl_choghadiya
 #define vv_hora vv_impl_hora
 #define vv_varga vv_impl_varga
@@ -842,6 +850,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_yoga_name vv_impl_yoga_name
 #define vv_muhurta_preset vv_impl_muhurta_preset
 #define vv_muhurta_search vv_impl_muhurta_search
+#define vv_muhurta_search_bala vv_impl_muhurta_search_bala
 #define vv_kp_lords vv_impl_kp_lords
 #define vv_kp_chart vv_impl_kp_chart
 #define vv_kp_significators vv_impl_kp_significators

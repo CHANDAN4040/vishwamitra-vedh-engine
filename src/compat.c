@@ -183,6 +183,8 @@ VV_EXPORT int bd_festival(int festival, int year, double lat, double lon, double
 VV_EXPORT int bd_next_ekadashi(double start, double lat, double lon, double tz, int mode, int flags, double out[8]) { return vv_next_ekadashi(start, lat, lon, tz, mode, flags, out); }
 VV_EXPORT int bd_solar_date(double jd, double lat, double lon, double tz, int mode, int scheme, double out[7]) { return vv_solar_date(jd, lat, lon, tz, mode, scheme, out); }
 VV_EXPORT int bd_muhurta(double jd, double lat, double lon, double out[14]) { return vv_muhurta(jd, lat, lon, out); }
+VV_EXPORT int bd_panchang_periods(double jd, double lat, double lon, int mode, int kind, double out[16]) { return vv_panchang_periods(jd, lat, lon, mode, kind, out); }
+VV_EXPORT int bd_panchang_bala(int birth_nak, int transit_nak, int birth_rashi, int transit_rashi, double out[4]) { return vv_panchang_bala(birth_nak, transit_nak, birth_rashi, transit_rashi, out); }
 VV_EXPORT int bd_choghadiya(double jd, double lat, double lon, double out[48]) { return vv_choghadiya(jd, lat, lon, out); }
 VV_EXPORT int bd_hora(double jd, double lat, double lon, double out[72]) { return vv_hora(jd, lat, lon, out); }
 VV_EXPORT int bd_varga(double longitude, int division, double out[2]) { return vv_varga(longitude, division, out); }
@@ -253,6 +255,7 @@ VV_EXPORT int bd_yogas(double jd, double lat, double lon, int mode, double out[7
 VV_EXPORT int bd_yoga_name(int yoga, const char **name) { return vv_yoga_name(yoga, name); }
 VV_EXPORT int bd_muhurta_preset(int kind, double out[5]) { return vv_muhurta_preset(kind, out); }
 VV_EXPORT int bd_muhurta_search(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, double out[200]) { return vv_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, out); }
+VV_EXPORT int bd_muhurta_search_bala(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, double out[200]) { return vv_muhurta_search_bala(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, out); }
 VV_EXPORT int bd_kp_lords(double lon, double out[4]) { return vv_kp_lords(lon, out); }
 VV_EXPORT int bd_kp_chart(double jd, double lat, double lon, int mode, double out[105]) { return vv_kp_chart(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_kp_significators(double jd, double lat, double lon, int mode, double out[48]) { return vv_kp_significators(jd, lat, lon, mode, out); }

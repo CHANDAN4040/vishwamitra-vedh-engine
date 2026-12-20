@@ -83,8 +83,63 @@ def passes(lib, jd, lat, lon, rule):
     return True
 
 
+def check_daily_periods(lib):
+    def periods(month, day, kind, site=DELHI):
+        out = call(lib, 'vv_panchang_periods', 16, [D, D, D, I, I],
+                   ist(2026, month, day, 12, 0), *site, LAHIRI, kind)
+        return [v for v in out if math.isfinite(v)]
+
+    def close(actual, expected, tolerance=90):
+        assert len(actual) == len(expected), actual
+        assert all(abs(a - b) * 86400 < tolerance for a, b in zip(actual, expected)), actual
+
+    # Published Ujjain example: two Varjyam intervals, the second after midnight.
+    site = (23.18, 75.78)
+    close(periods(11, 25, 1, site), [ist(2026, 11, 25, 11, 52), ist(2026, 11, 25, 12, 35)])
+    close(periods(11, 25, 2, site), [ist(2026, 11, 25, 13, 32), ist(2026, 11, 25, 14, 57),
+                                     ist(2026, 11, 26, 1, 32), ist(2026, 11, 26, 2, 57)])
+    close(periods(11, 25, 3, site), [ist(2026, 11, 25, 17, 46), ist(2026, 11, 25, 19, 10)], tolerance=120)
+    # Delhi published weekday yogas and a Ravi Yoga cut by the Sun's transition.
+    close(periods(12, 20, 4), [ist(2026, 12, 20, 7, 9), ist(2026, 12, 20, 14, 55)])
+    close(periods(12, 22, 6), [ist(2026, 12, 22, 10, 45), ist(2026, 12, 23, 7, 11)])
+    sunrise_edge = periods(12, 16, 6)[0]
+    before = call(lib, 'vv_panchang', 12, [D, I], sunrise_edge - 1e-5, LAHIRI)
+    after = call(lib, 'vv_panchang', 12, [D, I], sunrise_edge + 1e-5, LAHIRI)
+    assert int(before[9] * 27 / 360) != int(after[9] * 27 / 360)
+    assert before[2] == after[2]
+    close(periods(12, 5, 7), [ist(2026, 12, 5, 6, 59), ist(2026, 12, 5, 11, 49)])
+    close(periods(12, 29, 8), [ist(2026, 12, 29, 15, 43), ist(2026, 12, 30, 7, 13)])
+    # Friday/Revati is set aside at Dashami under the classical exception.
+    amrit = periods(12, 18, 5)
+    assert len(amrit) == 2 and amrit[1] < periods(12, 18, 4)[1]
+    limb = call(lib, 'vv_panchang_span', 3, [D, I, I], amrit[1] + 1e-5, 0, LAHIRI)
+    assert int(limb[0] - 1) % 15 + 1 == 10
+    assert len(periods(12, 5, 1)) == 2  # continuous Saturday window
+    tuesday = periods(12, 22, 1)
+    assert len(tuesday) == 4 and tuesday[2] > ist(2026, 12, 22, 20, 0)
+
+    assert call(lib, 'vv_panchang_bala', 4, [I] * 4, 27, 1, 12, 2) == [2, 1, 3, 1]
+    assert call(lib, 'vv_panchang_bala', 4, [I] * 4, 1, 1, 1, 5) == [1, 0, 5, 0]
+    rule = (0x7ffffff, (1 << 30) - 1, 0x7f, 0xfff, 0)
+    start, end = ist(2026, 12, 16, 12, 0), ist(2026, 12, 20, 12, 0)
+    args = [D] * 4 + [I] * 9
+    neutral = call(lib, 'vv_muhurta_search_bala', 200, args,
+                   start, end, *DELHI, LAHIRI, *rule, 0, 0, 0)
+    assert [(neutral[0], neutral[1])] == search(lib, start, end, *DELHI, rule)
+    filtered = call(lib, 'vv_muhurta_search_bala', 200, args,
+                    start, end, *DELHI, LAHIRI, *rule, 1, 1, 3)
+    assert start <= filtered[0] < filtered[1] <= end
+    for left, right in zip(filtered[::2], filtered[1::2]):
+        if math.isnan(left):
+            break
+        pan = call(lib, 'vv_panchang', 12, [D, I], (left + right) / 2, LAHIRI)
+        flags = call(lib, 'vv_panchang_bala', 4, [I] * 4, 1, int(pan[2]), 1, int(pan[10] / 30) + 1)
+        assert flags[1::2] == [1, 1]
+
+
 def main(path):
     lib = ct.CDLL(path)
+    check_daily_periods(lib)
     presets = [[int(x) for x in call(lib, 'vv_muhurta_preset', 5, [I], k)] for k in range(1, 7)]
     vivah = presets[0]
     # Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha,

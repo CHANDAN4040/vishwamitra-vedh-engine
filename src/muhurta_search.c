@@ -92,6 +92,7 @@ typedef struct {
     double lat, lon;
     int mode;
     rule_t rule;
+    int birth_nak, birth_rashi, bala;
     /* Hindu day cache */
     double day_start, day_end, sunrise, sunset, rahu_start, rahu_end;
     int vara;
@@ -146,6 +147,13 @@ static int passes(search_t *s, double jd) {
     if (!(r->tithis & (1 << (tithi - 1)))) return 0;
     if (!(r->nakshatras & (1 << (nak - 1)))) return 0;
     if (!(r->lagnas & (1 << lagna))) return 0;
+    if (s->bala) {
+        double strength[4];
+        const int sign = (int)floor(moon / 30) % 12 + 1;
+        if (vv_panchang_bala(s->birth_nak, nak, s->birth_rashi, sign, strength)) return -1;
+        if ((s->bala & VV_REQUIRE_TARABALA) && !strength[1]) return 0;
+        if ((s->bala & VV_REQUIRE_CHANDRABALA) && !strength[3]) return 0;
+    }
     if (r->flags & VV_AVOID_BHADRA) {
         const int half = (int)floor(elong / 6); /* 0-59 */
         if (half >= 1 && half <= 56 && (half - 1) % 7 == 6) return 0;
@@ -180,14 +188,20 @@ static int passes(search_t *s, double jd) {
     return 1;
 }
 
-VV_EXPORT int vv_muhurta_search(double start, double end, double lat, double lon, int mode,
-                                int nakshatras, int tithis, int varas, int lagnas, int flags,
-                                double out[200]) {
+VV_EXPORT int vv_muhurta_search_bala(double start, double end, double lat, double lon, int mode,
+                                     int nakshatras, int tithis, int varas, int lagnas, int flags,
+                                     int birth_nak, int birth_rashi, int bala, double out[200]) {
     if (!out || !isfinite(start) || !isfinite(end) || !(end > start) || end - start > 400 ||
-        mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT)
+        mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
+        (bala & ~(VV_REQUIRE_TARABALA | VV_REQUIRE_CHANDRABALA)) ||
+        ((bala & VV_REQUIRE_TARABALA) && (birth_nak < 1 || birth_nak > 27)) ||
+        ((bala & VV_REQUIRE_CHANDRABALA) && (birth_rashi < 1 || birth_rashi > 12)))
         return VV_INVALID;
-    search_t s = {lat, lon, mode, {nakshatras, tithis, varas, lagnas, flags},
-                  1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0};
+    search_t s = {.lat = lat, .lon = lon, .mode = mode,
+                  .rule = {nakshatras, tithis, varas, lagnas, flags},
+                  .birth_nak = (bala & VV_REQUIRE_TARABALA) ? birth_nak : 1,
+                  .birth_rashi = (bala & VV_REQUIRE_CHANDRABALA) ? birth_rashi : 1,
+                  .bala = bala, .day_start = INFINITY, .month_start = INFINITY};
     for (int i = 0; i < 200; ++i) out[i] = NAN;
     const double step = 5.0 / 1440;
     int n = 0, inside = 0;
@@ -228,4 +242,12 @@ VV_EXPORT int vv_muhurta_search(double start, double end, double lat, double lon
         out[2 * n + 1] = end;
     }
     return VV_OK;
+}
+
+
+VV_EXPORT int vv_muhurta_search(double start, double end, double lat, double lon, int mode,
+                                int nakshatras, int tithis, int varas, int lagnas, int flags,
+                                double out[200]) {
+    return vv_muhurta_search_bala(start, end, lat, lon, mode, nakshatras, tithis, varas,
+                                  lagnas, flags, 0, 0, 0, out);
 }

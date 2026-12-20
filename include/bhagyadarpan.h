@@ -259,6 +259,14 @@
 #define BD_PALLAS VV_PALLAS
 #define BD_PARTIAL VV_PARTIAL
 #define BD_PENUMBRAL VV_PENUMBRAL
+#define BD_PERIOD_AMRIT_KAAL VV_PERIOD_AMRIT_KAAL
+#define BD_PERIOD_AMRIT_SIDDHI VV_PERIOD_AMRIT_SIDDHI
+#define BD_PERIOD_DURMUHURTA VV_PERIOD_DURMUHURTA
+#define BD_PERIOD_DWIPUSHKAR VV_PERIOD_DWIPUSHKAR
+#define BD_PERIOD_RAVI_YOGA VV_PERIOD_RAVI_YOGA
+#define BD_PERIOD_SARVARTHA_SIDDHI VV_PERIOD_SARVARTHA_SIDDHI
+#define BD_PERIOD_TRIPUSHKAR VV_PERIOD_TRIPUSHKAR
+#define BD_PERIOD_VARJYAM VV_PERIOD_VARJYAM
 #define BD_PHOBOS VV_PHOBOS
 #define BD_PHOEBE VV_PHOEBE
 #define BD_PINGALA VV_PINGALA
@@ -278,6 +286,8 @@
 #define BD_RAMAN VV_RAMAN
 #define BD_RAVIVARA VV_RAVIVARA
 #define BD_REGIOMONTANUS VV_REGIOMONTANUS
+#define BD_REQUIRE_CHANDRABALA VV_REQUIRE_CHANDRABALA
+#define BD_REQUIRE_TARABALA VV_REQUIRE_TARABALA
 #define BD_RHEA VV_RHEA
 #define BD_RISE VV_RISE
 #define BD_ROG VV_ROG
@@ -650,6 +660,8 @@
 #define bd_next_ekadashi vv_next_ekadashi
 #define bd_solar_date vv_solar_date
 #define bd_muhurta vv_muhurta
+#define bd_panchang_periods vv_panchang_periods
+#define bd_panchang_bala vv_panchang_bala
 #define bd_choghadiya vv_choghadiya
 #define bd_hora vv_hora
 #define bd_varga vv_varga
@@ -720,6 +732,7 @@
 #define bd_yoga_name vv_yoga_name
 #define bd_muhurta_preset vv_muhurta_preset
 #define bd_muhurta_search vv_muhurta_search
+#define bd_muhurta_search_bala vv_muhurta_search_bala
 #define bd_kp_lords vv_kp_lords
 #define bd_kp_chart vv_kp_chart
 #define bd_kp_significators vv_kp_significators
