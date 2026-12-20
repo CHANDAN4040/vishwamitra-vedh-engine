@@ -35,7 +35,7 @@ def main():
             v = f'a{k}'
             kind, ctype = p['kind'], p['type'].replace(' ', '')
             if kind == 'in' and ctype == 'double':
-                lines.append(f'    const double {v} = take_double(in, {int(is_time(p["name"]))});')
+                lines.append(f'    double {v} = take_double(in, {int(is_time(p["name"]))});')
             elif kind == 'in' and ctype == 'int':
                 lines.append(f'    const int {v} = take_int(in);')
             elif kind == 'in':
@@ -59,6 +59,12 @@ def main():
             else:
                 raise SystemExit(f'{f["name"]}: unhandled parameter {p}')
             args.append(v)
+        names = [p['name'] for p in f['params']]
+        if 'start' in names and 'end' in names:
+            # Searches cost time in proportion to their span (day by day for
+            # heliacal events): keep each input's work to a decade.
+            a, b = f'a{names.index("start")}', f'a{names.index("end")}'
+            lines.append(f'    if ({b} > {a} + 3660) {b} = {a} + 3660;')
         call = f'{f["name"]}({", ".join(args)})'
         trace = ', '.join(f'{a}' if p['type'] in ('double', 'int') and p['kind'] == 'in' else '0'
                           for a, p in zip(args, f['params']))

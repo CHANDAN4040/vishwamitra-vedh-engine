@@ -22,12 +22,14 @@ it prints each call with its arguments. CI (`fuzz` job) runs each target
 from `fuzz/corpus` for a few minutes per pull request; `sanitizers` runs the
 whole test suite under ASan/UBSan and `tests/check_concurrency.c` under TSan.
 
-A timeout is not always a defect: an event search over the whole data range
-with a condition that is never met (a crescent threshold of 1e308, say) is
-bounded but slow. The CI timeout is 60 s per input.
+A timeout is not always a defect: searches take time in proportion to
+their span, so one over the whole data range for a condition never met (a
+crescent threshold of 1e308, a star too faint ever to be seen heliacally)
+runs for minutes but ends. `fuzz_api` therefore limits any `start`-`end`
+span to ten years; the CI timeout is 60 s per input.
 
 Findings fixed so far (regressions in `tests/check_robustness.py` and
 `tests/check_calendars.py`): a signed overflow and wrong leap years before
 1 AH in the Hijri calendar; NaN longitudes from a user ayanamsa anchored at
 an absurd epoch; TLE fields read as huge or NaN, and an unbounded deep-space
-resonance integration for times centuries from the epoch.
+resonance integration for times centuries from the epoch; an OMM epoch parser overflow; a NaN annual moment in the mudda dasha; weekdays of day numbers beyond 1e8.

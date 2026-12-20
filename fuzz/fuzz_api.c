@@ -10,9 +10,9 @@
 #endif
 
 static void call_0(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 17);
     TRACE("vv_chart(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_chart(a0, a1, a2, a3);
@@ -20,9 +20,9 @@ static void call_0(struct input *in) {
 }
 
 static void call_1(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 4);
     TRACE("vv_day(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_day(a0, a1, a2, a3);
@@ -30,9 +30,9 @@ static void call_1(struct input *in) {
 }
 
 static void call_2(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 1);
     TRACE("vv_moonrise(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_moonrise(a0, a1, a2, a3);
@@ -40,9 +40,9 @@ static void call_2(struct input *in) {
 }
 
 static void call_3(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 20);
     TRACE("vv_kp(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_kp(a0, a1, a2, a3);
@@ -50,7 +50,7 @@ static void call_3(struct input *in) {
 }
 
 static void call_4(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     vv_position_result *a2 = malloc(sizeof(vv_position_result));
     TRACE("vv_position(%.17g, %d, %d)\n", a0, a1, 0);
@@ -59,7 +59,7 @@ static void call_4(struct input *in) {
 }
 
 static void call_5(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double));
     double *a2 = malloc(sizeof(double));
     TRACE("vv_lunar_nodes(%.17g, %d, %d)\n", a0, 0, 0);
@@ -71,20 +71,22 @@ static void call_5(struct input *in) {
 static void call_6(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 1);
-    const double a4 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 1);
+    double a4 = take_double(in, 1);
     double *a5 = malloc(sizeof(double));
+    if (a4 > a3 + 3660) a4 = a3 + 3660;
     TRACE("vv_next_alignment(%d, %d, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_next_alignment(a0, a1, a2, a3, a4, a5);
     free(a5);
 }
 
 static void call_7(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 1);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 1);
     double *a3 = malloc(sizeof(double));
+    if (a2 > a1 + 3660) a2 = a1 + 3660;
     TRACE("vv_next_season(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_next_season(a0, a1, a2, a3);
     free(a3);
@@ -92,10 +94,11 @@ static void call_7(struct input *in) {
 
 static void call_8(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 1);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 1);
     double *a3 = malloc(sizeof(double));
     double *a4 = malloc(sizeof(double));
+    if (a2 > a1 + 3660) a2 = a1 + 3660;
     TRACE("vv_next_lunar_apsis(%d, %.17g, %.17g, %d, %d)\n", a0, a1, a2, 0, 0);
     (void)vv_next_lunar_apsis(a0, a1, a2, a3, a4);
     free(a3);
@@ -105,13 +108,14 @@ static void call_8(struct input *in) {
 static void call_9(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 1);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 1);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
     double *a8 = malloc(sizeof(double) * 5);
+    if (a3 > a2 + 3660) a3 = a2 + 3660;
     TRACE("vv_next_event_at_site(%d, %d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, 0);
     (void)vv_next_event_at_site(a0, a1, a2, a3, a4, a5, a6, a7, a8);
     free(a8);
@@ -120,10 +124,10 @@ static void call_9(struct input *in) {
 static void call_10(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
     double *a6 = malloc(sizeof(double) * 6);
     TRACE("vv_event_contacts_at_site(%d, %d, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, 0);
     (void)vv_event_contacts_at_site(a0, a1, a2, a3, a4, a5, a6);
@@ -132,9 +136,9 @@ static void call_10(struct input *in) {
 
 static void call_11(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     double *a4 = malloc(sizeof(double) * 8);
     TRACE("vv_eclipse_attributes(%d, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_eclipse_attributes(a0, a1, a2, a3, a4);
@@ -142,7 +146,7 @@ static void call_11(struct input *in) {
 }
 
 static void call_12(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 9);
     TRACE("vv_besselian_elements(%.17g, %d)\n", a0, 0);
     (void)vv_besselian_elements(a0, a1);
@@ -150,7 +154,7 @@ static void call_12(struct input *in) {
 }
 
 static void call_13(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 6);
     TRACE("vv_solar_track_at(%.17g, %d)\n", a0, 0);
     (void)vv_solar_track_at(a0, a1);
@@ -158,7 +162,7 @@ static void call_13(struct input *in) {
 }
 
 static void call_14(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double));
     TRACE("vv_delta_t(%.17g, %d)\n", a0, 0);
     (void)vv_delta_t(a0, a1);
@@ -166,13 +170,13 @@ static void call_14(struct input *in) {
 }
 
 static void call_15(struct input *in) {
-    const double a0 = take_double(in, 0);
+    double a0 = take_double(in, 0);
     TRACE("vv_set_delta_t(%.17g)\n", a0);
     (void)vv_set_delta_t(a0);
 }
 
 static void call_16(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 4);
     TRACE("vv_eop(%.17g, %d)\n", a0, 0);
     (void)vv_eop(a0, a1);
@@ -180,7 +184,7 @@ static void call_16(struct input *in) {
 }
 
 static void call_17(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 6);
     TRACE("vv_eop_full(%.17g, %d)\n", a0, 0);
     (void)vv_eop_full(a0, a1);
@@ -203,7 +207,7 @@ static void call_19(struct input *in) {
 }
 
 static void call_20(struct input *in) {
-    const double a0 = take_double(in, 0);
+    double a0 = take_double(in, 0);
     TRACE("vv_set_thread_delta_t(%.17g)\n", a0);
     (void)vv_set_thread_delta_t(a0);
 }
@@ -215,14 +219,14 @@ static void call_21(struct input *in) {
 }
 
 static void call_22(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 1);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 1);
     TRACE("vv_set_thread_user_ayanamsa(%.17g, %.17g)\n", a0, a1);
     (void)vv_set_thread_user_ayanamsa(a0, a1);
 }
 
 static void call_23(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double));
     double *a2 = malloc(sizeof(double));
     TRACE("vv_nutation(%.17g, %d, %d)\n", a0, 0, 0);
@@ -232,7 +236,7 @@ static void call_23(struct input *in) {
 }
 
 static void call_24(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double));
     TRACE("vv_get_ayanamsa(%.17g, %d, %d)\n", a0, a1, 0);
@@ -241,16 +245,16 @@ static void call_24(struct input *in) {
 }
 
 static void call_25(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 1);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 1);
     TRACE("vv_set_user_ayanamsa(%.17g, %.17g)\n", a0, a1);
     (void)vv_set_user_ayanamsa(a0, a1);
 }
 
 static void call_26(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 17);
@@ -260,9 +264,9 @@ static void call_26(struct input *in) {
 }
 
 static void call_27(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 12);
@@ -272,9 +276,9 @@ static void call_27(struct input *in) {
 }
 
 static void call_28(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 36);
     TRACE("vv_gauquelin_sectors(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -283,9 +287,9 @@ static void call_28(struct input *in) {
 }
 
 static void call_29(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 8);
     TRACE("vv_angles(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -294,12 +298,12 @@ static void call_29(struct input *in) {
 }
 
 static void call_30(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
     double *a6 = malloc(sizeof(double));
     TRACE("vv_house_position(%.17g, %.17g, %.17g, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, 0);
     (void)vv_house_position(a0, a1, a2, a3, a4, a5, a6);
@@ -307,11 +311,11 @@ static void call_30(struct input *in) {
 }
 
 static void call_31(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double));
     TRACE("vv_gauquelin_sector(%.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_gauquelin_sector(a0, a1, a2, a3, a4, a5);
@@ -319,9 +323,9 @@ static void call_31(struct input *in) {
 }
 
 static void call_32(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double));
@@ -331,11 +335,11 @@ static void call_32(struct input *in) {
 }
 
 static void call_33(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     vv_position_result *a5 = malloc(sizeof(vv_position_result));
     TRACE("vv_star_position(%.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_star_position(a0, a1, a2, a3, a4, a5);
@@ -343,13 +347,13 @@ static void call_33(struct input *in) {
 }
 
 static void call_34(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
     vv_position_result *a7 = malloc(sizeof(vv_position_result));
     TRACE("vv_star_position_full(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, 0);
     (void)vv_star_position_full(a0, a1, a2, a3, a4, a5, a6, a7);
@@ -357,14 +361,14 @@ static void call_34(struct input *in) {
 }
 
 static void call_35(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 1);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 1);
     vv_position_result *a8 = malloc(sizeof(vv_position_result));
     TRACE("vv_star_position_epoch(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, 0);
     (void)vv_star_position_epoch(a0, a1, a2, a3, a4, a5, a6, a7, a8);
@@ -372,7 +376,7 @@ static void call_35(struct input *in) {
 }
 
 static void call_36(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     char *a1 = take_string(in);
     vv_position_result *a2 = malloc(sizeof(vv_position_result));
     TRACE("vv_named_star_position(%.17g, %d, %d)\n", a0, 0, 0);
@@ -402,7 +406,7 @@ static void call_39(struct input *in) {
 }
 
 static void call_40(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 3);
     TRACE("vv_jovian_moon_position(%.17g, %d, %d)\n", a0, a1, 0);
@@ -411,7 +415,7 @@ static void call_40(struct input *in) {
 }
 
 static void call_41(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 3);
     TRACE("vv_planet_moon_position(%.17g, %d, %d)\n", a0, a1, 0);
@@ -420,7 +424,7 @@ static void call_41(struct input *in) {
 }
 
 static void call_42(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     vv_position_result *a2 = malloc(sizeof(vv_position_result));
     TRACE("vv_asteroid_position(%.17g, %d, %d)\n", a0, a1, 0);
@@ -429,7 +433,7 @@ static void call_42(struct input *in) {
 }
 
 static void call_43(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 3);
     TRACE("vv_equatorial(%.17g, %d, %d)\n", a0, a1, 0);
@@ -438,9 +442,9 @@ static void call_43(struct input *in) {
 }
 
 static void call_44(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 2);
@@ -450,9 +454,9 @@ static void call_44(struct input *in) {
 }
 
 static void call_45(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     vv_position_result *a4 = malloc(sizeof(vv_position_result));
     TRACE("vv_topocentric_position(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -461,12 +465,12 @@ static void call_45(struct input *in) {
 }
 
 static void call_46(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
-    const double a5 = take_double(in, 0);
+    double a5 = take_double(in, 0);
     const int a6 = take_int(in);
     double *a7 = malloc(sizeof(double));
     TRACE("vv_rise_transit(%.17g, %.17g, %.17g, %d, %d, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, 0);
@@ -475,15 +479,15 @@ static void call_46(struct input *in) {
 }
 
 static void call_47(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
     const int a7 = take_int(in);
-    const double a8 = take_double(in, 0);
+    double a8 = take_double(in, 0);
     const int a9 = take_int(in);
     double *a10 = malloc(sizeof(double));
     TRACE("vv_star_rise_transit(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0);
@@ -492,9 +496,9 @@ static void call_47(struct input *in) {
 }
 
 static void call_48(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double));
@@ -505,10 +509,11 @@ static void call_48(struct input *in) {
 
 static void call_49(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 1);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 1);
     double *a3 = malloc(sizeof(double));
     int *a4 = malloc(sizeof(int));
+    if (a2 > a1 + 3660) a2 = a1 + 3660;
     TRACE("vv_next_station(%d, %.17g, %.17g, %d, %d)\n", a0, a1, a2, 0, 0);
     (void)vv_next_station(a0, a1, a2, a3, a4);
     free(a3);
@@ -516,7 +521,7 @@ static void call_49(struct input *in) {
 }
 
 static void call_50(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 5);
     TRACE("vv_phenomena(%.17g, %d, %d)\n", a0, a1, 0);
@@ -527,9 +532,10 @@ static void call_50(struct input *in) {
 static void call_51(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 1);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 1);
     double *a4 = malloc(sizeof(double) * 6);
+    if (a3 > a2 + 3660) a3 = a2 + 3660;
     TRACE("vv_next_planet_occultation(%d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_next_planet_occultation(a0, a1, a2, a3, a4);
     free(a4);
@@ -560,7 +566,7 @@ static void call_54(struct input *in) {
 
 static void call_55(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
+    double a1 = take_double(in, 1);
     double *a2 = malloc(sizeof(double));
     TRACE("vv_next_meteor_shower_peak(%d, %.17g, %d)\n", a0, a1, 0);
     (void)vv_next_meteor_shower_peak(a0, a1, a2);
@@ -569,9 +575,9 @@ static void call_55(struct input *in) {
 
 static void call_56(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     double *a4 = malloc(sizeof(double) * 5);
     TRACE("vv_meteor_radiant(%d, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_meteor_radiant(a0, a1, a2, a3, a4);
@@ -579,7 +585,7 @@ static void call_56(struct input *in) {
 }
 
 static void call_57(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double));
     TRACE("vv_lunar_apogee(%.17g, %d)\n", a0, 0);
     (void)vv_lunar_apogee(a0, a1);
@@ -587,7 +593,7 @@ static void call_57(struct input *in) {
 }
 
 static void call_58(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     vv_position_result *a1 = malloc(sizeof(vv_position_result));
     TRACE("vv_osculating_apogee(%.17g, %d)\n", a0, 0);
     (void)vv_osculating_apogee(a0, a1);
@@ -596,22 +602,24 @@ static void call_58(struct input *in) {
 
 static void call_59(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 1);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 1);
     double *a3 = malloc(sizeof(double) * 2);
+    if (a2 > a1 + 3660) a2 = a1 + 3660;
     TRACE("vv_next_occultation(%d, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_next_occultation(a0, a1, a2, a3);
     free(a3);
 }
 
 static void call_60(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 1);
-    const double a5 = take_double(in, 1);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 1);
+    double a5 = take_double(in, 1);
     double *a6 = malloc(sizeof(double) * 2);
+    if (a5 > a4 + 3660) a5 = a4 + 3660;
     TRACE("vv_next_star_occultation(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, 0);
     (void)vv_next_star_occultation(a0, a1, a2, a3, a4, a5, a6);
     free(a6);
@@ -619,28 +627,30 @@ static void call_60(struct input *in) {
 
 static void call_61(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 1);
-    const double a5 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 1);
+    double a5 = take_double(in, 1);
     double *a6 = malloc(sizeof(double) * 10);
+    if (a5 > a4 + 3660) a5 = a4 + 3660;
     TRACE("vv_next_local_occultation(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, 0);
     (void)vv_next_local_occultation(a0, a1, a2, a3, a4, a5, a6);
     free(a6);
 }
 
 static void call_62(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 1);
-    const double a8 = take_double(in, 1);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 1);
+    double a8 = take_double(in, 1);
     double *a9 = malloc(sizeof(double) * 10);
+    if (a8 > a7 + 3660) a8 = a7 + 3660;
     TRACE("vv_next_local_star_occultation(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, 0);
     (void)vv_next_local_star_occultation(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
     free(a9);
@@ -648,30 +658,32 @@ static void call_62(struct input *in) {
 
 static void call_63(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 1);
-    const double a6 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 1);
+    double a6 = take_double(in, 1);
     double *a7 = malloc(sizeof(double) * 10);
+    if (a6 > a5 + 3660) a6 = a5 + 3660;
     TRACE("vv_next_local_occultation_at_horizon(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, 0);
     (void)vv_next_local_occultation_at_horizon(a0, a1, a2, a3, a4, a5, a6, a7);
     free(a7);
 }
 
 static void call_64(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
-    const double a8 = take_double(in, 1);
-    const double a9 = take_double(in, 1);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
+    double a8 = take_double(in, 1);
+    double a9 = take_double(in, 1);
     double *a10 = malloc(sizeof(double) * 10);
+    if (a9 > a8 + 3660) a9 = a8 + 3660;
     TRACE("vv_next_local_star_occultation_at_horizon(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0);
     (void)vv_next_local_star_occultation_at_horizon(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
     free(a10);
@@ -679,35 +691,37 @@ static void call_64(struct input *in) {
 
 static void call_65(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 1);
-    const double a7 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 1);
+    double a7 = take_double(in, 1);
     const int a8 = take_int(in);
     double *a9 = malloc(sizeof(double));
+    if (a7 > a6 + 3660) a7 = a6 + 3660;
     TRACE("vv_heliacal_event(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, 0);
     (void)vv_heliacal_event(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);
     free(a9);
 }
 
 static void call_66(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
-    const double a8 = take_double(in, 0);
-    const double a9 = take_double(in, 0);
-    const double a10 = take_double(in, 1);
-    const double a11 = take_double(in, 1);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
+    double a8 = take_double(in, 0);
+    double a9 = take_double(in, 0);
+    double a10 = take_double(in, 1);
+    double a11 = take_double(in, 1);
     const int a12 = take_int(in);
     double *a13 = malloc(sizeof(double));
+    if (a11 > a10 + 3660) a11 = a10 + 3660;
     TRACE("vv_star_heliacal_event(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, 0);
     (void)vv_star_heliacal_event(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13);
     free(a13);
@@ -715,43 +729,45 @@ static void call_66(struct input *in) {
 
 static void call_67(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 1);
-    const double a4 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 1);
+    double a4 = take_double(in, 1);
     const int a5 = take_int(in);
     double *a6 = malloc(sizeof(double));
+    if (a4 > a3 + 3660) a4 = a3 + 3660;
     TRACE("vv_next_heliacal(%d, %.17g, %.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, 0);
     (void)vv_next_heliacal(a0, a1, a2, a3, a4, a5, a6);
     free(a6);
 }
 
 static void call_68(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 1);
-    const double a8 = take_double(in, 1);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 1);
+    double a8 = take_double(in, 1);
     const int a9 = take_int(in);
     double *a10 = malloc(sizeof(double));
+    if (a8 > a7 + 3660) a8 = a7 + 3660;
     TRACE("vv_next_star_heliacal(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0);
     (void)vv_next_star_heliacal(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
     free(a10);
 }
 
 static void call_69(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
     double *a8 = malloc(sizeof(double));
     TRACE("vv_limiting_magnitude(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, 0);
     (void)vv_limiting_magnitude(a0, a1, a2, a3, a4, a5, a6, a7, a8);
@@ -759,20 +775,21 @@ static void call_69(struct input *in) {
 }
 
 static void call_70(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 1);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 1);
     const int a4 = take_int(in);
-    const double a5 = take_double(in, 0);
+    double a5 = take_double(in, 0);
     double *a6 = malloc(sizeof(double) * 2);
+    if (a3 > a2 + 3660) a3 = a2 + 3660;
     TRACE("vv_next_moon_crescent(%.17g, %.17g, %.17g, %.17g, %d, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, 0);
     (void)vv_next_moon_crescent(a0, a1, a2, a3, a4, a5, a6);
     free(a6);
 }
 
 static void call_71(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     vv_position_result *a3 = malloc(sizeof(vv_position_result));
@@ -782,7 +799,7 @@ static void call_71(struct input *in) {
 }
 
 static void call_72(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     vv_position_result *a2 = malloc(sizeof(vv_position_result));
     TRACE("vv_barycentric_position(%.17g, %d, %d)\n", a0, a1, 0);
@@ -791,7 +808,7 @@ static void call_72(struct input *in) {
 }
 
 static void call_73(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 17);
     TRACE("vv_orbital_elements(%.17g, %d, %d)\n", a0, a1, 0);
@@ -800,7 +817,7 @@ static void call_73(struct input *in) {
 }
 
 static void call_74(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     const int a3 = take_int(in);
@@ -811,7 +828,7 @@ static void call_74(struct input *in) {
 }
 
 static void call_75(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     const int a3 = take_int(in);
@@ -822,7 +839,7 @@ static void call_75(struct input *in) {
 }
 
 static void call_76(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 3);
     TRACE("vv_equatorial_j2000(%.17g, %d, %d)\n", a0, a1, 0);
@@ -831,8 +848,8 @@ static void call_76(struct input *in) {
 }
 
 static void call_77(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double) * 2);
     TRACE("vv_galactic(%.17g, %.17g, %d)\n", a0, a1, 0);
     (void)vv_galactic(a0, a1, a2);
@@ -840,8 +857,8 @@ static void call_77(struct input *in) {
 }
 
 static void call_78(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     int *a2 = malloc(sizeof(int));
     TRACE("vv_constellation(%.17g, %.17g, %d)\n", a0, a1, 0);
     (void)vv_constellation(a0, a1, a2);
@@ -861,7 +878,7 @@ static void call_80(struct input *in) {
 }
 
 static void call_81(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 6);
     TRACE("vv_libration(%.17g, %d)\n", a0, 0);
     (void)vv_libration(a0, a1);
@@ -869,7 +886,7 @@ static void call_81(struct input *in) {
 }
 
 static void call_82(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 3);
     TRACE("vv_rotation_axis(%.17g, %d, %d)\n", a0, a1, 0);
@@ -878,7 +895,7 @@ static void call_82(struct input *in) {
 }
 
 static void call_83(struct input *in) {
-    const double a0 = take_double(in, 0);
+    double a0 = take_double(in, 0);
     double *a1 = malloc(sizeof(double) * 3);
     TRACE("vv_atmosphere(%.17g, %d)\n", a0, 0);
     (void)vv_atmosphere(a0, a1);
@@ -886,8 +903,8 @@ static void call_83(struct input *in) {
 }
 
 static void call_84(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double));
     TRACE("vv_observer_gravity(%.17g, %.17g, %d)\n", a0, a1, 0);
     (void)vv_observer_gravity(a0, a1, a2);
@@ -896,9 +913,10 @@ static void call_84(struct input *in) {
 
 static void call_85(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 1);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 1);
     double *a3 = malloc(sizeof(double) * 2);
+    if (a2 > a1 + 3660) a2 = a1 + 3660;
     TRACE("vv_next_max_elongation(%d, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_next_max_elongation(a0, a1, a2, a3);
     free(a3);
@@ -907,9 +925,10 @@ static void call_85(struct input *in) {
 static void call_86(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 1);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 1);
     double *a4 = malloc(sizeof(double) * 2);
+    if (a3 > a2 + 3660) a3 = a2 + 3660;
     TRACE("vv_next_planet_apsis(%d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_next_planet_apsis(a0, a1, a2, a3, a4);
     free(a4);
@@ -917,19 +936,21 @@ static void call_86(struct input *in) {
 
 static void call_87(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 1);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 1);
     double *a3 = malloc(sizeof(double) * 2);
+    if (a2 > a1 + 3660) a2 = a1 + 3660;
     TRACE("vv_next_peak_magnitude(%d, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_next_peak_magnitude(a0, a1, a2, a3);
     free(a3);
 }
 
 static void call_88(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 1);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 1);
     double *a2 = malloc(sizeof(double));
     int *a3 = malloc(sizeof(int));
+    if (a1 > a0 + 3660) a1 = a0 + 3660;
     TRACE("vv_next_moon_node(%.17g, %.17g, %d, %d)\n", a0, a1, 0, 0);
     (void)vv_next_moon_node(a0, a1, a2, a3);
     free(a2);
@@ -938,10 +959,10 @@ static void call_88(struct input *in) {
 
 static void call_89(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 1);
     double *a5 = malloc(sizeof(double));
     TRACE("vv_next_hour_angle(%d, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_next_hour_angle(a0, a1, a2, a3, a4, a5);
@@ -950,21 +971,22 @@ static void call_89(struct input *in) {
 
 static void call_90(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     const int a4 = take_int(in);
-    const double a5 = take_double(in, 1);
-    const double a6 = take_double(in, 1);
+    double a5 = take_double(in, 1);
+    double a6 = take_double(in, 1);
     double *a7 = malloc(sizeof(double));
+    if (a6 > a5 + 3660) a6 = a5 + 3660;
     TRACE("vv_next_altitude(%d, %.17g, %.17g, %.17g, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, 0);
     (void)vv_next_altitude(a0, a1, a2, a3, a4, a5, a6, a7);
     free(a7);
 }
 
 static void call_91(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
     const int a2 = take_int(in);
     double *a3 = malloc(sizeof(double));
     TRACE("vv_sidereal_time(%.17g, %.17g, %d, %d)\n", a0, a1, a2, 0);
@@ -973,7 +995,7 @@ static void call_91(struct input *in) {
 }
 
 static void call_92(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double));
     TRACE("vv_equation_of_time(%.17g, %d)\n", a0, 0);
     (void)vv_equation_of_time(a0, a1);
@@ -981,7 +1003,7 @@ static void call_92(struct input *in) {
 }
 
 static void call_93(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     int *a1 = malloc(sizeof(int));
     TRACE("vv_leap_seconds(%.17g, %d)\n", a0, 0);
     (void)vv_leap_seconds(a0, a1);
@@ -994,7 +1016,7 @@ static void call_94(struct input *in) {
     const int a2 = take_int(in);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
-    const double a5 = take_double(in, 0);
+    double a5 = take_double(in, 0);
     const int a6 = take_int(in);
     double *a7 = malloc(sizeof(double) * 2);
     TRACE("vv_utc_to_jd(%d, %d, %d, %d, %d, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, 0);
@@ -1003,7 +1025,7 @@ static void call_94(struct input *in) {
 }
 
 static void call_95(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     int *a2 = malloc(sizeof(int));
     int *a3 = malloc(sizeof(int));
@@ -1022,8 +1044,8 @@ static void call_95(struct input *in) {
 }
 
 static void call_96(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     const int a2 = take_int(in);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 2);
@@ -1035,11 +1057,11 @@ static void call_96(struct input *in) {
 }
 
 static void call_97(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double));
     TRACE("vv_tdb_minus_tt_at(%.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_tdb_minus_tt_at(a0, a1, a2, a3, a4, a5);
@@ -1047,8 +1069,8 @@ static void call_97(struct input *in) {
 }
 
 static void call_98(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double));
     double *a3 = malloc(sizeof(double));
     TRACE("vv_nutation_iau2006a(%.17g, %.17g, %d, %d)\n", a0, a1, 0, 0);
@@ -1058,8 +1080,8 @@ static void call_98(struct input *in) {
 }
 
 static void call_99(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double) * 3);
     TRACE("vv_cip(%.17g, %.17g, %d)\n", a0, a1, 0);
     (void)vv_cip(a0, a1, a2);
@@ -1067,8 +1089,8 @@ static void call_99(struct input *in) {
 }
 
 static void call_100(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double));
     TRACE("vv_earth_rotation_angle(%.17g, %.17g, %d)\n", a0, a1, 0);
     (void)vv_earth_rotation_angle(a0, a1, a2);
@@ -1076,10 +1098,10 @@ static void call_100(struct input *in) {
 }
 
 static void call_101(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     double *a4 = malloc(sizeof(double));
     TRACE("vv_gast_iau2006a(%.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_gast_iau2006a(a0, a1, a2, a3, a4);
@@ -1087,14 +1109,14 @@ static void call_101(struct input *in) {
 }
 
 static void call_102(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
     double *a8 = malloc(sizeof(double) * 9);
     TRACE("vv_celestial_to_terrestrial(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, 0);
     (void)vv_celestial_to_terrestrial(a0, a1, a2, a3, a4, a5, a6, a7, a8);
@@ -1102,8 +1124,8 @@ static void call_102(struct input *in) {
 }
 
 static void call_103(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double) * 9);
     int *a3 = malloc(sizeof(int));
     TRACE("vv_celestial_to_terrestrial_utc(%.17g, %.17g, %d, %d)\n", a0, a1, 0, 0);
@@ -1113,7 +1135,7 @@ static void call_103(struct input *in) {
 }
 
 static void call_104(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 6);
     int *a3 = malloc(sizeof(int));
@@ -1124,8 +1146,8 @@ static void call_104(struct input *in) {
 }
 
 static void call_105(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double));
     TRACE("vv_lmt_to_lat(%.17g, %.17g, %d)\n", a0, a1, 0);
     (void)vv_lmt_to_lat(a0, a1, a2);
@@ -1133,8 +1155,8 @@ static void call_105(struct input *in) {
 }
 
 static void call_106(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double));
     TRACE("vv_lat_to_lmt(%.17g, %.17g, %d)\n", a0, a1, 0);
     (void)vv_lat_to_lmt(a0, a1, a2);
@@ -1142,9 +1164,9 @@ static void call_106(struct input *in) {
 }
 
 static void call_107(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double));
     TRACE("vv_refraction(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -1153,11 +1175,11 @@ static void call_107(struct input *in) {
 }
 
 static void call_108(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double) * 2);
     TRACE("vv_horizontal_to_equatorial(%.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_horizontal_to_equatorial(a0, a1, a2, a3, a4, a5);
@@ -1165,11 +1187,11 @@ static void call_108(struct input *in) {
 }
 
 static void call_109(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double) * 2);
     TRACE("vv_equatorial_to_horizontal(%.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_equatorial_to_horizontal(a0, a1, a2, a3, a4, a5);
@@ -1177,9 +1199,9 @@ static void call_109(struct input *in) {
 }
 
 static void call_110(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 2);
     TRACE("vv_cotrans(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_cotrans(a0, a1, a2, a3);
@@ -1187,7 +1209,7 @@ static void call_110(struct input *in) {
 }
 
 static void call_111(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     const int a3 = take_int(in);
@@ -1198,7 +1220,7 @@ static void call_111(struct input *in) {
 }
 
 static void call_112(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     const int a3 = take_int(in);
@@ -1212,12 +1234,13 @@ static void call_112(struct input *in) {
 
 static void call_113(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     const int a2 = take_int(in);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 1);
-    const double a5 = take_double(in, 1);
+    double a4 = take_double(in, 1);
+    double a5 = take_double(in, 1);
     double *a6 = malloc(sizeof(double) * 2);
+    if (a5 > a4 + 3660) a5 = a4 + 3660;
     TRACE("vv_next_crossing(%d, %.17g, %d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, 0);
     (void)vv_next_crossing(a0, a1, a2, a3, a4, a5, a6);
     free(a6);
@@ -1282,13 +1305,13 @@ static void call_120(struct input *in) {
 
 static void call_121(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
     const int a8 = take_int(in);
     TRACE("vv_set_user_orbit(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8);
     (void)vv_set_user_orbit(a0, a1, a2, a3, a4, a5, a6, a7, a8);
@@ -1296,13 +1319,13 @@ static void call_121(struct input *in) {
 
 static void call_122(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
     const int a8 = take_int(in);
     TRACE("vv_set_user_comet(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8);
     (void)vv_set_user_comet(a0, a1, a2, a3, a4, a5, a6, a7, a8);
@@ -1310,13 +1333,13 @@ static void call_122(struct input *in) {
 
 static void call_123(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
     TRACE("vv_set_user_barycentric_state(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g)\n", a0, a1, a2, a3, a4, a5, a6, a7);
     (void)vv_set_user_barycentric_state(a0, a1, a2, a3, a4, a5, a6, a7);
 }
@@ -1329,23 +1352,23 @@ static void call_124(struct input *in) {
 
 static void call_125(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     TRACE("vv_set_nongrav(%d, %.17g, %.17g, %.17g)\n", a0, a1, a2, a3);
     (void)vv_set_nongrav(a0, a1, a2, a3);
 }
 
 static void call_126(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
-    const double a8 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
+    double a8 = take_double(in, 0);
     TRACE("vv_set_nongrav_law(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8);
     (void)vv_set_nongrav_law(a0, a1, a2, a3, a4, a5, a6, a7, a8);
 }
@@ -1354,7 +1377,7 @@ static void call_127(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
-    const double a3 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     TRACE("vv_set_orbit_covariance(%d, %d, %d, %.17g)\n", a0, a1, a2, a3);
     (void)vv_set_orbit_covariance(a0, a1, a2, a3);
 }
@@ -1367,7 +1390,7 @@ static void call_128(struct input *in) {
 
 static void call_129(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
+    double a1 = take_double(in, 1);
     double *a2 = malloc(sizeof(double) * 21);
     TRACE("vv_orbit_covariance_at(%d, %.17g, %d)\n", a0, a1, 0);
     (void)vv_orbit_covariance_at(a0, a1, a2);
@@ -1377,9 +1400,10 @@ static void call_129(struct input *in) {
 static void call_130(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 1);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 1);
     double *a4 = malloc(sizeof(double) * 3);
+    if (a3 > a2 + 3660) a3 = a2 + 3660;
     TRACE("vv_next_close_approach(%d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_next_close_approach(a0, a1, a2, a3, a4);
     free(a4);
@@ -1388,25 +1412,26 @@ static void call_130(struct input *in) {
 static void call_131(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 1);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 1);
     double *a4 = malloc(sizeof(double) * 12);
+    if (a3 > a2 + 3660) a3 = a2 + 3660;
     TRACE("vv_close_approach_uncertainty(%d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_close_approach_uncertainty(a0, a1, a2, a3, a4);
     free(a4);
 }
 
 static void call_132(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
-    const double a8 = take_double(in, 0);
-    const double a9 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
+    double a8 = take_double(in, 0);
+    double a9 = take_double(in, 0);
     double *a10 = malloc(sizeof(double) * 5);
     TRACE("vv_moid_elements(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0);
     (void)vv_moid_elements(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
@@ -1416,7 +1441,7 @@ static void call_132(struct input *in) {
 static void call_133(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 1);
+    double a2 = take_double(in, 1);
     double *a3 = malloc(sizeof(double) * 5);
     TRACE("vv_moid(%d, %d, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_moid(a0, a1, a2, a3);
@@ -1482,7 +1507,7 @@ static void call_143(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
-    const double a3 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double));
     TRACE("vv_julday(%d, %d, %d, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, 0);
@@ -1491,7 +1516,7 @@ static void call_143(struct input *in) {
 }
 
 static void call_144(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     int *a2 = malloc(sizeof(int));
     int *a3 = malloc(sizeof(int));
@@ -1506,7 +1531,7 @@ static void call_144(struct input *in) {
 }
 
 static void call_145(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     int *a1 = malloc(sizeof(int));
     TRACE("vv_day_of_week(%.17g, %d)\n", a0, 0);
     (void)vv_day_of_week(a0, a1);
@@ -1585,8 +1610,8 @@ static void call_153(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double));
     TRACE("vv_julday_switch(%d, %d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_julday_switch(a0, a1, a2, a3, a4, a5);
@@ -1594,8 +1619,8 @@ static void call_153(struct input *in) {
 }
 
 static void call_154(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
     int *a2 = malloc(sizeof(int));
     int *a3 = malloc(sizeof(int));
     int *a4 = malloc(sizeof(int));
@@ -1609,7 +1634,7 @@ static void call_154(struct input *in) {
 }
 
 static void call_155(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 12);
     TRACE("vv_panchang(%.17g, %d, %d)\n", a0, a1, 0);
@@ -1618,7 +1643,7 @@ static void call_155(struct input *in) {
 }
 
 static void call_156(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     double *a3 = malloc(sizeof(double) * 3);
@@ -1631,18 +1656,19 @@ static void call_157(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
-    const double a3 = take_double(in, 1);
-    const double a4 = take_double(in, 1);
+    double a3 = take_double(in, 1);
+    double a4 = take_double(in, 1);
     double *a5 = malloc(sizeof(double) * 2);
+    if (a4 > a3 + 3660) a4 = a3 + 3660;
     TRACE("vv_next_panchang(%d, %d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_next_panchang(a0, a1, a2, a3, a4, a5);
     free(a5);
 }
 
 static void call_158(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 12);
     TRACE("vv_hindu_day(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -1651,7 +1677,7 @@ static void call_158(struct input *in) {
 }
 
 static void call_159(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 12);
     TRACE("vv_lunar_month(%.17g, %d, %d)\n", a0, a1, 0);
@@ -1666,9 +1692,9 @@ static void call_160(struct input *in) {
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     const int a5 = take_int(in);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
-    const double a8 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
+    double a8 = take_double(in, 0);
     const int a9 = take_int(in);
     double *a10 = malloc(sizeof(double) * 8);
     TRACE("vv_tithi_observance(%d, %d, %d, %d, %d, %d, %.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0);
@@ -1679,9 +1705,9 @@ static void call_160(struct input *in) {
 static void call_161(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     const int a5 = take_int(in);
     double *a6 = malloc(sizeof(double) * 8);
     TRACE("vv_festival(%d, %d, %.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, 0);
@@ -1690,10 +1716,10 @@ static void call_161(struct input *in) {
 }
 
 static void call_162(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     const int a4 = take_int(in);
     const int a5 = take_int(in);
     double *a6 = malloc(sizeof(double) * 8);
@@ -1703,10 +1729,10 @@ static void call_162(struct input *in) {
 }
 
 static void call_163(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     const int a4 = take_int(in);
     const int a5 = take_int(in);
     double *a6 = malloc(sizeof(double) * 7);
@@ -1716,9 +1742,9 @@ static void call_163(struct input *in) {
 }
 
 static void call_164(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 14);
     TRACE("vv_muhurta(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_muhurta(a0, a1, a2, a3);
@@ -1726,9 +1752,9 @@ static void call_164(struct input *in) {
 }
 
 static void call_165(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 48);
     TRACE("vv_choghadiya(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_choghadiya(a0, a1, a2, a3);
@@ -1736,9 +1762,9 @@ static void call_165(struct input *in) {
 }
 
 static void call_166(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 72);
     TRACE("vv_hora(%.17g, %.17g, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_hora(a0, a1, a2, a3);
@@ -1746,7 +1772,7 @@ static void call_166(struct input *in) {
 }
 
 static void call_167(struct input *in) {
-    const double a0 = take_double(in, 0);
+    double a0 = take_double(in, 0);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 2);
     TRACE("vv_varga(%.17g, %d, %d)\n", a0, a1, 0);
@@ -1755,7 +1781,7 @@ static void call_167(struct input *in) {
 }
 
 static void call_168(struct input *in) {
-    const double a0 = take_double(in, 0);
+    double a0 = take_double(in, 0);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     double *a3 = malloc(sizeof(double) * 2);
@@ -1765,9 +1791,9 @@ static void call_168(struct input *in) {
 }
 
 static void call_169(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     const int a5 = take_int(in);
@@ -1778,9 +1804,9 @@ static void call_169(struct input *in) {
 }
 
 static void call_170(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     const int a5 = take_int(in);
@@ -1792,9 +1818,9 @@ static void call_170(struct input *in) {
 }
 
 static void call_171(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 13);
     TRACE("vv_upagrahas(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -1803,9 +1829,9 @@ static void call_171(struct input *in) {
 }
 
 static void call_172(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 15);
     TRACE("vv_special_lagnas(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -1814,9 +1840,9 @@ static void call_172(struct input *in) {
 }
 
 static void call_173(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 28);
     TRACE("vv_avasthas(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -1825,7 +1851,7 @@ static void call_173(struct input *in) {
 }
 
 static void call_174(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 18);
     TRACE("vv_combustion(%.17g, %d)\n", a0, 0);
     (void)vv_combustion(a0, a1);
@@ -1833,16 +1859,16 @@ static void call_174(struct input *in) {
 }
 
 static void call_175(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
-    const double a7 = take_double(in, 0);
-    const double a8 = take_double(in, 0);
-    const double a9 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
+    double a7 = take_double(in, 0);
+    double a8 = take_double(in, 0);
+    double a9 = take_double(in, 0);
     double *a10 = malloc(sizeof(double) * 18);
     TRACE("vv_combustion_orbs(%.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0);
     (void)vv_combustion_orbs(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
@@ -1850,9 +1876,9 @@ static void call_175(struct input *in) {
 }
 
 static void call_176(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 108);
@@ -1862,9 +1888,9 @@ static void call_176(struct input *in) {
 }
 
 static void call_177(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 18);
@@ -1874,9 +1900,9 @@ static void call_177(struct input *in) {
 }
 
 static void call_178(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 96);
     TRACE("vv_ashtakavarga(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -1885,9 +1911,9 @@ static void call_178(struct input *in) {
 }
 
 static void call_179(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 168);
     TRACE("vv_shadbala(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -1896,9 +1922,9 @@ static void call_179(struct input *in) {
 }
 
 static void call_180(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 14);
     TRACE("vv_ishta_kashta(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -1907,7 +1933,7 @@ static void call_180(struct input *in) {
 }
 
 static void call_181(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 11);
     TRACE("vv_surya_siddhanta(%.17g, %d)\n", a0, 0);
     (void)vv_surya_siddhanta(a0, a1);
@@ -1915,7 +1941,7 @@ static void call_181(struct input *in) {
 }
 
 static void call_182(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     double *a3 = malloc(sizeof(double) * 36);
@@ -1927,8 +1953,8 @@ static void call_182(struct input *in) {
 static void call_183(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 0);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 0);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 400);
     TRACE("vv_longitude_series(%d, %d, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, 0);
@@ -1937,9 +1963,9 @@ static void call_183(struct input *in) {
 }
 
 static void call_184(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 372);
@@ -1949,7 +1975,7 @@ static void call_184(struct input *in) {
 }
 
 static void call_185(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 4);
     TRACE("vv_uncertainty(%.17g, %d, %d)\n", a0, a1, 0);
@@ -1960,7 +1986,7 @@ static void call_185(struct input *in) {
 static void call_186(struct input *in) {
     char *a0 = take_string(in);
     char *a1 = take_string(in);
-    const double a2 = take_double(in, 1);
+    double a2 = take_double(in, 1);
     double *a3 = malloc(sizeof(double) * 6);
     TRACE("vv_satellite(%d, %d, %.17g, %d)\n", 0, 0, a2, 0);
     (void)vv_satellite(a0, a1, a2, a3);
@@ -1972,7 +1998,7 @@ static void call_186(struct input *in) {
 static void call_187(struct input *in) {
     char *a0 = take_string(in);
     char *a1 = take_string(in);
-    const double a2 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 6);
     TRACE("vv_satellite_since_epoch(%d, %d, %.17g, %d)\n", 0, 0, a2, 0);
     (void)vv_satellite_since_epoch(a0, a1, a2, a3);
@@ -1984,10 +2010,10 @@ static void call_187(struct input *in) {
 static void call_188(struct input *in) {
     char *a0 = take_string(in);
     char *a1 = take_string(in);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
     double *a6 = malloc(sizeof(double) * 9);
     TRACE("vv_satellite_look(%d, %d, %.17g, %.17g, %.17g, %.17g, %d)\n", 0, 0, a2, a3, a4, a5, 0);
     (void)vv_satellite_look(a0, a1, a2, a3, a4, a5, a6);
@@ -1999,13 +2025,14 @@ static void call_188(struct input *in) {
 static void call_189(struct input *in) {
     char *a0 = take_string(in);
     char *a1 = take_string(in);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 1);
-    const double a6 = take_double(in, 1);
-    const double a7 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 1);
+    double a6 = take_double(in, 1);
+    double a7 = take_double(in, 0);
     double *a8 = malloc(sizeof(double) * 8);
+    if (a6 > a5 + 3660) a6 = a5 + 3660;
     TRACE("vv_next_satellite_pass(%d, %d, %.17g, %.17g, %.17g, %.17g, %.17g, %.17g, %d)\n", 0, 0, a2, a3, a4, a5, a6, a7, 0);
     (void)vv_next_satellite_pass(a0, a1, a2, a3, a4, a5, a6, a7, a8);
     free(a0);
@@ -2015,7 +2042,7 @@ static void call_189(struct input *in) {
 
 static void call_190(struct input *in) {
     char *a0 = take_string(in);
-    const double a1 = take_double(in, 1);
+    double a1 = take_double(in, 1);
     const int a2 = take_int(in);
     double *a3 = malloc(sizeof(double) * 6);
     int *a4 = malloc(sizeof(int));
@@ -2037,12 +2064,12 @@ static void call_191(struct input *in) {
 
 static void call_192(struct input *in) {
     char *a0 = take_string(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
-    const double a6 = take_double(in, 0);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
+    double a6 = take_double(in, 0);
     const int a7 = take_int(in);
     double *a8 = malloc(sizeof(double) * 12);
     int *a9 = malloc(sizeof(int));
@@ -2055,17 +2082,18 @@ static void call_192(struct input *in) {
 
 static void call_193(struct input *in) {
     char *a0 = take_string(in);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
-    const double a5 = take_double(in, 0);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
+    double a5 = take_double(in, 0);
     const int a6 = take_int(in);
-    const double a7 = take_double(in, 1);
-    const double a8 = take_double(in, 1);
-    const double a9 = take_double(in, 0);
+    double a7 = take_double(in, 1);
+    double a8 = take_double(in, 1);
+    double a9 = take_double(in, 0);
     double *a10 = malloc(sizeof(double) * 11);
     int *a11 = malloc(sizeof(int));
+    if (a8 > a7 + 3660) a8 = a7 + 3660;
     TRACE("vv_sat_next_pass(%d, %.17g, %.17g, %.17g, %.17g, %.17g, %d, %.17g, %.17g, %.17g, %d, %d)\n", 0, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0, 0);
     (void)vv_sat_next_pass(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11);
     free(a0);
@@ -2074,11 +2102,11 @@ static void call_193(struct input *in) {
 }
 
 static void call_194(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 1);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 1);
     double *a5 = malloc(sizeof(double) * 15);
     TRACE("vv_dasha(%.17g, %d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_dasha(a0, a1, a2, a3, a4, a5);
@@ -2086,11 +2114,11 @@ static void call_194(struct input *in) {
 }
 
 static void call_195(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 1);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 1);
     const int a5 = take_int(in);
     double *a6 = malloc(sizeof(double) * 27);
     TRACE("vv_dasha_list(%.17g, %d, %d, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, 0);
@@ -2099,9 +2127,9 @@ static void call_195(struct input *in) {
 }
 
 static void call_196(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 20);
     TRACE("vv_avakahada(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2118,7 +2146,7 @@ static void call_197(struct input *in) {
 }
 
 static void call_198(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 147);
     TRACE("vv_maitri(%.17g, %d, %d)\n", a0, a1, 0);
@@ -2127,9 +2155,9 @@ static void call_198(struct input *in) {
 }
 
 static void call_199(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 96);
@@ -2139,7 +2167,7 @@ static void call_199(struct input *in) {
 }
 
 static void call_200(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
     double *a3 = malloc(sizeof(double) * 10);
@@ -2149,10 +2177,10 @@ static void call_200(struct input *in) {
 }
 
 static void call_201(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     double *a4 = malloc(sizeof(double) * 7);
     TRACE("vv_ishtakala(%.17g, %.17g, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_ishtakala(a0, a1, a2, a3, a4);
@@ -2160,9 +2188,9 @@ static void call_201(struct input *in) {
 }
 
 static void call_202(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 72);
     TRACE("vv_bhava_bala(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2171,9 +2199,9 @@ static void call_202(struct input *in) {
 }
 
 static void call_203(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 168);
@@ -2183,8 +2211,8 @@ static void call_203(struct input *in) {
 }
 
 static void call_204(struct input *in) {
-    const double a0 = take_double(in, 0);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 0);
+    double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double) * 11);
     TRACE("vv_ashtakoota(%.17g, %.17g, %d)\n", a0, a1, 0);
     (void)vv_ashtakoota(a0, a1, a2);
@@ -2192,9 +2220,9 @@ static void call_204(struct input *in) {
 }
 
 static void call_205(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 10);
     TRACE("vv_manglik(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2203,9 +2231,9 @@ static void call_205(struct input *in) {
 }
 
 static void call_206(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 5);
@@ -2217,9 +2245,10 @@ static void call_206(struct input *in) {
 static void call_207(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 1);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 1);
     double *a4 = malloc(sizeof(double) * 300);
+    if (a3 > a2 + 3660) a3 = a2 + 3660;
     TRACE("vv_sade_sati(%d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_sade_sati(a0, a1, a2, a3, a4);
     free(a4);
@@ -2234,9 +2263,9 @@ static void call_208(struct input *in) {
 }
 
 static void call_209(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 12);
     TRACE("vv_arudha(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2245,11 +2274,11 @@ static void call_209(struct input *in) {
 }
 
 static void call_210(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double) * 72);
     TRACE("vv_chara_dasha(%.17g, %.17g, %.17g, %d, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_chara_dasha(a0, a1, a2, a3, a4, a5);
@@ -2257,11 +2286,11 @@ static void call_210(struct input *in) {
 }
 
 static void call_211(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double) * 72);
     TRACE("vv_narayana_dasha(%.17g, %.17g, %.17g, %d, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_narayana_dasha(a0, a1, a2, a3, a4, a5);
@@ -2269,9 +2298,9 @@ static void call_211(struct input *in) {
 }
 
 static void call_212(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 12);
@@ -2281,11 +2310,11 @@ static void call_212(struct input *in) {
 }
 
 static void call_213(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double) * 37);
     TRACE("vv_sthira_dasha(%.17g, %.17g, %.17g, %d, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_sthira_dasha(a0, a1, a2, a3, a4, a5);
@@ -2293,11 +2322,11 @@ static void call_213(struct input *in) {
 }
 
 static void call_214(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double) * 36);
     TRACE("vv_shoola_dasha(%.17g, %.17g, %.17g, %d, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_shoola_dasha(a0, a1, a2, a3, a4, a5);
@@ -2305,9 +2334,9 @@ static void call_214(struct input *in) {
 }
 
 static void call_215(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 12);
@@ -2317,9 +2346,9 @@ static void call_215(struct input *in) {
 }
 
 static void call_216(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 180);
     TRACE("vv_argala(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2328,7 +2357,7 @@ static void call_216(struct input *in) {
 }
 
 static void call_217(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 49);
     TRACE("vv_sarvatobhadra(%.17g, %d, %d)\n", a0, a1, 0);
@@ -2337,8 +2366,8 @@ static void call_217(struct input *in) {
 }
 
 static void call_218(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 1);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 1);
     const int a2 = take_int(in);
     double *a3 = malloc(sizeof(double) * 5);
     TRACE("vv_kalanala(%.17g, %.17g, %d, %d)\n", a0, a1, a2, 0);
@@ -2347,8 +2376,8 @@ static void call_218(struct input *in) {
 }
 
 static void call_219(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 1);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 1);
     const int a2 = take_int(in);
     double *a3 = malloc(sizeof(double) * 10);
     TRACE("vv_shoola_chakra(%.17g, %.17g, %d, %d)\n", a0, a1, a2, 0);
@@ -2357,9 +2386,9 @@ static void call_219(struct input *in) {
 }
 
 static void call_220(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     double *a3 = malloc(sizeof(double) * 90);
     TRACE("vv_kalachakra_dasha(%.17g, %d, %.17g, %d)\n", a0, a1, a2, 0);
     (void)vv_kalachakra_dasha(a0, a1, a2, a3);
@@ -2367,9 +2396,9 @@ static void call_220(struct input *in) {
 }
 
 static void call_221(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
-    const double a2 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 27);
     TRACE("vv_kalachakra_antardasha(%.17g, %d, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2378,11 +2407,11 @@ static void call_221(struct input *in) {
 }
 
 static void call_222(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 1);
-    const double a3 = take_double(in, 0);
-    const double a4 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 1);
+    double a3 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     const int a5 = take_int(in);
     const int a6 = take_int(in);
     double *a7 = malloc(sizeof(double) * 61);
@@ -2392,9 +2421,9 @@ static void call_222(struct input *in) {
 }
 
 static void call_223(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 36);
     TRACE("vv_sahams(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2403,9 +2432,9 @@ static void call_223(struct input *in) {
 }
 
 static void call_224(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 7);
     TRACE("vv_harsha_bala(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2414,9 +2443,9 @@ static void call_224(struct input *in) {
 }
 
 static void call_225(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 42);
     TRACE("vv_pancha_vargiya_bala(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2425,9 +2454,9 @@ static void call_225(struct input *in) {
 }
 
 static void call_226(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 51);
     TRACE("vv_tajik_yogas(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2436,10 +2465,10 @@ static void call_226(struct input *in) {
 }
 
 static void call_227(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
     const int a2 = take_int(in);
-    const double a3 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     double *a4 = malloc(sizeof(double) * 27);
     TRACE("vv_mudda_dasha(%.17g, %.17g, %d, %.17g, %d)\n", a0, a1, a2, a3, 0);
     (void)vv_mudda_dasha(a0, a1, a2, a3, a4);
@@ -2447,10 +2476,10 @@ static void call_227(struct input *in) {
 }
 
 static void call_228(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
     const int a2 = take_int(in);
-    const double a3 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 27);
     TRACE("vv_mudda_antardasha(%.17g, %.17g, %d, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, 0);
@@ -2459,11 +2488,11 @@ static void call_228(struct input *in) {
 }
 
 static void call_229(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     double *a5 = malloc(sizeof(double) * 24);
     TRACE("vv_patyayini_dasha(%.17g, %.17g, %.17g, %d, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_patyayini_dasha(a0, a1, a2, a3, a4, a5);
@@ -2471,11 +2500,11 @@ static void call_229(struct input *in) {
 }
 
 static void call_230(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 0);
+    double a4 = take_double(in, 0);
     const int a5 = take_int(in);
     double *a6 = malloc(sizeof(double) * 24);
     TRACE("vv_patyayini_antardasha(%.17g, %.17g, %.17g, %d, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, a5, 0);
@@ -2484,9 +2513,9 @@ static void call_230(struct input *in) {
 }
 
 static void call_231(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 77);
     TRACE("vv_yogas(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2512,10 +2541,10 @@ static void call_233(struct input *in) {
 }
 
 static void call_234(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     const int a4 = take_int(in);
     const int a5 = take_int(in);
     const int a6 = take_int(in);
@@ -2523,13 +2552,14 @@ static void call_234(struct input *in) {
     const int a8 = take_int(in);
     const int a9 = take_int(in);
     double *a10 = malloc(sizeof(double) * 200);
+    if (a1 > a0 + 3660) a1 = a0 + 3660;
     TRACE("vv_muhurta_search(%.17g, %.17g, %.17g, %.17g, %d, %d, %d, %d, %d, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, 0);
     (void)vv_muhurta_search(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10);
     free(a10);
 }
 
 static void call_235(struct input *in) {
-    const double a0 = take_double(in, 0);
+    double a0 = take_double(in, 0);
     double *a1 = malloc(sizeof(double) * 4);
     TRACE("vv_kp_lords(%.17g, %d)\n", a0, 0);
     (void)vv_kp_lords(a0, a1);
@@ -2537,9 +2567,9 @@ static void call_235(struct input *in) {
 }
 
 static void call_236(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 105);
     TRACE("vv_kp_chart(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2548,9 +2578,9 @@ static void call_236(struct input *in) {
 }
 
 static void call_237(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 48);
     TRACE("vv_kp_significators(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2559,9 +2589,9 @@ static void call_237(struct input *in) {
 }
 
 static void call_238(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     double *a4 = malloc(sizeof(double) * 7);
     TRACE("vv_kp_ruling_planets(%.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, 0);
@@ -2579,9 +2609,9 @@ static void call_239(struct input *in) {
 
 static void call_240(struct input *in) {
     const int a0 = take_int(in);
-    const double a1 = take_double(in, 1);
-    const double a2 = take_double(in, 0);
-    const double a3 = take_double(in, 0);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 13);
     TRACE("vv_kp_horary(%d, %.17g, %.17g, %.17g, %d, %d)\n", a0, a1, a2, a3, a4, 0);
@@ -2590,7 +2620,7 @@ static void call_240(struct input *in) {
 }
 
 static void call_241(struct input *in) {
-    const double a0 = take_double(in, 1);
+    double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 42);
     TRACE("vv_vimshopaka(%.17g, %d, %d)\n", a0, a1, 0);
@@ -2599,25 +2629,26 @@ static void call_241(struct input *in) {
 }
 
 static void call_242(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
-    const double a5 = take_double(in, 1);
-    const double a6 = take_double(in, 1);
+    double a5 = take_double(in, 1);
+    double a6 = take_double(in, 1);
     double *a7 = malloc(sizeof(double) * 400);
+    if (a6 > a5 + 3660) a6 = a5 + 3660;
     TRACE("vv_gochar(%.17g, %.17g, %.17g, %d, %d, %.17g, %.17g, %d)\n", a0, a1, a2, a3, a4, a5, a6, 0);
     (void)vv_gochar(a0, a1, a2, a3, a4, a5, a6, a7);
     free(a7);
 }
 
 static void call_243(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
-    const double a4 = take_double(in, 1);
+    double a4 = take_double(in, 1);
     double *a5 = malloc(sizeof(double) * 6);
     TRACE("vv_sudarshan(%.17g, %.17g, %.17g, %d, %.17g, %d)\n", a0, a1, a2, a3, a4, 0);
     (void)vv_sudarshan(a0, a1, a2, a3, a4, a5);
@@ -2625,9 +2656,9 @@ static void call_243(struct input *in) {
 }
 
 static void call_244(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const int a4 = take_int(in);
     double *a5 = malloc(sizeof(double) * 8);
@@ -2655,7 +2686,7 @@ static void call_246(struct input *in) {
 }
 
 static void call_247(struct input *in) {
-    const double a0 = take_double(in, 0);
+    double a0 = take_double(in, 0);
     double *a1 = malloc(sizeof(double) * 3);
     TRACE("vv_nadi_amsha(%.17g, %d)\n", a0, 0);
     (void)vv_nadi_amsha(a0, a1);
@@ -2663,9 +2694,9 @@ static void call_247(struct input *in) {
 }
 
 static void call_248(struct input *in) {
-    const double a0 = take_double(in, 1);
-    const double a1 = take_double(in, 0);
-    const double a2 = take_double(in, 0);
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 0);
+    double a2 = take_double(in, 0);
     const int a3 = take_int(in);
     const char *a4_text = NULL;
     const char **a4 = &a4_text;

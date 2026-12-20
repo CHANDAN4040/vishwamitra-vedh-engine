@@ -176,6 +176,39 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 16: Security and stability
+Done (`develop/security`):
+- Fuzzing (`fuzz/`, clang libFuzzer with ASan and UBSan): `fuzz_api`
+  generated from `bindings/api.json` calls all 249 non-loader functions
+  with hostile doubles, ints and strings and exact-size output buffers;
+  `fuzz_data_pack`, `fuzz_eop`, `fuzz_asteroids`, `fuzz_satellite` for the
+  parsers. Minimised corpora in `fuzz/corpus` (about 130 KB). About 60
+  CPU-minutes here: 45 million pack inputs, 23 million EOP, 50 million
+  asteroid packs, 10 million satellite texts, 250,000 API call sequences.
+- Findings, all fixed with regressions (`tests/check_robustness.py`,
+  `tests/check_calendars.py`): signed overflow and wrong leap years before
+  1 AH (C remainder) in `vv_hijri_to_gregorian`; NaN longitudes reaching
+  int conversions from a user ayanamsa anchored at 1e300; TLE fields that
+  atof reads as 1e300 or NaN; the SDP4 resonance integrator looping for
+  times 1e12 minutes away (now refused beyond two centuries); integer
+  overflow and NaN seconds in the OMM epoch parser; NaN annual moments in
+  `vv_mudda_dasha`; out-of-range weekdays for day numbers beyond 1e8.
+  Two harness mistakes were also found and fixed (not engine defects).
+- Not defects: searches cost time in proportion to their span (heliacal
+  events day by day); a decade-long fuzz span bound keeps CI inputs short.
+- Sanitizers: the whole CTest suite (45 tests, Python checks through the
+  shared ASan runtime) is clean under ASan and UBSan (no recovery).
+- Concurrency: `tests/check_concurrency.c`, 8 threads racing the default
+  pack load, then a mixed workload (positions, charts, panchang, Hindu days,
+  festivals, eclipses, satellites) bit-identical to serial results, with
+  per-thread Delta T and ayanamsa isolated; clean under ThreadSanitizer.
+- CI: `sanitizers` (ASan/UBSan suite, TSan) and `fuzz` (each target from
+  its corpus, 90-300 s) on pull requests and main.
+
+Open:
+- Loading or unloading packs while other threads compute is not
+  synchronised (documented; loads are start-up operations).
+
 ## Phase 15: Precision modes
 Per call, through `vv_calc` flags; every default result is unchanged.
 

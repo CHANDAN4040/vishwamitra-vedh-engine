@@ -82,7 +82,8 @@ VV_EXPORT int vv_revjul(double jd, int calendar, int *year, int *month, int *day
 }
 
 VV_EXPORT int vv_day_of_week(double jd, int *weekday) {
-    if (!weekday || !isfinite(jd)) return VV_INVALID;
+    /* Beyond 1e8 days (as vv_revjul) the day number loses its units digit. */
+    if (!weekday || !isfinite(jd) || fabs(jd) > 1e8) return VV_INVALID;
     /* 0 = Monday ... 6 = Sunday, as in Swiss Ephemeris. */
     const double days = floor(jd + 0.5);
     *weekday = (int)(days - 7 * floor(days / 7));

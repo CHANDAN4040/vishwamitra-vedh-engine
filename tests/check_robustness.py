@@ -69,6 +69,13 @@ def main(path):
                   '2008-264T12:25:nan'):
         assert lib.vv_sat_elements(good.replace('2008-264T12:25:40.104192', epoch).encode(), out) == INVALID
 
+    # A weekday for a day number too large to have a units digit.
+    lib.vv_day_of_week.argtypes = [D, ct.POINTER(I)]
+    weekday = I()
+    assert lib.vv_day_of_week(2451545.0, ct.byref(weekday)) == 0 and weekday.value == 5
+    for jd in (6.1236e200, -1.17e214, 1e9):
+        assert lib.vv_day_of_week(jd, ct.byref(weekday)) == INVALID
+
     # 3. Mudda dasha with a NaN or absurd annual chart moment.
     lib.vv_mudda_dasha.argtypes = [D, D, I, D, D * 64]
     assert lib.vv_mudda_dasha(2451545.0, 2451545.0 + 365.25 * 30, 1, 0, out) == 0
