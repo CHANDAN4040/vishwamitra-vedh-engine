@@ -111,4 +111,10 @@ void vv_model_begin(int strict_call, int *saved_strict, int *saved_used);
 int vv_model_end(int saved_strict, int saved_used);
 void vv_fallback_note_use(void);
 
+/* A dasha year length the engine accepts (days): 0 means 365.25; any other
+ * value must lie in 300-400 (360 savana, 365.2422 tropical, 365.2564
+ * sidereal ...). Far outside, the period arithmetic loses its units (a
+ * year of 1e308 days once looped forever in vv_dasha). */
+static inline int vv_year_days_ok(double days) { return days >= 300 && days <= 400; }
+
 #endif

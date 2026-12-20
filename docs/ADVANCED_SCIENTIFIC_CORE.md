@@ -253,7 +253,10 @@ Done (`develop/security`):
   atof reads as 1e300 or NaN; the SDP4 resonance integrator looping for
   times 1e12 minutes away (now refused beyond two centuries); integer
   overflow and NaN seconds in the OMM epoch parser; NaN annual moments in
-  `vv_mudda_dasha`; out-of-range weekdays for day numbers beyond 1e8.
+  `vv_mudda_dasha`; out-of-range weekdays for day numbers beyond 1e8; an
+  asteroid body id overflow from a damaged pack record; an endless loop in
+  `vv_dasha` for a year of 1e308 days (the 80 s CI timeout; dasha year
+  lengths are now 0 or 300-400 days in every dasha function).
   Two harness mistakes were also found and fixed (not engine defects).
 - Not defects: searches cost time in proportion to their span (heliacal
   events day by day); a decade-long fuzz span bound keeps CI inputs short.

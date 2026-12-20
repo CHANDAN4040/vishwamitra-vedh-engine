@@ -318,7 +318,8 @@ static int mudda_start(double birth, double annual_jd, int mode, double year_day
     double c[17];
     /* NaN passes a plain comparison; ages beyond a thousand years are no
      * annual chart either (and would overflow the year count). */
-    if (!(annual_jd >= birth && annual_jd - birth < 365250) || mode < VV_TROPICAL ||
+    if (!(annual_jd >= birth && annual_jd - birth < 365250) ||
+        (year_days != 0 && !vv_year_days_ok(year_days)) || mode < VV_TROPICAL ||
         mode >= VV_AYANAMSA_COUNT ||
         vv_chart_ex(birth, 0, 0, mode, 0, c))
         return VV_INVALID;

@@ -66,7 +66,7 @@ static int frame_at(double birth, int system, int mode, double year_days, dasha_
     else if (system == VV_TRIBHAGI) f->sys = &tribhagi;
     else return VV_INVALID;
     if (year_days == 0) year_days = 365.25;
-    if (!isfinite(birth) || !(year_days > 0)) return VV_INVALID;
+    if (!isfinite(birth) || !vv_year_days_ok(year_days)) return VV_INVALID;
     double p[12];
     if (vv_panchang(birth, mode, p)) return VV_INVALID;
     const int nak = (int)p[2] - 1;   /* 0 Ashwini ... 26 Revati */
@@ -126,7 +126,8 @@ VV_EXPORT int vv_dasha(double birth, int system, int mode, double year_days, dou
                        double out[15]) {
     dasha_frame f;
     if (!out || !isfinite(jd) || frame_at(birth, system, mode, year_days, &f)) return VV_INVALID;
-    if (jd < f.first) return VV_INVALID;
+    /* Beyond a million years the day count cannot place a period. */
+    if (jd < f.first || jd - f.first > 3.6525e8) return VV_INVALID;
     int index;
     double start, end;
     maha_at(&f, jd, &index, &start, &end);

@@ -1566,7 +1566,8 @@ enum vv_yogini {
  * third as long (40 years). The first mahadasha starts before birth, by the part of
  * the nakshatra (for Ashtottari, of the lord's group) the Moon has
  * crossed. year_days is the length of a dasha year: 0 for 365.25 days;
- * traditions also use 365.2425, the sidereal year 365.25636 or 360. */
+ * traditions also use 365.2425, the sidereal year 365.25636 or 360. Every
+ * year_days in this header is 0 or 300 to 400 days, else VV_INVALID. */
 VV_API int vv_dasha(double birth, int system, int mode, double year_days, double jd,
                     double out[15]);
 

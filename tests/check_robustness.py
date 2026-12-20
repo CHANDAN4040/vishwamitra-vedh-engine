@@ -97,6 +97,22 @@ def main(path):
     for annual in (math.nan, math.inf, 1e308, 2451545.0 + 1e7):
         assert lib.vv_mudda_dasha(2451545.0, annual, 1, 0, out) == INVALID, annual
 
+    # Dasha year lengths far from a year: the period arithmetic once looped
+    # forever (vv_dasha with 1e308 days); now refused everywhere.
+    lib.vv_dasha.argtypes = [D, I, I, D, D, D * 64]
+    lib.vv_chara_dasha.argtypes = [D, D, D, I, D, D * 64]
+    lib.vv_kalachakra_dasha.argtypes = [D, I, D, D * 64]
+    birth = 2425120.0
+    assert lib.vv_dasha(birth, 0, 1, 360, 2457713.0, out) == 0
+    started = time.perf_counter()
+    for days in (1e308, 1e-300, 5.0, math.nan, -365.25, 1000.0):
+        assert lib.vv_dasha(birth, 0, 1, days, 2457713.0, out) == INVALID, days
+        assert lib.vv_chara_dasha(birth, 28.6, 77.2, 1, days, out) == INVALID, days
+        assert lib.vv_kalachakra_dasha(birth, 1, days, out) == INVALID, days
+        assert lib.vv_mudda_dasha(birth, birth + 365.25 * 30, 1, days, out) == INVALID, days
+    assert lib.vv_dasha(birth, 0, 1, 0, 1e300, out) == INVALID
+    assert time.perf_counter() - started < 2
+
     # 4. Hostile doubles through a spread of entry points: every result is
     # a clean status (no crash, no hang), and VV_OK only with finite output.
     lib.vv_calc.argtypes = [D, I, I, I, D * 64]
