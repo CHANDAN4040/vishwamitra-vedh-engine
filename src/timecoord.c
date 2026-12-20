@@ -331,9 +331,12 @@ VV_EXPORT int vv_time_convert(double jd1, double jd2, int from_scale, int to_sca
         out[0] = jd1;
         out[1] = jd2;
     } else {
+        /* Keep sub-day corrections in the smaller part, regardless of input
+         * order, and return the components in their original order. */
+        const int swapped = fabs(jd2) > fabs(jd1);
         double t1, t2;
-        const int a = to_tt(from_scale, jd1, jd2, &t1, &t2);
-        const int b = a < 0 ? -1 : from_tt(to_scale, t1, t2, &out[0], &out[1]);
+        const int a = to_tt(from_scale, swapped ? jd2 : jd1, swapped ? jd1 : jd2, &t1, &t2);
+        const int b = a < 0 ? -1 : from_tt(to_scale, t1, t2, &out[swapped], &out[1 - swapped]);
         if (a < 0 || b < 0) return VV_INVALID;
         f = a | b;
     }

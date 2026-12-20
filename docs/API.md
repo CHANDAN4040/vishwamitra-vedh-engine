@@ -724,14 +724,14 @@ The same at a UTC Julian day, taking TT, UT1 and the pole from vv_time_convert a
 int vv_celestial_to_terrestrial_utc(double utc1, double utc2, double out[9], int *flags);
 ```
 
---- Uncertainty ------------------------------------------------------ The error budget of the geocentric position of the Sun, Moon or Mercury to Pluto at a UT Julian day. Each term is a measured maximum or a published standard error, never an estimate made up here; a term that has neither is NaN, with a flag saying why. out[0] data pack against DE440 (arcsec, measured maximum) out[1] apparent place against an independent reference (JPL Horizons        with SOFA reductions; arcsec, measured maximum) out[2] standard error of Delta T (s, 1 sigma; Morrison and Stephenson        2004 to 1950, Huber's prediction error from 2005; 0 when observed) out[3] the body's motion over out[2] (arcsec): its position error for a        UT moment out[4] Earth's rotation over out[2] (arcsec): the error of houses, the        ascendant and local sidereal time; rise and set times move by        out[2] seconds out[5] the larger of out[0] and out[1], plus out[3] (arcsec)
+--- Uncertainty ------------------------------------------------------ The error budget of the geocentric position of the Sun, Moon or Mercury to Pluto at a UT Julian day. Each term is a measured maximum or a published standard error, never an estimate made up here; a term that has neither is NaN. out[0] data pack against DE440 (arcsec, measured maximum) out[1] apparent place against an independent reference (JPL Horizons        with SOFA reductions; arcsec, measured maximum) out[2] Delta T error (seconds): the IERS-published UT1 error or an upper        bound from the absolute interpolation weights and row errors;        otherwise the model's standard error (1 sigma). NaN when any        contributing IERS error is absent or the caller fixed Delta T. out[3] the body's motion over out[2] (arcsec): its position error for a        UT moment out[4] Earth's rotation over out[2] (arcsec): the error of houses, the        ascendant and local sidereal time; rise and set times move by        out[2] seconds out[5] the larger of out[0] and out[1], plus out[3] (arcsec)
 
 ```c
 enum vv_uncertainty_flag {
     VV_UNC_DELTA_T_OBSERVED = 1,
 ```
 
-an IERS table gives UT1 for the date
+only observed IERS UT1 rows contributed
 
 ```c
 VV_UNC_DELTA_T_FIXED = 2,
@@ -743,7 +743,7 @@ the caller fixed Delta T: its error unknown
 VV_UNC_DELTA_T_PREDICTED = 4,
 ```
 
-after 2005: Delta T extrapolated
+predicted IERS row or extrapolated Delta T
 
 ```c
 VV_UNC_NO_DATA = 8,
@@ -1416,7 +1416,7 @@ int vv_hindu_days(double start, double lat, double lon, int mode, int count,
                          double out[372]);
 ```
 
-How far to trust a position at UT jd: the ephemeris fit (arcsec, the measured maximum against DE440; about an arcminute on the fallback theories), the standard error of Delta T (seconds, 1 sigma, as vv_uncertainty_ex; 0 with an IERS table for the date), the longitude error that Delta T causes through the body's motion (arcsec), and their root-sum-square (arcsec). vv_uncertainty_ex gives the full budget.
+How far to trust a position at UT jd: the ephemeris fit (arcsec, the measured maximum against DE440; about an arcminute on the fallback theories), the Delta T error (seconds, as in vv_uncertainty_ex), the longitude error that Delta T causes through the body's motion (arcsec), and their root-sum-square (arcsec). vv_uncertainty_ex gives the full budget.
 
 ```c
 int vv_uncertainty(double jd, int body, double out[4]);

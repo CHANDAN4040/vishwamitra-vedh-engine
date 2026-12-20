@@ -332,7 +332,8 @@ VV_EXPORT int vv_calc_ex(double jd, int body, int flags, int mode, double out[6]
             if (source == 1) m |= VV_MODEL_DELTA_T;
             if (source == 2) m |= VV_MODEL_DELTA_T_SET;
             const double tt = vv_terrestrial(jd);
-            if ((flags & VV_FLG_NUTATION) && !(flags & VV_FLG_IAU2000A)) m |= VV_MODEL_NUTATION_2000B;
+            if ((flags & VV_FLG_NUTATION) && !(flags & (VV_FLG_IAU2000A | VV_FLG_J2000)))
+                m |= VV_MODEL_NUTATION_2000B;
             if (!(flags & (VV_FLG_J2000 | VV_FLG_ICRF)) && vv_longterm_weight((tt - 2451545.0) / 36525) != 0)
                 m |= VV_MODEL_LONG_TERM;
         }
