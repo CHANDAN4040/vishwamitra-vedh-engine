@@ -316,7 +316,10 @@ static double year_length(double year_days) { return year_days > 0 ? year_days :
 static int mudda_start(double birth, double annual_jd, int mode, double year_days, int *first,
                        double *start) {
     double c[17];
-    if (annual_jd < birth || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
+    /* NaN passes a plain comparison; ages beyond a thousand years are no
+     * annual chart either (and would overflow the year count). */
+    if (!(annual_jd >= birth && annual_jd - birth < 365250) || mode < VV_TROPICAL ||
+        mode >= VV_AYANAMSA_COUNT ||
         vv_chart_ex(birth, 0, 0, mode, 0, c))
         return VV_INVALID;
     const double nak = vv_wrap(c[3]) / (360.0 / 27);

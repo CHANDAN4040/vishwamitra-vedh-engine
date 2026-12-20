@@ -90,8 +90,11 @@ static int parse(const char *l1, const char *l2, sat *s) {
         !checksum_ok(l1) || !checksum_ok(l2))
         return VV_INVALID;
     memset(s, 0, sizeof *s);
-    const int yy = (int)field(l1, 19, 20);
-    const double day = field(l1, 21, 32);
+    const double yy_field = field(l1, 19, 20), day = field(l1, 21, 32);
+    /* Fields are read with atof, which also takes "1e300" or "nan": keep
+     * the epoch to a real day of a real year. */
+    if (!(yy_field >= 0 && yy_field <= 99) || !(day >= 0 && day < 367)) return VV_INVALID;
+    const int yy = (int)yy_field;
     const int year = yy < 57 ? 2000 + yy : 1900 + yy;
     double jan1;
     if (vv_julday(year, 1, 1, 0, VV_GREGORIAN_CALENDAR, &jan1)) return VV_INVALID;
@@ -106,7 +109,10 @@ static int parse(const char *l1, const char *l2, sat *s) {
     s->argpo = field(l2, 35, 42) * VV_RAD;
     s->mo = field(l2, 44, 51) * VV_RAD;
     s->no = s->kozai = field(l2, 53, 63) * TWO_PI / 1440;   /* rad/min (Kozai) */
-    if (!(s->no > 0) || !(s->ecco >= 0 && s->ecco < 1)) return VV_INVALID;
+    if (!(s->no > 0) || !isfinite(s->no) || !(s->ecco >= 0 && s->ecco < 1) ||
+        !isfinite(s->bstar) || !isfinite(s->inclo) || !isfinite(s->nodeo) ||
+        !isfinite(s->argpo) || !isfinite(s->mo))
+        return VV_INVALID;
     return VV_OK;
 }
 
@@ -592,7 +598,12 @@ static int init(sat *s) {
 }
 
 /* Position (km) and velocity (km/s) in TEME, t minutes from epoch. */
+/* Two centuries from the epoch in minutes: far beyond SGP4's validity,
+ * and it bounds the deep-space resonance integrator (12-hour steps). */
+static const double max_minutes = 1.05e8;
+
 static int propagate(sat *s, double t, double r[3], double v[3]) {
+    if (!(fabs(t) <= max_minutes)) return VV_INVALID;
     const double x2o3 = 2.0 / 3, temp4 = 1.5e-12, j3oj2 = j3 / j2;
     const double vkmpersec = re * s->xke / 60;
     s->t = t;
@@ -1057,9 +1068,12 @@ static int omm_number(const char *text, int format, const char *key, double *out
 /* CCSDS epoch: YYYY-MM-DDThh:mm:ss[.f][Z] or YYYY-DDDThh:mm:ss[.f][Z]. */
 static int parse_epoch(const char *v, double *jd) {
     int year = 0, a = 0, b = 0, digits = 0;
+    for (int i = 0; i < 4; ++i)
+        if (!isdigit((unsigned char)v[i])) return VV_INVALID;
     if (sscanf(v, "%4d", &year) != 1 || v[4] != '-') return VV_INVALID;
     const char *p = v + 5;
-    while (isdigit((unsigned char)p[digits])) a = a * 10 + (p[digits++] - '0');
+    /* At most a three-digit day of year (more digits would overflow). */
+    while (digits < 4 && isdigit((unsigned char)p[digits])) a = a * 10 + (p[digits++] - '0');
     p += digits;
     if (digits == 3) {
         if (a < 1 || a > 366) return VV_INVALID;
@@ -1074,8 +1088,8 @@ static int parse_epoch(const char *v, double *jd) {
     if (*p == 'T' || *p == ' ') {
         int hh, mm, used = 0;
         double ss;
-        if (sscanf(p + 1, "%2d:%2d:%lf%n", &hh, &mm, &ss, &used) != 3 || hh > 23 || mm > 59 ||
-            ss < 0 || ss >= 61)
+        if (sscanf(p + 1, "%2d:%2d:%lf%n", &hh, &mm, &ss, &used) != 3 || hh < 0 || hh > 23 ||
+            mm < 0 || mm > 59 || !(ss >= 0 && ss < 61))
             return VV_INVALID;
         p += 1 + used;
         seconds = hh * 3600.0 + mm * 60.0 + ss;

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Security: libFuzzer targets for every public function and every parser
+  (`fuzz/`), CI jobs running the whole suite under ASan/UBSan, a TSan
+  concurrency test, and a fuzz job. Fixed what fuzzing found: Hijri overflow
+  and wrong leap years before 1 AH; NaN charts from a user ayanamsa at an
+  absurd epoch; TLE fields read as huge or NaN and an unbounded deep-space
+  integration; OMM epoch overflow; NaN annual moments in the mudda dasha;
+  weekdays of day numbers beyond 1e8. All now return VV_INVALID.
 - Precision modes, per call: `VV_FLG_IAU2000A` gives true-of-date places
   with IAU 2006/2000A nutation (outer planets against Horizons/SOFA: 17-21
   mas to 4-5 mas at 1600/2600); `VV_FLG_STRICT` refuses the fallback
