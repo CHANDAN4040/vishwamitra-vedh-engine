@@ -52,6 +52,9 @@
 #define BD_CHATUSHPADA_VASHYA VV_CHATUSHPADA_VASHYA
 #define BD_CHIRON VV_CHIRON
 #define BD_CUPIDO VV_CUPIDO
+#define BD_DATA_CHECK_NONE VV_DATA_CHECK_NONE
+#define BD_DATA_CHECK_PRESENT VV_DATA_CHECK_PRESENT
+#define BD_DATA_CHECK_REQUIRED VV_DATA_CHECK_REQUIRED
 #define BD_DAYTIME VV_DAYTIME
 #define BD_DEIMOS VV_DEIMOS
 #define BD_DELTA_T_ESPENAK_MEEUS VV_DELTA_T_ESPENAK_MEEUS
@@ -596,6 +599,7 @@
 #define bd_moid vv_moid
 #define bd_add_data vv_add_data
 #define bd_add_data_memory vv_add_data_memory
+#define bd_set_data_check vv_set_data_check
 #define bd_set_fallback vv_set_fallback
 #define bd_julday vv_julday
 #define bd_revjul vv_revjul

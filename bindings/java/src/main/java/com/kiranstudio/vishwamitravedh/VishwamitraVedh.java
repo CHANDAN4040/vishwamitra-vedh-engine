@@ -206,6 +206,9 @@ public final class VishwamitraVedh {
     public static final int USER_ORBIT = 60;
     public static final int USER_ORBIT_COUNT = 16;
     public static final int PLANET_MOON_BODY = 100;
+    public static final int DATA_CHECK_NONE = 0;
+    public static final int DATA_CHECK_PRESENT = 1;
+    public static final int DATA_CHECK_REQUIRED = 2;
     public static final int JULIAN_CALENDAR = 0;
     public static final int GREGORIAN_CALENDAR = 1;
     public static final int HISTORICAL_CALENDAR = 2;
@@ -594,6 +597,10 @@ public final class VishwamitraVedh {
     public static native int addData(String path);
     public static native int dataLoaded();
     public static native double[] dataRange();
+    public static native int setDataCheck(int mode);
+    public static native int dataPackCount();
+    public static native double[] dataPackInfo(int index);
+    public static native int dataVerify(int index);
     public static native int setFallback(int on);
     public static native double[] julday(int year, int month, int day, double hour, int calendar);
     public static native double[] revjul(double jd, int calendar);

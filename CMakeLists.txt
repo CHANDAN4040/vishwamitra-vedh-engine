@@ -20,7 +20,7 @@ add_custom_target(vv_data_pack ALL DEPENDS "${DATA_PACK}")
 set(ENGINE_SOURCES
   src/ephemeris.c src/events.c src/stars.c src/objects.c src/sky.c src/calendar.c
   src/houses.c src/orbits.c src/astro.c src/data.c src/calc.c
-  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/festival.c src/mutual.c src/meteors.c src/eop.c src/earth.c src/uncertainty.c src/batch.c src/fallback.c src/chakra.c src/jaimini.c src/yogas.c src/tajik.c src/yoga.c src/muhurta_search.c src/kp.c src/vimshopaka.c src/gochar.c src/naming.c src/json.c src/lagnas.c src/avastha.c src/kalachakra.c src/tajik2.c)
+  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/festival.c src/sha256.c src/mutual.c src/meteors.c src/eop.c src/earth.c src/uncertainty.c src/batch.c src/fallback.c src/chakra.c src/jaimini.c src/yogas.c src/tajik.c src/yoga.c src/muhurta_search.c src/kp.c src/vimshopaka.c src/gochar.c src/naming.c src/json.c src/lagnas.c src/avastha.c src/kalachakra.c src/tajik2.c)
 if(VV_BD_COMPAT)
   list(APPEND ENGINE_SOURCES src/compat.c)
 endif()
@@ -129,6 +129,9 @@ if(BUILD_TESTING)
   add_test(NAME compact_data_pack
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_compact_pack.py"
             "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}" "${CMAKE_CURRENT_SOURCE_DIR}")
+  add_test(NAME data_pack_integrity
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_data_packs.py"
+            "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}")
   add_test(NAME swiss_parity
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_parity.py"
             "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}")

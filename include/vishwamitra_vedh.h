@@ -915,6 +915,32 @@ VV_API void vv_unload_data(void);
 VV_API int vv_data_loaded(void);
 /* The TT Julian days covered without a gap by the loaded Moon data. */
 VV_API int vv_data_range(double *first, double *last);
+
+/* Integrity. Packs from tools/make_data_pack.py and make_extended_pack.py
+ * end with the SHA-256 of their contents; a truncated one is always
+ * rejected. vv_set_data_check sets what later loads require:
+ * VV_DATA_CHECK_NONE (default: structure only, the pages stay unread until
+ * used), VV_DATA_CHECK_PRESENT (verify the digest when the pack has one,
+ * reading the whole pack, about 0.1 s for the full DE440 pack) or
+ * VV_DATA_CHECK_REQUIRED (also refuse packs without one). Not thread-safe
+ * against concurrent loads. */
+enum {
+    VV_DATA_CHECK_NONE = 0,
+    VV_DATA_CHECK_PRESENT = 1,
+    VV_DATA_CHECK_REQUIRED = 2
+};
+VV_API int vv_set_data_check(int mode);
+/* Loaded packs, in load order (the first loaded that covers a date is
+ * used). Loads the default pack first if none is loaded. */
+VV_API int vv_data_pack_count(void);
+/* out[0] bytes, out[1] channels, out[2] first and out[3] last TT Julian day
+ * held by any channel (end exclusive), out[4] 1 with an integrity
+ * trailer, out[5] storage: 0 caller's memory, 1 copied, 2 memory-mapped. */
+VV_API int vv_data_pack_info(int index, double out[6]);
+/* Recompute a loaded pack's SHA-256: VV_OK when it matches, VV_NO_EVENT
+ * for a pack without a trailer, VV_INVALID when it differs (the pack was
+ * corrupted or changed on disk while mapped) or for a bad index. */
+VV_API int vv_data_verify(int index);
 /* Fallback ephemeris for dates no loaded pack covers, or for builds with
  * no pack at all (1 on, 0 off, the default): Keplerian elements of date
  * with the main perturbations (Paul Schlyter's method). Geocentric

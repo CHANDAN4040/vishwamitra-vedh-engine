@@ -25,6 +25,7 @@ def main(library, full, source):
     lib.vv_calc.argtypes = [D, I, I, I, P(D)]
     lib.vv_set_delta_t.argtypes = [D]
     lib.vv_asteroid_position.argtypes = [D, I, P(D)]
+    lib.vv_data_pack_info.argtypes = [I, P(D)]
     assert lib.vv_set_delta_t(0) == 0
 
     def load(path):
@@ -59,8 +60,16 @@ def main(library, full, source):
         expected = states(epochs)
         first, last = load(compact)
         assert first <= year_jd(1950) - 2 and last >= year_jd(2101) + 2
-        assert manifest['coefficient_channels']['moon'] == {'start_jd': first,
-                                                            'end_jd_exclusive': last}
+        moon = manifest['coefficient_channels']['moon']
+        assert (moon['start_jd'], moon['end_jd_exclusive']) == (first, last)
+        assert abs(moon['records'] * moon['record_days'] - (last - first)) < 1e-6 and moon['terms'] > 0
+        assert manifest['manifest_version'] == 2
+        trailer = manifest['integrity_trailer']
+        assert trailer['bytes_covered'] == len(payload) - 48
+        assert trailer['sha256'] == hashlib.sha256(payload[:-48]).hexdigest()
+        info = (D * 6)()
+        assert lib.vv_data_pack_count() == 1 and lib.vv_data_pack_info(0, info) == 0
+        assert info[0] == len(payload) and info[4] == 1 and lib.vv_data_verify(0) == 0
         for actual, reference in zip(states(epochs), expected):
             assert math.dist(actual[:3], reference[:3]) < 2e-10
             assert math.dist(actual[3:], reference[3:]) < 2e-10

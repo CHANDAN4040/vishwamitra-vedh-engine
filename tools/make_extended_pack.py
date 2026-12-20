@@ -185,7 +185,7 @@ def matches_manifest(target, sources, start, end):
     except (ValueError, OSError):
         return False
     years = {'start_inclusive': start, 'end_exclusive': end}
-    return (isinstance(record, dict) and record.get('manifest_version') == 1
+    return (isinstance(record, dict) and record.get('manifest_version') == make_data_pack.MANIFEST_VERSION
             and record.get('sources') == sources and record.get('requested_gregorian_years') == years
             and record.get('sha256') == hashlib.sha256(target.read_bytes()).hexdigest())
 

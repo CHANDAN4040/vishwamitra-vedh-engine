@@ -101,4 +101,7 @@ void vv_sat_teme_to_itrs_with(double ut1_1, double ut1_2, double tt, double xp, 
 int vv_delta_t_overridden(void);
 double vv_delta_t_sigma(double year);
 extern const double vv_fit_max[10];
+/* SHA-256 of size bytes (src/sha256.c). */
+void vv_sha256(const void *data, size_t size, unsigned char digest[32]);
+
 #endif

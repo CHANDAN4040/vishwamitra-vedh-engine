@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Data packs carry their SHA-256 in a 48-byte trailer (earlier engines
+  ignore it): truncated packs are rejected at load, `vv_data_verify`
+  checks a loaded pack, `vv_set_data_check` can require verification at
+  load, and `vv_data_pack_count` / `vv_data_pack_info` describe the loaded
+  packs. Windows now memory-maps packs as POSIX does. Manifest version 2
+  adds each channel's records, terms and SHA-256; `tools/check_data_pack.py`
+  checks a pack and its sidecar.
 - Faster: apparent positions about 2x (3.1 to 1.5 us), charts 2.3x,
   Hindu days 2.8x, with results unchanged to 1e-8 degree: precession
   interpolated between whole days, nutation terms by angle addition, one
