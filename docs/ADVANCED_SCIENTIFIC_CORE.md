@@ -176,6 +176,39 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 10: NEO
+Done (`develop/neo`, in `src/minor.c`):
+- MOID (`vv_moid_elements` for any two conics, `vv_moid` for a minor body or
+  user orbit against Mercury-Pluto or the Earth at a TT date): 720 x 720 grid in
+  true anomaly, every grid minimum polished by Newton's method with analytic
+  first and second derivatives; distinct local minima counted and the second
+  least reported; hyperbolas searched to 1000 q. Osculating conics from
+  states (eccentricity vector, so circular and equatorial orbits are safe);
+  the planet's GM added to the Sun's; Earth itself, not the barycentre.
+- Close-approach uncertainty (`vv_close_approach_uncertainty`): the element
+  covariance of phase 06 mapped to the time of closest approach and onto the
+  modified target plane (Valsecchi axes): sigma of time (full state, with the
+  relative acceleration, so the target's pull is in it), of distance, of xi and
+  zeta with their correlation, and the least and greatest distance to the
+  3-sigma ellipse.
+- Measured (`tests/check_neo.py`): MOID of 25 random pairs within 1.1e-15 AU of
+  a brute-force grid polished independently; exact cases (nested, crossing,
+  identical, inclined circles, hyperbola) to 1e-12 AU; MOID never above the
+  actual distance. Apophis 2029 with a test covariance: sigma t 3.464 s against
+  3.465 s from finite differences of whole re-integrations and searches;
+  distance and in-plane sigmas within 2-3 % (the finite differences carry the
+  search's 0.1 s resolution). A first, time-only form missed the d.dv term and
+  gave 8.05 s; the finite-difference check caught it. ASan/UBSan clean.
+
+Open:
+- No JPL reference yet: SBDB MOIDs and CAD 3-sigma distances for real NEAs need
+  `ssd-api.jpl.nasa.gov`, which this session's network does not reach. Whether
+  JPL's Earth MOID uses the Earth or the Earth-Moon barycentre must be settled
+  against it (they differ by up to about 3e-5 AU).
+- Linear mapping only (no Monte Carlo, no line of variations); the target's
+  own uncertainty and Öpik's gravitational focusing are not modelled; no
+  impact probability or Palermo/Torino scale.
+
 ## Phase 09: satellites
 Done (`develop/satellites`):
 - One text argument for any element set (`src/satellite.c`): TLE (title line

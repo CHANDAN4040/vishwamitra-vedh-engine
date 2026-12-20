@@ -1385,6 +1385,39 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 3);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_closeApproachUncertainty(JNIEnv *env, jclass cls, jint body, jint target, jdouble start, jdouble end) {
+    double o_out[12];
+    int r = vv_close_approach_uncertainty(body, target, start, end, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_close_approach_uncertainty", r); return NULL; }
+    double all[12];
+    int k = 0;
+    for (int i = 0; i < 12; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 12);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_moidElements(JNIEnv *env, jclass cls, jdouble q1, jdouble e1, jdouble i1, jdouble node1, jdouble peri1, jdouble q2, jdouble e2, jdouble i2, jdouble node2, jdouble peri2) {
+    double o_out[5];
+    int r = vv_moid_elements(q1, e1, i1, node1, peri1, q2, e2, i2, node2, peri2, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_moid_elements", r); return NULL; }
+    double all[5];
+    int k = 0;
+    for (int i = 0; i < 5; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 5);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_moid(JNIEnv *env, jclass cls, jint body, jint target, jdouble tt) {
+    double o_out[5];
+    int r = vv_moid(body, target, tt, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_moid", r); return NULL; }
+    double all[5];
+    int k = 0;
+    for (int i = 0; i < 5; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 5);
+}
+
 JNIEXPORT jstring JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_version(JNIEnv *env, jclass cls) {
     const char *r = vv_version();
     return r ? (*env)->NewStringUTF(env, r) : NULL;

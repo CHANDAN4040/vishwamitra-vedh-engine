@@ -4161,6 +4161,127 @@
    ]
   },
   {
+   "name": "vv_close_approach_uncertainty",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "target",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_moid_elements",
+   "ret": "int",
+   "params": [
+    {
+     "name": "q1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "e1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "i1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "node1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "peri1",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "q2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "e2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "i2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "node2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "peri2",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
+   "name": "vv_moid",
+   "ret": "int",
+   "params": [
+    {
+     "name": "body",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "target",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tt",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
    "name": "vv_version",
    "ret": "const char *",
    "params": []

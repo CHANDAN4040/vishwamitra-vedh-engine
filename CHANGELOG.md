@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- NEOs: `vv_moid_elements` and `vv_moid` (minimum orbit intersection
+  distance, every local minimum polished by Newton's method; the number of
+  minima and the second least) and `vv_close_approach_uncertainty` (an
+  orbit covariance mapped to the time of closest approach and the modified
+  target plane: sigma of time and distance, xi/zeta with their sigmas and
+  correlation, the 3-sigma least and greatest distance).
+
 - Satellites from any element set as text (`vv_sat_state`,
   `vv_sat_elements`, `vv_sat_observe`, `vv_sat_next_pass`): TLEs with an
   optional title line and Alpha-5 catalogue numbers, and CCSDS OMM 2.0 in

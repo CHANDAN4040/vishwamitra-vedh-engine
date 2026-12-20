@@ -781,6 +781,15 @@ external int _vv_orbit_covariance_at(int body, double tt, Pointer<Double> out);
 @Native<Int32 Function(Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_next_close_approach', assetId: _asset)
 external int _vv_next_close_approach(int body, int target, double start, double end, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_close_approach_uncertainty', assetId: _asset)
+external int _vv_close_approach_uncertainty(int body, int target, double start, double end, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Pointer<Double>)>(symbol: 'vv_moid_elements', assetId: _asset)
+external int _vv_moid_elements(double q1, double e1, double i1, double node1, double peri1, double q2, double e2, double i2, double node2, double peri2, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Double, Pointer<Double>)>(symbol: 'vv_moid', assetId: _asset)
+external int _vv_moid(int body, int target, double tt, Pointer<Double> out);
+
 @Native<Pointer<Utf8> Function()>(symbol: 'vv_version', assetId: _asset)
 external Pointer<Utf8> _vv_version();
 
@@ -2274,6 +2283,36 @@ List<double>? nextCloseApproach(int body, int target, double start, double end) 
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_next_close_approach', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? closeApproachUncertainty(int body, int target, double start, double end) {
+  return using((arena) {
+    final o_out = arena<Double>(12);
+    final r = _vv_close_approach_uncertainty(body, target, start, end, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_close_approach_uncertainty', r);
+    return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? moidElements(double q1, double e1, double i1, double node1, double peri1, double q2, double e2, double i2, double node2, double peri2) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_moid_elements(q1, e1, i1, node1, peri1, q2, e2, i2, node2, peri2, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_moid_elements', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? moid(int body, int target, double tt) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_moid(body, target, tt, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_moid', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
   });
 }
 
