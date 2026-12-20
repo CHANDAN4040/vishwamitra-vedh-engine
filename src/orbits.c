@@ -78,20 +78,20 @@ static vec rate_to_j2000(double tt, vec p, vec rate) {
                  rotated.z + (after.z - before.z) / (2 * h)};
 }
 
-static int heliocentric_rate(int r, double tt, vec *rate) {
-    double dl = 0, db = 0, dd = 0;
-    const double l = vv_curve_with_rate(helio[r][0], tt, 1e6, &dl) * VV_RAD;
-    const double b = vv_curve_with_rate(helio[r][1], tt, 1e6, &db) * VV_RAD;
-    const double d = vv_curve_with_rate(helio[r][2], tt, 1e7, &dd);
+static int heliocentric_state(int r, double tt, vec *position, vec *rate) {
+    static const double scale[3] = {1e6, 1e6, 1e7};
+    double xyz[3], derivative[3];
+    vv_curve3_with_rate(helio[r], tt, scale, xyz, derivative);
+    const double l = xyz[0] * VV_RAD, b = xyz[1] * VV_RAD, d = xyz[2];
     if (!isfinite(l) || !isfinite(b) || !isfinite(d)) return VV_INVALID;
     const double cl = cos(l), sl = sin(l), cb = cos(b), sb = sin(b);
     const double planar = d * cb;
-    dl *= VV_RAD;
-    db *= VV_RAD;
+    const double dl = derivative[0] * VV_RAD, db = derivative[1] * VV_RAD, dd = derivative[2];
     const double planar_rate = dd * cb - d * sb * db;
     const vec p = {planar * cl, planar * sl, d * sb};
     const vec v = {planar_rate * cl - planar * sl * dl,
                    planar_rate * sl + planar * cl * dl, dd * sb + planar * db};
+    if (position) *position = to_j2000(tt, p);
     *rate = rate_to_j2000(tt, p, v);
     return VV_OK;
 }
@@ -116,7 +116,7 @@ int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]) {
     const int r = row(body);
     vec target = {0, 0, 0}, correction = {0, 0, 0};
     if (r >= 0) {
-        if (heliocentric_rate(r, tt, &target)) return VV_INVALID;
+        if (heliocentric_state(r, tt, NULL, &target)) return VV_INVALID;
     } else if (body != VV_SUN) {
         double minor[3];
         if (vv_minor_helio_j2000(tt, body, NULL, minor)) return VV_INVALID;
@@ -128,7 +128,7 @@ int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]) {
         correction = (vec){sun[0], sun[1], sun[2]};
     } else if (!(flags & VV_FLG_HELIOCENTRIC)) {
         vec earth;
-        if (heliocentric_rate(0, tt, &earth)) return VV_INVALID;
+        if (heliocentric_state(0, tt, NULL, &earth)) return VV_INVALID;
         correction = (vec){-earth.x, -earth.y, -earth.z};
     }
     out[0] = target.x + correction.x;
@@ -467,6 +467,39 @@ static int barycentric_j2000(int r, double tt, vec *out) {
     return VV_OK;
 }
 
+/* Geometric heliocentric state for orbit work. Differentiate the active
+ * planetary coefficients in their own frame. The legacy Moon reconstruction
+ * yields a position, so centre its small relative velocity difference. */
+int vv_encounter_state_j2000(double tt, int target, double out[3], double rate[3]) {
+    if (target == VV_SUN) {
+        for (int i = 0; i < 3; ++i) out[i] = rate[i] = 0;
+        return VV_OK;
+    }
+    const int r = row(target == VV_MOON ? VV_EARTH : target);
+    if (r < 0) return VV_INVALID;
+    if (r != 0 || vv_precise_earth_j2000(tt, out, rate) == VV_NO_EVENT) {
+        vec position, velocity;
+        if (heliocentric_state(r, tt, &position, &velocity)) return VV_INVALID;
+        out[0] = position.x;
+        out[1] = position.y;
+        out[2] = position.z;
+        rate[0] = velocity.x;
+        rate[1] = velocity.y;
+        rate[2] = velocity.z;
+    }
+    if (target == VV_MOON) {
+        double moon[3], before[3], after[3];
+        const double lo = tt - 0.001, hi = tt + 0.001;
+        if (vv_moon_j2000(tt, 2, moon) || vv_moon_j2000(lo, 2, before) ||
+            vv_moon_j2000(hi, 2, after)) return VV_INVALID;
+        for (int i = 0; i < 3; ++i) {
+            out[i] += moon[i];
+            rate[i] += (after[i] - before[i]) / (hi - lo);
+        }
+    }
+    return VV_OK;
+}
+
 /* The Sun, Earth, Mercury to Pluto and the Moon relative to the
  * solar-system barycentre in the J2000 ecliptic (AU), with their GM in
  * AU^3/day^2: the perturbers for numerical integration. */
@@ -485,6 +518,9 @@ int vv_perturbers_j2000(double tt, double pos[VV_PERTURBERS][3], double gm[VV_PE
         pos[k][2] = m[0][2] * v.x + m[1][2] * v.y + m[2][2] * v.z;
         if (gm) gm[k] = gauss * gauss * (k == 0 ? 1 : 1 / mass_ratio[k - 1]);
     }
+    double earth[3];
+    if (vv_precise_earth_j2000(tt, earth, NULL) == VV_OK)
+        for (int i = 0; i < 3; ++i) pos[1][i] = pos[0][i] + earth[i];
     if (vv_moon_j2000(tt, 2, moon)) return VV_INVALID;
     for (int i = 0; i < 3; ++i) pos[VV_PERTURBERS - 1][i] = pos[1][i] + moon[i];
     if (gm) {

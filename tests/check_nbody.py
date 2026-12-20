@@ -86,7 +86,9 @@ def check_horizons(lib, cases):
     try:
         assert lib.vv_next_close_approach(USER + 1, EARTH, enc['start_tdb'],
                                          enc['start_tdb'] + 15, out) == 0
-        assert 0.025 < (out[0] - baseline[0]) * 86400 < 0.065
+        # The analytic target rate and finer root search resolve the
+        # subsample effect instead of quantizing it to the old time bracket.
+        assert 0.009 < (out[0] - baseline[0]) * 86400 < 0.019
         assert 0.05 < (baseline[1] - out[1]) * AU_KM < 0.16
     finally:
         assert lib.vv_set_earth_j2(0) == 0

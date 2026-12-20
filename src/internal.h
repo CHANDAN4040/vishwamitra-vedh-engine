@@ -51,6 +51,9 @@ int vv_fallback_geocentric(double tt, int body, double *lon, double *lat, double
 
 double vv_curve(int channel, double jd, double scale);
 void vv_curve3(const int channel[3], double tt, const double scale[3], double out[3]);
+void vv_curve3_with_rate(const int channel[3], double tt, const double scale[3],
+                         double out[3], double rate[3]);
+int vv_channel_loaded(int channel);
 double vv_curve_with_rate(int channel, double jd, double scale, double *rate);
 const unsigned char *vv_channel_data(int channel, double jd);
 double vv_wrap(double degree);
@@ -81,6 +84,8 @@ enum { VV_GEO_LIGHT_TIME = 1, VV_GEO_ABERRATION = 2 };   /* aberration: with def
 void vv_deflect(double p[3], const double q[3], const double e[3], double em);
 int vv_geocentric_j2000(double tt, int body, int options, double out[3]);
 int vv_centred_j2000(double tt, int body, int barycentric, int light_time, double out[3]);
+int vv_precise_earth_j2000(double tt, double out[3], double rate[3]);
+int vv_encounter_state_j2000(double tt, int target, double out[3], double rate[3]);
 int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]);
 int vv_sun_barycentric_rate_j2000(double tt, double out[3]);
 int vv_moon_j2000(double tt, int mode, double out[3]);

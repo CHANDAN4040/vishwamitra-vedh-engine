@@ -90,13 +90,38 @@ double vv_curve(int channel, double jd, double scale) {
 
 /* Three channels at one TT moment, with one TDB - TT lookup (the same
  * values as three vv_curve calls). */
-void vv_curve3(const int channel[3], double tt, const double scale[3], double out[3]) {
+void vv_curve3_with_rate(const int channel[3], double tt, const double scale[3],
+                         double out[3], double rate[3]) {
     const double jd = tt + vv_tdb_lookup_offset(tt) / 86400;
-    for (int i = 0; i < 3; ++i) out[i] = curve_at(channel[i], tt, jd, scale[i], NULL);
+    for (int i = 0; i < 3; ++i) out[i] = curve_at(channel[i], tt, jd, scale[i], rate ? rate + i : NULL);
+}
+
+void vv_curve3(const int channel[3], double tt, const double scale[3], double out[3]) {
+    vv_curve3_with_rate(channel, tt, scale, out, NULL);
 }
 
 double vv_curve_with_rate(int channel, double jd, double scale, double *rate) {
     return curve(channel, jd, scale, rate);
+}
+
+/* High-precision Cartesian Earth state split into integer coefficients of
+ * two scales. All six channels share the same TDB grid and come from one
+ * kernel. Rotate the resulting heliocentric ICRF state once at the end. */
+int vv_precise_earth_j2000(double tt, double out[3], double rate[3]) {
+    if (!vv_channel_loaded(CH_neo_earth_x_coarse)) return VV_NO_EVENT;
+    const double tdb = tt + vv_tdb_lookup_offset(tt) / 86400;
+    if (!vv_channel_data(CH_neo_earth_x_coarse, tdb)) return VV_NO_EVENT;
+    for (int i = 0; i < 3; ++i) {
+        const int c = CH_neo_earth_x_coarse + 2 * i;
+        double coarse_rate = 0, residual_rate = 0;
+        const double coarse = curve_at(c, tt, tdb, 1e9, rate ? &coarse_rate : NULL);
+        const double residual = curve_at(c + 1, tt, tdb, 1e16, rate ? &residual_rate : NULL);
+        out[i] = coarse + residual;
+        if (rate) rate[i] = coarse_rate + residual_rate;
+    }
+    vv_icrf_to_j2000_ecliptic(out);
+    if (rate) vv_icrf_to_j2000_ecliptic(rate);
+    return VV_OK;
 }
 
 double vv_wrap(double degree) {

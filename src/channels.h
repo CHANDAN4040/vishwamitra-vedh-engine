@@ -144,6 +144,12 @@ enum vv_channel {
     CH_vesta_0,
     CH_vesta_1,
     CH_vesta_2,
+    CH_neo_earth_x_coarse,
+    CH_neo_earth_x_residual,
+    CH_neo_earth_y_coarse,
+    CH_neo_earth_y_residual,
+    CH_neo_earth_z_coarse,
+    CH_neo_earth_z_residual,
     CH_COUNT
 };
 
@@ -286,6 +292,12 @@ static const char *const vv_channel_names[CH_COUNT] = {
     "vesta_0",
     "vesta_1",
     "vesta_2",
+    "neo_earth_x_coarse",
+    "neo_earth_x_residual",
+    "neo_earth_y_coarse",
+    "neo_earth_y_residual",
+    "neo_earth_z_coarse",
+    "neo_earth_z_residual",
 };
 
 #endif

@@ -488,8 +488,10 @@ Done (`develop/neo`, in `src/minor.c`):
   times within CAD's one-minute rounding.
 
 Open:
-- MOID accuracy against JPL is set by the data pack's Earth velocity; an
-  Earth state from a fuller ephemeris would bring it to 4e-7 AU.
+- The optional Cartesian Earth pack reduces the largest MOID error in the
+  JPL comparison to 4.18e-7 AU. The residuals for close approaches depend
+  on the other force terms and the input orbit. See [NEO precision](NEO_PRECISION.md)
+  for measured results and reproduction.
 - The close-approach Monte Carlo API estimates conditional quantiles from the
   supplied minor body's covariance. Line of variations, target uncertainty,
   Öpik's gravitational focusing, impact probability and Palermo/Torino
