@@ -40,9 +40,10 @@ static int row(int body) {
 typedef struct { double x, y, z; } vec;
 
 static int geometric(int r, double tt, vec *out) {
-    const double l = vv_curve(helio[r][0], tt, 1e6) * VV_RAD;
-    const double b = vv_curve(helio[r][1], tt, 1e6) * VV_RAD;
-    const double d = vv_curve(helio[r][2], tt, 1e7);
+    static const double scale[3] = {1e6, 1e6, 1e7};
+    double c[3];
+    vv_curve3(helio[r], tt, scale, c);
+    const double l = c[0] * VV_RAD, b = c[1] * VV_RAD, d = c[2];
     if (!isfinite(l) || !isfinite(b) || !isfinite(d)) return VV_INVALID;
     *out = (vec){d * cos(b) * cos(l), d * cos(b) * sin(l), d * sin(b)};
     return VV_OK;
@@ -194,9 +195,14 @@ VV_EXPORT int vv_heliocentric_position(double jd, int body, int geometric_only,
 }
 
 static int sun_offset(double tt, vec *out) {
-    out->x = vv_curve(CH_sun_barycentre_x, tt, 1e10);
-    out->y = vv_curve(CH_sun_barycentre_y, tt, 1e10);
-    out->z = vv_curve(CH_sun_barycentre_z, tt, 1e10);
+    static const int channel[3] = {CH_sun_barycentre_x, CH_sun_barycentre_y,
+                                   CH_sun_barycentre_z};
+    static const double scale[3] = {1e10, 1e10, 1e10};
+    double c[3];
+    vv_curve3(channel, tt, scale, c);
+    out->x = c[0];
+    out->y = c[1];
+    out->z = c[2];
     return isfinite(out->x) && isfinite(out->y) && isfinite(out->z) ? VV_OK : VV_INVALID;
 }
 

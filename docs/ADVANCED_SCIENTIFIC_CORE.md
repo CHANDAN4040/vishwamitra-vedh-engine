@@ -176,6 +176,45 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 13: Performance
+Profiled first (callgrind, Linux x86-64, -O2), then changed only what the
+profile showed; no SIMD, threads or GPU were needed.
+
+Done (`develop/performance`):
+- Precession matrix: 45 % of an apparent planet (nine evaluations per position
+  for light time and aberration). Now exact at whole TT days and interpolated
+  linearly, per thread (`vv_precession_matrix`; `vv_precession_matrix_exact`
+  for tests): within 5.6e-14 of exact, continuous at day boundaries
+  (`tests/check_precession.c`).
+- Found while profiling: the ecliptic pole column used `asin` of a value within
+  eta of 1, losing half its digits near J2000 (matrix noise 3e-9, up to 0.4 mas
+  in positions within a year of 2000). Now `atan2`.
+- One TDB - TT lookup per three channels (`vv_curve3`); coefficient words read
+  with one load on little-endian hosts.
+- Nutation (IAU 2000B): 69 % of a sunrise search. Each term's sine and cosine now
+  come from angle addition of the five arguments' multiples (5 sincos instead of
+  77; 1e-14 arcsec from before), with the last two moments cached per thread.
+
+Measured (same machine, Release, main `3f5824c` against this branch):
+
+| Work | main | now |
+|---|---|---|
+| apparent planet (`vv_calc`, mean of 10 bodies) | 3.08 us | 1.47 us |
+| `vv_chart_ex` | 60.5 us | 26 us |
+| `vv_positions` (12 bodies) | 0.096 ms | 0.055 ms |
+| `vv_hindu_days`, 31 days | 91.5 ms | 32.4 ms |
+
+Accuracy: every test unchanged (Horizons residuals identical to 0.1 mas);
+against main, positions over 1550-2650 differ by under 1e-8 degree except the
+removed 0.4 mas noise near J2000.
+
+Open:
+- `__tls_get_addr` is about 4 % (thread-local caches in a shared library); the
+  initial-exec TLS model would remove it but can fail when the library is
+  loaded with dlopen (Python, Java), so it is left as is.
+- Batch functions run single-threaded; callers can parallelise, as the engine
+  is thread-safe (`tests/check_threads.py`).
+
 ## Phase 12: Calendars
 Scope agreed with the owner (2026-12-20): festival engine, regional solar
 calendars, other calendars, historical conventions; North Indian purnimanta
