@@ -176,6 +176,18 @@ Not done, for want of data rather than code:
 - Terrain: the observer's ellipsoidal height is already used; a local horizon
   (mountains) needs a digital elevation model.
 
+## Phase 18: Final benchmark
+Done (`develop/benchmark`): `docs/BENCHMARK.md`, produced by
+`.github/workflows/benchmark.yml` (downloads DE440, checks its SHA-256, runs
+the accuracy, Horizons, three-engine speed and native runtime measurements
+and prints the report). No package release.
+
+Summary: within 0.08" and 45 km of DE440 for every body over 1550-2650
+(Swiss Ephemeris within 0.001", Astronomy Engine 1-20"); apparent places at
+the astrometric level with `VV_FLG_IAU2000A`; positions as fast as Swiss
+Ephemeris from Python (5.4 against 5.8 us), houses and sunrise about three
+times slower (open: the next optimisation targets).
+
 ## Phase 17: Platforms
 Done (`develop/platforms`), all green in CI:
 
