@@ -134,6 +134,13 @@ def main(path):
         lib.vv_clear_orbit_covariance(63)
         lib.vv_clear_user_orbit(3)
 
+    # Varga divisions that do not exist, including absurd ones (an int
+    # overflow before the division was checked).
+    lib.vv_varga.argtypes = [D, I, D * 64]
+    assert lib.vv_varga(100.0, 9, out) == 0
+    for division in (-1936946160, 0, 301, 2**31 - 1):
+        assert lib.vv_varga(100.0, division, out) == INVALID, division
+
     # 4. Hostile doubles through a spread of entry points: every result is
     # a clean status (no crash, no hang), and VV_OK only with finite output.
     lib.vv_calc.argtypes = [D, I, I, I, D * 64]
