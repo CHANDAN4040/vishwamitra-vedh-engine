@@ -725,9 +725,11 @@ int vv_minor_helio_j2000(double tt, int body, double position[3], double rate[3]
 
 /* Covariance of a body's cometary elements at their epoch, in JPL small-
  * body database order and units: e, q (AU), tp (TT Julian day), node,
- * argument of perihelion, inclination (degrees, J2000 ecliptic). */
-enum { COVARIANCE_MAX = 16 };
-static struct { int body; double c[6][6]; } covariances[COVARIANCE_MAX];
+ * argument of perihelion, inclination (degrees, J2000 ecliptic), then the
+ * non-gravitational A1, A2, A3 (AU/day^2) where the solution estimates
+ * them. */
+enum { COVARIANCE_MAX = 16, COV_N = 9 };
+static struct { int body; double c[COV_N][COV_N]; } covariances[COVARIANCE_MAX];
 
 static int covariance_slot(int body, int create) {
     int free_slot = -1;
@@ -742,7 +744,7 @@ static int covariance_slot(int body, int create) {
 }
 
 VV_EXPORT int vv_set_orbit_covariance(int body, int row, int column, double value) {
-    if (body < VV_USER_ORBIT || row < 0 || row > 5 || column < 0 || column > 5 ||
+    if (body < VV_USER_ORBIT || row < 0 || row >= COV_N || column < 0 || column >= COV_N ||
         !isfinite(value))
         return VV_INVALID;
     const int slot = covariance_slot(body, 1);
@@ -759,7 +761,8 @@ VV_EXPORT int vv_clear_orbit_covariance(int body) {
 
 /* Heliocentric J2000 ecliptic state at tt of an orbit given by elements,
  * integrated as the body is (or on its fixed conic), without the cache. */
-static int state_of_orbit(int body, const vv_orbit *o, int perturbed, double tt, double out[6]) {
+static int state_of_orbit(int body, const vv_orbit *o, int perturbed, const double dng[3],
+                          double tt, double out[6]) {
     if (!perturbed) {
         kepler_state(o, tt, out);
         return VV_OK;
@@ -767,6 +770,7 @@ static int state_of_orbit(int body, const vv_orbit *o, int perturbed, double tt,
     system_state sys;
     double y[6 * MAX_OBJECTS], sun[6];
     if (start_system(body, o, NULL, &sys, y)) return VV_INVALID;
+    for (int k = 0; k < 3; ++k) sys.ng[k] += dng[k];
     if (tt != o->epoch && integrate(&sys, o->epoch, y, tt)) return VV_INVALID;
     if (sun_state(tt, sun)) return VV_INVALID;
     for (int i = 0; i < 6; ++i) out[i] = y[i] - sun[i];
@@ -783,33 +787,47 @@ VV_EXPORT int vv_orbit_covariance_at(int body, double tt, double out[21]) {
         return VV_INVALID;
     /* Jacobian of the state at tt with respect to the six elements, by
      * central differences; steps small against any real uncertainty. */
-    static const double steps[6] = {1e-7, 1e-7, 1e-4, 1e-5, 1e-5, 1e-5};
-    double jac[6][6];
-    for (int k = 0; k < 6; ++k) {
+    /* Steps for A1-A3 (AU/day^2): the accelerations enter linearly. */
+    static const double steps[COV_N] = {1e-7, 1e-7, 1e-4, 1e-5, 1e-5, 1e-5, 1e-15, 1e-15, 1e-15};
+    double (*c)[COV_N] = covariances[slot].c;
+    double jac[6][COV_N];
+    for (int k = 0; k < COV_N; ++k) {
         double plus[6], minus[6];
+        int used = 0;
+        for (int i = 0; i < COV_N; ++i) used |= c[k][i] != 0;
+        if (!used || (k >= 6 && !perturbed)) {
+            for (int i = 0; i < 6; ++i) jac[i][k] = 0;
+            continue;
+        }
         for (int sign = -1; sign <= 1; sign += 2) {
             vv_orbit o = orbit;
-            double *field = k == 0 ? &o.e : k == 1 ? &o.q : k == 2 ? &o.tp
-                          : k == 3 ? &o.node : k == 4 ? &o.perihelion : &o.inclination;
-            *field += sign * steps[k];
-            if (!valid_orbit(&o) || state_of_orbit(body, &o, perturbed, tt, sign > 0 ? plus : minus))
+            double dng[3] = {0, 0, 0};
+            if (k < 6) {
+                double *field = k == 0 ? &o.e : k == 1 ? &o.q : k == 2 ? &o.tp
+                              : k == 3 ? &o.node : k == 4 ? &o.perihelion : &o.inclination;
+                *field += sign * steps[k];
+            } else {
+                dng[k - 6] = sign * steps[k];
+            }
+            if (!valid_orbit(&o) ||
+                state_of_orbit(body, &o, perturbed, dng, tt, sign > 0 ? plus : minus))
                 return VV_INVALID;
         }
         for (int i = 0; i < 6; ++i) jac[i][k] = (plus[i] - minus[i]) / (2 * steps[k]);
     }
     /* P = J C J^T, upper triangle row by row. */
-    double jc[6][6];
+    double jc[6][COV_N];
     for (int i = 0; i < 6; ++i)
-        for (int j = 0; j < 6; ++j) {
+        for (int j = 0; j < COV_N; ++j) {
             double sum = 0;
-            for (int k = 0; k < 6; ++k) sum += jac[i][k] * covariances[slot].c[k][j];
+            for (int k = 0; k < COV_N; ++k) sum += jac[i][k] * c[k][j];
             jc[i][j] = sum;
         }
     int n = 0;
     for (int i = 0; i < 6; ++i)
         for (int j = i; j < 6; ++j) {
             double sum = 0;
-            for (int k = 0; k < 6; ++k) sum += jc[i][k] * jac[j][k];
+            for (int k = 0; k < COV_N; ++k) sum += jc[i][k] * jac[j][k];
             out[n++] = sum;
         }
     for (int i = 0; i < 21; ++i)
@@ -1266,19 +1284,20 @@ VV_EXPORT int vv_moid_elements(double q1, double e1, double i1, double node1, do
     return moid(&a, &b, out);
 }
 
-/* Heliocentric J2000 ecliptic state and GM (Sun plus body) of a planet or
- * the Earth, velocity by central difference. */
+/* Osculating heliocentric J2000 ecliptic conic of a planet or the Earth
+ * with the Sun's GM alone, as JPL's small-body database computes its
+ * MOIDs (with the planet's mass added, Jupiter's MOIDs move by up to
+ * 0.009 AU); velocity by central difference. */
 static int planet_conic(int target, double tt, conic *c) {
     if (!(target == VV_EARTH || (target >= VV_MERCURY && target <= VV_PLUTO))) return VV_INVALID;
-    double r[3], before[3], after[3], pos[VV_PERTURBERS][3], gm[VV_PERTURBERS];
+    double r[3], before[3], after[3];
     const double h = 0.01;
     if (vv_centred_j2000(tt, target, 0, 0, r) || vv_centred_j2000(tt - h, target, 0, 0, before) ||
-        vv_centred_j2000(tt + h, target, 0, 0, after) || vv_perturbers_j2000(tt, pos, gm))
+        vv_centred_j2000(tt + h, target, 0, 0, after))
         return VV_INVALID;
     const double v[3] = {(after[0] - before[0]) / (2 * h), (after[1] - before[1]) / (2 * h),
                          (after[2] - before[2]) / (2 * h)};
-    const int index = (target == VV_EARTH ? 0 : target - 1) + 1;
-    return conic_from_state(r, v, gm[0] + gm[index], c);
+    return conic_from_state(r, v, gauss * gauss, c);
 }
 
 VV_EXPORT int vv_moid(int body, int target, double tt, double out[5]) {

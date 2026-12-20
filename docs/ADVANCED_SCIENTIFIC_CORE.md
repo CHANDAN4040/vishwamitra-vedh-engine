@@ -199,12 +199,23 @@ Done (`develop/neo`, in `src/minor.c`):
   distance and in-plane sigmas within 2-3 % (the finite differences carry the
   search's 0.1 s resolution). A first, time-only form missed the d.dv term and
   gave 8.05 s; the finite-difference check caught it. ASan/UBSan clean.
+- Against JPL (`tests/neo_cases.json`, `tools/generate_neo_reference.py`, SBDB
+  and CAD APIs): JPL's MOIDs use the Earth itself and the Sun's GM alone (with
+  the planet's GM added, Jupiter MOIDs were off by 0.009 AU; the Earth-Moon
+  barycentre is off by 5e-4 AU). Earth MOIDs of 20 NEAs and comets within
+  1.4e-5 AU, Jupiter within 2.6e-5 AU (six-figure rounding); with Horizons' Earth
+  state the Earth MOIDs agree within 4e-7 AU, so the rest is the data pack's
+  Earth velocity (up to 2.2e-7 AU/day from DE440).
+- The covariance now takes A1-A3 (rows 6-8) as JPL estimates them: without
+  Apophis's A2 correlations its 2029 distance sigma was 17 km, with them 1.2 km.
+  CAD 3-sigma distance ranges of 7 approaches: within 0.2 % for five, 1.4 % for
+  2024 QP2 (a 67,000 km range), 10 % for Apophis (6 Earth radii; its nominal
+  path is 52 km from JPL's without the big asteroids and Earth J2). 3-sigma
+  times within CAD's one-minute rounding.
 
 Open:
-- No JPL reference yet: SBDB MOIDs and CAD 3-sigma distances for real NEAs need
-  `ssd-api.jpl.nasa.gov`, which this session's network does not reach. Whether
-  JPL's Earth MOID uses the Earth or the Earth-Moon barycentre must be settled
-  against it (they differ by up to about 3e-5 AU).
+- MOID accuracy against JPL is set by the data pack's Earth velocity; an
+  Earth state from a fuller ephemeris would bring it to 4e-7 AU.
 - Linear mapping only (no Monte Carlo, no line of variations); the target's
   own uncertainty and Öpik's gravitational focusing are not modelled; no
   impact probability or Palermo/Torino scale.

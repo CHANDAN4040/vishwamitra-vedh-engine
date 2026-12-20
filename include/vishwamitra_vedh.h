@@ -833,8 +833,10 @@ VV_API int vv_set_nongrav_law(int body, double a1, double a2, double a3, double 
 /* Orbit uncertainty: the covariance of a body's cometary elements at
  * their epoch, set entry by entry (symmetric), in JPL small-body database
  * order and units: 0 e, 1 q (AU), 2 tp (TT Julian day), 3 node, 4 argument
- * of perihelion, 5 inclination (degrees, J2000 ecliptic). Up to 16 bodies,
- * process-wide.
+ * of perihelion, 5 inclination (degrees, J2000 ecliptic), and where the
+ * orbit solution estimates them 6 A1, 7 A2, 8 A3 (AU/day^2), so that their
+ * correlations with the elements count (Apophis: 17 km of 2029 distance
+ * sigma without A2's, 1.1 km with). Up to 16 bodies, process-wide.
  * vv_orbit_covariance_at propagates it linearly (numerical Jacobian of the
  * integrated orbit) to a TT Julian day: out is the upper triangle, row by
  * row, of the 6x6 covariance of the heliocentric J2000 ecliptic state x, y,
@@ -881,11 +883,11 @@ VV_API int vv_moid_elements(double q1, double e1, double i1, double node1, doubl
                             double q2, double e2, double i2, double node2, double peri2,
                             double out[5]);
 
-/* The MOID of a minor body or user orbit (osculating heliocentric conic
- * at TT jd, the Sun's GM) with Mercury to Pluto or VV_EARTH (the Sun's
- * plus the planet's GM; the Earth alone, not the Earth-Moon barycentre),
- * both in the J2000 ecliptic; out as vv_moid_elements, the first orbit
- * being the minor body's. */
+/* The MOID of a minor body or user orbit with Mercury to Pluto or
+ * VV_EARTH at TT jd: both osculating heliocentric conics in the J2000
+ * ecliptic with the Sun's GM alone, and the Earth itself rather than the
+ * Earth-Moon barycentre, as JPL's small-body database computes its MOIDs.
+ * out as vv_moid_elements, the first orbit being the minor body's. */
 VV_API int vv_moid(int body, int target, double tt, double out[5]);
 
 /* --- Data ------------------------------------------------------------- */

@@ -116,7 +116,9 @@ def check_covariance(lib):
     assert all(out[upper(k, k)] >= 0 for k in range(6))
     lib.vv_clear_orbit_covariance(body)
     assert lib.vv_orbit_covariance_at(body, tt, out) == -1
-    assert lib.vv_set_orbit_covariance(body, 6, 0, 1.0) == -1
+    # Rows 6-8 are A1-A3 (phase 10); 9 is out of range.
+    assert lib.vv_set_orbit_covariance(body, 9, 0, 1.0) == -1
+    lib.vv_clear_orbit_covariance(body)
     lib.vv_clear_user_orbit(2)
 
 

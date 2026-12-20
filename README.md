@@ -482,7 +482,10 @@ position and uncertainty ellipse on the modified target plane, and the
 3-sigma least and greatest distance. `tests/check_neo.py` checks the MOID
 against an independent brute-force search (1e-15 AU) and the mapping
 against finite differences of perturbed re-integrations (Apophis 2029:
-3.464 s against 3.465 s).
+3.464 s against 3.465 s), and both against JPL: Earth MOIDs of 20 bodies
+within 1.4e-5 AU of the small-body database, and the 3-sigma distance
+ranges of 7 approaches within 0.2-1.4 % of the Close Approach Data (10 %
+for Apophis's 2029 flyby).
 
 ## Extended astronomy API
 

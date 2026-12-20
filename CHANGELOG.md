@@ -7,7 +7,11 @@
   minima and the second least) and `vv_close_approach_uncertainty` (an
   orbit covariance mapped to the time of closest approach and the modified
   target plane: sigma of time and distance, xi/zeta with their sigmas and
-  correlation, the 3-sigma least and greatest distance).
+  correlation, the 3-sigma least and greatest distance). Planet orbits
+  for the MOID use the Sun's GM alone, as JPL does. Against JPL's SBDB and
+  CAD: Earth MOIDs within 1.4e-5 AU, CAD 3-sigma ranges within 0.2-10 %.
+- `vv_set_orbit_covariance` takes A1, A2, A3 (rows 6-8) as JPL estimates
+  them, and `vv_orbit_covariance_at` maps them with the elements.
 
 - Satellites from any element set as text (`vv_sat_state`,
   `vv_sat_elements`, `vv_sat_observe`, `vv_sat_next_pass`): TLEs with an

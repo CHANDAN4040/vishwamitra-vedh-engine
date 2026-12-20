@@ -190,6 +190,69 @@ def check_uncertainty(lib, cases):
     return out, math.sqrt(var_t)
 
 
+def t_sigma(text):
+    """CAD's 3-sigma time "d_hh:mm" or "hh:mm" in seconds; None for "< 00:01"."""
+    text = text.strip()
+    if text.startswith('<'):
+        return None
+    days = 0
+    if '_' in text:
+        days, text = text.split('_')
+    hours, minutes = map(int, text.split(':'))
+    return ((int(days) * 24 + hours) * 60 + minutes) * 60
+
+
+def check_jpl(lib, cases):
+    out = (D * 5)()
+    worst_earth = worst_jupiter = 0.0
+    for case in cases['moid']:
+        e = case['elements']
+        assert lib.vv_set_user_comet(0, e['epoch'], e['q'], e['e'], e['i'], e['peri'], e['node'],
+                                     e['tp'], 0) == 0
+        assert lib.vv_moid(USER, EARTH, e['epoch'], out) == 0
+        worst_earth = max(worst_earth, abs(out[0] - case['moid_earth']))
+        if case['moid_jupiter'] is not None:
+            assert lib.vv_moid(USER, 5, e['epoch'], out) == 0
+            worst_jupiter = max(worst_jupiter, abs(out[0] - case['moid_jupiter']))
+    # JPL rounds to six figures; the rest is the data pack's Earth velocity
+    # (up to 2e-7 AU/day from DE440: with Horizons' Earth state the same
+    # MOIDs agree within 4e-7 AU).
+    assert worst_earth < 2e-5 and worst_jupiter < 4e-5, (worst_earth, worst_jupiter)
+    ca = (D * 12)()
+    halfwidth = []
+    for case in cases['approaches']:
+        e = case['elements']
+        assert lib.vv_set_user_comet(0, e['epoch'], e['q'], e['e'], e['i'], e['peri'], e['node'],
+                                     e['tp'], 1) == 0
+        assert lib.vv_set_nongrav_law(USER, *case['nongrav'], *case['law']) == 0
+        for i in range(9):
+            for j in range(9):
+                assert lib.vv_set_orbit_covariance(USER, i, j, case['covariance'][i][j]) == 0
+        assert lib.vv_close_approach_uncertainty(USER, EARTH, case['jd'] - 5, case['jd'] + 5,
+                                                 ca) == 0, case['des']
+        lib.vv_clear_orbit_covariance(USER)
+        lib.vv_set_nongrav(USER, 0, 0, 0)
+        # The nominal approach: within half a sigma, or the integrator's
+        # model limits (no big asteroids without a pack, no Earth J2).
+        dt, dd = (ca[0] - case['jd']) * 86400, (ca[1] - case['dist']) * AU_KM
+        assert abs(dt) < max(15, 0.5 * ca[3]) and abs(dd) < max(60, 0.5 * ca[4] * AU_KM), \
+            (case['des'], dt, dd)
+        assert abs(ca[2] - case['v_rel']) < 0.003, case['des']
+        ours, jpl = (ca[11] - ca[10]) / 2, (case['dist_max'] - case['dist_min']) / 2
+        # Apophis passes 6 Earth radii away: the model differences above
+        # bend its mapping by 10 %; elsewhere within 2 %.
+        limit = 0.12 if case['des'] == '99942' else 0.02
+        assert abs(ours / jpl - 1) < limit, (case['des'], ours * AU_KM, jpl * AU_KM)
+        halfwidth.append(abs(ours / jpl - 1))
+        want = t_sigma(case['t_sigma_f'])
+        if want is None:
+            assert 3 * ca[3] < 60, case['des']
+        else:   # CAD rounds to the minute
+            assert abs(3 * ca[3] - want) < max(60, 0.1 * want), (case['des'], 3 * ca[3], want)
+    lib.vv_clear_user_orbit(0)
+    return worst_earth, worst_jupiter, halfwidth
+
+
 def main(path):
     lib = ct.CDLL(path)
     lib.vv_load_data.argtypes = [ct.c_char_p]
@@ -203,13 +266,17 @@ def main(path):
     lib.vv_set_user_comet.argtypes = [I] + [D] * 7 + [I]
     lib.vv_set_nongrav_law.argtypes = [I] + [D] * 8
     lib.vv_set_orbit_covariance.argtypes = [I, I, I, D]
+    lib.vv_set_nongrav.argtypes = [I, D, D, D]
     lib.vv_calc.argtypes = [D, I, I, I, D * 6]
     worst = check_moid(lib)
     cases = json.loads(Path(__file__).with_name('nbody_cases.json').read_text())
     out, fd = check_uncertainty(lib, cases)
+    jpl = json.loads(Path(__file__).with_name('neo_cases.json').read_text())
+    earth, jupiter, widths = check_jpl(lib, jpl)
     print(f'MOID: 25 random pairs within {worst:.1e} AU of a polished brute force; '
-          f'Apophis 2029: sigma t {out[3]:.3f} s (finite differences {fd:.3f} s), '
-          f'3-sigma {out[10] * AU_KM:.0f}-{out[11] * AU_KM:.0f} km')
+          f'JPL Earth {earth:.1e} AU, Jupiter {jupiter:.1e} AU over {len(jpl["moid"])} bodies. '
+          f'Apophis 2029: sigma t {out[3]:.3f} s (finite differences {fd:.3f} s). '
+          f'CAD 3-sigma ranges: ' + ', '.join(f'{w * 100:.1f}%' for w in widths))
 
 
 if __name__ == '__main__':
