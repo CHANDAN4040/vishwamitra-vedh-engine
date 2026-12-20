@@ -4,7 +4,7 @@ No release or main merge until explicitly approved. Preserve C99 ABI, offline op
 ## Work queue
 | Phase | Scope | Acceptance gate |
 |---|---|---|
-| 01 | Architecture and baseline audit | Inventory API, source, CI and tests; record baseline |
+| 01 | Architecture and baseline audit | Inventory API, source, CI and tests; record baseline (done: 91.4 % line coverage, every public function tested) |
 | 02 | Time scales | TT/TDB/UT1/UTC reference vectors, leap boundaries, explicit historical approximations |
 | 03 | IAU/IERS | Full nutation and polar motion, SOFA parity |
 | 04 | Independent verification | JPL, SOFA and independent reference cases with pinned provenance |
@@ -23,15 +23,38 @@ No release or main merge until explicitly approved. Preserve C99 ABI, offline op
 | 17 | Platforms | Native and all binding parity CI |
 | 18 | Final benchmark | Publish internal reproducible report; no package release |
 
-## Initial audit (partial)
-Reviewed CMakeLists.txt, src/eop.c, src/timecoord.c and portions of src/satellite.c.
-- Existing SGP4/SDP4 and IERS EOP loader must be extended, not duplicated.
-- Existing CTest suite includes satellite, threads, batch, compact packs and Swiss parity.
-- EOP parser: fields already require finite values (`field()` checks `isfinite`); malformed input is rejected in tests/check_sky_extras.py.
-- EOP loader uses global mutable storage; audit lifecycle and concurrent access before changes.
-- Time conversion approximates pre-1972 UTC as UT1; distinguish historical conventions and test the 1972 transition.
-- Satellite observer transform currently documents omission of polar motion.
-- Full audit and baseline execution remain pending. No numerical accuracy or CI pass claim is made.
+## Phase 01: architecture and baseline audit
+Started before phase 02 (EOP, time coordinates, satellites); completed after
+phase 18 (`develop/audit`) with a measured baseline.
+
+Inventory (20 December 2026): 45 C sources and their headers (26,400 lines),
+267 public functions in `include/vishwamitra_vedh.h` (252 also under their
+pre-1.0 `bd_` names), four bindings generated from one description
+(`bindings/api.json`: Python, JavaScript/WASM, Java/Kotlin with Android,
+Dart), 47 CTest tests, and CI on seven platforms
+with sanitizer, fuzz and qemu jobs (phases 16-17).
+
+Coverage baseline (gcov, Debug build, the whole CTest suite through the
+shared library): 91.4 % of 10,213 executable lines. Lowest: `objects.c`
+62 %, `astro.c` 80 %, `eop.c` 83 %, `calc.c` 83 %, `sky.c` 87 %, `minor.c`
+88 %, `orbits.c` 88 %; 24 files above 95 %, six at 100 %.
+
+Gaps found and closed (`tests/check_coverage_gaps.py`): 24 public functions
+were never called by any test. Each is now checked against a published value
+or another part of the engine: Mars perihelion (3 August 2020, 1.3814 AU)
+and aphelion (13 July 2021, 1.6660 AU), Mars stations (30 October 2022,
+12 January 2023), Sirius in Canis Major with its catalogue ids, its transits
+a sidereal day apart and its heliacal rising at Cairo, a lunar occultation of
+Spica in 2024, civil dawn against the rise search, Somigliana gravity, the
+per-thread Delta T model, EOP and asteroid packs from files, the geocentric
+J2000 and barycentric frames against `vv_calc`, and the 252 `bd_` aliases
+(`compat.c` had no coverage at all).
+
+Earlier findings (still true): the SGP4/SDP4 and EOP code was extended,
+not duplicated; the 1972 UTC transition is handled by `vv_time_convert`
+(`vv_utc_to_jd` keeps UT1 before 1972 for compatibility); EOP storage is
+process-wide, and loading data while other threads compute is not
+synchronised (documented).
 
 Each phase requires regression tests, documented units/frames/time scales, provenance, compatibility review and measured results before completion.
 
@@ -185,8 +208,8 @@ and prints the report). No package release.
 Summary: within 0.08" and 45 km of DE440 for every body over 1550-2650
 (Swiss Ephemeris within 0.001", Astronomy Engine 1-20"); apparent places at
 the astrometric level with `VV_FLG_IAU2000A`; positions as fast as Swiss
-Ephemeris from Python (5.4 against 5.8 us), houses and sunrise about three
-times slower (open: the next optimisation targets).
+Ephemeris from Python; after PR #30 houses (10.0 against 10.7 us) and
+sunrise (41 against 68 us) are faster too.
 
 ## Phase 17: Platforms
 Done (`develop/platforms`), all green in CI:

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Faster without changing results: Placidus houses 3x (25 to 8.5 us) and
+  rise, set and transit searches 5x (162 to 31 us), so 31 Hindu days take
+  6.4 ms instead of 34; both now as fast as or faster than Swiss Ephemeris.
+- Audit: a coverage baseline (91.4 % of lines) and tests for the 24 public
+  functions and the `bd_` aliases that no test called.
 - Comparative benchmark (`docs/BENCHMARK.md`, `.github/workflows/benchmark.yml`,
   `tools/compare_speed.py`): accuracy against DE440 beside Swiss Ephemeris and
   Astronomy Engine, apparent places against Horizons/SOFA, and speed of the
