@@ -22,3 +22,25 @@ See the engine README for units, frames and accuracy.
 
 Licence: AGPL-3.0-or-later; a commercial licence is available for closed-source
 use. Bundled data carries its own notices (THIRD-PARTY.md).
+
+## Kundli chart export
+
+Pass the JSON returned by `chart_json` to the chart renderer. The three
+layouts place the same whole-sign chart in North Indian, South Indian or
+East Indian style. The renderer marks the ascendant as `As`.
+
+```python
+import json
+
+import vishwamitra_vedh as vv
+from vishwamitra_vedh.chart_render import render_svg
+
+jd = vv.julday(2000, 1, 1, 12, vv.GREGORIAN_CALENDAR)
+kundli = json.loads(vv.chart_json(jd, 28.61, 77.21, vv.LAHIRI))
+svg = render_svg(kundli, "north")
+```
+
+Export a previously saved chart with
+`python -m vishwamitra_vedh.chart_render kundli.json kundli.svg --layout east`.
+Install the optional `chart-png` extra for PNG support. Then use a `.png`
+output filename or call `render_png(kundli, "south", size=968)`.
