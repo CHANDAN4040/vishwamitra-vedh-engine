@@ -1144,6 +1144,32 @@ VV_API int vv_special_lagnas(double jd, double lat, double lon, int mode, double
  * mode. The Shayanadi avasthas are not given. */
 VV_API int vv_avasthas(double jd, double lat, double lon, int mode, double out[28]);
 
+/* Combustion (asta) of Moon, Mars, Mercury, Jupiter, Venus and Saturn at a
+ * UT moment: for each, the elongation from the Sun (degrees, 0-180), the
+ * orb that applies (the retrograde orb when the planet is retrograde) and
+ * 1 if combust (closer than the orb). vv_combustion uses the orbs
+ * attributed to the Surya Siddhanta: Moon 12, Mars 17, Mercury 14 (12
+ * retrograde), Jupiter 11, Venus 10 (8 retrograde), Saturn 15;
+ * vv_combustion_orbs takes any (degrees, 0-180), for the traditions that
+ * differ (some give Mars 8 when retrograde). */
+VV_API int vv_combustion(double jd, double out[18]);
+VV_API int vv_combustion_orbs(double jd, double moon, double mars, double mars_retro,
+                              double mercury, double mercury_retro, double jupiter,
+                              double venus, double venus_retro, double saturn, double out[18]);
+
+/* Graha drishti (BPHS ch. 26) of Sun, Moon, Mars, Mercury, Jupiter, Venus,
+ * Saturn, Rahu and Ketu (mean node) on the signs Aries to Pisces, by whole
+ * signs: out[12 p + s] the strength of the aspect, 1 full. By default the
+ * full aspects only: the 7th for all, also the 4th and 8th for Mars, the
+ * 5th and 9th for Jupiter, the 3rd and 10th for Saturn; the nodes none.
+ * VV_DRISHTI_PARTIAL adds BPHS 26.3-4's partial aspects (3rd and 10th a
+ * quarter, 5th and 9th a half, 4th and 8th three quarters);
+ * VV_DRISHTI_NODES gives Rahu and Ketu full 5th, 7th and 9th aspects, as
+ * many follow. */
+enum vv_drishti_flags { VV_DRISHTI_PARTIAL = 1, VV_DRISHTI_NODES = 2 };
+VV_API int vv_graha_drishti(double jd, double lat, double lon, int mode, int flags,
+                            double out[108]);
+
 /* Shayanadi avasthas (BPHS 45) at a birth moment and site: for Sun, Moon,
  * Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu (numbers 1-9, mean
  * nodes), pairs of avastha and sub-state. The avastha is (the graha's
