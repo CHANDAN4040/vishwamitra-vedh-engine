@@ -136,6 +136,36 @@ def check_eop(lib):
     assert flags.value & POLE_MODEL and flags.value & 1   # pole and UT1 from models
 
 
+def check_tides(lib):
+    lib.vv_eop_tidal_correction.argtypes = [D] * 4 + [D * 4]
+    correction, later, before = (D * 4)(), (D * 4)(), (D * 4)()
+    # IERS subdaily ocean and libration series, combined at these split JDs.
+    for jd, expected in (
+            (2451545.0, (6.84036791543e-5, 1.76900280521e-5, -1.62768421e-5, -0.24057134677)),
+            (2460131.5, (-0.0001814639396168, 0.000623173111613, -4.7722714973e-5, 0.392669613))):
+        assert lib.vv_eop_tidal_correction(jd, .1, jd, .0992, correction) == 0
+        assert all(abs(a - b) < 1e-8 for a, b in zip(correction, expected))
+        dt = 1e-4
+        assert lib.vv_eop_tidal_correction(jd, .1 + dt, jd, .0992 + dt, later) == 0
+        assert lib.vv_eop_tidal_correction(jd, .1 - dt, jd, .0992 - dt, before) == 0
+        # LOD is minus the time derivative of UT1 with units converted to ms.
+        assert abs(correction[3] + 1000 * (later[2] - before[2]) / (2 * dt)) < 1e-6
+    rows = '\n'.join(finals_line(mjd, .2, .3, -.1, .4, .1, .2) for mjd in (60000, 60001)).encode()
+    assert lib.vv_load_eop_memory(rows, len(rows)) == 0
+    raw, corrected, reset = (D * 6)(), (D * 6)(), (D * 6)()
+    try:
+        assert lib.vv_eop_full(2460000.75, raw) == 0
+        assert lib.vv_set_eop_tides(1) == 0
+        assert lib.vv_eop_full(2460000.75, corrected) == 0
+        assert all(raw[i] != corrected[i] for i in range(4))
+        assert raw[4:] == corrected[4:]
+        assert lib.vv_set_eop_tides(0) == 0
+        assert lib.vv_eop_full(2460000.75, reset) == 0 and list(raw) == list(reset)
+    finally:
+        lib.vv_set_eop_tides(0)
+        lib.vv_unload_eop()
+
+
 def check_invalid(lib):
     value, matrix = D(), (D * 9)()
     assert lib.vv_nutation_iau2006a(math.nan, 0, ct.byref(value), ct.byref(value)) == -1
@@ -149,6 +179,7 @@ def main(path):
     cases = json.loads(Path(__file__).with_name('earth_cases.json').read_text())
     worst = check_reference(lib, cases)
     check_eop(lib)
+    check_tides(lib)
     check_invalid(lib)
     print('Earth orientation against %s:' % cases['source'])
     for key, value in worst.items():

@@ -84,6 +84,7 @@
 #define BD_FAGAN VV_FAGAN
 #define BD_FEST_AKSHAYA_TRITIYA VV_FEST_AKSHAYA_TRITIYA
 #define BD_FEST_ANANT_CHATURDASHI VV_FEST_ANANT_CHATURDASHI
+#define BD_FEST_BENGAL_MAHA_NAVAMI VV_FEST_BENGAL_MAHA_NAVAMI
 #define BD_FEST_BHAI_DOOJ VV_FEST_BHAI_DOOJ
 #define BD_FEST_BUDDHA_PURNIMA VV_FEST_BUDDHA_PURNIMA
 #define BD_FEST_CHAITRA_NAVRATRI VV_FEST_CHAITRA_NAVRATRI
@@ -92,6 +93,8 @@
 #define BD_FEST_DHANTERAS VV_FEST_DHANTERAS
 #define BD_FEST_DIWALI VV_FEST_DIWALI
 #define BD_FEST_DURGA_ASHTAMI VV_FEST_DURGA_ASHTAMI
+#define BD_FEST_DURGA_SAPTAMI VV_FEST_DURGA_SAPTAMI
+#define BD_FEST_DURGA_SHASHTHI VV_FEST_DURGA_SHASHTHI
 #define BD_FEST_DUSSEHRA VV_FEST_DUSSEHRA
 #define BD_FEST_GANESH_CHATURTHI VV_FEST_GANESH_CHATURTHI
 #define BD_FEST_GOVARDHAN_PUJA VV_FEST_GOVARDHAN_PUJA
@@ -104,10 +107,13 @@
 #define BD_FEST_KARWA_CHAUTH VV_FEST_KARWA_CHAUTH
 #define BD_FEST_MAHA_SHIVARATRI VV_FEST_MAHA_SHIVARATRI
 #define BD_FEST_NAG_PANCHAMI VV_FEST_NAG_PANCHAMI
+#define BD_FEST_ONAM VV_FEST_ONAM
+#define BD_FEST_PONGAL VV_FEST_PONGAL
 #define BD_FEST_RAKSHA_BANDHAN VV_FEST_RAKSHA_BANDHAN
 #define BD_FEST_RAMA_NAVAMI VV_FEST_RAMA_NAVAMI
 #define BD_FEST_SHARAD_NAVRATRI VV_FEST_SHARAD_NAVRATRI
 #define BD_FEST_SHARAD_PURNIMA VV_FEST_SHARAD_PURNIMA
+#define BD_FEST_THAIPUSAM VV_FEST_THAIPUSAM
 #define BD_FEST_VASANT_PANCHAMI VV_FEST_VASANT_PANCHAMI
 #define BD_FLG_BARYCENTRIC VV_FLG_BARYCENTRIC
 #define BD_FLG_EQUATORIAL VV_FLG_EQUATORIAL
@@ -478,6 +484,7 @@
 #define bd_next_event_at_site vv_next_event_at_site
 #define bd_event_contacts_at_site vv_event_contacts_at_site
 #define bd_solar_contacts_profile vv_solar_contacts_profile
+#define bd_solar_contacts_profile_series vv_solar_contacts_profile_series
 #define bd_eclipse_attributes vv_eclipse_attributes
 #define bd_besselian_elements vv_besselian_elements
 #define bd_solar_track_at vv_solar_track_at
@@ -486,6 +493,8 @@
 #define bd_delta_t vv_delta_t
 #define bd_set_delta_t vv_set_delta_t
 #define bd_eop vv_eop
+#define bd_eop_tidal_correction vv_eop_tidal_correction
+#define bd_set_eop_tides vv_set_eop_tides
 #define bd_eop_full vv_eop_full
 #define bd_eop_range vv_eop_range
 #define bd_set_delta_t_model vv_set_delta_t_model
@@ -505,6 +514,9 @@
 #define bd_star_position vv_star_position
 #define bd_star_position_full vv_star_position_full
 #define bd_star_position_epoch vv_star_position_epoch
+#define bd_gaia_catalogue_row vv_gaia_catalogue_row
+#define bd_gaia_star_position vv_gaia_star_position
+#define bd_star_covariance_epoch vv_star_covariance_epoch
 #define bd_named_star_position vv_named_star_position
 #define bd_star_catalogue_count vv_star_catalogue_count
 #define bd_find_star vv_find_star
@@ -598,6 +610,7 @@
 #define bd_set_user_barycentric_state vv_set_user_barycentric_state
 #define bd_clear_user_orbit vv_clear_user_orbit
 #define bd_set_nongrav vv_set_nongrav
+#define bd_set_earth_j2 vv_set_earth_j2
 #define bd_set_nongrav_law vv_set_nongrav_law
 #define bd_set_orbit_covariance vv_set_orbit_covariance
 #define bd_clear_orbit_covariance vv_clear_orbit_covariance

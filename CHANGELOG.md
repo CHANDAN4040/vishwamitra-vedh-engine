@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Time-dependent lunar silhouettes for local solar contacts.
+- Optional IERS subdaily tides and Earth J2, Gaia DR3 catalogue packs and
+  stellar covariance, satellite reference residuals, and regional festivals.
+
 - Local solar contacts can use an optional lunar silhouette and terrain
   skyline. Includes an offline profile generator and a NASA LOLA-based case.
 

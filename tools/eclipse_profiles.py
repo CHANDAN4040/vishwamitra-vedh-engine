@@ -21,7 +21,7 @@ def bins(azimuth, values, count):
     return profile
 
 
-def lunar(args):
+def lunar(args, utc):
     import erfa
     import spiceypy as spice
 
@@ -45,9 +45,7 @@ def lunar(args):
         raise ValueError("IMG size does not match the label")
     raster = np.memmap(args.image, dtype="<i2", mode="r", shape=(rows, cols))
     scale, datum = float(field("SCALING_FACTOR")), float(field("OFFSET"))
-    for kernel in args.kernel:
-        spice.furnsh(str(kernel))
-    et = spice.str2et(args.utc)
+    et = spice.str2et(utc)
     site = spice.georec(np.deg2rad(args.lon), np.deg2rad(args.lat), args.height / 1000,
                         WGS84_A / 1000, WGS84_F)
     state, light_time = spice.spkcpo("MOON", et, "MOON_ME", "TARGET", "CN",
@@ -78,7 +76,8 @@ def lunar(args):
         np.maximum.at(outline, index, np.hypot(e, n) / depth)
     if not np.isfinite(outline).all():
         raise ValueError("lunar map is too sparse for the requested number of angle samples")
-    return distance * np.sin(np.arctan(outline)) - MOON_RADIUS
+    utc_jd = 2451545.0 + (et - spice.deltet(et, "ET")) / 86400
+    return utc_jd, distance * np.sin(np.arctan(outline)) - MOON_RADIUS
 
 
 def terrestrial_xyz(lat, lon, height):
@@ -114,7 +113,8 @@ def main():
     moon = modes.add_parser("lunar", help="LOLA raster and SPICE geometry")
     moon.add_argument("image", type=Path)
     moon.add_argument("label", type=Path)
-    moon.add_argument("--utc", required=True)
+    moon.add_argument("--utc", required=True, action="append")
+    moon.add_argument("--dut1", type=float, action="append", help="UT1-UTC seconds per epoch in a series")
     moon.add_argument("--kernel", type=Path, action="append", required=True)
     earth = modes.add_parser("terrain", help="terrain points in WGS84 geographic coordinates")
     earth.add_argument("points", type=Path)
@@ -127,12 +127,28 @@ def main():
     if not (abs(args.lat) < 90 and abs(args.lon) <= 180 and np.isfinite(args.height)
             and 8 <= args.samples <= 4096):
         parser.error("invalid site or sample count")
-    profile = lunar(args) if args.kind == "lunar" else terrain(args)
-    print(json.dumps({
-        "site": [args.lat, args.lon, args.height],
-        "utc": getattr(args, "utc", None),
-        "limb_m" if args.kind == "lunar" else "horizon_deg": profile.round(5).tolist(),
-    }, allow_nan=False))
+    result = {"site": [args.lat, args.lon, args.height]}
+    if args.kind == "lunar":
+        import spiceypy as spice
+        for kernel in args.kernel:
+            spice.furnsh(str(kernel))
+    if args.kind == "terrain":
+        result.update(utc=None, horizon_deg=terrain(args).round(5).tolist())
+    elif len(args.utc) == 1:
+        _, profile = lunar(args, args.utc[0])
+        result.update(utc=args.utc[0], limb_m=profile.round(5).tolist())
+    else:
+        if (len(args.utc) > 1024 or args.dut1 is None or len(args.dut1) != len(args.utc)
+                or not all(abs(value) <= 1 for value in args.dut1)):
+            parser.error("a series needs 2–1024 UTC epochs and a matching UT1-UTC in seconds for each")
+        frames = [lunar(args, utc) for utc in args.utc]
+        epochs = [utc_jd + dut1 / 86400 for (utc_jd, _), dut1 in zip(frames, args.dut1)]
+        if any(a >= b for a, b in zip(epochs, epochs[1:])):
+            parser.error("series epochs must increase")
+        result.update(utc=args.utc, ut1_jd=epochs, samples=args.samples,
+                      limb_m=[p.round(5).tolist() for _, p in frames])
+    print(json.dumps(result, allow_nan=False))
+
 
 
 if __name__ == "__main__":

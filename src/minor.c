@@ -75,9 +75,19 @@ static VV_THREAD_LOCAL struct cache_entry {
 } cache[8];
 static VV_THREAD_LOCAL int cache_next;
 static unsigned generation = 1;     /* bumped whenever elements change */
+static int earth_j2_enabled;
 
 void vv_invalidate_orbit_cache(void) {
     ++generation;
+}
+
+VV_EXPORT int vv_set_earth_j2(int enabled) {
+    if (enabled != 0 && enabled != 1) return VV_INVALID;
+    if (enabled != earth_j2_enabled) {
+        earth_j2_enabled = enabled;
+        vv_invalidate_orbit_cache();
+    }
+    return VV_OK;
 }
 
 static void free_pack(const unsigned char *data, size_t size, int owned) {
@@ -501,6 +511,14 @@ static void derivative(system_state *sys, double t, const double *y, double *dy)
         for (int i = 0; i < 6 * n; ++i) dy[i] = 0;
         return;
     }
+    double pole[3];
+    if (earth_j2_enabled) {
+        vv_cip(VV_J2000, t - VV_J2000, pole);
+        pole[0] *= VV_RAD / 3600;
+        pole[1] *= VV_RAD / 3600;
+        pole[2] = sqrt(1 - pole[0] * pole[0] - pole[1] * pole[1]);
+        vv_icrf_to_j2000_ecliptic(pole);
+    }
     for (int o = 0; o < n; ++o) {
         const double *r = y + 6 * o;
         double acc[3] = {0, 0, 0};
@@ -509,6 +527,20 @@ static void derivative(system_state *sys, double t, const double *y, double *dy)
             const double r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
             const double f = gm[k] / (r2 * sqrt(r2));
             for (int i = 0; i < 3; ++i) acc[i] -= f * d[i];
+            if (earth_j2_enabled && k == 1) {
+                /* Exterior quadrupole about the pole of date, with GGM02C
+                 * constants from JPL D-32296, distances in AU. */
+                const double req = 6378.1363 / VV_AU_KM, j2 = 1.082626335439e-3;
+                if (r2 <= req * req) {
+                    sys->status = VV_INVALID;
+                    for (int i = 0; i < 6 * n; ++i) dy[i] = 0;
+                    return;
+                }
+                const double z = d[0] * pole[0] + d[1] * pole[1] + d[2] * pole[2];
+                const double weight = 1.5 * j2 * (req * req / r2) * f;
+                const double radial = 5 * z * z / r2 - 1;
+                for (int i = 0; i < 3; ++i) acc[i] += weight * (radial * d[i] - 2 * z * pole[i]);
+            }
         }
         for (int q = 0; q < n; ++q) {
             if (q == o || sys->gm[q] == 0) continue;

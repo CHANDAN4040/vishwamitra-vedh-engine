@@ -3,6 +3,7 @@
  * loaded, Delta T for dates it covers comes from it:
  * TT - UT1 = 32.184 s + (TAI - UTC) - (UT1 - UTC). */
 #include "internal.h"
+#include "eop_tides.h"
 
 #include <math.h>
 #include <limits.h>
@@ -19,6 +20,66 @@ typedef struct {
 
 static eop_row *rows;
 static int count;
+static int use_tides;
+
+VV_EXPORT int vv_set_eop_tides(int enabled) {
+    if (enabled != 0 && enabled != 1) return VV_INVALID;
+    use_tides = enabled;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_eop_tidal_correction(double tt1, double tt2, double ut1, double ut2,
+                                     double out[4]) {
+    if (!out || !isfinite(tt1) || !isfinite(tt2)) return VV_INVALID;
+    const double t = ((tt1 - VV_J2000) + tt2) / 36525;
+    if (!isfinite(t) || fabs(t) > 10) return VV_INVALID;
+    double era;
+    if (vv_earth_rotation_angle(ut1, ut2, &era) || !isfinite(era)) return VV_INVALID;
+    static const double poly[6][5] = {
+        {0.014506, 4612.156534, 1.3915817, -0.00000044, -0.000029956},
+        {485868.249036, 1717915923.2178, 31.8792, 0.051635, -0.00024470},
+        {1287104.79305, 129596581.0481, -0.5532, 0.000136, -0.00001149},
+        {335779.526232, 1739527262.8478, -12.7512, -0.001037, 0.00000417},
+        {1072260.70369, 1602961601.2090, -6.3706, 0.006593, -0.00003169},
+        {450160.398036, -6962890.5431, 7.4722, 0.007702, -0.00005939},
+    };
+    const double as2r = VV_RAD / 3600;
+    double arg[6], rate[6];
+    for (int i = 0; i < 6; ++i) {
+        const double *p = poly[i];
+        double angle = ((((p[4] * t + p[3]) * t + p[2]) * t + p[1]) * t + p[0]);
+        double slope = (((4 * p[4] * t + 3 * p[3]) * t + 2 * p[2]) * t + p[1]);
+        if (i == 0) {
+            /* IAU 2006 GMST = ERA + polynomial precession in right ascension. */
+            angle += -0.0000000368 * t * t * t * t * t;
+            slope += -5 * 0.0000000368 * t * t * t * t;
+        }
+        arg[i] = fmod(angle, 1296000) * as2r;
+        rate[i] = slope * as2r / 36525;
+    }
+    arg[0] += era * VV_RAD + VV_PI;
+    rate[0] += 2 * VV_PI * 1.00273781191135448;
+
+    double dx = 0, dy = 0, dut1 = 0, lod = 0;
+    for (size_t i = 0; i < sizeof eop_terms / sizeof eop_terms[0]; ++i) {
+        const struct eop_tidal_term *term = &eop_terms[i];
+        double angle = 0, speed = 0;
+        for (int k = 0; k < 6; ++k) {
+            angle += term->arg[k] * arg[k];
+            speed += term->arg[k] * rate[k];
+        }
+        const double s = sin(angle), c = cos(angle);
+        dx += term->amp[0] * s + term->amp[1] * c;
+        dy += term->amp[2] * s + term->amp[3] * c;
+        dut1 += term->amp[4] * s + term->amp[5] * c;
+        lod -= speed * (term->amp[4] * c - term->amp[5] * s);
+    }
+    out[0] = dx * 1e-6;
+    out[1] = dy * 1e-6;
+    out[2] = dut1 * 1e-6;
+    out[3] = lod * 1e-3;
+    return VV_OK;
+}
 
 static int field(const char *line, size_t len, int from, int to, double *out) {
     char buf[24];
@@ -161,17 +222,30 @@ static int interpolate(double jd, double out[6], double *ut1_error, int *ut1_fla
     return VV_OK;
 }
 
+static int eop_values(double jd, double out[6]) {
+    const int status = interpolate(jd, out, NULL, NULL);
+    if (status || !use_tides) return status;
+    int leap;
+    if (vv_leap_seconds(jd, &leap) != VV_OK) return VV_OK;
+    double tt[2], correction[4];
+    if (vv_time_convert(jd, 0, VV_SCALE_UTC, VV_SCALE_TT, tt, NULL) == VV_OK &&
+        vv_eop_tidal_correction(tt[0], tt[1], tt[0], tt[1] - (32.184 + leap - out[2]) / 86400,
+                                correction) == VV_OK)
+        for (int i = 0; i < 4; ++i) out[i] += correction[i];
+    return VV_OK;
+}
+
 VV_EXPORT int vv_eop(double jd, double out[4]) {
     double v[6];
     if (!out) return VV_INVALID;
-    const int status = interpolate(jd, v, NULL, NULL);
+    const int status = eop_values(jd, v);
     if (status == VV_OK)
         for (int k = 0; k < 4; ++k) out[k] = v[k];
     return status;
 }
 
 VV_EXPORT int vv_eop_full(double jd, double out[6]) {
-    return interpolate(jd, out, NULL, NULL);
+    return eop_values(jd, out);
 }
 
 int vv_eop_ut1_uncertainty(double jd, double *error, int *flags) {

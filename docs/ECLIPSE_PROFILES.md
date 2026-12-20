@@ -14,8 +14,9 @@ The profile is a uniformly spaced series of radial offsets in metres from
 topocentric silhouette for the eclipse and observer, without duplicating the
 first sample. One profile is held fixed around the supplied local peak. The
 solver joins samples with short arcs and finds the phase boundaries around that
-peak. For grazing sites and Baily's beads, use a finer dataset and a
-time-dependent silhouette solver. Contact visibility uses standard refraction
+peak. For a varying silhouette use `vv_solar_contacts_profile_series` and finer
+input data where available. See [Scientific extensions](SCIENTIFIC_EXTENSIONS.md)
+for time-dependent contact calculations and their scope. Contact visibility uses standard refraction
 and the solar upper limb, so refraction close to the skyline remains approximate.
 
 The repository includes a small reference profile from the [NASA PDS LOLA

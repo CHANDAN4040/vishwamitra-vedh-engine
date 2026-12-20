@@ -245,6 +245,22 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 4);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_eopTidalCorrection(JNIEnv *env, jclass cls, jdouble tt1, jdouble tt2, jdouble ut1, jdouble ut2) {
+    double o_out[4];
+    int r = vv_eop_tidal_correction(tt1, tt2, ut1, ut2, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_eop_tidal_correction", r); return NULL; }
+    double all[4];
+    int k = 0;
+    for (int i = 0; i < 4; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 4);
+}
+
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setEopTides(JNIEnv *env, jclass cls, jint enabled) {
+    int r = vv_set_eop_tides(enabled);
+    return r;
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_eopFull(JNIEnv *env, jclass cls, jdouble jd) {
     double o_out[6];
     int r = vv_eop_full(jd, o_out);
@@ -422,6 +438,36 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int r = vv_star_position_epoch(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, epoch, &o_out);
     if (r == VV_NO_EVENT) return NULL;
     if (r < 0) { fail(env, "vv_star_position_epoch", r); return NULL; }
+    double all[3];
+    int k = 0;
+    all[k++] = o_out.longitude; all[k++] = o_out.latitude; all[k++] = o_out.distance_au;
+    return to_array(env, all, 3);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gaiaCatalogueRow(JNIEnv *env, jclass cls, jstring path, jstring source_id) {
+    const char *c_path = (*env)->GetStringUTFChars(env, path, NULL);
+    const char *c_source_id = (*env)->GetStringUTFChars(env, source_id, NULL);
+    double o_out[7];
+    int r = vv_gaia_catalogue_row(c_path, c_source_id, o_out);
+    (*env)->ReleaseStringUTFChars(env, path, c_path);
+    (*env)->ReleaseStringUTFChars(env, source_id, c_source_id);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_gaia_catalogue_row", r); return NULL; }
+    double all[7];
+    int k = 0;
+    for (int i = 0; i < 7; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 7);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gaiaStarPosition(JNIEnv *env, jclass cls, jdouble jd, jstring path, jstring source_id) {
+    const char *c_path = (*env)->GetStringUTFChars(env, path, NULL);
+    const char *c_source_id = (*env)->GetStringUTFChars(env, source_id, NULL);
+    vv_position_result o_out;
+    int r = vv_gaia_star_position(jd, c_path, c_source_id, &o_out);
+    (*env)->ReleaseStringUTFChars(env, path, c_path);
+    (*env)->ReleaseStringUTFChars(env, source_id, c_source_id);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_gaia_star_position", r); return NULL; }
     double all[3];
     int k = 0;
     all[k++] = o_out.longitude; all[k++] = o_out.latitude; all[k++] = o_out.distance_au;
@@ -1358,6 +1404,11 @@ JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_clea
 
 JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setNongrav(JNIEnv *env, jclass cls, jint body, jdouble a1, jdouble a2, jdouble a3) {
     int r = vv_set_nongrav(body, a1, a2, a3);
+    return r;
+}
+
+JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_setEarthJ2(JNIEnv *env, jclass cls, jint enabled) {
+    int r = vv_set_earth_j2(enabled);
     return r;
 }
 

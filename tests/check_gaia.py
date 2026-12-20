@@ -8,6 +8,8 @@ import json
 import math
 import os
 import sys
+import subprocess
+import tempfile
 from pathlib import Path
 
 D = ct.c_double
@@ -15,6 +17,34 @@ D = ct.c_double
 
 class Position(ct.Structure):
     _fields_ = [('longitude', D), ('latitude', D), ('distance', D)]
+
+
+def check_catalogue(lib):
+    lib.vv_gaia_catalogue_row.argtypes = [ct.c_char_p, ct.c_char_p, D * 7]
+    lib.vv_gaia_star_position.argtypes = [D, ct.c_char_p, ct.c_char_p, ct.POINTER(Position)]
+    root = Path(__file__).resolve().parents[1]
+    with tempfile.TemporaryDirectory() as directory:
+        source = Path(directory) / "gaia.csv"
+        pack = source.with_suffix(".vvg")
+        source.write_text("source_id,ra,dec,pmra,pmdec,parallax,radial_velocity,phot_g_mean_mag\n"
+                          "1234567898765432112,10,-20,3,4,5,,5.5\n"
+                          "9137549265445216,120,30,,,,,6\n")
+        subprocess.run([sys.executable, str(root / "tools" / "make_gaia_pack.py"), str(source), str(pack)],
+                       check=True, capture_output=True)
+        path, source_id = os.fsencode(pack), b"1234567898765432112"
+        row = (D * 7)()
+        assert lib.vv_gaia_catalogue_row(path, source_id, row) == 0
+        assert list(row[:5]) == [10, -20, 3, 4, 5] and math.isnan(row[5]) and row[6] == 5.5
+        actual, expected = Position(), Position()
+        jd = 2461000.0
+        assert lib.vv_gaia_star_position(jd, path, source_id, ct.byref(actual)) == 0
+        assert lib.vv_star_position_epoch(jd, *row[:5], 0, 2457389, ct.byref(expected)) == 0
+        assert bytes(actual) == bytes(expected)
+        assert lib.vv_gaia_star_position(jd, path, b"9137549265445216", ct.byref(actual)) == -1
+        assert lib.vv_gaia_catalogue_row(path, b"567", row) == -2
+        assert lib.vv_gaia_catalogue_row(path, b"9223372036854775808", row) == -1
+        pack.write_bytes(pack.read_bytes()[:-1])
+        assert lib.vv_gaia_catalogue_row(path, source_id, row) == -1
 
 
 def main(path):
@@ -48,6 +78,19 @@ def main(path):
     assert lib.vv_star_catalogue_motion(sirius, motion) == 0
     assert abs(motion[0] - 379.2) < 1 and abs(motion[1] + 9.4) < 0.5, list(motion)
     assert lib.vv_star_catalogue_motion(-1, motion) == -1
+    lib.vv_star_covariance_epoch.argtypes = [D] * 8 + [ct.POINTER(D), D * 3]
+    covariance, projected = (D * 15)(), (D * 3)()
+    covariance[0] = covariance[5] = 1
+    args = (2457389., 45., 22., 0., 0., 25., 0., 2457389.)
+    assert lib.vv_star_covariance_epoch(*args, covariance, projected) == 0
+    assert all(abs(a - b) < .002 for a, b in zip(projected, (1, 0, 1)))
+    covariance[1] = 0.5
+    assert lib.vv_star_covariance_epoch(*args, covariance, projected) == 0
+    assert abs(projected[0] + projected[2] - 2) < .002
+    assert abs(projected[0] * projected[2] - projected[1] ** 2 - .75) < .002
+    covariance[1] = 2
+    assert lib.vv_star_covariance_epoch(*args, covariance, projected) == -1
+    check_catalogue(lib)
     print(f'stars at epoch J2016.0 within {worst:.3f} mas of SOFA, 1600-2600')
 
 

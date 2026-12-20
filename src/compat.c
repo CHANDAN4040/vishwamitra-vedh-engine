@@ -17,6 +17,7 @@ VV_EXPORT int bd_event_contacts(int type, int body, double peak, const vv_observ
 VV_EXPORT int bd_next_event_at_site(int type, int body, double start, double end, double lat, double lon, double height, double horizon, double out[5]) { return vv_next_event_at_site(type, body, start, end, lat, lon, height, horizon, out); }
 VV_EXPORT int bd_event_contacts_at_site(int type, int body, double peak, double lat, double lon, double height, double out[6]) { return vv_event_contacts_at_site(type, body, peak, lat, lon, height, out); }
 VV_EXPORT int bd_solar_contacts_profile(double peak, double lat, double lon, double height, const double *limb, int limb_count, const double *horizon, int horizon_count, double out[5]) { return vv_solar_contacts_profile(peak, lat, lon, height, limb, limb_count, horizon, horizon_count, out); }
+VV_EXPORT int bd_solar_contacts_profile_series(double peak, double lat, double lon, double height, const double *epochs, int epoch_count, const double *limb, int limb_count, const double *horizon, int horizon_count, double out[5]) { return vv_solar_contacts_profile_series(peak, lat, lon, height, epochs, epoch_count, limb, limb_count, horizon, horizon_count, out); }
 VV_EXPORT int bd_eclipse_attributes(int type, double jd, double lat, double lon, double out[8]) { return vv_eclipse_attributes(type, jd, lat, lon, out); }
 VV_EXPORT int bd_besselian_elements(double tt, double out[9]) { return vv_besselian_elements(tt, out); }
 VV_EXPORT int bd_solar_track_at(double jd, double out[6]) { return vv_solar_track_at(jd, out); }
@@ -25,6 +26,8 @@ VV_EXPORT int bd_lunar_visibility(double jd, int columns, int rows, double out[]
 VV_EXPORT int bd_delta_t(double jd, double *seconds) { return vv_delta_t(jd, seconds); }
 VV_EXPORT int bd_set_delta_t(double seconds) { return vv_set_delta_t(seconds); }
 VV_EXPORT int bd_eop(double jd, double out[4]) { return vv_eop(jd, out); }
+VV_EXPORT int bd_eop_tidal_correction(double tt1, double tt2, double ut1, double ut2, double out[4]) { return vv_eop_tidal_correction(tt1, tt2, ut1, ut2, out); }
+VV_EXPORT int bd_set_eop_tides(int enabled) { return vv_set_eop_tides(enabled); }
 VV_EXPORT int bd_eop_full(double jd, double out[6]) { return vv_eop_full(jd, out); }
 VV_EXPORT int bd_eop_range(double *first, double *last) { return vv_eop_range(first, last); }
 VV_EXPORT int bd_set_delta_t_model(int model) { return vv_set_delta_t_model(model); }
@@ -44,6 +47,9 @@ VV_EXPORT int bd_gauquelin_sector_rise(double jd, double lat, double lon, int bo
 VV_EXPORT int bd_star_position(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, vv_position_result *out) { return vv_star_position(jd, ra, dec, pm_ra_cos_dec, pm_dec, out); }
 VV_EXPORT int bd_star_position_full(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, vv_position_result *out) { return vv_star_position_full(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, out); }
 VV_EXPORT int bd_star_position_epoch(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, double epoch, vv_position_result *out) { return vv_star_position_epoch(jd, ra, dec, pm_ra_cos_dec, pm_dec, parallax, radial_velocity, epoch, out); }
+VV_EXPORT int bd_gaia_catalogue_row(const char *path, const char *source_id, double out[7]) { return vv_gaia_catalogue_row(path, source_id, out); }
+VV_EXPORT int bd_gaia_star_position(double jd, const char *path, const char *source_id, vv_position_result *out) { return vv_gaia_star_position(jd, path, source_id, out); }
+VV_EXPORT int bd_star_covariance_epoch(double jd, double ra, double dec, double pm_ra, double pm_dec, double parallax, double radial_velocity, double epoch, const double *covariance, double out[3]) { return vv_star_covariance_epoch(jd, ra, dec, pm_ra, pm_dec, parallax, radial_velocity, epoch, covariance, out); }
 VV_EXPORT int bd_named_star_position(double jd, const char *name, vv_position_result *out) { return vv_named_star_position(jd, name, out); }
 VV_EXPORT int bd_star_catalogue_count(void) { return vv_star_catalogue_count(); }
 VV_EXPORT int bd_find_star(const char *name) { return vv_find_star(name); }
@@ -137,6 +143,7 @@ VV_EXPORT int bd_set_user_comet(int slot, double epoch, double q, double e, doub
 VV_EXPORT int bd_set_user_barycentric_state(int slot, double epoch, double x, double y, double z, double vx, double vy, double vz) { return vv_set_user_barycentric_state(slot, epoch, x, y, z, vx, vy, vz); }
 VV_EXPORT int bd_clear_user_orbit(int slot) { return vv_clear_user_orbit(slot); }
 VV_EXPORT int bd_set_nongrav(int body, double a1, double a2, double a3) { return vv_set_nongrav(body, a1, a2, a3); }
+VV_EXPORT int bd_set_earth_j2(int enabled) { return vv_set_earth_j2(enabled); }
 VV_EXPORT int bd_set_nongrav_law(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k) { return vv_set_nongrav_law(body, a1, a2, a3, alpha, r0, m, n, k); }
 VV_EXPORT int bd_set_orbit_covariance(int body, int row, int column, double value) { return vv_set_orbit_covariance(body, row, column, value); }
 VV_EXPORT int bd_clear_orbit_covariance(int body) { return vv_clear_orbit_covariance(body); }

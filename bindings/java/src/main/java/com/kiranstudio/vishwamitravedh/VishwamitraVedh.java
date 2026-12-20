@@ -292,7 +292,13 @@ public final class VishwamitraVedh {
     public static final int FEST_BHAI_DOOJ = 24;
     public static final int FEST_CHHATH = 25;
     public static final int FEST_KARTIKA_PURNIMA = 26;
-    public static final int FEST_COUNT = 27;
+    public static final int FEST_ONAM = 27;
+    public static final int FEST_PONGAL = 28;
+    public static final int FEST_THAIPUSAM = 29;
+    public static final int FEST_DURGA_SHASHTHI = 30;
+    public static final int FEST_DURGA_SAPTAMI = 31;
+    public static final int FEST_BENGAL_MAHA_NAVAMI = 32;
+    public static final int FEST_COUNT = 33;
     public static final int EKADASHI_VAISHNAVA = 1;
     public static final int SOLAR_TAMIL = 0;
     public static final int SOLAR_MALAYALAM = 1;
@@ -485,6 +491,8 @@ public final class VishwamitraVedh {
     public static native int setDeltaT(double seconds);
     public static native int loadEop(String path);
     public static native double[] eop(double jd);
+    public static native double[] eopTidalCorrection(double tt1, double tt2, double ut1, double ut2);
+    public static native int setEopTides(int enabled);
     public static native double[] eopFull(double jd);
     public static native double[] eopRange();
     public static native int setDeltaTModel(int model);
@@ -504,6 +512,8 @@ public final class VishwamitraVedh {
     public static native double[] starPosition(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec);
     public static native double[] starPositionFull(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity);
     public static native double[] starPositionEpoch(double jd, double ra, double dec, double pm_ra_cos_dec, double pm_dec, double parallax, double radial_velocity, double epoch);
+    public static native double[] gaiaCatalogueRow(String path, String source_id);
+    public static native double[] gaiaStarPosition(double jd, String path, String source_id);
     public static native double[] namedStarPosition(double jd, String name);
     public static native int starCatalogueCount();
     public static native int findStar(String name);
@@ -593,6 +603,7 @@ public final class VishwamitraVedh {
     public static native int setUserBarycentricState(int slot, double epoch, double x, double y, double z, double vx, double vy, double vz);
     public static native int clearUserOrbit(int slot);
     public static native int setNongrav(int body, double a1, double a2, double a3);
+    public static native int setEarthJ2(int enabled);
     public static native int setNongravLaw(int body, double a1, double a2, double a3, double alpha, double r0, double m, double n, double k);
     public static native int setOrbitCovariance(int body, int row, int column, double value);
     public static native int clearOrbitCovariance(int body);

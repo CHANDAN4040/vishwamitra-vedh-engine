@@ -12,7 +12,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCLUDE = {'vv_load_data', 'vv_add_data', 'vv_load_eop', 'vv_load_asteroids', 'vv_add_asteroids',
-           'vv_unload_data', 'vv_unload_eop', 'vv_unload_asteroids'}
+           'vv_unload_data', 'vv_unload_eop', 'vv_unload_asteroids',
+           'vv_gaia_catalogue_row', 'vv_gaia_star_position'}
 TIME_WORDS = ('jd', 'start', 'end', 'epoch', 't0', 'birth', 'moment', 'tt', 'ut')
 
 
