@@ -504,9 +504,8 @@ ranges of 7 approaches within 0.2-1.4 % of the Close Approach Data.
 
 ## Extended astronomy API
 
-All times passed to the C API are Julian days in UT. The new functions are
-available directly from the standalone library. The existing mobile and
-server chart APIs keep their existing defaults.
+Times use Julian days. See each function's time-scale convention in the
+[API reference](docs/API.md). Position and event times in this table use UT.
 
 | Calculation | Native entry point | Coverage and conventions |
 | --- | --- | --- |
@@ -516,15 +515,14 @@ server chart APIs keep their existing defaults.
 | Equinoxes, solstices and lunar apsides | `vv_next_season`, `vv_next_lunar_apsis` | 1550–2649, Earth-centred. The apsis result includes distance |
 | When a body reaches a longitude (any body, tropical or sidereal, geocentric or heliocentric): sankrantis, a planet on a natal degree, each pass of a retrograde loop | `vv_next_crossing` | Sun within 1 s, Moon within 0.1 s, heliocentric Mars and Jupiter within 14 s of Swiss Ephemeris's `solcross`, `mooncross` and `helio_cross` |
 | Solar and lunar eclipses, Mercury and Venus solar transits | `vv_next_event` | 1550–2649. Search uses peak inside the requested interval. Returns outer contacts, peak, subtype and optional horizon visibility. Solar eclipses support site-specific contacts |
-| Ayanamsha and house cusps | `vv_get_ayanamsa`, `vv_houses` | 1550–2649. Tropical plus Lahiri, Krishnamurti, Raman and Fagan–Bradley. Whole Sign, Equal, Placidus, Porphyry, Regiomontanus and Campanus. Some quadrant schemes return an undefined result at polar latitudes |
-| Fixed stars | `vv_named_star_position`, `vv_star_position` | 1550–2649. Seven bundled stars and arbitrary caller-supplied J2000 coordinates and proper motion. A zero distance denotes unknown distance |
-| Io, Europa, Ganymede, Callisto | `vv_jovian_moon_position` | Common UTC calendar date window January 2020 through 30 December 2039. Jupiter-centred geometric J2000/ICRF vectors in km |
-| Thirteen small bodies, including Ceres, Vesta and Chiron | `vv_asteroid_position` | Common UTC calendar date window 2 January 2020 through 23 December 2039. Earth-centred apparent longitude, latitude and AU distance |
+| Ayanamsha and house cusps | `vv_get_ayanamsa`, `vv_houses` | 48 sidereal ayanamsas, tropical positions and 22 house systems. Some quadrant schemes return an undefined result at polar latitudes |
+| Fixed stars | `vv_named_star_position`, `vv_star_position` | Seven built-in entries and 5,070 HYG v4.1 catalogue entries. Supports caller-supplied coordinates, proper motion and distance, with optional Gaia DR3 packs |
+| Io, Europa, Ganymede, Callisto | `vv_jovian_moon_position` | Jupiter-centred geometric J2000/ICRF vectors in km. Uses JUP365 fits for 2020–2039 and the L1.2 theory elsewhere in the planetary ephemeris span |
+| Asteroids and comets | `vv_asteroid_position`, `vv_load_asteroids`, `vv_calc` | Built-in fits for selected small bodies and numerical propagation for objects in a loaded JPL element pack. Integration coverage depends on the planetary ephemeris and orbit epoch |
 
 Eclipse and transit times use geometric limb models. The tests compare
 selected peaks with published reference cases. The maps and contacts use an approximate sea-level horizon. See the
-Astronomy explorer section for exact API conventions. The fixed-star model includes proper motion and
-leading-order aberration, with parallax and radial velocity omitted.
+Astronomy explorer section for exact API conventions. Star catalogue entries can include proper motion, parallax and radial velocity.
 Pluto and the giant planets use DE440 system barycentres. The reported
 interpolation errors compare with the source model and exclude physical and
 time-scale uncertainties.
