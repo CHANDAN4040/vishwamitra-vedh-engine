@@ -122,6 +122,7 @@ def main(path):
     lib.vv_set_user_comet.argtypes = [I, D, D, D, D, D, D, D, I]
     lib.vv_set_orbit_covariance.argtypes = [I, I, I, D]
     lib.vv_orbit_covariance_at.argtypes = [I, D, D * 64]
+    lib.vv_calc.argtypes = [D, I, I, I, D * 64]
     assert lib.vv_set_user_comet(3, 2460000.5, 0.9, 0.3, 12.0, 80.0, 40.0, 2459950.5, 1) == 0
     try:
         assert lib.vv_set_orbit_covariance(63, 2, 2, 0.01) == 0
@@ -129,6 +130,7 @@ def main(path):
         started = time.perf_counter()
         for tt in (180.0, 2287000.0, 3e6):
             assert lib.vv_orbit_covariance_at(63, tt, out) == INVALID, tt
+            assert lib.vv_calc(tt, 63, 0, 0, out) == INVALID, tt          # the orbit itself
         assert time.perf_counter() - started < 0.05    # was 0.5 s each natively, ~60 s fuzzed
     finally:
         lib.vv_clear_orbit_covariance(63)
