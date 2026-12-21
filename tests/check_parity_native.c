@@ -51,6 +51,11 @@ static int compute(struct row rows[7]) {
     return status;
 }
 
+static int little_endian(void) {
+    const unsigned int one = 1;
+    return *(const unsigned char *)&one == 1;
+}
+
 int main(int argc, char **argv) {
     if (argc != 3 || vv_load_data(argv[1]) != VV_OK) {
         fprintf(stderr, "usage: vv_parity_native PACK.vvd binding_parity.tsv\n");
@@ -97,6 +102,6 @@ int main(int argc, char **argv) {
     if (checked != 7) failed = 1;
     if (!failed)
         printf("native parity: %d cases within tolerance (worst %.2g of it), %zu-bit, %s-endian\n",
-               checked, worst, sizeof(void *) * 8, (const union { int i; char c; }){1}.c ? "little" : "big");
+               checked, worst, sizeof(void *) * 8, little_endian() ? "little" : "big");
     return failed;
 }

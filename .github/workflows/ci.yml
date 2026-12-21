@@ -31,7 +31,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      # Visual Studio generators pick the type with --config, so CMake would
+      # report CMAKE_BUILD_TYPE as unused there.
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release --no-warn-unused-cli
       - run: cmake --build build --config Release
       - run: ctest --test-dir build -C Release --output-on-failure
 
@@ -231,7 +233,7 @@ jobs:
           unzip -p "$aar" jni/x86_64/libvishwamitra_vedh_jni.so > build/android-parity/libvishwamitra_vedh_jni.so
           javac --release 17 -cp build/android-parity/binding.jar -d build/android-parity/classes \
             bindings/java/src/test/java/Example.java
-          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 35 \
+          "$ANDROID_HOME/build-tools/35.0.0/d8" --min-api 21 \
             --lib "$ANDROID_HOME/platforms/android-35/android.jar" \
             --output build/android-parity/parity.jar \
             build/android-parity/binding.jar build/android-parity/classes/Example.class
