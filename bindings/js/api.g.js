@@ -378,6 +378,11 @@ export const CONSTANTS = {
  "VV_VANARA": 12,
  "VV_NAKULA": 13,
  "VV_SIMHA_YONI": 14,
+ "VV_YOGARDHA": 0,
+ "VV_KENDRADI_LAGNA": 1,
+ "VV_KENDRADI_ATMAKARAKA": 2,
+ "VV_MANDUKA": 3,
+ "VV_TRIKONA": 4,
  "VV_ITHASALA": 1,
  "VV_ISHARAPHA": 2,
  "VV_NAKTA": 4,
@@ -8042,6 +8047,53 @@ export const SIGNATURES = {
     "out_array",
     "double",
     12
+   ]
+  ]
+ },
+ "vv_rashi_dasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "system",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    36
    ]
   ]
  },

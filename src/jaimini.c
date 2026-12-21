@@ -415,6 +415,73 @@ VV_EXPORT int vv_shoola_antardasha(double birth, double lat, double lon, int mod
     return VV_OK;
 }
 
+/* --- Additional BPHS sign dashas ---------------------------------------- */
+
+static void kendradi_order(const jaimini_chart *c, int seed, int step, int order[12]) {
+    for (int group = 0; group < 3; ++group) {
+        int *signs = order + 4 * group;
+        for (int i = 0; i < 4; ++i) {
+            const int sign = (seed + step * (group + 3 * i)) % 12;
+            int j = i;
+            while (j > 0 && stronger_sign(c, sign, signs[j - 1]) == sign) {
+                signs[j] = signs[j - 1];
+                --j;
+            }
+            signs[j] = sign;
+        }
+    }
+}
+
+static int rashi_seed(const jaimini_chart *c, int system) {
+    if (system == VV_TRIKONA) {
+        const int lagna_or_fifth = stronger_sign(c, (c->lagna + 4) % 12, c->lagna);
+        return stronger_sign(c, (c->lagna + 8) % 12, lagna_or_fifth);
+    }
+    if (system == VV_KENDRADI_ATMAKARAKA) {
+        int karaka = SU;
+        /* Seven-karaka scheme, same order and tie rule as vv_chara_karakas. */
+        for (int p = MO; p <= SA; ++p)
+            if (advance(c, p) > advance(c, karaka)) karaka = p;
+        return c->sign[karaka];
+    }
+    return stronger_sign(c, (c->lagna + 6) % 12, c->lagna);
+}
+
+VV_EXPORT int vv_rashi_dasha(double birth, double lat, double lon, int mode, int system,
+                            double year_days, double out[36]) {
+    jaimini_chart c;
+    if (year_days == 0) year_days = 365.25;
+    if (!out || system < VV_YOGARDHA || system > VV_TRIKONA || !vv_year_days_ok(year_days) ||
+        !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+        return VV_INVALID;
+    const int seed = rashi_seed(&c, system);
+    const int step = seed % 2 == 0 ? 1 : 11;
+    int order[12];
+    if (system == VV_KENDRADI_LAGNA || system == VV_KENDRADI_ATMAKARAKA) {
+        kendradi_order(&c, seed, step, order);
+    } else {
+        for (int k = 0; k < 12; ++k) {
+            const int offset = system == VV_MANDUKA ? k / 4 + 3 * (k % 4) : k;
+            order[k] = (seed + step * offset) % 12;
+        }
+    }
+    double t = birth;
+    for (int k = 0; k < 12; ++k) {
+        const int sign = order[k];
+        const int fixed = 7 + sign % 3;
+        double years = fixed;
+        if (system != VV_MANDUKA) {
+            years = chara_years(&c, sign);
+            if (system == VV_YOGARDHA) years = (years + fixed) / 2;
+        }
+        out[3 * k] = sign + 1;
+        out[3 * k + 1] = t;
+        t += years * year_days;
+        out[3 * k + 2] = t;
+    }
+    return VV_OK;
+}
+
 /* --- Argala ---------------------------------------------------------- */
 
 VV_EXPORT int vv_argala(double jd, double lat, double lon, int mode, double out[180]) {

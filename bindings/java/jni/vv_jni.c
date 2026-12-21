@@ -2497,6 +2497,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 12);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_rashiDasha(JNIEnv *env, jclass cls, jdouble birth, jdouble lat, jdouble lon, jint mode, jint system, jdouble year_days) {
+    double o_out[36];
+    int r = vv_rashi_dasha(birth, lat, lon, mode, system, year_days, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_rashi_dasha", r); return NULL; }
+    double all[36];
+    int k = 0;
+    for (int i = 0; i < 36; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 36);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_argala(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
     double o_out[180];
     int r = vv_argala(jd, lat, lon, mode, o_out);

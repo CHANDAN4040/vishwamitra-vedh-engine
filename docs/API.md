@@ -1812,6 +1812,18 @@ Antardasha signs of a Shoola dasha sign (1-12): zodiacally from the stronger of 
 ```c
 int vv_shoola_antardasha(double birth, double lat, double lon, int mode, int sign,
                                 double out[12]);
+
+enum vv_rashi_dasha_system {
+    VV_YOGARDHA = 0, VV_KENDRADI_LAGNA = 1, VV_KENDRADI_ATMAKARAKA = 2,
+    VV_MANDUKA = 3, VV_TRIKONA = 4
+};
+```
+
+BPHS 46 sign dashas. Yogardha and Manduka start from the stronger of lagna and its opposite, as does Lagna Kendradi. Atmakaraka Kendradi starts from the seven-karaka Atmakaraka's sign; Trikona from the strongest of the lagna, fifth and ninth. Direction is from the seed's odd/even sign. Kendradi runs by angular, succedent and cadent groups, strongest first within each. Manduka visits each group by steps of three signs; its years are 7/8/9 by modality. Yogardha averages those same fixed durations with Chara's; the other systems use Chara years. Returns the first twelve major periods as sign (1-12), UT start and end. year_days 0 means 365.25. See docs/RASHI_DASHAS.md.
+
+```c
+int vv_rashi_dasha(double birth, double lat, double lon, int mode, int system,
+                         double year_days, double out[36]);
 ```
 
 Argala and virodhargala (BPHS 31) on each sign from Mesha: for the argala houses 2nd, 4th, 11th, 5th and 3rd (malefics only: Sun, Mars, Saturn, Rahu, Ketu) from the sign, obstructed by the 12th, 10th, 3rd, 9th and (for the 3rd) none, three values each: the planets causing it and those obstructing it as bit masks (1 Sun, 2 Moon, 4 Mars, 8 Mercury, 16 Jupiter, 32 Venus, 64 Saturn, 128 Rahu, 256 Ketu), then 1 when the argala stands (more planets causing than obstructing). 12 x 5 x 3 values; houses are counted zodiacally for every planet.

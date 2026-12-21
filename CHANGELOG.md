@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+- Add Yogardha, Lagna and Atmakaraka Kendradi, Manduka and Trikona sign dashas.
 - Add Gandanta, Vargottama and Pushkara checks, and Shodhya Pinda reductions.
 
 - Add eight BPHS conditional graha dashas with a separate applicability

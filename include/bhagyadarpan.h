@@ -188,6 +188,8 @@
 #define BD_KAMBOOLA VV_KAMBOOLA
 #define BD_KAULAVA VV_KAULAVA
 #define BD_KEETA VV_KEETA
+#define BD_KENDRADI_ATMAKARAKA VV_KENDRADI_ATMAKARAKA
+#define BD_KENDRADI_LAGNA VV_KENDRADI_LAGNA
 #define BD_KETU VV_KETU
 #define BD_KHALLASARA VV_KHALLASARA
 #define BD_KIMSTUGHNA VV_KIMSTUGHNA
@@ -216,6 +218,7 @@
 #define BD_MAHISHA VV_MAHISHA
 #define BD_MANAHOO VV_MANAHOO
 #define BD_MANAVA VV_MANAVA
+#define BD_MANDUKA VV_MANDUKA
 #define BD_MANGALA VV_MANGALA
 #define BD_MANGALAVARA VV_MANGALAVARA
 #define BD_MARJARA VV_MARJARA
@@ -368,6 +371,7 @@
 #define BD_TOTAL VV_TOTAL
 #define BD_TRANSIT VV_TRANSIT
 #define BD_TRIBHAGI VV_TRIBHAGI
+#define BD_TRIKONA VV_TRIKONA
 #define BD_TRITON VV_TRITON
 #define BD_TROPICAL VV_TROPICAL
 #define BD_TRUE_CITRA VV_TRUE_CITRA
@@ -413,6 +417,7 @@
 #define BD_VYAGHRA VV_VYAGHRA
 #define BD_WHOLE_SIGN VV_WHOLE_SIGN
 #define BD_YAMAYA VV_YAMAYA
+#define BD_YOGARDHA VV_YOGARDHA
 #define BD_YOGA_ADHI VV_YOGA_ADHI
 #define BD_YOGA_AMALA VV_YOGA_AMALA
 #define BD_YOGA_ANAPHA VV_YOGA_ANAPHA
@@ -735,6 +740,7 @@
 #define bd_sthira_dasha vv_sthira_dasha
 #define bd_shoola_dasha vv_shoola_dasha
 #define bd_shoola_antardasha vv_shoola_antardasha
+#define bd_rashi_dasha vv_rashi_dasha
 #define bd_argala vv_argala
 #define bd_sarvatobhadra vv_sarvatobhadra
 #define bd_kalanala vv_kalanala

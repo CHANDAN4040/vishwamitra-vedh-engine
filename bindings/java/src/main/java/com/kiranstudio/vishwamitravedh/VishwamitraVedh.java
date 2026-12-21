@@ -384,6 +384,11 @@ public final class VishwamitraVedh {
     public static final int VANARA = 12;
     public static final int NAKULA = 13;
     public static final int SIMHA_YONI = 14;
+    public static final int YOGARDHA = 0;
+    public static final int KENDRADI_LAGNA = 1;
+    public static final int KENDRADI_ATMAKARAKA = 2;
+    public static final int MANDUKA = 3;
+    public static final int TRIKONA = 4;
     public static final int ITHASALA = 1;
     public static final int ISHARAPHA = 2;
     public static final int NAKTA = 4;
@@ -732,6 +737,7 @@ public final class VishwamitraVedh {
     public static native double[] sthiraDasha(double birth, double lat, double lon, int mode, double year_days);
     public static native double[] shoolaDasha(double birth, double lat, double lon, int mode, double year_days);
     public static native double[] shoolaAntardasha(double birth, double lat, double lon, int mode, int sign);
+    public static native double[] rashiDasha(double birth, double lat, double lon, int mode, int system, double year_days);
     public static native double[] argala(double jd, double lat, double lon, int mode);
     public static native double[] sarvatobhadra(double jd, int mode);
     public static native double[] kalanala(double jd, double birth, int mode);

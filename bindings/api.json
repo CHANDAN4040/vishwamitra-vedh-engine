@@ -378,6 +378,11 @@
   "VV_VANARA": 12,
   "VV_NAKULA": 13,
   "VV_SIMHA_YONI": 14,
+  "VV_YOGARDHA": 0,
+  "VV_KENDRADI_LAGNA": 1,
+  "VV_KENDRADI_ATMAKARAKA": 2,
+  "VV_MANDUKA": 3,
+  "VV_TRIKONA": 4,
   "VV_ITHASALA": 1,
   "VV_ISHARAPHA": 2,
   "VV_NAKTA": 4,
@@ -7358,6 +7363,48 @@
      "type": "double",
      "kind": "out_array",
      "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_rashi_dasha",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "system",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year_days",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 36
     }
    ]
   },
