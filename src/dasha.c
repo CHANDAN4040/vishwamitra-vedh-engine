@@ -114,6 +114,7 @@ VV_EXPORT int vv_dasha_applicable(double birth, double lat, double lon, int mode
             break;
         }
         /* Fall through to the alternative paksha rule. */
+        /* fall through */
     case VV_SHATTRIMSA_SAMA: {
         double day[12];
         const int status = vv_hindu_day(birth, lat, lon, mode, day);
