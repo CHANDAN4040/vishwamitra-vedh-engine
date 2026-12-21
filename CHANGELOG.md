@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Fix the heliacal rising search reading an unset bound when no later
+  conjunction is found, and report an error instead of unset coordinates
+  from crescent visibility. The build is now free of -Wall -Wextra warnings.
+
 - Add Prasna Marga sphutas, graha arudhas, Kota Chakra and interpolated
   natural lunar apogee and perigee.
 

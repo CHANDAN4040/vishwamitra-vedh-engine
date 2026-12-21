@@ -78,14 +78,6 @@ static void local_date(double jd, double tz, double out[3]) {
     out[2] = d;
 }
 
-/* The Hindu day containing the local civil date's noon. */
-static int day_of_date(int y, int m, int d, double tz, double lat, double lon, int mode,
-                       double day[12]) {
-    double jd;
-    if (vv_julday(y, m, d, 12 - tz, VV_GREGORIAN_CALENDAR, &jd)) return VV_INVALID;
-    return vv_hindu_day(jd, lat, lon, mode, day);
-}
-
 /* The observance of one tithi span [ts, te]: fills out as
  * vv_tithi_observance. */
 static int observe_span(double ts, double te, int kala, int rule, double lat, double lon,
