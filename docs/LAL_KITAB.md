@@ -65,11 +65,32 @@ returns all nine graha houses directly from birth data. Pass the running
 year of life, from 1 at birth to 120. For example, use 25 after the 24th
 birthday.
 
-The engine follows this edition's printed table. Some rows contain the
-same destination more than once. In year 51, natal houses 5 and 6
-both map to annual house 8. The worked sentence immediately before the
-table and its row for year 16 give different values for natal house 10.
-The API uses the table (annual house 7).
+The table has a fixed structure: each row sends the twelve natal houses
+to twelve different annual houses, and within every block of twelve
+years each natal house visits every annual house once. The first column
+repeats every twelve years. Eleven cells of the transcription break this
+structure, and each has exactly one value that restores it. The engine
+uses those values:
+
+| Year | Natal house | Printed | Engine |
+|------|-------------|---------|--------|
+| 51 | 6 | 8 | 3 |
+| 52 | 6 | 11 | 7 |
+| 82 | 3 | 7 | 2 |
+| 83 | 3 | 10 | 12 |
+| 84 | 3 | 12 | 8 |
+| 85 | 3 | 6 | 10 |
+| 86 | 3 | 3 | 8 |
+| 87 | 3 | 7 | 1 |
+| 88 | 3 | 1 | 4 |
+| 117 | 5 | 2 | 6 |
+| 120 | 1 | 4 | 6 |
+
+In years 82–88 the transcription repeats the natal-house-4 value in the
+natal-house-3 column. The corrected years 82–84 agree with independent
+copies of the table. The worked sentence immediately before the table
+and its row for year 16 give different values for natal house 10. The
+API uses the table (annual house 7), which fits the structure.
 
 Printed pages 218–221 describe two month-numbering conventions. An annual
 placement in a house occupied at birth uses the corresponding

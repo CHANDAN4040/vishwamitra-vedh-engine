@@ -61,11 +61,25 @@ def check_varshphal(lib):
         [scalar(year_house, year, house) for house in range(1, 13)]
         for year in range(1, 121)
     ]
-    # Read from the printed table, pp. 222–225 of the Pancholi transcription.
+    # Read from the printed table, pp. 222–225 of the Pancholi transcription,
+    # with the eleven cells that break its structure corrected.
     assert table[0] == [1, 9, 10, 3, 5, 2, 11, 7, 6, 12, 4, 8]
-    assert table[50][4:6] == [8, 8]
-    assert table[119] == [4, 8, 7, 12, 2, 3, 5, 4, 11, 1, 9, 10]
-    assert zlib.crc32(bytes(house for row in table for house in row)) == 0xED6724B3
+    # Years 81–84 as in independent copies of the table (e.g. R. N.
+    # Bhandari's Varshphal chart and the Astrostudents chart).
+    assert table[80] == [12, 1, 7, 5, 11, 10, 9, 4, 8, 3, 2, 6]
+    assert table[81] == [10, 12, 2, 7, 5, 3, 4, 9, 6, 8, 11, 1]
+    assert table[82] == [8, 6, 12, 10, 3, 5, 11, 1, 9, 2, 4, 7]
+    assert table[83][:9] == [6, 7, 8, 12, 10, 9, 3, 5, 4]
+    assert table[50][4:6] == [8, 3] and table[51][4:6] == [11, 7]
+    assert table[116][4] == 6 and table[119][0] == 6
+    houses = set(range(1, 13))
+    for year, row in enumerate(table):
+        assert set(row) == houses, year + 1
+        assert row[0] == table[year % 12][0], year + 1
+    for start in range(0, 120, 12):
+        for column in range(12):
+            assert {table[start + k][column] for k in range(12)} == houses
+    assert zlib.crc32(bytes(house for row in table for house in row)) == 0xF557EABE
 
     for node in (0, 1):
         birth = (2451545, 28.6, 77.2, 1, node)
