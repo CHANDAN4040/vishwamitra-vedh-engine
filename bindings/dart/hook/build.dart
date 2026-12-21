@@ -14,7 +14,7 @@ void main(List<String> arguments) async {
         : input.packageRoot.resolve('native/');
     const units = ['ephemeris', 'events', 'stars', 'objects', 'sky', 'calendar',
                    'houses', 'orbits', 'astro', 'data', 'calc', 'timecoord',
-                   'minor', 'longterm', 'panchang', 'varga', 'dasha', 'shadbala', 'suryasiddhanta', 'satellite', 'festival', 'sha256', 'mutual', 'meteors', 'eop', 'earth', 'uncertainty', 'batch', 'fallback', 'analytic_moon', 'analytic_planets', 'chakra', 'jaimini', 'yogas', 'tajik', 'yoga', 'muhurta_search', 'kp', 'vimshopaka', 'gochar', 'naming', 'json', 'lagnas', 'avastha', 'kalachakra', 'tajik2', 'spk'];
+                   'minor', 'longterm', 'panchang', 'varga', 'dasha', 'shadbala', 'suryasiddhanta', 'satellite', 'festival', 'sha256', 'mutual', 'meteors', 'eop', 'earth', 'uncertainty', 'batch', 'fallback', 'analytic_moon', 'analytic_planets', 'chakra', 'jaimini', 'yogas', 'tajik', 'yoga', 'muhurta_search', 'kp', 'vimshopaka', 'gochar', 'naming', 'json', 'lagnas', 'avastha', 'kalachakra', 'tajik2', 'spk', 'lal_kitab'];
     for (final name in units) {
       output.dependencies.add(engine.resolve('src/$name.c'));
     }
