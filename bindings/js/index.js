@@ -168,6 +168,43 @@ export async function createVedh(options = {}) {
     }
   };
 
+  // The wasm32 ABI stores both pointers and size_t in 32 bits.
+  api.spkStateMany = (inputs, target, center, et) => {
+    const name = 'vv_spk_state_buffers';
+    if (!Array.isArray(inputs)) throw new TypeError('spkStateMany expects an array of buffers');
+    if (!inputs.length || inputs.length > 0xffffffff / 4) throw new VedhError(name, -1);
+    const allocated = [];
+    const allocate = (size) => {
+      const ptr = x.malloc(size);
+      if (!ptr) throw new VedhError(name, -1);
+      allocated.push(ptr);
+      return ptr >>> 0;
+    };
+    try {
+      const pointers = allocate(4 * inputs.length);
+      const sizes = allocate(4 * inputs.length);
+      const out = allocate(48);
+      for (const [i, input] of inputs.entries()) {
+        if (!(input instanceof ArrayBuffer) && !ArrayBuffer.isView(input))
+          throw new TypeError('Each SPK kernel must be an ArrayBuffer or typed array');
+        const bytes = ArrayBuffer.isView(input)
+          ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+          : new Uint8Array(input);
+        if (!bytes.length || bytes.length > 0xffffffff) throw new VedhError(name, -1);
+        const ptr = allocate(bytes.length);
+        new Uint8Array(memory.buffer, ptr, bytes.length).set(bytes);
+        new Uint32Array(memory.buffer, pointers, inputs.length)[i] = ptr;
+        new Uint32Array(memory.buffer, sizes, inputs.length)[i] = bytes.length;
+      }
+      const status = x.vv_spk_state_buffers(pointers, sizes, inputs.length, target, center, et, out);
+      if (status === CONSTANTS.VV_NO_EVENT) return null;
+      if (status < 0) throw new VedhError(name, status);
+      return f64(out, 6);
+    } finally {
+      allocated.forEach((ptr) => x.free(ptr));
+    }
+  };
+
   // The engine borrows this buffer until it installs a replacement or unloads.
   let dataPtr = 0;
   api.loadData = async (source) => {

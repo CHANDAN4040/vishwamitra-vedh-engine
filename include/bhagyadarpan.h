@@ -687,6 +687,8 @@
 #define bd_moid vv_moid
 #define bd_spk_state vv_spk_state
 #define bd_spk_state_memory vv_spk_state_memory
+#define bd_spk_state_files vv_spk_state_files
+#define bd_spk_state_buffers vv_spk_state_buffers
 #define bd_add_data vv_add_data
 #define bd_add_data_memory vv_add_data_memory
 #define bd_set_data_check vv_set_data_check
