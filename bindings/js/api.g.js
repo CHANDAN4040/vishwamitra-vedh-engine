@@ -330,6 +330,10 @@ export const CONSTANTS = {
  "VV_VARGA_NADI": 6,
  "VV_PUSHKARA_PARIJATA": 0,
  "VV_PUSHKARA_ELEMENTAL": 1,
+ "VV_SPHUTA_KERALA": 0,
+ "VV_SPHUTA_GULIKA_START": 1,
+ "VV_SPHUTA_GULIKA_MIDDLE": 2,
+ "VV_SPHUTA_GULIKA_END": 3,
  "VV_SUN_AT_BIRTH": 131072,
  "VV_DRISHTI_PARTIAL": 1,
  "VV_DRISHTI_NODES": 2,
@@ -402,6 +406,12 @@ export const CONSTANTS = {
  "VV_RASHI_CHAKRA_SEASONAL": 2,
  "VV_RASHI_NAVAMSA_ADARSHA": 3,
  "VV_RASHI_VARNADA_SEED_DIRECTION": 4,
+ "VV_KOTA_STAMBHA": 1,
+ "VV_KOTA_MADHYA": 2,
+ "VV_KOTA_PRAKARA": 3,
+ "VV_KOTA_BAHYA": 4,
+ "VV_KOTA_OUTWARD": -1,
+ "VV_KOTA_INWARD": 1,
  "VV_ITHASALA": 1,
  "VV_ISHARAPHA": 2,
  "VV_NAKTA": 4,
@@ -2301,6 +2311,29 @@ export const SIGNATURES = {
     "out",
     "vv_position_result*",
     null
+   ]
+  ]
+ },
+ "vv_interpolated_lunar_apsis": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "apogee",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
    ]
   ]
  },
@@ -6380,6 +6413,53 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_sphutas": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "convention",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "true_node",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ]
+  ]
+ },
  "vv_special_lagnas": {
   "ret": "int",
   "params": [
@@ -7887,6 +7967,47 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_graha_arudhas": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "true_node",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "division",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "scheme",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    9
+   ]
+  ]
+ },
  "vv_chara_dasha": {
   "ret": "int",
   "params": [
@@ -8405,6 +8526,35 @@ export const SIGNATURES = {
     "out_array",
     "double",
     10
+   ]
+  ]
+ },
+ "vv_kota_chakra": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    49
    ]
   ]
  },

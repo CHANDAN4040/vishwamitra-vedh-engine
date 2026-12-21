@@ -199,6 +199,7 @@ reference value.
 | Varshaphala: sidereal solar return, Muntha, the five office-bearers (tri-rashi pati, dina-ratri pati ...), Ikkabala, Induvara, Ithasala and Isharaf (Tajika Neelakanthi) | `vv_varshphal` | the Sun back on its birth longitude to 1e-7 degree; rules checked in 60 returns |
 | Tajika sahams (the 36 sensitive points), Harsha bala, Pancha-vargiya bala, the sixteen Tajika yogas (Ikkavala ... Durupha), Mudda (varsha Vimshottari) and Patyayini dashas | `vv_sahams`, `vv_harsha_bala`, `vv_pancha_vargiya_bala`, `vv_tajik_yogas`, `vv_mudda_dasha`, `vv_mudda_antardasha`, `vv_patyayini_dasha`, `vv_patyayini_antardasha` | all 36 sahams within 2' of Jagannatha Hora; Harsha bala of PVR's example 119 and a second chart exactly; Patyayini of PVR's example 122 within half a day; yogas against the varshphal table over 150 charts |
 | [Additional sign dashas and antardashas](docs/RASHI_DASHAS.md) | `vv_rashi_dasha`, `vv_rashi_dasha_ex`, `vv_rashi_antardasha` | Order, duration and subdivision checks across 150 charts |
+| [Prasna Marga sphutas, graha arudhas and Kota Chakra](docs/EXTRA_CALCULATIONS.md) | `vv_sphutas`, `vv_graha_arudhas`, `vv_kota_chakra` | Arithmetic, P. V. R. Narasimha Rao's worked arudhas and all 28 Kota star sectors |
 | Sthira dasha (from Brahma) and Shoola dasha with antardashas (PVR ch. 22-23) | `vv_sthira_dasha`, `vv_shoola_dasha`, `vv_shoola_antardasha` | Shoola seeds as PyJHora in 150 of 150 charts; Sthira for the Chennai chart (Brahma counts signs friendly by BPHS's natural relations, where PyJHora's sign table differs in about 1 chart in 10) |
 | Argala and virodhargala on every sign (BPHS 31); Ishta and Kashta phala | `vv_argala`, `vv_ishta_kashta` | rules restated over 120 charts |
 | Sarvatobhadra chakra vedha (28 nakshatras and 12 signs), Surya Kalanala and Shoola (trishula) chakras | `vv_sarvatobhadra`, `vv_kalanala`, `vv_shoola_chakra` | the classical front-vedha pairs over 300 charts; readings restated over 120 |
@@ -388,6 +389,9 @@ set fills dates outside the full DE440 interval. The modern pack is
 intended for applications using the shorter interval.
 
 ## Regenerate the coefficients
+
+The [interpolated lunar apsides](docs/EXTRA_CALCULATIONS.md#natural-lunar-apsides)
+use neighboring lunar distance extrema from the engine ephemeris.
 
 For direct JPL kernel queries, [the SPK reader](docs/SPK.md) reads a
 `.bsp` file and returns a geometric Cartesian state without converting

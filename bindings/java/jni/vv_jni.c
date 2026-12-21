@@ -700,6 +700,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 3);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_interpolatedLunarApsis(JNIEnv *env, jclass cls, jdouble jd, jint apogee) {
+    double o_out[3];
+    int r = vv_interpolated_lunar_apsis(jd, apogee, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_interpolated_lunar_apsis", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_nextOccultation(JNIEnv *env, jclass cls, jint body, jdouble start, jdouble end) {
     double o_out[2];
     int r = vv_next_occultation(body, start, end, o_out);
@@ -1974,6 +1985,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 13);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_sphutas(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint convention, jint true_node) {
+    double o_out[6];
+    int r = vv_sphutas(jd, lat, lon, mode, convention, true_node, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_sphutas", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_specialLagnas(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
     double o_out[15];
     int r = vv_special_lagnas(jd, lat, lon, mode, o_out);
@@ -2455,6 +2477,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 12);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_grahaArudhas(JNIEnv *env, jclass cls, jdouble jd, jint mode, jint true_node, jint division, jint scheme) {
+    double o_out[9];
+    int r = vv_graha_arudhas(jd, mode, true_node, division, scheme, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_graha_arudhas", r); return NULL; }
+    double all[9];
+    int k = 0;
+    for (int i = 0; i < 9; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 9);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_charaDasha(JNIEnv *env, jclass cls, jdouble birth, jdouble lat, jdouble lon, jint mode, jdouble year_days) {
     double o_out[72];
     int r = vv_chara_dasha(birth, lat, lon, mode, year_days, o_out);
@@ -2596,6 +2629,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int k = 0;
     for (int i = 0; i < 10; ++i) all[k++] = o_out[i];
     return to_array(env, all, 10);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kotaChakra(JNIEnv *env, jclass cls, jdouble jd, jdouble birth, jint mode) {
+    double o_out[49];
+    int r = vv_kota_chakra(jd, birth, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_kota_chakra", r); return NULL; }
+    double all[49];
+    int k = 0;
+    for (int i = 0; i < 49; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 49);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kalachakraDasha(JNIEnv *env, jclass cls, jdouble birth, jint mode, jdouble year_days) {

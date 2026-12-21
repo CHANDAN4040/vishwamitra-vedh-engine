@@ -89,18 +89,19 @@ VV_EXPORT int vv_rashi_drishti(int sign, double out[3]) {
 
 /* --- Arudha padas -------------------------------------------------------- */
 
-static int arudha_of(const jaimini_chart *c, int s) {
-    const int lord_sign = c->sign[sign_lord(c, s)];
-    const int count = (lord_sign - s + 12) % 12; /* signs past the house */
-    int pada = (lord_sign + count) % 12;
-    if (pada == s || pada == (s + 6) % 12) pada = (pada + 9) % 12;
-    return pada;
+static int arudha_projection(int from, int anchor) {
+    const int count = (anchor - from + 12) % 12;
+    const int sign = (anchor + count) % 12;
+    return sign == from || sign == (from + 6) % 12 ? (sign + 9) % 12 : sign;
 }
 
 VV_EXPORT int vv_arudha(double jd, double lat, double lon, int mode, double out[12]) {
     jaimini_chart c;
     if (!out || load_chart(jd, lat, lon, mode, &c)) return VV_INVALID;
-    for (int h = 0; h < 12; ++h) out[h] = arudha_of(&c, (c.lagna + h) % 12) + 1;
+    for (int h = 0; h < 12; ++h) {
+        const int sign = (c.lagna + h) % 12;
+        out[h] = arudha_projection(sign, c.sign[sign_lord(&c, sign)]) + 1;
+    }
     return VV_OK;
 }
 
@@ -253,6 +254,30 @@ static int stronger_sign(const jaimini_chart *c, int r1, int r2) {
     const int m1 = modality_rank(r1), m2 = modality_rank(r2);
     if (m1 != m2) return m1 > m2 ? r1 : r2;
     return advance(c, pvr_lord(c, r1, 0)) > advance(c, pvr_lord(c, r2, 0)) ? r1 : r2;
+}
+
+VV_EXPORT int vv_graha_arudhas(double jd, int mode, int true_node, int division, int scheme,
+                               double out[9]) {
+    double positions[36];
+    if (!out || (true_node != 0 && true_node != 1) || vv_positions(jd, mode, true_node, positions))
+        return VV_INVALID;
+    static const int slot[9] = {VV_SUN, VV_MOON, VV_MARS, VV_MERCURY, VV_JUPITER, VV_VENUS,
+                                 VV_SATURN, 10, 11};
+    static const int domicile[9][2] = {{4, 4}, {3, 3}, {0, 7}, {2, 5}, {8, 11}, {1, 6},
+                                         {9, 10}, {10, 10}, {7, 7}};
+    jaimini_chart c = {0};
+    for (int p = 0; p < 9; ++p) {
+        double varga[2];
+        if (vv_varga_ex(positions[3 * slot[p]], division, scheme, varga)) return VV_INVALID;
+        c.sign[p] = (int)varga[0] - 1;
+        c.lon[p] = varga[1];
+    }
+    for (int p = 0; p < 9; ++p) {
+        const int a = domicile[p][0], b = domicile[p][1];
+        const int anchor = a == b ? a : stronger_sign(&c, a, b);
+        out[p] = arudha_projection(c.sign[p], anchor) + 1;
+    }
+    return VV_OK;
 }
 
 /* Years of a Narayana dasha: signs from the dasha sign to its lord less

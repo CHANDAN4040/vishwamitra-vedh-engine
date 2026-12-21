@@ -204,6 +204,12 @@
 #define BD_KHALLASARA VV_KHALLASARA
 #define BD_KIMSTUGHNA VV_KIMSTUGHNA
 #define BD_KOCH VV_KOCH
+#define BD_KOTA_BAHYA VV_KOTA_BAHYA
+#define BD_KOTA_INWARD VV_KOTA_INWARD
+#define BD_KOTA_MADHYA VV_KOTA_MADHYA
+#define BD_KOTA_OUTWARD VV_KOTA_OUTWARD
+#define BD_KOTA_PRAKARA VV_KOTA_PRAKARA
+#define BD_KOTA_STAMBHA VV_KOTA_STAMBHA
 #define BD_KRISHNAMURTI VV_KRISHNAMURTI
 #define BD_KRISHNAMURTI_VP291 VV_KRISHNAMURTI_VP291
 #define BD_KRONOS VV_KRONOS
@@ -356,6 +362,10 @@
 #define BD_SOLAR_TAMIL VV_SOLAR_TAMIL
 #define BD_SOLAR_TRANSIT VV_SOLAR_TRANSIT
 #define BD_SOMAVARA VV_SOMAVARA
+#define BD_SPHUTA_GULIKA_END VV_SPHUTA_GULIKA_END
+#define BD_SPHUTA_GULIKA_MIDDLE VV_SPHUTA_GULIKA_MIDDLE
+#define BD_SPHUTA_GULIKA_START VV_SPHUTA_GULIKA_START
+#define BD_SPHUTA_KERALA VV_SPHUTA_KERALA
 #define BD_SRIPATI VV_SRIPATI
 #define BD_SS_CITRA VV_SS_CITRA
 #define BD_SS_REVATI VV_SS_REVATI
@@ -593,6 +603,7 @@
 #define bd_meteor_radiant vv_meteor_radiant
 #define bd_lunar_apogee vv_lunar_apogee
 #define bd_osculating_apogee vv_osculating_apogee
+#define bd_interpolated_lunar_apsis vv_interpolated_lunar_apsis
 #define bd_next_occultation vv_next_occultation
 #define bd_next_star_occultation vv_next_star_occultation
 #define bd_next_local_occultation vv_next_local_occultation
@@ -715,6 +726,7 @@
 #define bd_varga_chart vv_varga_chart
 #define bd_varga_chart_ex vv_varga_chart_ex
 #define bd_upagrahas vv_upagrahas
+#define bd_sphutas vv_sphutas
 #define bd_special_lagnas vv_special_lagnas
 #define bd_avasthas vv_avasthas
 #define bd_combustion vv_combustion
@@ -756,6 +768,7 @@
 #define bd_sade_sati vv_sade_sati
 #define bd_rashi_drishti vv_rashi_drishti
 #define bd_arudha vv_arudha
+#define bd_graha_arudhas vv_graha_arudhas
 #define bd_chara_dasha vv_chara_dasha
 #define bd_narayana_dasha vv_narayana_dasha
 #define bd_narayana_antardasha vv_narayana_antardasha
@@ -769,6 +782,7 @@
 #define bd_sarvatobhadra vv_sarvatobhadra
 #define bd_kalanala vv_kalanala
 #define bd_shoola_chakra vv_shoola_chakra
+#define bd_kota_chakra vv_kota_chakra
 #define bd_kalachakra_dasha vv_kalachakra_dasha
 #define bd_kalachakra_antardasha vv_kalachakra_antardasha
 #define bd_varshphal vv_varshphal

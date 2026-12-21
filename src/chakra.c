@@ -463,3 +463,67 @@ VV_EXPORT int vv_shoola_chakra(double jd, double birth, int mode, double out[10]
     out[9] = mask;
     return VV_OK;
 }
+
+/* Kota Paala by pada, in the 27-star order. The 28-star layout inserts
+ * Abhijit separately, with Venus as its Paala. */
+static const int kota_paala[27][4] = {
+    {VV_VENUS,   VV_VENUS,   VV_VENUS,   VV_MOON},
+    {VV_MOON,    VV_MOON,    VV_MOON,    VV_MOON},
+    {VV_SUN,     VV_SUN,     VV_SUN,     VV_SUN},
+    {VV_SUN,     VV_MOON,    VV_MOON,    VV_MOON},
+    {VV_MOON,    VV_MOON,    VV_MARS,    VV_MARS},
+    {VV_MARS,    VV_MARS,    VV_MARS,    VV_VENUS},
+    {VV_MARS,    VV_MARS,    VV_RAHU,    VV_RAHU},
+    {VV_RAHU,    VV_RAHU,    VV_RAHU,    VV_MERCURY},
+    {VV_MERCURY, VV_MERCURY, VV_MERCURY, VV_MERCURY},
+    {VV_SATURN,  VV_SATURN,  VV_SATURN,  VV_SATURN},
+    {VV_SATURN,  VV_MERCURY, VV_MERCURY, VV_MERCURY},
+    {VV_MERCURY, VV_MERCURY, VV_SATURN,  VV_SATURN},
+    {VV_SATURN,  VV_RAHU,    VV_MERCURY, VV_MERCURY},
+    {VV_SATURN,  VV_SATURN,  VV_MOON,    VV_MOON},
+    {VV_MOON,    VV_MOON,    VV_MOON,    VV_JUPITER},
+    {VV_JUPITER, VV_JUPITER, VV_JUPITER, VV_JUPITER},
+    {VV_JUPITER, VV_JUPITER, VV_JUPITER, VV_JUPITER},
+    {VV_JUPITER, VV_MOON,    VV_MOON,    VV_MOON},
+    {VV_MOON,    VV_MOON,    VV_SATURN,  VV_SATURN},
+    {VV_SATURN,  VV_JUPITER, VV_SATURN,  VV_MERCURY},
+    {VV_SATURN,  VV_SATURN,  VV_VENUS,   VV_VENUS},
+    {VV_MERCURY, VV_MERCURY, VV_MERCURY, VV_MERCURY},
+    {VV_MERCURY, VV_MERCURY, VV_MERCURY, VV_MERCURY},
+    {VV_MERCURY, VV_RAHU,    VV_RAHU,    VV_RAHU},
+    {VV_RAHU,    VV_RAHU,    VV_JUPITER, VV_JUPITER},
+    {VV_JUPITER, VV_JUPITER, VV_VENUS,   VV_VENUS},
+    {VV_JUPITER, VV_JUPITER, VV_VENUS,   VV_VENUS},
+};
+
+VV_EXPORT int vv_kota_chakra(double jd, double birth, int mode, double out[49]) {
+    double natal[36], transit[36];
+    if (!out || vv_positions(birth, mode, 0, natal) || vv_positions(jd, mode, 0, transit))
+        return VV_INVALID;
+    const double moon = vv_wrap(natal[3 * VV_MOON]);
+    const int janma = nakshatra28(moon);
+    const int quarter = (int)floor(moon * 108 / 360) % 108;
+    const int pada = janma == 22 ? 0 : quarter % 4 + 1;
+    const int paala = pada == 0 ? VV_VENUS : kota_paala[quarter / 4][pada - 1];
+    out[0] = janma;
+    out[1] = pada;
+    out[2] = sign_lord[sign_of(moon)];
+    out[3] = paala;
+    static const int ring[7] = {VV_KOTA_BAHYA, VV_KOTA_PRAKARA, VV_KOTA_MADHYA, VV_KOTA_STAMBHA,
+                                 VV_KOTA_MADHYA, VV_KOTA_PRAKARA, VV_KOTA_BAHYA};
+    for (int p = 0; p < 9; ++p) {
+        const int index = p < 7 ? traditional[p] : p + 3;
+        const int star = nakshatra28(transit[3 * index]);
+        const int from_birth = (star - janma + 28) % 28;
+        const int side = from_birth % 7;
+        const int retrograde = p >= 7 || transit[3 * index + 2] < 0;
+        const int inward = (side < 4) != retrograde;
+        double *row = out + 4 + 5 * p;
+        row[0] = star;
+        row[1] = from_birth + 1;
+        row[2] = ring[side];
+        row[3] = inward ? VV_KOTA_INWARD : VV_KOTA_OUTWARD;
+        row[4] = retrograde;
+    }
+    return VV_OK;
+}

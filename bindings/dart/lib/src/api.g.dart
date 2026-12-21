@@ -339,6 +339,10 @@ const int VARGA_KASHINATHA = 5;
 const int VARGA_NADI = 6;
 const int PUSHKARA_PARIJATA = 0;
 const int PUSHKARA_ELEMENTAL = 1;
+const int SPHUTA_KERALA = 0;
+const int SPHUTA_GULIKA_START = 1;
+const int SPHUTA_GULIKA_MIDDLE = 2;
+const int SPHUTA_GULIKA_END = 3;
 const int SUN_AT_BIRTH = 131072;
 const int DRISHTI_PARTIAL = 1;
 const int DRISHTI_NODES = 2;
@@ -411,6 +415,12 @@ const int RASHI_SUDASA_PLANET_DIRECTION = 1;
 const int RASHI_CHAKRA_SEASONAL = 2;
 const int RASHI_NAVAMSA_ADARSHA = 3;
 const int RASHI_VARNADA_SEED_DIRECTION = 4;
+const int KOTA_STAMBHA = 1;
+const int KOTA_MADHYA = 2;
+const int KOTA_PRAKARA = 3;
+const int KOTA_BAHYA = 4;
+const int KOTA_OUTWARD = -1;
+const int KOTA_INWARD = 1;
 const int ITHASALA = 1;
 const int ISHARAPHA = 2;
 const int NAKTA = 4;
@@ -708,6 +718,9 @@ external int _vv_lunar_apogee(double jd, Pointer<Double> mean_apogee);
 
 @Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_osculating_apogee', assetId: _asset)
 external int _vv_osculating_apogee(double jd, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Int32, Pointer<Double>)>(symbol: 'vv_interpolated_lunar_apsis', assetId: _asset)
+external int _vv_interpolated_lunar_apsis(double jd, int apogee, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Double, Double, Pointer<Double>)>(symbol: 'vv_next_occultation', assetId: _asset)
 external int _vv_next_occultation(int body, double start, double end, Pointer<Double> out);
@@ -1081,6 +1094,9 @@ external int _vv_varga_chart_ex(double jd, double lat, double lon, int mode, int
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_upagrahas', assetId: _asset)
 external int _vv_upagrahas(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_sphutas', assetId: _asset)
+external int _vv_sphutas(double jd, double lat, double lon, int mode, int convention, int true_node, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_special_lagnas', assetId: _asset)
 external int _vv_special_lagnas(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
@@ -1204,6 +1220,9 @@ external int _vv_rashi_drishti(int sign, Pointer<Double> out);
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_arudha', assetId: _asset)
 external int _vv_arudha(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_graha_arudhas', assetId: _asset)
+external int _vv_graha_arudhas(double jd, int mode, int true_node, int division, int scheme, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Double, Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_chara_dasha', assetId: _asset)
 external int _vv_chara_dasha(double birth, double lat, double lon, int mode, double year_days, Pointer<Double> out);
 
@@ -1242,6 +1261,9 @@ external int _vv_kalanala(double jd, double birth, int mode, Pointer<Double> out
 
 @Native<Int32 Function(Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_shoola_chakra', assetId: _asset)
 external int _vv_shoola_chakra(double jd, double birth, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_kota_chakra', assetId: _asset)
+external int _vv_kota_chakra(double jd, double birth, int mode, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_kalachakra_dasha', assetId: _asset)
 external int _vv_kalachakra_dasha(double birth, int mode, double year_days, Pointer<Double> out);
@@ -1912,6 +1934,16 @@ List<double>? osculatingApogee(double jd) {
     final r = _vv_osculating_apogee(jd, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_osculating_apogee', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? interpolatedLunarApsis(double jd, int apogee) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_interpolated_lunar_apsis(jd, apogee, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_interpolated_lunar_apsis', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
   });
 }
@@ -3091,6 +3123,16 @@ List<double>? upagrahas(double jd, double lat, double lon, int mode) {
   });
 }
 
+List<double>? sphutas(double jd, double lat, double lon, int mode, int convention, int true_node) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_sphutas(jd, lat, lon, mode, convention, true_node, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_sphutas', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? specialLagnas(double jd, double lat, double lon, int mode) {
   return using((arena) {
     final o_out = arena<Double>(15);
@@ -3516,6 +3558,16 @@ List<double>? arudha(double jd, double lat, double lon, int mode) {
   });
 }
 
+List<double>? grahaArudhas(double jd, int mode, int true_node, int division, int scheme) {
+  return using((arena) {
+    final o_out = arena<Double>(9);
+    final r = _vv_graha_arudhas(jd, mode, true_node, division, scheme, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_graha_arudhas', r);
+    return <double>[...o_out.asTypedList(9).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? charaDasha(double birth, double lat, double lon, int mode, double year_days) {
   return using((arena) {
     final o_out = arena<Double>(72);
@@ -3643,6 +3695,16 @@ List<double>? shoolaChakra(double jd, double birth, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_shoola_chakra', r);
     return <double>[...o_out.asTypedList(10).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? kotaChakra(double jd, double birth, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(49);
+    final r = _vv_kota_chakra(jd, birth, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_kota_chakra', r);
+    return <double>[...o_out.asTypedList(49).map((v) => v.toDouble())];
   });
 }
 

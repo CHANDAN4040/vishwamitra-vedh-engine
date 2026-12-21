@@ -500,6 +500,12 @@ Osculating lunar apogee ("true" Lilith): longitude, latitude (mean ecliptic of d
 int vv_osculating_apogee(double jd, vv_position_result *out);
 ```
 
+Interpolated natural lunar apsis (apogee 1, perigee 0) at UT JD. Shape-preserving cubic through nearby actual lunar distance extrema. Geocentric ecliptic longitude/latitude (degrees) and distance (AU), following vv_position's lunar frame. VV_NO_EVENT without bracketing extrema or near the ephemeris boundary.
+
+```c
+int vv_interpolated_lunar_apsis(double jd, int apogee, double out[3]);
+```
+
 Next lunar occultation of a body (not the Moon) or a star that is visible somewhere on Earth: out[0] the UT Julian day of geocentric closest approach, out[1] that separation in degrees.
 
 ```c
@@ -1465,6 +1471,18 @@ Upagrahas at a UT moment and site, sidereal longitudes in degrees. Time-based on
 
 ```c
 int vv_upagrahas(double jd, double lat, double lon, int mode, double out[13]);
+
+enum vv_sphuta_convention {
+    VV_SPHUTA_KERALA = 0, VV_SPHUTA_GULIKA_START = 1,
+    VV_SPHUTA_GULIKA_MIDDLE = 2, VV_SPHUTA_GULIKA_END = 3
+};
+```
+
+Six Prasna Marga longitudes (degrees): Tri, Chatur, Pancha, Prana, Deha, Mrityu. Kerala uses the traditional Mandi time for Gulika; other conventions use the start, middle or end of Saturn's part. true_node selects the Rahu used in Pancha (0 mean, 1 true).
+
+```c
+int vv_sphutas(double jd, double lat, double lon, int mode, int convention,
+                     int true_node, double out[6]);
 ```
 
 Special lagnas and sphutas at a UT moment and site, sidereal degrees with the ayanamsa mode: 0 bhava lagna, 1 hora lagna, 2 ghati lagna, 3 vighati lagna (a sign every 5 ghatis, 2.5 ghatis, ghati and 6 vighatis after sunrise, counted from the Sun), 4 pranapada (BPHS 3: vighatis over 15 as signs from the Sun, its 9th or its 5th for a movable, fixed or dual Sun sign), 5 sree lagna, 6 indu lagna (sign from the kalas of the 9th lords, the Moon's degree), 7 varnada lagna (B. V. Raman's count), 8 bhrigu bindu (midway from the mean Rahu to the Moon), 9 yogi point (Sun + Moon + 93 deg 20'), 10 avayogi point; then 11 the yogi planet, 12 the duplicate yogi and 13 the avayogi planet (enum vv_body, VV_RAHU or VV_KETU), 14 the sunrise used (UT: the Hindu sunrise, disc centre with no refraction). The time-based lagnas start from the Sun's longitude at that sunrise, as BPHS and P. V. R. Narasimha Rao's book give it; add VV_SUN_AT_BIRTH to mode to start from the Sun at the moment instead, as Jagannatha Hora does. VV_NO_EVENT where the Sun does not rise.
@@ -1791,6 +1809,13 @@ Arudha padas of the twelve houses (A1 = arudha lagna ... A12 = upapada) as signs
 int vv_arudha(double jd, double lat, double lon, int mode, double out[12]);
 ```
 
+Graha arudha padas (1-12) for Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu and Ketu. From each graha's position, project through the stronger of its owned signs (P. V. R. Narasimha Rao, ch. 9), using the usual arudha exceptions. division and scheme are as in vv_varga_ex. true_node 0 for mean nodes, 1 for true nodes.
+
+```c
+int vv_graha_arudhas(double jd, int mode, int true_node, int division, int scheme,
+                          double out[9]);
+```
+
 Jaimini Chara dasha (as taught by K. N. Rao) for a birth at a UT moment and site with an ayanamsa: from the lagna, forward when the 9th sign is savya (Mesha, Vrishabha, Mithuna, Tula, Vrishchika, Dhanu), else backward; each sign runs as many years as signs from it to its lord (counted forward for savya signs, back for the others; 12 when the lord is in the sign; one more when exalted, one less when debilitated, Rahu exalted in Vrishabha and Ketu in Vrishchika), then a second cycle of 12 less those years. 24 periods as sign, UT start and end (NaN for a period of 0 years); year_days 0 for 365.25. No antardashas.
 
 ```c
@@ -1887,6 +1912,17 @@ Shoola (trishula) chakra: the nakshatra (1-28, with Abhijit) of each of the nine
 
 ```c
 int vv_shoola_chakra(double jd, double birth, int mode, double out[10]);
+
+enum vv_kota_ring {
+    VV_KOTA_STAMBHA = 1, VV_KOTA_MADHYA = 2, VV_KOTA_PRAKARA = 3, VV_KOTA_BAHYA = 4
+};
+enum vv_kota_path { VV_KOTA_OUTWARD = -1, VV_KOTA_INWARD = 1 };
+```
+
+Kota Chakra at transit and birth UT JDs. Header: birth star (1-28, Abhijit 22), birth pada (0 for Abhijit), Kota Swami and Kota Paala (enum vv_body or VV_RAHU). Then five values for each graha in Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu order: transit star, slot (1-28 from birth star), ring, path and retrograde flag. Retrograde grahas reverse the path. Nodes are mean nodes.
+
+```c
+int vv_kota_chakra(double jd, double birth, int mode, double out[49]);
 ```
 
 Kalachakra dasha (BPHS 46, as P. V. R. Narasimha Rao works it) from the Moon's sidereal nakshatra pada at birth (UT) with the ayanamsa mode. Every pada names a run of nine signs; the savya nakshatras' padas form one cycle of eight runs and the apasavya nakshatras' another, and the dashas carry on through the cycle. Years: Mesha 7, Vrishabha 16, Mithuna 9, Karka 21, Simha 5, Kanya 9, Tula 16, Vrishchika 7, Dhanu 10, Makara 4, Kumbha 4, Meena 10. The first dasha starts before birth by the part of the run the Moon has crossed. 30 periods as sign (1-12), UT start and end; year_days 0 for 365.25.
