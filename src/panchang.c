@@ -169,6 +169,27 @@ VV_EXPORT int vv_panchang_span(double jd, int limb, int mode, double out[3]) {
     return panchang_span(jd, limb, mode, out);
 }
 
+VV_EXPORT int vv_gandanta(double jd, int mode, double orb, double out[5]) {
+    double p[12];
+    if (!out || !(orb >= 0 && orb <= 10.0 / 3) || vv_panchang(jd, mode, p)) return VV_INVALID;
+    const int nak = (int)p[2], edge = (nak - 1) % 9;
+    out[0] = nak;
+    out[1] = edge == 0 || edge == 8;
+    out[2] = 0;
+    out[3] = out[4] = NAN;
+    if (!out[1]) return VV_OK;
+
+    double span[3];
+    if (vv_panchang_span(jd, VV_LIMB_NAKSHATRA, mode, span)) return VV_INVALID;
+    const double junction = edge == 0 ? (nak - 1) / 9 * 120.0 : vv_wrap(nak / 9 * 120.0);
+    const double at = edge == 0 ? span[1] : span[2];
+    out[2] = orb > 0 ? fabs(vv_signed_angle(p[10] - junction)) <= orb
+                      : fabs(jd - at) <= 48.0 / 1440;
+    out[3] = junction;
+    out[4] = at;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_next_panchang(int limb, int value, int mode, double start, double end,
                                double out[2]) {
     if (!out || !valid_limb(limb, mode) || !isfinite(start) || !isfinite(end) || end < start)

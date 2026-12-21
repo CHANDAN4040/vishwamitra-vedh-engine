@@ -320,6 +320,8 @@ export const CONSTANTS = {
  "VV_VARGA_JAGANNATHA": 4,
  "VV_VARGA_KASHINATHA": 5,
  "VV_VARGA_NADI": 6,
+ "VV_PUSHKARA_PARIJATA": 0,
+ "VV_PUSHKARA_ELEMENTAL": 1,
  "VV_SUN_AT_BIRTH": 131072,
  "VV_DRISHTI_PARTIAL": 1,
  "VV_DRISHTI_NODES": 2,
@@ -6094,6 +6096,64 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_navamsa_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "longitude",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "scheme",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tolerance",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ]
+  ]
+ },
+ "vv_gandanta": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "orb",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    5
+   ]
+  ]
+ },
  "vv_varga_chart": {
   "ret": "int",
   "params": [
@@ -6501,6 +6561,47 @@ export const SIGNATURES = {
     "out_array",
     "double",
     96
+   ]
+  ]
+ },
+ "vv_shodhya_pinda": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "body",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    27
    ]
   ]
  },

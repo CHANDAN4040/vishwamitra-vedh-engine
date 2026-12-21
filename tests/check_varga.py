@@ -282,5 +282,62 @@ def check_ashtakavarga(lib, rng):
         assert [int(x) for x in out[84:96]] == sav and sum(sav) == 337
 
 
+def check_new_rules(lib):
+    lib.vv_navamsa_flags.argtypes = [D, I, D, P(D)]
+    flags = (D * 6)()
+    for sign in range(12):
+        for part in range(1, 10):
+            lon = 30 * sign + (part - .5) * 30 / 9
+            assert lib.vv_navamsa_flags(lon, 0, 0, flags) == 0
+            nav, _ = expected(9, lon)
+            assert flags[:4] == [sign + 1, nav + 1, sign == nav,
+                                  part in ((7, 9), (3, 5), (6, 8), (1, 3))[sign % 4]]
+    assert lib.vv_navamsa_flags(44, 0, 0, flags) == 0 and flags[:] == [2, 2, 1, 1, 14, 1]
+    assert lib.vv_navamsa_flags(84, 1, 0, flags) == 0 and flags[4:] == [24, 1]
+    assert lib.vv_navamsa_flags(84, 0, 0, flags) == 0 and flags[4:] == [18, 0]
+
+    lib.vv_gandanta.argtypes = [D, I, D, P(D)]
+    lib.vv_next_panchang.argtypes = [I, I, I, D, D, P(D)]
+    event, knot = (D * 2)(), (D * 5)()
+    for star, junction in ((1, 0), (10, 120), (19, 240)):
+        assert lib.vv_next_panchang(1, star, 1, 2451545, 2451580, event) == 0
+        for minutes in (-49, -47, 47, 49):
+            assert lib.vv_gandanta(event[0] + minutes / 1440, 1, 0, knot) == 0
+            assert knot[0] == (star if minutes > 0 else (star - 2) % 27 + 1)
+            assert knot[1:4] == [1, abs(minutes) < 48, junction]
+            assert abs(knot[4] - event[0]) < 1e-6
+        assert lib.vv_gandanta(event[0] + .2, 1, .1, knot) == 0 and knot[2] == 0
+        assert lib.vv_gandanta(event[0] + .01, 1, 1, knot) == 0 and knot[2] == 1
+
+    lib.vv_chart_ex.argtypes = [D, D, D, I, I, P(D)]
+    lib.vv_ashtakavarga.argtypes = [D, D, D, I, P(D)]
+    lib.vv_shodhya_pinda.argtypes = [D, D, D, I, I, P(D)]
+    chart, bav, result = (D * 17)(), (D * 96)(), (D * 27)()
+    for jd in range(2451545, 2451573):
+        assert lib.vv_ashtakavarga(jd, 28.61, 77.21, 1, bav) == 0
+        assert lib.vv_chart_ex(jd, 28.61, 77.21, 1, 0, chart) == 0
+        signs = [int(chart[1 + 2*i] // 30) for i in range(7)]
+        for body in range(7):
+            assert lib.vv_shodhya_pinda(jd, 28.61, 77.21, 1, body, result) == 0
+            raw = bav[12*body:12*(body+1)]
+            trines = [v - min(raw[i % 4::4]) for i, v in enumerate(raw)]
+            assert result[:12] == trines
+            reduced = trines.copy()
+            for a, b in ((AR, SC), (TA, LI), (GE, VI), (SG, PI), (CP, AQ)):
+                if not all((reduced[a], reduced[b])):
+                    continue
+                filled = set((a, b)) & set(signs)
+                if not filled:
+                    reduced[a] = reduced[b] = min(reduced[a], reduced[b]) if reduced[a] != reduced[b] else 0
+                elif len(filled) == 1:
+                    occupied = filled.pop()
+                    vacant = a + b - occupied
+                    reduced[vacant] = max(0, reduced[vacant] - reduced[occupied])
+            rashi = sum(a*b for a, b in zip(reduced, (7, 10, 8, 4, 10, 6, 7, 8, 9, 5, 11, 12)))
+            graha = sum(reduced[s] * w for s, w in zip(signs, (5, 5, 5, 7, 8, 10, 5)))
+            assert result[12:] == reduced + [rashi, graha, rashi + graha]
+
+
 if __name__ == '__main__':
     main(sys.argv[1])
+    check_new_rules(ct.CDLL(sys.argv[1]))
