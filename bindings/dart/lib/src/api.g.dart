@@ -108,6 +108,35 @@ const int SUNSHINE = 21;
 const int HOUSE_SYSTEM_COUNT = 22;
 const int DELTA_T_ESPENAK_MEEUS = 0;
 const int DELTA_T_SMH2016 = 1;
+const int LK_RIN_PITRI = 1;
+const int LK_RIN_SELF = 2;
+const int LK_RIN_MATRI = 4;
+const int LK_RIN_STRI = 8;
+const int LK_RIN_RELATIVES = 16;
+const int LK_RIN_SISTER = 32;
+const int LK_RIN_ZALIMANA = 64;
+const int LK_RIN_UNBORN = 128;
+const int LK_RIN_DARGAHI = 256;
+const int LK_TEVA_BLIND = 1;
+const int LK_TEVA_HALF_BLIND = 2;
+const int LK_TEVA_MINOR = 4;
+const int LK_TEVA_DHARMI = 8;
+const int LK_TEVA_DHARMI_PAPA = 16;
+const int LK_TEVA_DHARMI_SHANI = 32;
+const int LK_TEVA_GURU_SHUKRA = 64;
+const int LK_MASNUI_JUPITER = 1;
+const int LK_MASNUI_SUN = 2;
+const int LK_MASNUI_MOON = 4;
+const int LK_MASNUI_VENUS = 8;
+const int LK_MASNUI_MARS_NEK = 16;
+const int LK_MASNUI_MARS_BAD = 32;
+const int LK_MASNUI_MERCURY = 64;
+const int LK_MASNUI_SATURN_KETU = 128;
+const int LK_MASNUI_SATURN_RAHU = 256;
+const int LK_MASNUI_RAHU_HIGH = 512;
+const int LK_MASNUI_RAHU_LOW = 1024;
+const int LK_MASNUI_KETU_HIGH = 2048;
+const int LK_MASNUI_KETU_LOW = 4096;
 const int IO = 0;
 const int EUROPA = 1;
 const int GANYMEDE = 2;
@@ -643,6 +672,24 @@ external int _vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occ
 
 @Native<Int32 Function(Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_rotate_house', assetId: _asset)
 external int _vv_lal_kitab_rotate_house(int house, int anchor_house, int target_house, Pointer<Int32> rotated_house);
+
+@Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_relation', assetId: _asset)
+external int _vv_lal_kitab_relation(int graha, int other, Pointer<Int32> relation);
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_house_info', assetId: _asset)
+external int _vv_lal_kitab_house_info(int house, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_drishti', assetId: _asset)
+external int _vv_lal_kitab_drishti(int house, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_analysis', assetId: _asset)
+external int _vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_dhokha', assetId: _asset)
+external int _vv_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_minor_house', assetId: _asset)
+external int _vv_lal_kitab_minor_house(int year_of_life, Pointer<Int32> house);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_gauquelin_sectors', assetId: _asset)
 external int _vv_gauquelin_sectors(double jd, double lat, double lon, int mode, Pointer<Double> out);
@@ -1714,6 +1761,66 @@ List<double>? lalKitabRotateHouse(int house, int anchor_house, int target_house)
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_rotate_house', r);
     return <double>[...o_rotated_house.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabRelation(int graha, int other) {
+  return using((arena) {
+    final o_relation = arena<Int32>(1);
+    final r = _vv_lal_kitab_relation(graha, other, o_relation);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_relation', r);
+    return <double>[...o_relation.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabHouseInfo(int house) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_lal_kitab_house_info(house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_house_info', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabDrishti(int house) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_lal_kitab_drishti(house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_drishti', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabAnalysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_analysis', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabDhokha(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life) {
+  return using((arena) {
+    final o_out = arena<Double>(1);
+    final r = _vv_lal_kitab_dhokha(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, year_of_life, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_dhokha', r);
+    return <double>[...o_out.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabMinorHouse(int year_of_life) {
+  return using((arena) {
+    final o_house = arena<Int32>(1);
+    final r = _vv_lal_kitab_minor_house(year_of_life, o_house);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_minor_house', r);
+    return <double>[...o_house.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

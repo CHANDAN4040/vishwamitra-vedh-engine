@@ -240,3 +240,260 @@ VV_EXPORT int vv_lal_kitab_rotate_house(int house, int anchor_house, int target_
     *rotated_house = 1 + (house - anchor_house + target_house - 1 + 12) % 12;
     return VV_OK;
 }
+
+/* ---------------------------------------------------------------------
+ * Rules of the 1952 edition (Pancholi transcription). Graha indices
+ * follow vv_lal_kitab_chart: Sun, Moon, Mercury, Venus, Mars, Jupiter,
+ * Saturn, Rahu, Ketu = 0..8. Graha sets are bitmasks over those indices,
+ * house sets bitmasks with house 1 in bit 0.
+ * ------------------------------------------------------------------- */
+
+enum { SU, MO, ME, VE, MA, JU, SA, RA, KE };
+#define B(g) (1 << (g))
+#define H(h) (1 << ((h) - 1))
+
+static int graha_index(int body) {
+    if (body >= VV_SUN && body <= VV_SATURN) {
+        static const int map[7] = {SU, MO, ME, VE, MA, JU, SA};
+        return map[body - VV_SUN];
+    }
+    if (body == VV_RAHU) return RA;
+    if (body == VV_KETU) return KE;
+    return -1;
+}
+
+/* p. 31: friends and enemies; every other pair is equal (barabar). */
+static const int lk_friends[9] = {
+    [SU] = B(JU) | B(MA) | B(MO),  [MO] = B(SU) | B(ME),
+    [ME] = B(SU) | B(VE) | B(RA),  [VE] = B(SA) | B(ME) | B(KE),
+    [MA] = B(SU) | B(MO) | B(JU),  [JU] = B(SU) | B(MA) | B(MO),
+    [SA] = B(ME) | B(VE) | B(RA),  [RA] = B(ME) | B(SA) | B(KE),
+    [KE] = B(VE) | B(RA),
+};
+static const int lk_enemies[9] = {
+    [SU] = B(VE) | B(SA) | B(RA),  [MO] = B(KE) | B(RA),
+    [ME] = B(MO),                  [VE] = B(SU) | B(MO) | B(RA),
+    [MA] = B(ME) | B(KE),          [JU] = B(VE) | B(ME),
+    [SA] = B(SU) | B(MO) | B(MA),  [RA] = B(SU) | B(VE) | B(MA),
+    [KE] = B(MO) | B(MA),
+};
+
+/* p. 51, by house (fixed sign) 1..12. */
+static const int lk_lord[12] = {
+    B(MA), B(VE), B(ME), B(MO), B(SU), B(ME), B(VE), B(MA), B(JU), B(SA), B(SA), B(JU)};
+static const int lk_exalted[12] = {
+    B(SU), B(MO), B(RA), B(JU), 0, B(ME) | B(RA), B(SA), 0, B(KE), B(MA), 0, B(VE) | B(KE)};
+static const int lk_debilitated[12] = {
+    B(SA), 0, B(KE), B(MA), 0, B(VE) | B(KE), B(SU), B(MO), B(RA), B(JU), 0, B(ME) | B(RA)};
+/* p. 29 (chart) and p. 51. */
+static const int lk_pakka[12] = {
+    B(SU), B(JU), B(MA), B(MO), B(JU), B(KE), B(VE) | B(ME), B(MA) | B(SA),
+    B(JU), B(SA), B(JU), B(RA)};
+/* pp. 51 and 97–98: the graha that awakens a sleeping house. */
+static const int lk_awakener[12] = {
+    B(MA), B(MO), B(ME), B(MO), B(SU), B(RA), B(VE), B(MO), B(JU), B(SA), B(JU), B(KE)};
+
+/* p. 102: aspect arrows, from house -> target houses and strength %. */
+static const struct { int to[2], pct; } lk_aspect[12] = {
+    {{7, 0}, 100}, {{0, 0}, 0},   {{9, 11}, 50}, {{10, 0}, 100},
+    {{9, 0}, 50},  {{12, 0}, 25}, {{0, 0}, 0},   {{2, 0}, 25},
+    {{0, 0}, 0},   {{0, 0}, 0},   {{0, 0}, 0},   {{0, 0}, 0},
+};
+
+VV_EXPORT int vv_lal_kitab_relation(int graha, int other, int *relation) {
+    const int a = graha_index(graha), b = graha_index(other);
+    if (!relation || a < 0 || b < 0) return VV_INVALID;
+    *relation = (lk_friends[a] & B(b)) ? 1 : (lk_enemies[a] & B(b)) ? -1 : 0;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_house_info(int house, double out[5]) {
+    if (!out || house < 1 || house > 12) return VV_INVALID;
+    out[0] = lk_lord[house - 1];
+    out[1] = lk_exalted[house - 1];
+    out[2] = lk_debilitated[house - 1];
+    out[3] = lk_pakka[house - 1];
+    out[4] = lk_awakener[house - 1];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_drishti(int house, double out[3]) {
+    if (!out || house < 1 || house > 12) return VV_INVALID;
+    out[0] = lk_aspect[house - 1].to[0];
+    out[1] = lk_aspect[house - 1].to[1];
+    out[2] = lk_aspect[house - 1].pct;
+    return VV_OK;
+}
+
+static int read_houses(const int in[9], int h[9], int occ[13]) {
+    for (int i = 0; i <= 12; ++i) occ[i] = 0;
+    for (int g = 0; g < 9; ++g) {
+        if (in[g] < 1 || in[g] > 12) return VV_INVALID;
+        h[g] = in[g];
+        occ[h[g]] |= B(g);
+    }
+    return VV_OK;
+}
+
+static int sleeping_grahas(const int h[9], const int occ[13]) {
+    int mask = 0;
+    for (int g = 0; g < 9; ++g) {
+        const int house = h[g];
+        int sleeps;
+        if (lk_pakka[house - 1] & B(g)) continue;   /* p. 97: always awake */
+        switch (house) {
+        /* pp. 60, 73, 77, 79 and 97-98: houses of the later side sleep when the
+         * house that wakes them is empty. */
+        case 2:  sleeps = !occ[10]; break;
+        case 7:  sleeps = !occ[1]; break;
+        case 9:  sleeps = !occ[3] && !occ[5] && !occ[2]; break;
+        case 10: sleeps = !occ[2]; break;
+        case 11: sleeps = !occ[3]; break;
+        case 12: sleeps = !occ[6]; break;
+        default: {  /* p. 97: a graha whose aspect meets no graha sleeps. */
+            const int t1 = lk_aspect[house - 1].to[0], t2 = lk_aspect[house - 1].to[1];
+            sleeps = !occ[t1] && !(t2 && occ[t2]);
+        }
+        }
+        if (sleeps) mask |= B(g);
+    }
+    return mask;
+}
+
+static int sleeping_houses(const int occ[13]) {
+    int mask = 0;
+    for (int k = 1; k <= 12; ++k) {
+        int aspected = 0;
+        if (occ[k]) continue;
+        for (int f = 1; f <= 12; ++f)
+            if (occ[f] && (lk_aspect[f - 1].to[0] == k || lk_aspect[f - 1].to[1] == k))
+                aspected = 1;
+        if (!aspected) mask |= H(k);
+    }
+    return mask;
+}
+
+/* pp. 125–127: debts, in the order of the VV_LK_RIN_* constants. */
+static const struct { int houses, enemies; } lk_rin[9] = {
+    {H(2) | H(5) | H(9) | H(12), B(VE) | B(ME) | B(RA)}, /* Pitri (Jupiter) */
+    {H(5), B(VE) | B(SA) | B(RA) | B(KE)},               /* Self (Sun) */
+    {H(4), B(KE)},                                       /* Matri (Moon) */
+    {H(2) | H(7), B(SU) | B(RA) | B(MO)},                /* Stri (Venus) */
+    {H(1) | H(8), B(ME) | B(KE)},                        /* Relatives (Mars) */
+    {H(3) | H(6), B(MO)},                                /* Sister/daughter (Mercury) */
+    {H(10) | H(11), B(SU) | B(MO) | B(MA)},              /* Zalimana (Saturn) */
+    {H(12), B(SU) | B(VE) | B(MA)},                      /* Unborn (Rahu) */
+    {H(6), B(MO) | B(MA)},                               /* Dargahi (Ketu) */
+};
+
+static int rin_mask(const int occ[13]) {
+    int mask = 0;
+    for (int r = 0; r < 9; ++r)
+        for (int k = 1; k <= 12; ++k)
+            if ((lk_rin[r].houses & H(k)) && (occ[k] & lk_rin[r].enemies)) mask |= 1 << r;
+    return mask;
+}
+
+/* p. 226, note 1: enemy pairs that blind house 10. */
+static const int lk_blind_pairs[9] = {
+    [ME] = B(JU) | B(MO) | B(MA), [VE] = B(JU) | B(MO) | B(RA),
+    [SA] = B(SU) | B(MO) | B(MA), [RA] = B(SU) | B(MO) | B(MA) | B(JU),
+    [KE] = B(SU) | B(MO) | B(MA),
+};
+
+static int teva_flags(const int h[9], const int occ[13]) {
+    int flags = 0;
+    for (int g = 0; g < 9; ++g)
+        if ((occ[10] & B(g)) && (occ[10] & lk_blind_pairs[g])) flags |= 1;   /* blind */
+    if (h[SU] == 4 && h[SA] == 7) flags |= 2;                                /* half blind */
+    {   /* pp. 48–49 and 226: houses 1, 4, 7 and 10 (the closed fist). */
+        const int fist = occ[1] | occ[4] | occ[7] | occ[10];
+        const int papi = B(SA) | B(RA) | B(KE);
+        if (!fist || !(fist & ~papi) || fist == B(ME)) flags |= 4;           /* minor */
+    }
+    {   /* pp. 43–44 and 227: both conditions together make the chart dharmi. */
+        const int papa = h[RA] == 4 || h[KE] == 4 || h[RA] == h[MO] || h[KE] == h[MO];
+        const int shani = h[SA] == 11 || h[SA] == h[JU];
+        if (papa) flags |= 16;
+        if (shani) flags |= 32;
+        if (papa && shani) flags |= 8;
+    }
+    if (h[JU] == h[VE]) flags |= 64;                                         /* p. 227 */
+    return flags;
+}
+
+static int kayam_mask(const int h[9], const int occ[13]) {
+    int mask = 0;
+    for (int g = 0; g < 9; ++g) {
+        const int k = h[g], enemy = lk_enemies[g];
+        int touched = (occ[k] & enemy) || (lk_lord[k - 1] & enemy) ||
+                      (lk_pakka[k - 1] & enemy) || (lk_debilitated[k - 1] & B(g));
+        for (int f = 1; f <= 12 && !touched; ++f)
+            if ((lk_aspect[f - 1].to[0] == k || lk_aspect[f - 1].to[1] == k) &&
+                (occ[f] & enemy))
+                touched = 1;
+        if (!touched) mask |= B(g);
+    }
+    return mask;
+}
+
+/* p. 27: pairs sharing a house and the artificial graha they make,
+ * in the order of the VV_LK_MASNUI_* constants. */
+static const int lk_masnui[13] = {
+    B(SU) | B(VE), B(ME) | B(VE), B(SU) | B(JU), B(RA) | B(KE), B(SU) | B(ME),
+    B(SU) | B(SA), B(JU) | B(RA), B(VE) | B(JU), B(MA) | B(ME), B(MA) | B(SA),
+    B(SU) | B(SA), B(VE) | B(SA), B(MO) | B(SA)};
+
+static int masnui_mask(const int occ[13]) {
+    int mask = 0;
+    for (int m = 0; m < 13; ++m)
+        for (int k = 1; k <= 12; ++k)
+            if ((occ[k] & lk_masnui[m]) == lk_masnui[m]) mask |= 1 << m;
+    return mask;
+}
+
+VV_EXPORT int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars,
+                                    int jupiter, int saturn, int rahu, int ketu,
+                                    double out[6]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!out || read_houses(in, h, occ)) return VV_INVALID;
+    out[0] = sleeping_grahas(h, occ);
+    out[1] = sleeping_houses(occ);
+    out[2] = rin_mask(occ);
+    out[3] = teva_flags(h, occ);
+    out[4] = kayam_mask(h, occ);
+    out[5] = masnui_mask(occ);
+    return VV_OK;
+}
+
+/* pp. 148–149: the deceptive (dhokha) graha of each year of life. Twelve
+ * slots in this order are laid from the Sun's natal house onwards. */
+VV_EXPORT int vv_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int mars,
+                                  int jupiter, int saturn, int rahu, int ketu,
+                                  int year_of_life, double out[1]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13], start;
+    if (!out || year_of_life < 1 || year_of_life > 120 || read_houses(in, h, occ))
+        return VV_INVALID;
+    const int slot[12] = {
+        B(SU), B(MO), B(KE), B(MA), B(ME), B(SA), B(RA),
+        occ[8] ? occ[8] : B(MA) | B(SA), occ[9] ? occ[9] : B(JU),
+        B(JU), B(VE), occ[12] ? occ[12] : B(JU)};
+    start = h[SU];
+    if (start == 6) start = 9;
+    else if (start == 9) start = 6;
+    else if (start == 7 && !occ[1]) start = 5;
+    const int column = (year_of_life - 1) % 12 + 1;
+    out[0] = slot[(column - start + 12) % 12];
+    return VV_OK;
+}
+
+/* p. 49: for a minor (nabalig) chart, the house that governs fortune in
+ * each year of life 1–12. */
+VV_EXPORT int vv_lal_kitab_minor_house(int year_of_life, int *house) {
+    static const int table[12] = {7, 4, 9, 10, 11, 3, 2, 5, 6, 12, 1, 8};
+    if (!house || year_of_life < 1 || year_of_life > 12) return VV_INVALID;
+    *house = table[year_of_life - 1];
+    return VV_OK;
+}

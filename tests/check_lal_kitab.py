@@ -117,6 +117,169 @@ def check_varshphal(lib):
     assert list(annual) == [42] * 9
 
 
+# ---- 1952 rules: an independent transcription checked against the engine.
+SU, MO, ME, VE, MA, JU, SA, RA, KE = range(9)
+BODY = (0, 1, 2, 3, 4, 5, 6, 101, 102)
+FRIENDS = {SU: {JU, MA, MO}, MO: {SU, ME}, ME: {SU, VE, RA}, VE: {SA, ME, KE},
+           MA: {SU, MO, JU}, JU: {SU, MA, MO}, SA: {ME, VE, RA}, RA: {ME, SA, KE},
+           KE: {VE, RA}}
+ENEMIES = {SU: {VE, SA, RA}, MO: {KE, RA}, ME: {MO}, VE: {SU, MO, RA}, MA: {ME, KE},
+           JU: {VE, ME}, SA: {SU, MO, MA}, RA: {SU, VE, MA}, KE: {MO, MA}}
+# p. 51, houses 1..12
+LORD = [{MA}, {VE}, {ME}, {MO}, {SU}, {ME}, {VE}, {MA}, {JU}, {SA}, {SA}, {JU}]
+EXALTED = [{SU}, {MO}, {RA}, {JU}, set(), {ME, RA}, {SA}, set(), {KE}, {MA}, set(), {VE, KE}]
+DEBILITATED = [{SA}, set(), {KE}, {MA}, set(), {VE, KE}, {SU}, {MO}, {RA}, {JU}, set(), {ME, RA}]
+PAKKA = [{SU}, {JU}, {MA}, {MO}, {JU}, {KE}, {VE, ME}, {MA, SA}, {JU}, {SA}, {JU}, {RA}]
+AWAKENER = [{MA}, {MO}, {ME}, {MO}, {SU}, {RA}, {VE}, {MO}, {JU}, {SA}, {JU}, {KE}]
+ASPECT = {1: ([7], 100), 3: ([9, 11], 50), 4: ([10], 100), 5: ([9], 50), 6: ([12], 25), 8: ([2], 25)}
+RIN = [({2, 5, 9, 12}, {VE, ME, RA}), ({5}, {VE, SA, RA, KE}), ({4}, {KE}),
+       ({2, 7}, {SU, RA, MO}), ({1, 8}, {ME, KE}), ({3, 6}, {MO}),
+       ({10, 11}, {SU, MO, MA}), ({12}, {SU, VE, MA}), ({6}, {MO, MA})]
+BLIND = {ME: {JU, MO, MA}, VE: {JU, MO, RA}, SA: {SU, MO, MA}, RA: {SU, MO, MA, JU},
+         KE: {SU, MO, MA}}
+MASNUI = [{SU, VE}, {ME, VE}, {SU, JU}, {RA, KE}, {SU, ME}, {SU, SA}, {JU, RA}, {VE, JU},
+          {MA, ME}, {MA, SA}, {SU, SA}, {VE, SA}, {MO, SA}]
+WAKER = {2: [10], 7: [1], 9: [2, 3, 5], 10: [2], 11: [3], 12: [6]}
+
+
+def mask(items, base=0):
+    return sum(1 << (i - base) for i in items)
+
+
+def expected_analysis(h):
+    occ = {k: {g for g in range(9) if h[g] == k} for k in range(1, 13)}
+    aspected = {t for f, (ts, _) in ASPECT.items() if occ[f] for t in ts}
+    sleeping = set()
+    for g in range(9):
+        k = h[g]
+        if g in PAKKA[k - 1]:
+            continue
+        houses = WAKER.get(k) or ASPECT[k][0]
+        if not any(occ[t] for t in houses):
+            sleeping.add(g)
+    sleeping_houses = {k for k in range(1, 13) if not occ[k] and k not in aspected}
+    rin = {r for r, (hs, en) in enumerate(RIN) if any(occ[k] & en for k in hs)}
+    teva = 0
+    if any(BLIND.get(g, set()) & occ[10] for g in occ[10]):
+        teva |= 1
+    if h[SU] == 4 and h[SA] == 7:
+        teva |= 2
+    fist = occ[1] | occ[4] | occ[7] | occ[10]
+    if not fist or fist <= {SA, RA, KE} or fist == {ME}:
+        teva |= 4
+    papa = 4 in (h[RA], h[KE]) or h[MO] in (h[RA], h[KE])
+    shani = h[SA] == 11 or h[SA] == h[JU]
+    teva |= 16 * papa | 32 * shani | 8 * (papa and shani) | 64 * (h[JU] == h[VE])
+    kayam = set()
+    for g in range(9):
+        k, en = h[g], ENEMIES[g]
+        incoming = {f for f, (ts, _) in ASPECT.items() if k in ts}
+        if not (occ[k] & en or LORD[k - 1] & en or PAKKA[k - 1] & en or g in DEBILITATED[k - 1]
+                or any(occ[f] & en for f in incoming)):
+            kayam.add(g)
+    masnui = {m for m, pair in enumerate(MASNUI) if any(pair <= occ[k] for k in occ)}
+    return [mask(sleeping), mask(sleeping_houses, 1), mask(rin), teva, mask(kayam), mask(masnui)]
+
+
+def expected_dhokha(h, year):
+    occ = {k: {g for g in range(9) if h[g] == k} for k in range(1, 13)}
+    slots = [{SU}, {MO}, {KE}, {MA}, {ME}, {SA}, {RA}, occ[8] or {MA, SA}, occ[9] or {JU},
+             {JU}, {VE}, occ[12] or {JU}]
+    start = {6: 9, 9: 6}.get(h[SU], h[SU])
+    if h[SU] == 7 and not occ[1]:
+        start = 5
+    column = (year - 1) % 12 + 1
+    return mask(slots[(column - start) % 12])
+
+
+def check_rules(lib):
+    d, i, p = ct.c_double, ct.c_int, ct.POINTER
+    lib.vv_lal_kitab_relation.argtypes = [i, i, p(i)]
+    lib.vv_lal_kitab_house_info.argtypes = [i, p(d)]
+    lib.vv_lal_kitab_drishti.argtypes = [i, p(d)]
+    lib.vv_lal_kitab_analysis.argtypes = [i] * 9 + [p(d)]
+    lib.vv_lal_kitab_dhokha.argtypes = [i] * 10 + [p(d)]
+    lib.vv_lal_kitab_minor_house.argtypes = [i, p(i)]
+
+    value = i()
+    for a in range(9):
+        for b in range(9):
+            assert lib.vv_lal_kitab_relation(BODY[a], BODY[b], ct.byref(value)) == 0
+            assert value.value == (1 if b in FRIENDS[a] else -1 if b in ENEMIES[a] else 0)
+    value.value = 42
+    for bad in ((7, 0), (0, 103), (-1, 0)):
+        assert lib.vv_lal_kitab_relation(*bad, ct.byref(value)) == -1 and value.value == 42
+
+    out = (d * 5)()
+    for k in range(1, 13):
+        assert lib.vv_lal_kitab_house_info(k, out) == 0
+        assert list(out) == [mask(t[k - 1]) for t in (LORD, EXALTED, DEBILITATED, PAKKA, AWAKENER)]
+    # p. 52: a graha exalted in one house is debilitated in the seventh from it.
+    for k in range(1, 13):
+        if k not in (6, 12):
+            assert EXALTED[k - 1] == DEBILITATED[(k + 5) % 12]
+    out3 = (d * 3)()
+    for k in range(1, 13):
+        targets, pct = ASPECT.get(k, ([], 0))
+        assert lib.vv_lal_kitab_drishti(k, out3) == 0
+        assert list(out3) == (targets + [0, 0])[:2] + [pct]
+    for bad in (0, 13):
+        assert lib.vv_lal_kitab_house_info(bad, out) == -1
+        assert lib.vv_lal_kitab_drishti(bad, out3) == -1
+
+    six = (d * 6)()
+    # Worked statements of the book.
+    # p. 124: Jupiter 9 and Rahu 2 is a Pitri rin.
+    chart = [1, 3, 4, 5, 6, 9, 10, 2, 8]
+    assert lib.vv_lal_kitab_analysis(*chart, six) == 0 and int(six[2]) & 1
+    # p. 226: Sun 4 and Saturn 7 make a half-blind chart; Sun-Saturn together in 10 a blind one.
+    assert lib.vv_lal_kitab_analysis(4, 1, 2, 3, 5, 6, 7, 8, 2, six) == 0 and int(six[3]) & 2
+    assert lib.vv_lal_kitab_analysis(10, 1, 2, 3, 5, 6, 10, 8, 2, six) == 0 and int(six[3]) & 1
+    # p. 98: Venus 11 with house 3 empty sleeps; a graha in its pakka ghar never sleeps.
+    assert lib.vv_lal_kitab_analysis(1, 2, 4, 11, 5, 6, 8, 9, 3, six) == 0 and not int(six[0]) & 8
+    assert lib.vv_lal_kitab_analysis(1, 2, 4, 11, 5, 6, 8, 10, 4, six) == 0 and int(six[0]) & 8
+    assert lib.vv_lal_kitab_analysis(1, 4, 7, 7, 3, 2, 10, 12, 6, six) == 0 and int(six[0]) == 0
+    # p. 48: houses 1, 4, 7 and 10 empty make a minor chart.
+    assert lib.vv_lal_kitab_analysis(2, 3, 5, 6, 8, 9, 11, 12, 6, six) == 0 and int(six[3]) & 4
+
+    rng = random.Random(1952)
+    for _ in range(20000):
+        rahu = rng.randint(1, 12)
+        chart = [rng.randint(1, 12) for _ in range(7)] + [rahu, (rahu + 5) % 12 + 1]
+        assert lib.vv_lal_kitab_analysis(*chart, six) == 0
+        assert list(six) == expected_analysis(chart), chart
+        year = rng.randint(1, 120)
+        one = (d * 1)()
+        assert lib.vv_lal_kitab_dhokha(*chart, year, one) == 0
+        assert one[0] == expected_dhokha(chart, year), (chart, year)
+
+    # pp. 148-149: the two printed dhokha tables (Sun in 12 and in 11).
+    one = (d * 1)()
+    for chart, row in (
+        ([12, 9, 1, 3, 4, 9, 5, 2, 8],
+         [{MO}, {KE}, {MA}, {ME}, {SA}, {RA}, {KE}, {MO, JU}, {JU}, {VE}, {SU}, {SU}]),
+        ([11, 9, 12, 3, 4, 9, 5, 2, 8],
+         [{KE}, {MA}, {ME}, {SA}, {RA}, {KE}, {MO, JU}, {JU}, {VE}, {ME}, {SU}, {MO}]),
+    ):
+        for year in range(1, 121):
+            assert lib.vv_lal_kitab_dhokha(*chart, year, one) == 0
+            assert one[0] == mask(row[(year - 1) % 12])
+
+    house = i()
+    assert [lib.vv_lal_kitab_minor_house(y, ct.byref(house)) == 0 and house.value
+            for y in range(1, 13)] == [7, 4, 9, 10, 11, 3, 2, 5, 6, 12, 1, 8]
+    house.value = 42
+    for bad in (0, 13):
+        assert lib.vv_lal_kitab_minor_house(bad, ct.byref(house)) == -1 and house.value == 42
+    sentinel = (d * 6)(*([42] * 6))
+    for bad in ([0] + [1] * 8, [1] * 8 + [13]):
+        assert lib.vv_lal_kitab_analysis(*bad, sentinel) == -1
+        assert lib.vv_lal_kitab_dhokha(*bad, 1, sentinel) == -1
+    assert lib.vv_lal_kitab_dhokha(*([1] * 9), 0, sentinel) == -1
+    assert lib.vv_lal_kitab_dhokha(*([1] * 9), 121, sentinel) == -1
+    assert list(sentinel) == [42] * 6
+
+
 def main(library):
     lib = ct.CDLL(library)
     d, i, p = ct.c_double, ct.c_int, ct.POINTER
@@ -183,8 +346,9 @@ def main(library):
 
     check_cycle(lib)
     check_varshphal(lib)
+    check_rules(lib)
 
-    print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes')
+    print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes, 1952 rules')
 
 
 if __name__ == '__main__':

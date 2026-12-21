@@ -325,6 +325,91 @@ VV_API int vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occupi
 VV_API int vv_lal_kitab_rotate_house(int house, int anchor_house, int target_house,
                                      int *rotated_house);
 
+/* Lal Kitab rules of the 1952 edition. Graha sets are bitmasks with
+ * bit 0 Sun, then Moon, Mercury, Venus, Mars, Jupiter, Saturn, Rahu and
+ * bit 8 Ketu (the vv_lal_kitab_chart order). House sets are bitmasks
+ * with house 1 in bit 0. Functions that read a chart take each graha's
+ * house (1-12), natal or annual. */
+
+/* Rin (debt) bits of vv_lal_kitab_analysis out[2], pp. 125-127: an enemy
+ * of the graha sits in one of its houses. */
+enum {
+    VV_LK_RIN_PITRI = 1,         /* Jupiter 2/5/9/12: Venus, Mercury, Rahu */
+    VV_LK_RIN_SELF = 2,          /* Sun 5: Venus or Saturn, Rahu, Ketu */
+    VV_LK_RIN_MATRI = 4,         /* Moon 4: Ketu */
+    VV_LK_RIN_STRI = 8,          /* Venus 2/7: Sun, Rahu, Moon */
+    VV_LK_RIN_RELATIVES = 16,    /* Mars 1/8: Mercury, Ketu */
+    VV_LK_RIN_SISTER = 32,       /* Mercury 3/6: Moon */
+    VV_LK_RIN_ZALIMANA = 64,     /* Saturn 10/11: Sun, Moon, Mars */
+    VV_LK_RIN_UNBORN = 128,      /* Rahu 12: Sun, Venus, Mars */
+    VV_LK_RIN_DARGAHI = 256      /* Ketu 6: Moon, Mars */
+};
+
+/* Chart (teva) flags of vv_lal_kitab_analysis out[3], pp. 43-49, 226-227. */
+enum {
+    VV_LK_TEVA_BLIND = 1,        /* mutual enemies together in house 10 */
+    VV_LK_TEVA_HALF_BLIND = 2,   /* Sun 4 and Saturn 7 (nuhrata) */
+    VV_LK_TEVA_MINOR = 4,        /* houses 1/4/7/10 empty, or only papi or Mercury alone */
+    VV_LK_TEVA_DHARMI = 8,       /* both of the next two conditions */
+    VV_LK_TEVA_DHARMI_PAPA = 16, /* Rahu or Ketu in 4 or with the Moon */
+    VV_LK_TEVA_DHARMI_SHANI = 32,/* Saturn in 11 or with Jupiter */
+    VV_LK_TEVA_GURU_SHUKRA = 64  /* Jupiter and Venus together */
+};
+
+/* Masnui (artificial graha) bits of vv_lal_kitab_analysis out[5], p. 27:
+ * the pair shares a house. */
+enum {
+    VV_LK_MASNUI_JUPITER = 1,       /* Sun + Venus */
+    VV_LK_MASNUI_SUN = 2,           /* Mercury + Venus */
+    VV_LK_MASNUI_MOON = 4,          /* Sun + Jupiter */
+    VV_LK_MASNUI_VENUS = 8,         /* Rahu + Ketu */
+    VV_LK_MASNUI_MARS_NEK = 16,     /* Sun + Mercury */
+    VV_LK_MASNUI_MARS_BAD = 32,     /* Sun + Saturn */
+    VV_LK_MASNUI_MERCURY = 64,      /* Jupiter + Rahu */
+    VV_LK_MASNUI_SATURN_KETU = 128, /* Venus + Jupiter, Ketu-like Saturn */
+    VV_LK_MASNUI_SATURN_RAHU = 256, /* Mars + Mercury, Rahu-like Saturn */
+    VV_LK_MASNUI_RAHU_HIGH = 512,   /* Mars + Saturn, exalted Rahu */
+    VV_LK_MASNUI_RAHU_LOW = 1024,   /* Sun + Saturn, debilitated Rahu */
+    VV_LK_MASNUI_KETU_HIGH = 2048,  /* Venus + Saturn, exalted Ketu */
+    VV_LK_MASNUI_KETU_LOW = 4096    /* Moon + Saturn, debilitated Ketu */
+};
+
+/* Natural relation of two grahas (VV_SUN..VV_SATURN, VV_RAHU, VV_KETU),
+ * p. 31: 1 friend, 0 equal, -1 enemy, as seen from graha. */
+VV_API int vv_lal_kitab_relation(int graha, int other, int *relation);
+
+/* Fixed attributes of a house, p. 51, as graha bitmasks: lord, exalted,
+ * debilitated, pakka ghar (permanent house) and the graha that awakens
+ * the house when it sleeps. */
+VV_API int vv_lal_kitab_house_info(int house, double out[5]);
+
+/* Aspect (drishti) cast by a house, p. 102: up to two target houses (0
+ * when absent) and the strength in percent. 1>7 and 4>10 are 100, 3>9,
+ * 3>11 and 5>9 are 50, 6>12 and 8>2 are 25. Other houses cast none. */
+VV_API int vv_lal_kitab_drishti(int house, double out[3]);
+
+/* Chart analysis, pp. 27, 43-49, 97-98, 125-127 and 226-227. Output:
+ * sleeping grahas, sleeping houses, rin bits, teva flags, kayam grahas
+ * and masnui bits. A graha in its pakka ghar is always awake. In 1, 3,
+ * 4, 5, 6 or 8 it sleeps when every house it aspects is empty; in 7, 11
+ * or 12 when 1, 3 or 6 is empty; in 2 when 10 is empty; in 10 when 2 is
+ * empty; in 9 when 2, 3 and 5 are empty. A house sleeps when it is empty
+ * and no graha aspects it. A
+ * graha is kayam when no enemy shares, owns, holds as pakka ghar or
+ * aspects its house and it is not debilitated there. */
+VV_API int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars,
+                                 int jupiter, int saturn, int rahu, int ketu, double out[6]);
+
+/* Deceptive (dhokha) grahas of a year of life (1-120), pp. 148-149, as a
+ * graha bitmask. Uses the natal chart. */
+VV_API int vv_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int mars,
+                               int jupiter, int saturn, int rahu, int ketu,
+                               int year_of_life, double out[1]);
+
+/* For a minor (nabalig) chart, the house that governs fortune in years
+ * of life 1-12, p. 49. */
+VV_API int vv_lal_kitab_minor_house(int year_of_life, int *house);
+
 /* The 36 Gauquelin sector boundaries, sector 1 at the Ascendant, counted
  * clockwise (towards the MC). */
 VV_API int vv_gauquelin_sectors(double jd, double lat, double lon, int mode, double out[36]);
