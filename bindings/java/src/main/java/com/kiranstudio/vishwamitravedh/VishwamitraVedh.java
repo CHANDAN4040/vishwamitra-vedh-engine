@@ -338,6 +338,15 @@ public final class VishwamitraVedh {
     public static final int YOGINI = 1;
     public static final int ASHTOTTARI = 2;
     public static final int TRIBHAGI = 3;
+    public static final int SHODASOTTARI = 4;
+    public static final int DWADASOTTARI = 5;
+    public static final int PANCHOTTARI = 6;
+    public static final int SHATABDIKA = 7;
+    public static final int CHATURASEETI_SAMA = 8;
+    public static final int DWISAPTATI_SAMA = 9;
+    public static final int SHASHTIHAYANI = 10;
+    public static final int SHATTRIMSA_SAMA = 11;
+    public static final int SHASHTIHAYANI_ABHIJIT = 12;
     public static final int RAHU = 101;
     public static final int KETU = 102;
     public static final int MANGALA = 201;
@@ -348,6 +357,9 @@ public final class VishwamitraVedh {
     public static final int ULKA = 206;
     public static final int SIDDHA = 207;
     public static final int SANKATA = 208;
+    public static final int DASHA_BPHS = 0;
+    public static final int DASHA_PANCHOTTARI_D12 = 1;
+    public static final int DASHA_ASHTOTTARI_PAKSHA = 2;
     public static final int CHATUSHPADA_VASHYA = 1;
     public static final int MANAVA = 2;
     public static final int JALACHARA = 3;
@@ -690,6 +702,7 @@ public final class VishwamitraVedh {
     public static native double[] satNextPass(String elements, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, double start, double end, double horizon);
     public static native double[] dasha(double birth, int system, int mode, double year_days, double jd);
     public static native double[] dashaList(double birth, int system, int mode, double year_days, double jd, int level);
+    public static native double[] dashaApplicable(double birth, double lat, double lon, int mode, int system, int tradition);
     public static native double[] avakahada(double jd, double lat, double lon, int mode);
     public static native double[] ghataka(int moon_sign);
     public static native double[] maitri(double jd, int mode);

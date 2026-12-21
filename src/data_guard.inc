@@ -229,6 +229,7 @@
 #undef vv_sat_next_pass
 #undef vv_dasha
 #undef vv_dasha_list
+#undef vv_dasha_applicable
 #undef vv_avakahada
 #undef vv_ghataka
 #undef vv_maitri
@@ -526,6 +527,7 @@ VV_GUARD_RESULT(read, int, vv_sat_observe, (const char *elements, double jd, dou
 VV_GUARD_RESULT(read, int, vv_sat_next_pass, (const char *elements, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, double start, double end, double horizon, double out[11], int *flags), vv_impl_sat_next_pass(elements, lat, lon, height_m, pressure_hpa, temperature_c, options, start, end, horizon, out, flags))
 VV_GUARD_RESULT(read, int, vv_dasha, (double birth, int system, int mode, double year_days, double jd, double out[15]), vv_impl_dasha(birth, system, mode, year_days, jd, out))
 VV_GUARD_RESULT(read, int, vv_dasha_list, (double birth, int system, int mode, double year_days, double jd, int level, double out[27]), vv_impl_dasha_list(birth, system, mode, year_days, jd, level, out))
+VV_GUARD_RESULT(read, int, vv_dasha_applicable, (double birth, double lat, double lon, int mode, int system, int tradition, int *out), vv_impl_dasha_applicable(birth, lat, lon, mode, system, tradition, out))
 VV_GUARD_RESULT(read, int, vv_avakahada, (double jd, double lat, double lon, int mode, double out[20]), vv_impl_avakahada(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_ghataka, (int moon_sign, double out[9]), vv_impl_ghataka(moon_sign, out))
 VV_GUARD_RESULT(read, int, vv_maitri, (double jd, int mode, double out[147]), vv_impl_maitri(jd, mode, out))
@@ -811,6 +813,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_sat_next_pass vv_impl_sat_next_pass
 #define vv_dasha vv_impl_dasha
 #define vv_dasha_list vv_impl_dasha_list
+#define vv_dasha_applicable vv_impl_dasha_applicable
 #define vv_avakahada vv_impl_avakahada
 #define vv_ghataka vv_impl_ghataka
 #define vv_maitri vv_impl_maitri

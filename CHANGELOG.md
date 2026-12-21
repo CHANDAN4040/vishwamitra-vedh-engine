@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add eight BPHS conditional graha dashas with a separate applicability
+  check and the existing five levels of subdivision.
+
 - Improve pack-free astronomy with VSOP87E, the Moshier lunar series and
   compact DE440 adjustments over 1550–2649.
 
