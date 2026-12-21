@@ -322,6 +322,14 @@ const int AMRIT = 4;
 const int KAAL = 5;
 const int SHUBH = 6;
 const int ROG = 7;
+const int GOWRI_UTHI = 1;
+const int GOWRI_AMIRDHA = 2;
+const int GOWRI_LAABAM = 3;
+const int GOWRI_DHANAM = 4;
+const int GOWRI_SUGAM = 5;
+const int GOWRI_ROGAM = 6;
+const int GOWRI_SORAM = 7;
+const int GOWRI_VISHAM = 8;
 const int VARGA_PARASHARA = 0;
 const int VARGA_PARIVRITTI = 1;
 const int VARGA_PARIVRITTI_EVEN_REVERSED = 2;
@@ -1026,6 +1034,9 @@ external int _vv_panchang_bala(int birth_nak, int transit_nak, int birth_rashi, 
 
 @Native<Int32 Function(Double, Double, Double, Pointer<Double>)>(symbol: 'vv_choghadiya', assetId: _asset)
 external int _vv_choghadiya(double jd, double lat, double lon, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Pointer<Double>)>(symbol: 'vv_gowri_panchangam', assetId: _asset)
+external int _vv_gowri_panchangam(double jd, double lat, double lon, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Pointer<Double>)>(symbol: 'vv_hora', assetId: _asset)
 external int _vv_hora(double jd, double lat, double lon, Pointer<Double> out);
@@ -2947,6 +2958,16 @@ List<double>? choghadiya(double jd, double lat, double lon) {
     final r = _vv_choghadiya(jd, lat, lon, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_choghadiya', r);
+    return <double>[...o_out.asTypedList(48).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? gowriPanchangam(double jd, double lat, double lon) {
+  return using((arena) {
+    final o_out = arena<Double>(48);
+    final r = _vv_gowri_panchangam(jd, lat, lon, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_gowri_panchangam', r);
     return <double>[...o_out.asTypedList(48).map((v) => v.toDouble())];
   });
 }

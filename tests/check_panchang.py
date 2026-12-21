@@ -28,7 +28,7 @@ def main(path):
     lib.vv_julday.argtypes = [I, I, I, D, I, P(D)]
     lib.vv_hindu_day.argtypes = [D, D, D, I, P(D)]
     lib.vv_lunar_month.argtypes = [D, I, P(D)]
-    for name in ('vv_muhurta', 'vv_choghadiya', 'vv_hora'):
+    for name in ('vv_muhurta', 'vv_choghadiya', 'vv_gowri_panchangam', 'vv_hora'):
         getattr(lib, name).argtypes = [D, D, D, P(D)]
     cases = json.loads(Path(__file__).with_name('panchang_cases.json').read_text())
     worst = [0.0] * 7
@@ -208,6 +208,49 @@ def check_muhurta(lib):
         assert chog[0] == chog[21] and chog[24] == chog[45]
     assert lib.vv_muhurta(date_jd(lib, 2026, 12, 21), 80, 0, out) == -2
     print('muhurta, choghadiya and hora: Drik Panchang within 1 minute')
+    check_gowri(lib)
+
+
+def check_gowri(lib):
+    # Pambu Panchangam weekday schedule. Use the printed labels as the fixtures.
+    table = (
+        'U A R L D G S V D G S V U A R L',
+        'A V R L D G S U G S U A V R L D',
+        'R L D G S U V A S U V A R L D G',
+        'L D G S V U A R U A R L D G S V',
+        'D G S U A V R L A V R L D G S U',
+        'G S U V A R L D R L D G S U V A',
+        'S U V A R L D G L D G S U V A S',
+    )
+    labels = '.UALDGRSV'  # Uthi, Amirdha, Laabam, Dhanam, Sugam, Rogam, Soram, Visham
+    chennai = (13.08784, 80.27847)
+    sunday = date_jd(lib, 2026, 12, 20)
+    out, day, before_dawn = (D * 48)(), (D * 12)(), (D * 48)()
+    for offset, expected in enumerate(table):
+        jd = sunday + offset
+        assert lib.vv_gowri_panchangam(jd, *chennai, out) == 0
+        assert lib.vv_hindu_day(jd, *chennai, 1, day) == 0
+        assert int(day[3]) == offset + 1
+        assert ' '.join(labels[int(kind)] for kind in out[0::3]) == expected
+        assert out[1] == day[0] and out[23] == out[25] == day[1] and out[-1] == day[2]
+        for i in range(16):
+            if i:
+                assert out[3 * i - 1] == out[3 * i + 1]
+            length = day[1] - day[0] if i < 8 else day[2] - day[1]
+            assert abs(out[3 * i + 2] - out[3 * i + 1] - length / 8) < 1e-9
+        assert lib.vv_gowri_panchangam(day[2] - 60 * SECOND, *chennai, before_dawn) == 0
+        assert before_dawn[0::3] == out[0::3]
+        assert max(abs(a - b) for a, b in zip(before_dawn, out)) < 0.001 * SECOND
+    # Drik Panchang, 20 December 2026, Chennai, in local minutes from midnight.
+    instants = [386, 471, 556, 641, 726, 812, 897, 982, 1067, 1162, 1257,
+                1352, 1447, 1542, 1636, 1731, 1826]
+    assert lib.vv_gowri_panchangam(sunday, *chennai, out) == 0
+    midnight_ist = math.floor(sunday - 0.5) + 0.5 - 5.5 / 24
+    assert max(abs((jd - midnight_ist) * 1440 - ref)
+               for jd, ref in zip(list(out[1::3]) + [out[-1]], instants)) <= 1.5
+    assert lib.vv_gowri_panchangam(sunday, 80, 0, out) == -2
+    assert lib.vv_gowri_panchangam(sunday, *chennai, None) != 0
+    print('Gowri Panchangam: all weekdays, Chennai timings and pre-sunrise day selection')
 
 
 def date_jd(lib, y, m, d, hour=6.5):

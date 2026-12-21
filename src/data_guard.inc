@@ -199,6 +199,7 @@
 #undef vv_panchang_periods
 #undef vv_panchang_bala
 #undef vv_choghadiya
+#undef vv_gowri_panchangam
 #undef vv_hora
 #undef vv_varga
 #undef vv_varga_ex
@@ -501,6 +502,7 @@ VV_GUARD_RESULT(read, int, vv_muhurta, (double jd, double lat, double lon, doubl
 VV_GUARD_RESULT(read, int, vv_panchang_periods, (double jd, double lat, double lon, int mode, int kind, double out[16]), vv_impl_panchang_periods(jd, lat, lon, mode, kind, out))
 VV_GUARD_RESULT(read, int, vv_panchang_bala, (int birth_nak, int transit_nak, int birth_rashi, int transit_rashi, double out[4]), vv_impl_panchang_bala(birth_nak, transit_nak, birth_rashi, transit_rashi, out))
 VV_GUARD_RESULT(read, int, vv_choghadiya, (double jd, double lat, double lon, double out[48]), vv_impl_choghadiya(jd, lat, lon, out))
+VV_GUARD_RESULT(read, int, vv_gowri_panchangam, (double jd, double lat, double lon, double out[48]), vv_impl_gowri_panchangam(jd, lat, lon, out))
 VV_GUARD_RESULT(read, int, vv_hora, (double jd, double lat, double lon, double out[72]), vv_impl_hora(jd, lat, lon, out))
 VV_GUARD_RESULT(read, int, vv_varga, (double longitude, int division, double out[2]), vv_impl_varga(longitude, division, out))
 VV_GUARD_RESULT(read, int, vv_varga_ex, (double longitude, int division, int scheme, double out[2]), vv_impl_varga_ex(longitude, division, scheme, out))
@@ -791,6 +793,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_panchang_periods vv_impl_panchang_periods
 #define vv_panchang_bala vv_impl_panchang_bala
 #define vv_choghadiya vv_impl_choghadiya
+#define vv_gowri_panchangam vv_impl_gowri_panchangam
 #define vv_hora vv_impl_hora
 #define vv_varga vv_impl_varga
 #define vv_varga_ex vv_impl_varga_ex

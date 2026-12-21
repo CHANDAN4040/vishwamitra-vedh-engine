@@ -1862,6 +1862,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 48);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gowriPanchangam(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon) {
+    double o_out[48];
+    int r = vv_gowri_panchangam(jd, lat, lon, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_gowri_panchangam", r); return NULL; }
+    double all[48];
+    int k = 0;
+    for (int i = 0; i < 48; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 48);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_hora(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon) {
     double o_out[72];
     int r = vv_hora(jd, lat, lon, o_out);

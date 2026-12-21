@@ -186,6 +186,7 @@ VV_EXPORT int bd_muhurta(double jd, double lat, double lon, double out[14]) { re
 VV_EXPORT int bd_panchang_periods(double jd, double lat, double lon, int mode, int kind, double out[16]) { return vv_panchang_periods(jd, lat, lon, mode, kind, out); }
 VV_EXPORT int bd_panchang_bala(int birth_nak, int transit_nak, int birth_rashi, int transit_rashi, double out[4]) { return vv_panchang_bala(birth_nak, transit_nak, birth_rashi, transit_rashi, out); }
 VV_EXPORT int bd_choghadiya(double jd, double lat, double lon, double out[48]) { return vv_choghadiya(jd, lat, lon, out); }
+VV_EXPORT int bd_gowri_panchangam(double jd, double lat, double lon, double out[48]) { return vv_gowri_panchangam(jd, lat, lon, out); }
 VV_EXPORT int bd_hora(double jd, double lat, double lon, double out[72]) { return vv_hora(jd, lat, lon, out); }
 VV_EXPORT int bd_varga(double longitude, int division, double out[2]) { return vv_varga(longitude, division, out); }
 VV_EXPORT int bd_varga_ex(double longitude, int division, int scheme, double out[2]) { return vv_varga_ex(longitude, division, scheme, out); }

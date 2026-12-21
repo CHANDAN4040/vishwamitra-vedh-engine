@@ -169,6 +169,7 @@ reference value.
 | Lunar month: amanta and purnimanta names, adhik and kshaya months, start and end, Vikram and Shaka samvat, samvatsara, ritu, Kali yuga year | `vv_lunar_month` | all 1,250 months of 1950-2050 (names, adhik, kshaya; new moons within 5 s); adhik months 2004-2026 and the kshaya month of 1982-83 as published |
 | Rahu kaal, Yamaganda, Gulika kaal, Abhijit, Brahma, Vijaya and Nishita muhurtas | `vv_muhurta` | Drik Panchang, New Delhi, within 1 minute |
 | Day and night choghadiyas (Udveg, Char, Labh, Amrit, Kaal, Shubh, Rog) | `vv_choghadiya` | same |
+| Tamil Gowri Panchangam and Nalla Neram | `vv_gowri_panchangam` | [Drik Panchang's Pambu Panchangam convention](https://www.drikpanchang.com/tamil/tamil-gowri-panchangam.html), including Saturday night |
 | The 24 horas and their lords | `vv_hora` | Chaldean order from the vara lord |
 | Vargas D1, D2, D3, D4, D7, D9, D10, D12, D16, D20, D24, D27, D30, D40, D45, D60 and D81 (BPHS), sign and varga longitude | `vv_varga` | BPHS rules restated sign by sign, 6,656 longitudes including every part edge |
 | Varga chart: ascendant, Sun to Saturn, Rahu and Ketu | `vv_varga_chart` | same |
