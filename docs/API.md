@@ -1598,7 +1598,12 @@ int vv_sat_next_pass(const char *elements, double lat, double lon, double height
 ## Dashas
 
 ```c
-enum vv_dasha_system { VV_VIMSHOTTARI, VV_YOGINI, VV_ASHTOTTARI, VV_TRIBHAGI };
+enum vv_dasha_system {
+    VV_VIMSHOTTARI, VV_YOGINI, VV_ASHTOTTARI, VV_TRIBHAGI,
+    VV_SHODASOTTARI, VV_DWADASOTTARI, VV_PANCHOTTARI, VV_SHATABDIKA,
+    VV_CHATURASEETI_SAMA, VV_DWISAPTATI_SAMA, VV_SHASHTIHAYANI, VV_SHATTRIMSA_SAMA,
+    VV_SHASHTIHAYANI_ABHIJIT
+};
 ```
 
 Dasha lords: Sun to Saturn as enum vv_body, and the lunar nodes.
@@ -1616,7 +1621,7 @@ enum vv_yogini {
 };
 ```
 
-Running dashas at UT moment jd for a birth at UT moment birth, from the Moon's sidereal nakshatra with the ayanamsa mode: mahadasha, antardasha, pratyantardasha, sookshma and prana, each as lord and UT start and end. Vimshottari runs Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17 years from Ashwini's Ketu; Yogini runs Mangala 1 ... Sankata 8 years from Ashwini's Bhramari; Ashtottari runs Sun 6, Moon 15, Mars 8, Mercury 17, Saturn 10, Jupiter 19, Rahu 12, Venus 21 years over groups of nakshatras from Ardra (BPHS, Abhijit counted in Saturn's group); Tribhagi runs the Vimshottari order with every period a third as long (40 years). The first mahadasha starts before birth, by the part of the nakshatra (for Ashtottari, of the lord's group) the Moon has crossed. year_days is the length of a dasha year: 0 for 365.25 days; traditions also use 365.2425, the sidereal year 365.25636 or 360. Every year_days in this header is 0 or 300 to 400 days, else VV_INVALID.
+Running dashas at UT moment jd for a birth at UT moment birth, from the Moon's sidereal nakshatra with the ayanamsa mode: mahadasha, antardasha, pratyantardasha, sookshma and prana, each as lord and UT start and end. Vimshottari runs Ketu 7, Venus 20, Sun 6, Moon 10, Mars 7, Rahu 18, Jupiter 16, Saturn 19, Mercury 17 years from Ashwini's Ketu; Yogini runs Mangala 1 ... Sankata 8 years from Ashwini's Bhramari; Ashtottari runs Sun 6, Moon 15, Mars 8, Mercury 17, Saturn 10, Jupiter 19, Rahu 12, Venus 21 years over groups of nakshatras from Ardra (BPHS, Abhijit counted in Saturn's group); Tribhagi runs the Vimshottari order with every period a third as long (40 years). The other systems follow the sequences in BPHS 46. VV_SHASHTIHAYANI_ABHIJIT selects the alternate 28-slot grouping. Applicability can be checked with vv_dasha_applicable. The first mahadasha starts before birth, by the part of the nakshatra (for Ashtottari and Shashtihayani, of the lord's group) the Moon has crossed. year_days is the length of a dasha year: 0 for 365.25 days; traditions also use 365.2425, the sidereal year 365.25636 or 360. Every year_days in this header is 0 or 300 to 400 days, else VV_INVALID.
 
 ```c
 int vv_dasha(double birth, int system, int mode, double year_days, double jd,
@@ -1628,6 +1633,17 @@ All periods at a level (1 mahadashas of the cycle containing jd, 2 antardashas o
 ```c
 int vv_dasha_list(double birth, int system, int mode, double year_days, double jd,
                          int level, double out[27]);
+
+enum vv_dasha_tradition {
+    VV_DASHA_BPHS = 0, VV_DASHA_PANCHOTTARI_D12, VV_DASHA_ASHTOTTARI_PAKSHA
+};
+```
+
+Traditional eligibility of a dasha for a site and UT birth moment. Set *out to 1 when eligible and 0 otherwise. The defaults follow the Sanskrit BPHS text. The optional D12 rule applies only to Panchottari and the optional day/night paksha rule only to Ashtottari. Choosing a system in vv_dasha or vv_dasha_list always permits manual calculation.
+
+```c
+int vv_dasha_applicable(double birth, double lat, double lon, int mode, int system,
+                               int tradition, int *out);
 ```
 
 

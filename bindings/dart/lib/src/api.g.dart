@@ -341,6 +341,15 @@ const int VIMSHOTTARI = 0;
 const int YOGINI = 1;
 const int ASHTOTTARI = 2;
 const int TRIBHAGI = 3;
+const int SHODASOTTARI = 4;
+const int DWADASOTTARI = 5;
+const int PANCHOTTARI = 6;
+const int SHATABDIKA = 7;
+const int CHATURASEETI_SAMA = 8;
+const int DWISAPTATI_SAMA = 9;
+const int SHASHTIHAYANI = 10;
+const int SHATTRIMSA_SAMA = 11;
+const int SHASHTIHAYANI_ABHIJIT = 12;
 const int RAHU = 101;
 const int KETU = 102;
 const int MANGALA = 201;
@@ -351,6 +360,9 @@ const int BHADRIKA = 205;
 const int ULKA = 206;
 const int SIDDHA = 207;
 const int SANKATA = 208;
+const int DASHA_BPHS = 0;
+const int DASHA_PANCHOTTARI_D12 = 1;
+const int DASHA_ASHTOTTARI_PAKSHA = 2;
 const int CHATUSHPADA_VASHYA = 1;
 const int MANAVA = 2;
 const int JALACHARA = 3;
@@ -1099,6 +1111,9 @@ external int _vv_dasha(double birth, int system, int mode, double year_days, dou
 
 @Native<Int32 Function(Double, Int32, Int32, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_dasha_list', assetId: _asset)
 external int _vv_dasha_list(double birth, int system, int mode, double year_days, double jd, int level, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_dasha_applicable', assetId: _asset)
+external int _vv_dasha_applicable(double birth, double lat, double lon, int mode, int system, int tradition, Pointer<Int32> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_avakahada', assetId: _asset)
 external int _vv_avakahada(double jd, double lat, double lon, int mode, Pointer<Double> out);
@@ -3231,6 +3246,16 @@ List<double>? dashaList(double birth, int system, int mode, double year_days, do
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_dasha_list', r);
     return <double>[...o_out.asTypedList(27).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? dashaApplicable(double birth, double lat, double lon, int mode, int system, int tradition) {
+  return using((arena) {
+    final o_out = arena<Int32>(1);
+    final r = _vv_dasha_applicable(birth, lat, lon, mode, system, tradition, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_dasha_applicable', r);
+    return <double>[...o_out.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

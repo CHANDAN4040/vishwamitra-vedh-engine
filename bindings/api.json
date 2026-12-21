@@ -332,6 +332,15 @@
   "VV_YOGINI": 1,
   "VV_ASHTOTTARI": 2,
   "VV_TRIBHAGI": 3,
+  "VV_SHODASOTTARI": 4,
+  "VV_DWADASOTTARI": 5,
+  "VV_PANCHOTTARI": 6,
+  "VV_SHATABDIKA": 7,
+  "VV_CHATURASEETI_SAMA": 8,
+  "VV_DWISAPTATI_SAMA": 9,
+  "VV_SHASHTIHAYANI": 10,
+  "VV_SHATTRIMSA_SAMA": 11,
+  "VV_SHASHTIHAYANI_ABHIJIT": 12,
   "VV_RAHU": 101,
   "VV_KETU": 102,
   "VV_MANGALA": 201,
@@ -342,6 +351,9 @@
   "VV_ULKA": 206,
   "VV_SIDDHA": 207,
   "VV_SANKATA": 208,
+  "VV_DASHA_BPHS": 0,
+  "VV_DASHA_PANCHOTTARI_D12": 1,
+  "VV_DASHA_ASHTOTTARI_PAKSHA": 2,
   "VV_CHATUSHPADA_VASHYA": 1,
   "VV_MANAVA": 2,
   "VV_JALACHARA": 3,
@@ -6547,6 +6559,47 @@
      "type": "double",
      "kind": "out_array",
      "size": 27
+    }
+   ]
+  },
+  {
+   "name": "vv_dasha_applicable",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "system",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tradition",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "int*",
+     "kind": "out"
     }
    ]
   },

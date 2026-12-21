@@ -2222,6 +2222,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 27);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_dashaApplicable(JNIEnv *env, jclass cls, jdouble birth, jdouble lat, jdouble lon, jint mode, jint system, jint tradition) {
+    int o_out;
+    int r = vv_dasha_applicable(birth, lat, lon, mode, system, tradition, &o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_dasha_applicable", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_out;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_avakahada(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
     double o_out[20];
     int r = vv_avakahada(jd, lat, lon, mode, o_out);

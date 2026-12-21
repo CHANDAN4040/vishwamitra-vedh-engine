@@ -332,6 +332,15 @@ export const CONSTANTS = {
  "VV_YOGINI": 1,
  "VV_ASHTOTTARI": 2,
  "VV_TRIBHAGI": 3,
+ "VV_SHODASOTTARI": 4,
+ "VV_DWADASOTTARI": 5,
+ "VV_PANCHOTTARI": 6,
+ "VV_SHATABDIKA": 7,
+ "VV_CHATURASEETI_SAMA": 8,
+ "VV_DWISAPTATI_SAMA": 9,
+ "VV_SHASHTIHAYANI": 10,
+ "VV_SHATTRIMSA_SAMA": 11,
+ "VV_SHASHTIHAYANI_ABHIJIT": 12,
  "VV_RAHU": 101,
  "VV_KETU": 102,
  "VV_MANGALA": 201,
@@ -342,6 +351,9 @@ export const CONSTANTS = {
  "VV_ULKA": 206,
  "VV_SIDDHA": 207,
  "VV_SANKATA": 208,
+ "VV_DASHA_BPHS": 0,
+ "VV_DASHA_PANCHOTTARI_D12": 1,
+ "VV_DASHA_ASHTOTTARI_PAKSHA": 2,
  "VV_CHATUSHPADA_VASHYA": 1,
  "VV_MANAVA": 2,
  "VV_JALACHARA": 3,
@@ -7156,6 +7168,53 @@ export const SIGNATURES = {
     "out_array",
     "double",
     27
+   ]
+  ]
+ },
+ "vv_dasha_applicable": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "system",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tradition",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out",
+    "int*",
+    null
    ]
   ]
  },

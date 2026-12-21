@@ -1,5 +1,4 @@
-/* Nakshatra dashas: Vimshottari (120 years), Yogini (36 years) and
- * Ashtottari (108 years).
+/* Nakshatra dashas and their conditional birth-chart rules.
  *
  * The first mahadasha is ruled by the lord of the Moon's birth nakshatra
  * and has already run in proportion to the part of the nakshatra the Moon
@@ -52,6 +51,103 @@ static const dasha_system yogini = {
     36
 };
 
+/* BPHS 46.24–43, in enum vv_dasha_system order. */
+static const dasha_system conditional[] = {
+    {8, {VV_SUN, VV_MARS, VV_JUPITER, VV_SATURN, VV_KETU, VV_MOON, VV_MERCURY, VV_VENUS},
+     {11, 12, 13, 14, 15, 16, 17, 18}, 116},
+    {8, {VV_SUN, VV_JUPITER, VV_KETU, VV_MERCURY, VV_RAHU, VV_MARS, VV_SATURN, VV_MOON},
+     {7, 9, 11, 13, 15, 17, 19, 21}, 112},
+    {7, {VV_SUN, VV_MERCURY, VV_SATURN, VV_MARS, VV_VENUS, VV_MOON, VV_JUPITER},
+     {12, 13, 14, 15, 16, 17, 18}, 105},
+    {7, {VV_SUN, VV_MOON, VV_VENUS, VV_MERCURY, VV_JUPITER, VV_MARS, VV_SATURN},
+     {5, 5, 10, 10, 20, 20, 30}, 100},
+    {7, {VV_SUN, VV_MOON, VV_MARS, VV_MERCURY, VV_JUPITER, VV_VENUS, VV_SATURN},
+     {12, 12, 12, 12, 12, 12, 12}, 84},
+    {8, {VV_SUN, VV_MOON, VV_MARS, VV_MERCURY, VV_JUPITER, VV_VENUS, VV_SATURN, VV_RAHU},
+     {9, 9, 9, 9, 9, 9, 9, 9}, 72},
+    {8, {VV_JUPITER, VV_SUN, VV_MARS, VV_MOON, VV_MERCURY, VV_VENUS, VV_SATURN, VV_RAHU},
+     {10, 10, 10, 6, 6, 6, 6, 6}, 60},
+    {8, {VV_MOON, VV_SUN, VV_JUPITER, VV_MARS, VV_MERCURY, VV_SATURN, VV_VENUS, VV_RAHU},
+     {1, 2, 3, 4, 5, 6, 7, 8}, 36},
+};
+
+static int nakshatra_offset(int system, int nak) {
+    /* Zero-based anchor stars. Dwadasottari counts backwards to Revati. */
+    static const int anchor[] = {7, 26, 16, 26, 14, 18, 0, 21};
+    const int a = anchor[system - VV_SHODASOTTARI];
+    return (27 + (system == VV_DWADASOTTARI ? a - nak : nak - a)) % 27;
+}
+
+static int sign(double longitude) {
+    return (int)floor(vv_wrap(longitude) / 30) % 12;
+}
+
+VV_EXPORT int vv_dasha_applicable(double birth, double lat, double lon, int mode, int system,
+                                    int tradition, int *out) {
+    if (!out || !isfinite(birth) || !isfinite(lat) || !isfinite(lon) || fabs(lat) > 90 ||
+        mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT || system < VV_VIMSHOTTARI ||
+        system > VV_SHASHTIHAYANI_ABHIJIT || tradition < VV_DASHA_BPHS ||
+        tradition > VV_DASHA_ASHTOTTARI_PAKSHA ||
+        (tradition == VV_DASHA_PANCHOTTARI_D12 && system != VV_PANCHOTTARI) ||
+        (tradition == VV_DASHA_ASHTOTTARI_PAKSHA && system != VV_ASHTOTTARI))
+        return VV_INVALID;
+    if (system == VV_VIMSHOTTARI || system == VV_YOGINI || system == VV_TRIBHAGI) {
+        *out = 1;
+        return VV_OK;
+    }
+    double chart[17], v[2];
+    if (vv_chart_ex(birth, lat, lon, mode, 0, chart)) return VV_INVALID;
+    const int lagna = sign(chart[0]);
+    static const int lord[12] = {VV_MARS, VV_VENUS, VV_MERCURY, VV_MOON, VV_SUN, VV_MERCURY,
+                                 VV_VENUS, VV_MARS, VV_JUPITER, VV_SATURN, VV_SATURN, VV_JUPITER};
+    const int lagnesh = sign(chart[1 + 2 * lord[lagna]]);
+    const int tenth = (lagna + 9) % 12, seventh = (lagna + 6) % 12;
+    const int bright = vv_wrap(chart[3] - chart[1]) < 180;
+    vv_varga(chart[0], 2, v);
+    const int sun_hora = (int)v[0] == 5;
+    int value;
+    switch (system) {
+    case VV_ASHTOTTARI:
+        if (tradition == VV_DASHA_BPHS) {
+            const int rahu = sign(chart[15]), from_lagnesh = (rahu - lagnesh + 12) % 12;
+            value = rahu != lagna && (from_lagnesh % 3 == 0 || from_lagnesh == 4 || from_lagnesh == 8);
+            break;
+        }
+        /* Fall through to the alternative paksha rule. */
+    case VV_SHATTRIMSA_SAMA: {
+        double day[12];
+        const int status = vv_hindu_day(birth, lat, lon, mode, day);
+        if (status) return status;
+        if (!isfinite(day[1])) return VV_NO_EVENT;
+        const int daylight = birth >= day[0] && birth < day[1];
+        value = system == VV_ASHTOTTARI ? daylight != bright : daylight == sun_hora;
+        break;
+    }
+    case VV_SHODASOTTARI: value = sun_hora == bright; break;
+    case VV_DWADASOTTARI:
+        vv_varga(chart[0], 9, v);
+        value = (int)v[0] == 2 || (int)v[0] == 7;
+        break;
+    case VV_PANCHOTTARI:
+        vv_varga(chart[0], tradition == VV_DASHA_PANCHOTTARI_D12 ? 12 : 9, v);
+        value = lagna == 3 && (int)v[0] == (tradition == VV_DASHA_PANCHOTTARI_D12 ? 4 : 5);
+        break;
+    case VV_SHATABDIKA:
+        vv_varga(chart[0], 9, v);
+        value = (int)v[0] == lagna + 1;
+        break;
+    case VV_CHATURASEETI_SAMA: value = sign(chart[1 + 2 * lord[tenth]]) == tenth; break;
+    case VV_DWISAPTATI_SAMA:
+        value = lagnesh == seventh || sign(chart[1 + 2 * lord[seventh]]) == lagna;
+        break;
+    case VV_SHASHTIHAYANI:
+    case VV_SHASHTIHAYANI_ABHIJIT: value = sign(chart[1]) == lagna; break;
+    default: return VV_INVALID;
+    }
+    *out = value;
+    return VV_OK;
+}
+
 typedef struct {
     const dasha_system *sys;
     double year;      /* days */
@@ -64,6 +160,10 @@ static int frame_at(double birth, int system, int mode, double year_days, dasha_
     else if (system == VV_YOGINI) f->sys = &yogini;
     else if (system == VV_ASHTOTTARI) f->sys = &ashtottari;
     else if (system == VV_TRIBHAGI) f->sys = &tribhagi;
+    else if (system == VV_SHASHTIHAYANI_ABHIJIT)
+        f->sys = &conditional[VV_SHASHTIHAYANI - VV_SHODASOTTARI];
+    else if (system >= VV_SHODASOTTARI && system <= VV_SHATTRIMSA_SAMA)
+        f->sys = &conditional[system - VV_SHODASOTTARI];
     else return VV_INVALID;
     if (year_days == 0) year_days = 365.25;
     if (!isfinite(birth) || !vv_year_days_ok(year_days)) return VV_INVALID;
@@ -82,6 +182,24 @@ static int frame_at(double birth, int system, int mode, double year_days, dasha_
             }
         elapsed = vv_wrap(moon - ashtottari_start[f->first_index]) /
                   ashtottari_span[f->first_index];
+    } else if (system == VV_SHASHTIHAYANI) {
+        static const int widths[8] = {3, 4, 3, 3, 4, 3, 3, 4};
+        int star = nak;
+        f->first_index = 0;
+        while (star >= widths[f->first_index])
+            star -= widths[f->first_index++];
+        elapsed = (star + elapsed) / widths[f->first_index];
+    } else if (system == VV_SHASHTIHAYANI_ABHIJIT) {
+        static const int widths[8] = {3, 4, 3, 4, 3, 4, 3, 4};
+        /* This convention inserts a conceptual Abhijit slot after the
+         * first 20 stars. Birth stars still use the ordinary 27 positions. */
+        int star = nak + (nak >= 20);
+        f->first_index = 0;
+        while (star >= widths[f->first_index])
+            star -= widths[f->first_index++];
+        elapsed /= widths[f->first_index];
+    } else if (system >= VV_SHODASOTTARI) {
+        f->first_index = nakshatra_offset(system, nak) % f->sys->count;
     } else {
         /* Ashwini begins Ketu's dasha and Bhramari's yogini. */
         f->first_index = system == VV_YOGINI ? (nak + 3) % 8 : nak % 9;

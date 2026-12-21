@@ -216,6 +216,7 @@ VV_EXPORT int bd_sat_observe(const char *elements, double jd, double lat, double
 VV_EXPORT int bd_sat_next_pass(const char *elements, double lat, double lon, double height_m, double pressure_hpa, double temperature_c, int options, double start, double end, double horizon, double out[11], int *flags) { return vv_sat_next_pass(elements, lat, lon, height_m, pressure_hpa, temperature_c, options, start, end, horizon, out, flags); }
 VV_EXPORT int bd_dasha(double birth, int system, int mode, double year_days, double jd, double out[15]) { return vv_dasha(birth, system, mode, year_days, jd, out); }
 VV_EXPORT int bd_dasha_list(double birth, int system, int mode, double year_days, double jd, int level, double out[27]) { return vv_dasha_list(birth, system, mode, year_days, jd, level, out); }
+VV_EXPORT int bd_dasha_applicable(double birth, double lat, double lon, int mode, int system, int tradition, int *out) { return vv_dasha_applicable(birth, lat, lon, mode, system, tradition, out); }
 VV_EXPORT int bd_avakahada(double jd, double lat, double lon, int mode, double out[20]) { return vv_avakahada(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_ghataka(int moon_sign, double out[9]) { return vv_ghataka(moon_sign, out); }
 VV_EXPORT int bd_maitri(double jd, int mode, double out[147]) { return vv_maitri(jd, mode, out); }
