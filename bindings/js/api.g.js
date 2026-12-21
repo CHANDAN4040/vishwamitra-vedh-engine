@@ -386,6 +386,22 @@ export const CONSTANTS = {
  "VV_VANARA": 12,
  "VV_NAKULA": 13,
  "VV_SIMHA_YONI": 14,
+ "VV_YOGARDHA": 0,
+ "VV_KENDRADI_LAGNA": 1,
+ "VV_KENDRADI_ATMAKARAKA": 2,
+ "VV_MANDUKA": 3,
+ "VV_TRIKONA": 4,
+ "VV_SUDASA": 5,
+ "VV_DRIG": 6,
+ "VV_CHAKRA_DASHA": 7,
+ "VV_VARNADA_DASHA": 8,
+ "VV_NAVAMSA_DASHA": 9,
+ "VV_PARYAYA": 10,
+ "VV_RASHI_DEFAULT": 0,
+ "VV_RASHI_SUDASA_PLANET_DIRECTION": 1,
+ "VV_RASHI_CHAKRA_SEASONAL": 2,
+ "VV_RASHI_NAVAMSA_ADARSHA": 3,
+ "VV_RASHI_VARNADA_SEED_DIRECTION": 4,
  "VV_ITHASALA": 1,
  "VV_ISHARAPHA": 2,
  "VV_NAKTA": 4,
@@ -8079,6 +8095,165 @@ export const SIGNATURES = {
     "out_array",
     "double",
     12
+   ]
+  ]
+ },
+ "vv_rashi_dasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "system",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    36
+   ]
+  ]
+ },
+ "vv_rashi_dasha_ex": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "system",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tradition",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    36
+   ]
+  ]
+ },
+ "vv_rashi_antardasha": {
+  "ret": "int",
+  "params": [
+   [
+    "birth",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "system",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tradition",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_days",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "period",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    36
    ]
   ]
  },
