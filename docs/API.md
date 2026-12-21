@@ -1141,6 +1141,14 @@ Library version, "MAJOR.MINOR.PATCH".
 const char *vv_version(void);
 ```
 
+Geometric target minus center from a single NAIF DAF/SPK (.bsp) kernel. Target and center are signed NAIF IDs. et is TDB seconds past J2000. Output is J2000-frame X, Y, Z (km) and VX, VY, VZ (km/s). Supports IEEE segments of types 2, 3 and 21 in frame 1, with later covering segments taking priority. VV_NO_EVENT when no common center can be reached at et. Malformed or unsupported data returns VV_INVALID. Output is written on success. The memory API borrows data only during the call. Native file queries read directly from disk.
+
+```c
+int vv_spk_state(const char *path, int target, int center, double et, double out[6]);
+int vv_spk_state_memory(const void *data, size_t size, int target, int center,
+                              double et, double out[6]);
+```
+
 vv_load_data and vv_load_data_memory replace every loaded pack.
 
 ```c

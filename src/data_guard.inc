@@ -161,6 +161,8 @@
 #undef vv_moid_elements
 #undef vv_moid
 #undef vv_version
+#undef vv_spk_state
+#undef vv_spk_state_memory
 #undef vv_load_data
 #undef vv_load_data_memory
 #undef vv_add_data
@@ -467,6 +469,8 @@ VV_GUARD_RESULT(read, int, vv_close_approach_uncertainty, (int body, int target,
 VV_GUARD_RESULT(read, int, vv_moid_elements, (double q1, double e1, double i1, double node1, double peri1, double q2, double e2, double i2, double node2, double peri2, double out[5]), vv_impl_moid_elements(q1, e1, i1, node1, peri1, q2, e2, i2, node2, peri2, out))
 VV_GUARD_RESULT(read, int, vv_moid, (int body, int target, double tt, double out[5]), vv_impl_moid(body, target, tt, out))
 VV_GUARD_RESULT(read, const char *, vv_version, (void), vv_impl_version())
+VV_GUARD_RESULT(read, int, vv_spk_state, (const char *path, int target, int center, double et, double out[6]), vv_impl_spk_state(path, target, center, et, out))
+VV_GUARD_RESULT(read, int, vv_spk_state_memory, (const void *data, size_t size, int target, int center, double et, double out[6]), vv_impl_spk_state_memory(data, size, target, center, et, out))
 VV_GUARD_RESULT(write, int, vv_load_data, (const char *path), vv_impl_load_data(path))
 VV_GUARD_RESULT(write, int, vv_load_data_memory, (const void *data, size_t size), vv_impl_load_data_memory(data, size))
 VV_GUARD_RESULT(write, int, vv_add_data, (const char *path), vv_impl_add_data(path))
@@ -761,6 +765,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_moid_elements vv_impl_moid_elements
 #define vv_moid vv_impl_moid
 #define vv_version vv_impl_version
+#define vv_spk_state vv_impl_spk_state
+#define vv_spk_state_memory vv_impl_spk_state_memory
 #define vv_load_data vv_impl_load_data
 #define vv_load_data_memory vv_impl_load_data_memory
 #define vv_add_data vv_impl_add_data

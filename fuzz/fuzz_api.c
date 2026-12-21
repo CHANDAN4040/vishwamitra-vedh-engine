@@ -1484,11 +1484,23 @@ static void call_138(struct input *in) {
 }
 
 static void call_139(struct input *in) {
+    char *a0 = take_string(in);
+    const int a1 = take_int(in);
+    const int a2 = take_int(in);
+    double a3 = take_double(in, 0);
+    double *a4 = malloc(sizeof(double) * 6);
+    TRACE("vv_spk_state(%d, %d, %d, %.17g, %d)\n", 0, a1, a2, a3, 0);
+    (void)vv_spk_state(a0, a1, a2, a3, a4);
+    free(a0);
+    free(a4);
+}
+
+static void call_140(struct input *in) {
     TRACE("vv_data_loaded()\n");
     (void)vv_data_loaded();
 }
 
-static void call_140(struct input *in) {
+static void call_141(struct input *in) {
     double *a0 = malloc(sizeof(double));
     double *a1 = malloc(sizeof(double));
     TRACE("vv_data_range(%d, %d)\n", 0, 0);
@@ -1497,18 +1509,18 @@ static void call_140(struct input *in) {
     free(a1);
 }
 
-static void call_141(struct input *in) {
+static void call_142(struct input *in) {
     const int a0 = take_int(in);
     TRACE("vv_set_data_check(%d)\n", a0);
     (void)vv_set_data_check(a0);
 }
 
-static void call_142(struct input *in) {
+static void call_143(struct input *in) {
     TRACE("vv_data_pack_count()\n");
     (void)vv_data_pack_count();
 }
 
-static void call_143(struct input *in) {
+static void call_144(struct input *in) {
     const int a0 = take_int(in);
     double *a1 = malloc(sizeof(double) * 6);
     TRACE("vv_data_pack_info(%d, %d)\n", a0, 0);
@@ -1516,24 +1528,24 @@ static void call_143(struct input *in) {
     free(a1);
 }
 
-static void call_144(struct input *in) {
+static void call_145(struct input *in) {
     const int a0 = take_int(in);
     TRACE("vv_data_verify(%d)\n", a0);
     (void)vv_data_verify(a0);
 }
 
-static void call_145(struct input *in) {
+static void call_146(struct input *in) {
     const int a0 = take_int(in);
     TRACE("vv_set_fallback(%d)\n", a0);
     (void)vv_set_fallback(a0);
 }
 
-static void call_146(struct input *in) {
+static void call_147(struct input *in) {
     TRACE("vv_fallback_used()\n");
     (void)vv_fallback_used();
 }
 
-static void call_147(struct input *in) {
+static void call_148(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1545,7 +1557,7 @@ static void call_147(struct input *in) {
     free(a5);
 }
 
-static void call_148(struct input *in) {
+static void call_149(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     int *a2 = malloc(sizeof(int));
@@ -1560,7 +1572,7 @@ static void call_148(struct input *in) {
     free(a5);
 }
 
-static void call_149(struct input *in) {
+static void call_150(struct input *in) {
     double a0 = take_double(in, 1);
     int *a1 = malloc(sizeof(int));
     TRACE("vv_day_of_week(%.17g, %d)\n", a0, 0);
@@ -1568,7 +1580,7 @@ static void call_149(struct input *in) {
     free(a1);
 }
 
-static void call_150(struct input *in) {
+static void call_151(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1578,7 +1590,7 @@ static void call_150(struct input *in) {
     free(a3);
 }
 
-static void call_151(struct input *in) {
+static void call_152(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1588,7 +1600,7 @@ static void call_151(struct input *in) {
     free(a3);
 }
 
-static void call_152(struct input *in) {
+static void call_153(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1598,7 +1610,7 @@ static void call_152(struct input *in) {
     free(a3);
 }
 
-static void call_153(struct input *in) {
+static void call_154(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1608,7 +1620,7 @@ static void call_153(struct input *in) {
     free(a3);
 }
 
-static void call_154(struct input *in) {
+static void call_155(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1618,7 +1630,7 @@ static void call_154(struct input *in) {
     free(a3);
 }
 
-static void call_155(struct input *in) {
+static void call_156(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1628,7 +1640,7 @@ static void call_155(struct input *in) {
     free(a3);
 }
 
-static void call_156(struct input *in) {
+static void call_157(struct input *in) {
     const int a0 = take_int(in);
     double *a1 = malloc(sizeof(double));
     TRACE("vv_gregorian_switch(%d, %d)\n", a0, 0);
@@ -1636,7 +1648,7 @@ static void call_156(struct input *in) {
     free(a1);
 }
 
-static void call_157(struct input *in) {
+static void call_158(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1648,7 +1660,7 @@ static void call_157(struct input *in) {
     free(a5);
 }
 
-static void call_158(struct input *in) {
+static void call_159(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     int *a2 = malloc(sizeof(int));
@@ -1663,7 +1675,7 @@ static void call_158(struct input *in) {
     free(a5);
 }
 
-static void call_159(struct input *in) {
+static void call_160(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 12);
@@ -1672,7 +1684,7 @@ static void call_159(struct input *in) {
     free(a2);
 }
 
-static void call_160(struct input *in) {
+static void call_161(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1682,7 +1694,7 @@ static void call_160(struct input *in) {
     free(a3);
 }
 
-static void call_161(struct input *in) {
+static void call_162(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1695,7 +1707,7 @@ static void call_161(struct input *in) {
     free(a5);
 }
 
-static void call_162(struct input *in) {
+static void call_163(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1706,7 +1718,7 @@ static void call_162(struct input *in) {
     free(a4);
 }
 
-static void call_163(struct input *in) {
+static void call_164(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 12);
@@ -1715,7 +1727,7 @@ static void call_163(struct input *in) {
     free(a2);
 }
 
-static void call_164(struct input *in) {
+static void call_165(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1732,7 +1744,7 @@ static void call_164(struct input *in) {
     free(a10);
 }
 
-static void call_165(struct input *in) {
+static void call_166(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     double a2 = take_double(in, 0);
@@ -1745,7 +1757,7 @@ static void call_165(struct input *in) {
     free(a6);
 }
 
-static void call_166(struct input *in) {
+static void call_167(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1758,7 +1770,7 @@ static void call_166(struct input *in) {
     free(a6);
 }
 
-static void call_167(struct input *in) {
+static void call_168(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1771,7 +1783,7 @@ static void call_167(struct input *in) {
     free(a6);
 }
 
-static void call_168(struct input *in) {
+static void call_169(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1781,7 +1793,7 @@ static void call_168(struct input *in) {
     free(a3);
 }
 
-static void call_169(struct input *in) {
+static void call_170(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1793,7 +1805,7 @@ static void call_169(struct input *in) {
     free(a5);
 }
 
-static void call_170(struct input *in) {
+static void call_171(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1804,7 +1816,7 @@ static void call_170(struct input *in) {
     free(a4);
 }
 
-static void call_171(struct input *in) {
+static void call_172(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1814,7 +1826,7 @@ static void call_171(struct input *in) {
     free(a3);
 }
 
-static void call_172(struct input *in) {
+static void call_173(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1824,7 +1836,7 @@ static void call_172(struct input *in) {
     free(a3);
 }
 
-static void call_173(struct input *in) {
+static void call_174(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1834,7 +1846,7 @@ static void call_173(struct input *in) {
     free(a3);
 }
 
-static void call_174(struct input *in) {
+static void call_175(struct input *in) {
     double a0 = take_double(in, 0);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 2);
@@ -1843,7 +1855,7 @@ static void call_174(struct input *in) {
     free(a2);
 }
 
-static void call_175(struct input *in) {
+static void call_176(struct input *in) {
     double a0 = take_double(in, 0);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -1853,7 +1865,7 @@ static void call_175(struct input *in) {
     free(a3);
 }
 
-static void call_176(struct input *in) {
+static void call_177(struct input *in) {
     double a0 = take_double(in, 0);
     const int a1 = take_int(in);
     double a2 = take_double(in, 0);
@@ -1863,7 +1875,7 @@ static void call_176(struct input *in) {
     free(a3);
 }
 
-static void call_177(struct input *in) {
+static void call_178(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double a2 = take_double(in, 0);
@@ -1873,7 +1885,7 @@ static void call_177(struct input *in) {
     free(a3);
 }
 
-static void call_178(struct input *in) {
+static void call_179(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1886,7 +1898,7 @@ static void call_178(struct input *in) {
     free(a6);
 }
 
-static void call_179(struct input *in) {
+static void call_180(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1900,7 +1912,7 @@ static void call_179(struct input *in) {
     free(a7);
 }
 
-static void call_180(struct input *in) {
+static void call_181(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1911,7 +1923,7 @@ static void call_180(struct input *in) {
     free(a4);
 }
 
-static void call_181(struct input *in) {
+static void call_182(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1922,7 +1934,7 @@ static void call_181(struct input *in) {
     free(a4);
 }
 
-static void call_182(struct input *in) {
+static void call_183(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1933,7 +1945,7 @@ static void call_182(struct input *in) {
     free(a4);
 }
 
-static void call_183(struct input *in) {
+static void call_184(struct input *in) {
     double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 18);
     TRACE("vv_combustion(%.17g, %d)\n", a0, 0);
@@ -1941,7 +1953,7 @@ static void call_183(struct input *in) {
     free(a1);
 }
 
-static void call_184(struct input *in) {
+static void call_185(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1958,7 +1970,7 @@ static void call_184(struct input *in) {
     free(a10);
 }
 
-static void call_185(struct input *in) {
+static void call_186(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1970,7 +1982,7 @@ static void call_185(struct input *in) {
     free(a5);
 }
 
-static void call_186(struct input *in) {
+static void call_187(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1982,7 +1994,7 @@ static void call_186(struct input *in) {
     free(a5);
 }
 
-static void call_187(struct input *in) {
+static void call_188(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -1993,7 +2005,7 @@ static void call_187(struct input *in) {
     free(a4);
 }
 
-static void call_188(struct input *in) {
+static void call_189(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2005,7 +2017,7 @@ static void call_188(struct input *in) {
     free(a5);
 }
 
-static void call_189(struct input *in) {
+static void call_190(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2016,7 +2028,7 @@ static void call_189(struct input *in) {
     free(a4);
 }
 
-static void call_190(struct input *in) {
+static void call_191(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2027,7 +2039,7 @@ static void call_190(struct input *in) {
     free(a4);
 }
 
-static void call_191(struct input *in) {
+static void call_192(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2038,7 +2050,7 @@ static void call_191(struct input *in) {
     free(a4);
 }
 
-static void call_192(struct input *in) {
+static void call_193(struct input *in) {
     double a0 = take_double(in, 1);
     double *a1 = malloc(sizeof(double) * 11);
     TRACE("vv_surya_siddhanta(%.17g, %d)\n", a0, 0);
@@ -2046,7 +2058,7 @@ static void call_192(struct input *in) {
     free(a1);
 }
 
-static void call_193(struct input *in) {
+static void call_194(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -2056,7 +2068,7 @@ static void call_193(struct input *in) {
     free(a3);
 }
 
-static void call_194(struct input *in) {
+static void call_195(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     double a2 = take_double(in, 1);
@@ -2068,7 +2080,7 @@ static void call_194(struct input *in) {
     free(a5);
 }
 
-static void call_195(struct input *in) {
+static void call_196(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2080,7 +2092,7 @@ static void call_195(struct input *in) {
     free(a5);
 }
 
-static void call_196(struct input *in) {
+static void call_197(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 4);
@@ -2089,7 +2101,7 @@ static void call_196(struct input *in) {
     free(a2);
 }
 
-static void call_197(struct input *in) {
+static void call_198(struct input *in) {
     char *a0 = take_string(in);
     char *a1 = take_string(in);
     double a2 = take_double(in, 1);
@@ -2101,7 +2113,7 @@ static void call_197(struct input *in) {
     free(a3);
 }
 
-static void call_198(struct input *in) {
+static void call_199(struct input *in) {
     char *a0 = take_string(in);
     char *a1 = take_string(in);
     double a2 = take_double(in, 0);
@@ -2113,7 +2125,7 @@ static void call_198(struct input *in) {
     free(a3);
 }
 
-static void call_199(struct input *in) {
+static void call_200(struct input *in) {
     char *a0 = take_string(in);
     char *a1 = take_string(in);
     double a2 = take_double(in, 1);
@@ -2128,7 +2140,7 @@ static void call_199(struct input *in) {
     free(a6);
 }
 
-static void call_200(struct input *in) {
+static void call_201(struct input *in) {
     char *a0 = take_string(in);
     char *a1 = take_string(in);
     double a2 = take_double(in, 0);
@@ -2146,7 +2158,7 @@ static void call_200(struct input *in) {
     free(a8);
 }
 
-static void call_201(struct input *in) {
+static void call_202(struct input *in) {
     char *a0 = take_string(in);
     double a1 = take_double(in, 1);
     const int a2 = take_int(in);
@@ -2159,7 +2171,7 @@ static void call_201(struct input *in) {
     free(a4);
 }
 
-static void call_202(struct input *in) {
+static void call_203(struct input *in) {
     char *a0 = take_string(in);
     double *a1 = malloc(sizeof(double) * 12);
     TRACE("vv_sat_elements(%d, %d)\n", 0, 0);
@@ -2168,7 +2180,7 @@ static void call_202(struct input *in) {
     free(a1);
 }
 
-static void call_203(struct input *in) {
+static void call_204(struct input *in) {
     char *a0 = take_string(in);
     double a1 = take_double(in, 1);
     double a2 = take_double(in, 0);
@@ -2186,7 +2198,7 @@ static void call_203(struct input *in) {
     free(a9);
 }
 
-static void call_204(struct input *in) {
+static void call_205(struct input *in) {
     char *a0 = take_string(in);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2207,7 +2219,7 @@ static void call_204(struct input *in) {
     free(a11);
 }
 
-static void call_205(struct input *in) {
+static void call_206(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -2219,7 +2231,7 @@ static void call_205(struct input *in) {
     free(a5);
 }
 
-static void call_206(struct input *in) {
+static void call_207(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -2232,7 +2244,7 @@ static void call_206(struct input *in) {
     free(a6);
 }
 
-static void call_207(struct input *in) {
+static void call_208(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2245,7 +2257,7 @@ static void call_207(struct input *in) {
     free(a6);
 }
 
-static void call_208(struct input *in) {
+static void call_209(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2256,7 +2268,7 @@ static void call_208(struct input *in) {
     free(a4);
 }
 
-static void call_209(struct input *in) {
+static void call_210(struct input *in) {
     const int a0 = take_int(in);
     double *a1 = malloc(sizeof(double) * 9);
     TRACE("vv_ghataka(%d, %d)\n", a0, 0);
@@ -2264,7 +2276,7 @@ static void call_209(struct input *in) {
     free(a1);
 }
 
-static void call_210(struct input *in) {
+static void call_211(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 147);
@@ -2273,7 +2285,7 @@ static void call_210(struct input *in) {
     free(a2);
 }
 
-static void call_211(struct input *in) {
+static void call_212(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2285,7 +2297,7 @@ static void call_211(struct input *in) {
     free(a5);
 }
 
-static void call_212(struct input *in) {
+static void call_213(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     const int a2 = take_int(in);
@@ -2295,7 +2307,7 @@ static void call_212(struct input *in) {
     free(a3);
 }
 
-static void call_213(struct input *in) {
+static void call_214(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2306,7 +2318,7 @@ static void call_213(struct input *in) {
     free(a4);
 }
 
-static void call_214(struct input *in) {
+static void call_215(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2317,7 +2329,7 @@ static void call_214(struct input *in) {
     free(a4);
 }
 
-static void call_215(struct input *in) {
+static void call_216(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2329,7 +2341,7 @@ static void call_215(struct input *in) {
     free(a5);
 }
 
-static void call_216(struct input *in) {
+static void call_217(struct input *in) {
     double a0 = take_double(in, 0);
     double a1 = take_double(in, 0);
     double *a2 = malloc(sizeof(double) * 11);
@@ -2338,7 +2350,7 @@ static void call_216(struct input *in) {
     free(a2);
 }
 
-static void call_217(struct input *in) {
+static void call_218(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2349,7 +2361,7 @@ static void call_217(struct input *in) {
     free(a4);
 }
 
-static void call_218(struct input *in) {
+static void call_219(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2361,7 +2373,7 @@ static void call_218(struct input *in) {
     free(a5);
 }
 
-static void call_219(struct input *in) {
+static void call_220(struct input *in) {
     const int a0 = take_int(in);
     const int a1 = take_int(in);
     double a2 = take_double(in, 1);
@@ -2373,7 +2385,7 @@ static void call_219(struct input *in) {
     free(a4);
 }
 
-static void call_220(struct input *in) {
+static void call_221(struct input *in) {
     const int a0 = take_int(in);
     double *a1 = malloc(sizeof(double) * 3);
     TRACE("vv_rashi_drishti(%d, %d)\n", a0, 0);
@@ -2381,7 +2393,7 @@ static void call_220(struct input *in) {
     free(a1);
 }
 
-static void call_221(struct input *in) {
+static void call_222(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2392,7 +2404,7 @@ static void call_221(struct input *in) {
     free(a4);
 }
 
-static void call_222(struct input *in) {
+static void call_223(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2404,7 +2416,7 @@ static void call_222(struct input *in) {
     free(a5);
 }
 
-static void call_223(struct input *in) {
+static void call_224(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2416,7 +2428,7 @@ static void call_223(struct input *in) {
     free(a5);
 }
 
-static void call_224(struct input *in) {
+static void call_225(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2428,7 +2440,7 @@ static void call_224(struct input *in) {
     free(a5);
 }
 
-static void call_225(struct input *in) {
+static void call_226(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2440,7 +2452,7 @@ static void call_225(struct input *in) {
     free(a5);
 }
 
-static void call_226(struct input *in) {
+static void call_227(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2452,7 +2464,7 @@ static void call_226(struct input *in) {
     free(a5);
 }
 
-static void call_227(struct input *in) {
+static void call_228(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2464,7 +2476,7 @@ static void call_227(struct input *in) {
     free(a5);
 }
 
-static void call_228(struct input *in) {
+static void call_229(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2477,7 +2489,7 @@ static void call_228(struct input *in) {
     free(a6);
 }
 
-static void call_229(struct input *in) {
+static void call_230(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2491,7 +2503,7 @@ static void call_229(struct input *in) {
     free(a7);
 }
 
-static void call_230(struct input *in) {
+static void call_231(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2506,7 +2518,7 @@ static void call_230(struct input *in) {
     free(a8);
 }
 
-static void call_231(struct input *in) {
+static void call_232(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2517,7 +2529,7 @@ static void call_231(struct input *in) {
     free(a4);
 }
 
-static void call_232(struct input *in) {
+static void call_233(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 49);
@@ -2526,7 +2538,7 @@ static void call_232(struct input *in) {
     free(a2);
 }
 
-static void call_233(struct input *in) {
+static void call_234(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 1);
     const int a2 = take_int(in);
@@ -2536,7 +2548,7 @@ static void call_233(struct input *in) {
     free(a3);
 }
 
-static void call_234(struct input *in) {
+static void call_235(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 1);
     const int a2 = take_int(in);
@@ -2546,7 +2558,7 @@ static void call_234(struct input *in) {
     free(a3);
 }
 
-static void call_235(struct input *in) {
+static void call_236(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double a2 = take_double(in, 0);
@@ -2556,7 +2568,7 @@ static void call_235(struct input *in) {
     free(a3);
 }
 
-static void call_236(struct input *in) {
+static void call_237(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double a2 = take_double(in, 0);
@@ -2567,7 +2579,7 @@ static void call_236(struct input *in) {
     free(a4);
 }
 
-static void call_237(struct input *in) {
+static void call_238(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 1);
     double a2 = take_double(in, 1);
@@ -2581,7 +2593,7 @@ static void call_237(struct input *in) {
     free(a7);
 }
 
-static void call_238(struct input *in) {
+static void call_239(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2592,7 +2604,7 @@ static void call_238(struct input *in) {
     free(a4);
 }
 
-static void call_239(struct input *in) {
+static void call_240(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2603,7 +2615,7 @@ static void call_239(struct input *in) {
     free(a4);
 }
 
-static void call_240(struct input *in) {
+static void call_241(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2614,7 +2626,7 @@ static void call_240(struct input *in) {
     free(a4);
 }
 
-static void call_241(struct input *in) {
+static void call_242(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2625,7 +2637,7 @@ static void call_241(struct input *in) {
     free(a4);
 }
 
-static void call_242(struct input *in) {
+static void call_243(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     const int a2 = take_int(in);
@@ -2636,7 +2648,7 @@ static void call_242(struct input *in) {
     free(a4);
 }
 
-static void call_243(struct input *in) {
+static void call_244(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     const int a2 = take_int(in);
@@ -2648,7 +2660,7 @@ static void call_243(struct input *in) {
     free(a5);
 }
 
-static void call_244(struct input *in) {
+static void call_245(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2660,7 +2672,7 @@ static void call_244(struct input *in) {
     free(a5);
 }
 
-static void call_245(struct input *in) {
+static void call_246(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2673,7 +2685,7 @@ static void call_245(struct input *in) {
     free(a6);
 }
 
-static void call_246(struct input *in) {
+static void call_247(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2684,7 +2696,7 @@ static void call_246(struct input *in) {
     free(a4);
 }
 
-static void call_247(struct input *in) {
+static void call_248(struct input *in) {
     const int a0 = take_int(in);
     const char *a1_text = NULL;
     const char **a1 = &a1_text;
@@ -2693,7 +2705,7 @@ static void call_247(struct input *in) {
     touch_text(a1_text);
 }
 
-static void call_248(struct input *in) {
+static void call_249(struct input *in) {
     const int a0 = take_int(in);
     double *a1 = malloc(sizeof(double) * 5);
     TRACE("vv_muhurta_preset(%d, %d)\n", a0, 0);
@@ -2701,7 +2713,7 @@ static void call_248(struct input *in) {
     free(a1);
 }
 
-static void call_249(struct input *in) {
+static void call_250(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 1);
     double a2 = take_double(in, 0);
@@ -2719,7 +2731,7 @@ static void call_249(struct input *in) {
     free(a10);
 }
 
-static void call_250(struct input *in) {
+static void call_251(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 1);
     double a2 = take_double(in, 0);
@@ -2740,7 +2752,7 @@ static void call_250(struct input *in) {
     free(a13);
 }
 
-static void call_251(struct input *in) {
+static void call_252(struct input *in) {
     double a0 = take_double(in, 0);
     double *a1 = malloc(sizeof(double) * 4);
     TRACE("vv_kp_lords(%.17g, %d)\n", a0, 0);
@@ -2748,7 +2760,7 @@ static void call_251(struct input *in) {
     free(a1);
 }
 
-static void call_252(struct input *in) {
+static void call_253(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2759,7 +2771,7 @@ static void call_252(struct input *in) {
     free(a4);
 }
 
-static void call_253(struct input *in) {
+static void call_254(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2770,7 +2782,7 @@ static void call_253(struct input *in) {
     free(a4);
 }
 
-static void call_254(struct input *in) {
+static void call_255(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2781,7 +2793,7 @@ static void call_254(struct input *in) {
     free(a4);
 }
 
-static void call_255(struct input *in) {
+static void call_256(struct input *in) {
     const int a0 = take_int(in);
     double *a1 = malloc(sizeof(double) * 1);
     TRACE("vv_kp_horary_start(%d, %d)\n", a0, 0);
@@ -2789,7 +2801,7 @@ static void call_255(struct input *in) {
     free(a1);
 }
 
-static void call_256(struct input *in) {
+static void call_257(struct input *in) {
     const int a0 = take_int(in);
     double a1 = take_double(in, 1);
     double a2 = take_double(in, 0);
@@ -2801,7 +2813,7 @@ static void call_256(struct input *in) {
     free(a5);
 }
 
-static void call_257(struct input *in) {
+static void call_258(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 42);
@@ -2810,7 +2822,7 @@ static void call_257(struct input *in) {
     free(a2);
 }
 
-static void call_258(struct input *in) {
+static void call_259(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2825,7 +2837,7 @@ static void call_258(struct input *in) {
     free(a7);
 }
 
-static void call_259(struct input *in) {
+static void call_260(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2837,7 +2849,7 @@ static void call_259(struct input *in) {
     free(a5);
 }
 
-static void call_260(struct input *in) {
+static void call_261(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2849,7 +2861,7 @@ static void call_260(struct input *in) {
     free(a5);
 }
 
-static void call_261(struct input *in) {
+static void call_262(struct input *in) {
     const int a0 = take_int(in);
     const char *a1_text = NULL;
     const char **a1 = &a1_text;
@@ -2858,7 +2870,7 @@ static void call_261(struct input *in) {
     touch_text(a1_text);
 }
 
-static void call_262(struct input *in) {
+static void call_263(struct input *in) {
     const int a0 = take_int(in);
     const char *a1_text = NULL;
     const char **a1 = &a1_text;
@@ -2867,7 +2879,7 @@ static void call_262(struct input *in) {
     touch_text(a1_text);
 }
 
-static void call_263(struct input *in) {
+static void call_264(struct input *in) {
     double a0 = take_double(in, 0);
     double *a1 = malloc(sizeof(double) * 3);
     TRACE("vv_nadi_amsha(%.17g, %d)\n", a0, 0);
@@ -2875,7 +2887,7 @@ static void call_263(struct input *in) {
     free(a1);
 }
 
-static void call_264(struct input *in) {
+static void call_265(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -2887,7 +2899,7 @@ static void call_264(struct input *in) {
     touch_text(a4_text);
 }
 
-static void (*const calls[265])(struct input *) = {
+static void (*const calls[266])(struct input *) = {
     call_0,
     call_1,
     call_2,
@@ -3153,6 +3165,7 @@ static void (*const calls[265])(struct input *) = {
     call_262,
     call_263,
     call_264,
+    call_265,
 };
 
 int LLVMFuzzerInitialize(int *argc, char ***argv) {
@@ -3165,7 +3178,7 @@ int LLVMFuzzerInitialize(int *argc, char ***argv) {
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     struct input in = {.data = data, .size = size};
     for (int n = 0; n < 8 && in.size >= 2; ++n) {
-        const unsigned which = take_u16(&in) % 265u;
+        const unsigned which = take_u16(&in) % 266u;
         calls[which](&in);
     }
     /* An input can use an orbit it sets itself. Do not carry it into later inputs. */

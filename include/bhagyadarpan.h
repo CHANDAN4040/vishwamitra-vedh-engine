@@ -674,6 +674,8 @@
 #define bd_close_approach_uncertainty vv_close_approach_uncertainty
 #define bd_moid_elements vv_moid_elements
 #define bd_moid vv_moid
+#define bd_spk_state vv_spk_state
+#define bd_spk_state_memory vv_spk_state_memory
 #define bd_add_data vv_add_data
 #define bd_add_data_memory vv_add_data_memory
 #define bd_set_data_check vv_set_data_check

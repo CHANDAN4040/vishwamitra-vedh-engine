@@ -156,6 +156,8 @@ VV_EXPORT int bd_close_approach_monte_carlo(int body, int target, double start, 
 VV_EXPORT int bd_close_approach_uncertainty(int body, int target, double start, double end, double out[12]) { return vv_close_approach_uncertainty(body, target, start, end, out); }
 VV_EXPORT int bd_moid_elements(double q1, double e1, double i1, double node1, double peri1, double q2, double e2, double i2, double node2, double peri2, double out[5]) { return vv_moid_elements(q1, e1, i1, node1, peri1, q2, e2, i2, node2, peri2, out); }
 VV_EXPORT int bd_moid(int body, int target, double tt, double out[5]) { return vv_moid(body, target, tt, out); }
+VV_EXPORT int bd_spk_state(const char *path, int target, int center, double et, double out[6]) { return vv_spk_state(path, target, center, et, out); }
+VV_EXPORT int bd_spk_state_memory(const void *data, size_t size, int target, int center, double et, double out[6]) { return vv_spk_state_memory(data, size, target, center, et, out); }
 VV_EXPORT int bd_add_data(const char *path) { return vv_add_data(path); }
 VV_EXPORT int bd_add_data_memory(const void *data, size_t size) { return vv_add_data_memory(data, size); }
 VV_EXPORT int bd_set_data_check(int mode) { return vv_set_data_check(mode); }

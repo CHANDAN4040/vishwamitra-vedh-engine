@@ -76,7 +76,7 @@ export async function createVedh(options = {}) {
 
   for (const [name, { ret, params }] of Object.entries(SIGNATURES)) {
     const fn = x[name];
-    if (!fn) continue;
+    if (!fn || name === 'vv_spk_state') continue;
     const inputs = params.filter((p) => p[1] === 'in');
     api[name.slice(3)] = (...args) => {
       if (args.length !== inputs.length) {
@@ -143,6 +143,28 @@ export async function createVedh(options = {}) {
     } finally {
       x.free(out);
       if (site_ptr) x.free(site_ptr);
+    }
+  };
+
+  // WASM evaluates kernels provided as bytes. Native builds also accept a path.
+  api.spkState = (input, target, center, et) => {
+    if (!(input instanceof ArrayBuffer) && !ArrayBuffer.isView(input))
+      throw new TypeError('spkState expects an ArrayBuffer or typed array');
+    const bytes = ArrayBuffer.isView(input)
+      ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+      : new Uint8Array(input);
+    if (!bytes.length) throw new VedhError('vv_spk_state_memory', -1);
+    const ptr = x.malloc(bytes.length), out = x.malloc(48);
+    try {
+      if (!ptr || !out) throw new VedhError('vv_spk_state_memory', -1);
+      new Uint8Array(memory.buffer, ptr, bytes.length).set(bytes);
+      const status = x.vv_spk_state_memory(ptr, bytes.length, target, center, et, out);
+      if (status === CONSTANTS.VV_NO_EVENT) return null;
+      if (status < 0) throw new VedhError('vv_spk_state_memory', status);
+      return f64(out, 6);
+    } finally {
+      if (ptr) x.free(ptr);
+      if (out) x.free(out);
     }
   };
 

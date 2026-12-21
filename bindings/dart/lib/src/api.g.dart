@@ -949,6 +949,9 @@ external int _vv_moid(int body, int target, double tt, Pointer<Double> out);
 @Native<Pointer<Utf8> Function()>(symbol: 'vv_version', assetId: _asset)
 external Pointer<Utf8> _vv_version();
 
+@Native<Int32 Function(Pointer<Utf8>, Int32, Int32, Double, Pointer<Double>)>(symbol: 'vv_spk_state', assetId: _asset)
+external int _vv_spk_state(Pointer<Utf8> path, int target, int center, double et, Pointer<Double> out);
+
 @Native<Int32 Function(Pointer<Utf8>)>(symbol: 'vv_add_data', assetId: _asset)
 external int _vv_add_data(Pointer<Utf8> path);
 
@@ -2664,6 +2667,17 @@ String? version() {
   return using((arena) {
     final r = _vv_version();
     return r == nullptr ? null : r.toDartString();
+  });
+}
+
+List<double>? spkState(String path, int target, int center, double et) {
+  return using((arena) {
+    final c_path = path.toNativeUtf8(allocator: arena);
+    final o_out = arena<Double>(6);
+    final r = _vv_spk_state(c_path, target, center, et, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_spk_state', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
   });
 }
 

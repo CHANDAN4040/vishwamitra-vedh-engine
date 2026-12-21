@@ -667,6 +667,7 @@ public final class VishwamitraVedh {
     public static native double[] moidElements(double q1, double e1, double i1, double node1, double peri1, double q2, double e2, double i2, double node2, double peri2);
     public static native double[] moid(int body, int target, double tt);
     public static native String version();
+    public static native double[] spkState(String path, int target, int center, double et);
     public static native int addData(String path);
     public static native int dataLoaded();
     public static native double[] dataRange();

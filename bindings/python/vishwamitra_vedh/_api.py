@@ -691,6 +691,7 @@ SIGNATURES = {
     'vv_moid_elements': (I, [('q1', 'in', D, None), ('e1', 'in', D, None), ('i1', 'in', D, None), ('node1', 'in', D, None), ('peri1', 'in', D, None), ('q2', 'in', D, None), ('e2', 'in', D, None), ('i2', 'in', D, None), ('node2', 'in', D, None), ('peri2', 'in', D, None), ('out', 'out_array', D, 5)]),
     'vv_moid': (I, [('body', 'in', I, None), ('target', 'in', I, None), ('tt', 'in', D, None), ('out', 'out_array', D, 5)]),
     'vv_version': (S, []),
+    'vv_spk_state': (I, [('path', 'in', S, None), ('target', 'in', I, None), ('center', 'in', I, None), ('et', 'in', D, None), ('out', 'out_array', D, 6)]),
     'vv_load_data': (I, [('path', 'in', S, None)]),
     'vv_add_data': (I, [('path', 'in', S, None)]),
     'vv_unload_data': (None, []),

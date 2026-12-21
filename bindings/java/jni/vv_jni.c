@@ -1514,6 +1514,19 @@ JNIEXPORT jstring JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_v
     return r ? (*env)->NewStringUTF(env, r) : NULL;
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_spkState(JNIEnv *env, jclass cls, jstring path, jint target, jint center, jdouble et) {
+    const char *c_path = (*env)->GetStringUTFChars(env, path, NULL);
+    double o_out[6];
+    int r = vv_spk_state(c_path, target, center, et, o_out);
+    (*env)->ReleaseStringUTFChars(env, path, c_path);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_spk_state", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
 JNIEXPORT jint JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_addData(JNIEnv *env, jclass cls, jstring path) {
     const char *c_path = (*env)->GetStringUTFChars(env, path, NULL);
     int r = vv_add_data(c_path);

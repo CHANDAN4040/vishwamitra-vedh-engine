@@ -4645,6 +4645,38 @@
    "params": []
   },
   {
+   "name": "vv_spk_state",
+   "ret": "int",
+   "params": [
+    {
+     "name": "path",
+     "type": "const char *",
+     "kind": "in"
+    },
+    {
+     "name": "target",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "center",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "et",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
    "name": "vv_load_data",
    "ret": "int",
    "params": [

@@ -389,6 +389,10 @@ intended for applications using the shorter interval.
 
 ## Regenerate the coefficients
 
+For direct JPL kernel queries, [the SPK reader](docs/SPK.md) reads a
+`.bsp` file and returns a geometric Cartesian state without converting
+the kernel to a `.vvd` data pack.
+
 The checked-in files are the only data needed for regular builds. To change the data version, obtain the official JPL DE440 SPK, then run the generator in a separate Python environment.
 
 ```sh
