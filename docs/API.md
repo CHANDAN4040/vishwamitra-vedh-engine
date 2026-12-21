@@ -292,6 +292,39 @@ int vv_lal_kitab_chart(double jd, double lat, double lon, int mode, int true_nod
                               double out[9]);
 ```
 
+Lal Kitab 35-year graha cycle, including its three intermediary periods. Supply the first graha (VV_SUN through VV_SATURN, VV_RAHU or VV_KETU) and whole months elapsed since that graha's period began. Month zero is the beginning of the caller's selected starting period. Output: main graha, intermediary graha, elapsed and total main months, elapsed and total intermediary months. Output is written on success.
+
+```c
+int vv_lal_kitab_cycle(int first_graha, int elapsed_months, double out[6]);
+```
+
+Lal Kitab annual house from the 1952 table. Year of life is 1 for the birth-to-first-birthday interval and ranges from 1 to 120. Natal and annual houses are numbered 1–12.
+
+```c
+int vv_lal_kitab_varshphal_house(int year_of_life, int natal_house, int *house);
+```
+
+Annual houses of all nine grahas, with natal inputs and output order as in vv_lal_kitab_chart. A graha's annual house comes from the table for year_of_life, not from a fresh ephemeris calculation.
+
+```c
+int vv_lal_kitab_varshphal(double jd, double lat, double lon, int mode, int true_node,
+                                  int year_of_life, double out[9]);
+```
+
+Month number associated with an annual placement. If the annual house was occupied in the natal chart (flag 1), use its number in the Vaisakh-based month sequence. Otherwise use the annual Sun's house number in the sequence counted from the birthday.
+
+```c
+int vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occupied,
+                                        int annual_sun_house, int *month);
+```
+
+Rotate a numbered chart by assigning its anchor house to target_house. Apply to every graha to derive a subchart. For a monthly chart, the anchor is the annual Sun's house and the target is the month number.
+
+```c
+int vv_lal_kitab_rotate_house(int house, int anchor_house, int target_house,
+                                     int *rotated_house);
+```
+
 The 36 Gauquelin sector boundaries, sector 1 at the Ascendant, counted clockwise (towards the MC).
 
 ```c

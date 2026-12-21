@@ -378,6 +378,61 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 9);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabCycle(JNIEnv *env, jclass cls, jint first_graha, jint elapsed_months) {
+    double o_out[6];
+    int r = vv_lal_kitab_cycle(first_graha, elapsed_months, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_cycle", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabVarshphalHouse(JNIEnv *env, jclass cls, jint year_of_life, jint natal_house) {
+    int o_house;
+    int r = vv_lal_kitab_varshphal_house(year_of_life, natal_house, &o_house);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_varshphal_house", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_house;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabVarshphal(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint true_node, jint year_of_life) {
+    double o_out[9];
+    int r = vv_lal_kitab_varshphal(jd, lat, lon, mode, true_node, year_of_life, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_varshphal", r); return NULL; }
+    double all[9];
+    int k = 0;
+    for (int i = 0; i < 9; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 9);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabVarshphalMonth(JNIEnv *env, jclass cls, jint annual_house, jint natal_house_occupied, jint annual_sun_house) {
+    int o_month;
+    int r = vv_lal_kitab_varshphal_month(annual_house, natal_house_occupied, annual_sun_house, &o_month);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_varshphal_month", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_month;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabRotateHouse(JNIEnv *env, jclass cls, jint house, jint anchor_house, jint target_house) {
+    int o_rotated_house;
+    int r = vv_lal_kitab_rotate_house(house, anchor_house, target_house, &o_rotated_house);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_rotate_house", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_rotated_house;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gauquelinSectors(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
     double o_out[36];
     int r = vv_gauquelin_sectors(jd, lat, lon, mode, o_out);

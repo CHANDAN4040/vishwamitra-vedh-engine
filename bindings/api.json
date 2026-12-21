@@ -1301,6 +1301,143 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_cycle",
+   "ret": "int",
+   "params": [
+    {
+     "name": "first_graha",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "elapsed_months",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_varshphal_house",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "natal_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "house",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_varshphal",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_varshphal_month",
+   "ret": "int",
+   "params": [
+    {
+     "name": "annual_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "natal_house_occupied",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "annual_sun_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "month",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_rotate_house",
+   "ret": "int",
+   "params": [
+    {
+     "name": "house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "anchor_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "target_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rotated_house",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_gauquelin_sectors",
    "ret": "int",
    "params": [

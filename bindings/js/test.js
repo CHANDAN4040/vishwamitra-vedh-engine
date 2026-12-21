@@ -24,6 +24,22 @@ test('Lal Kitab natal chart and sign conversion', () => {
   assert.throws(() => vv.lal_kitab_house(0, 1), vv.VedhError);
 });
 
+test('Lal Kitab graha cycle and intermediary periods', () => {
+  assert.deepEqual(Array.from(vv.lal_kitab_cycle(vv.JUPITER, 0)), [vv.JUPITER, vv.KETU, 0, 72, 0, 24]);
+  assert.deepEqual(Array.from(vv.lal_kitab_cycle(vv.SATURN, 72)), [vv.RAHU, vv.MARS, 0, 72, 0, 24]);
+  assert.throws(() => vv.lal_kitab_cycle(vv.URANUS, 0), vv.VedhError);
+});
+
+test('Lal Kitab annual and monthly charts', () => {
+  const birth = [2451545, 28.6139, 77.209, vv.LAHIRI, 0];
+  const natal = vv.lal_kitab_chart(...birth);
+  const annual = vv.lal_kitab_varshphal(...birth, 1);
+  assert.deepEqual(Array.from(annual), Array.from(natal, (h) => vv.lal_kitab_varshphal_house(1, h)));
+  assert.equal(vv.lal_kitab_varshphal_month(4, 0, 8), 8);
+  assert.equal(vv.lal_kitab_rotate_house(1, 12, 5), 6);
+  assert.throws(() => vv.lal_kitab_varshphal_house(121, 1), vv.VedhError);
+});
+
 test('events, nulls and errors', () => {
   const jd = 2451545;
   const eclipse = vv.nextEvent(vv.LUNAR_ECLIPSE, vv.MOON, jd, jd + 400);

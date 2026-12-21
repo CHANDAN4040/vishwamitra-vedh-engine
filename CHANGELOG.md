@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add Lal Kitab Varshphal (1952 table, years 1–120), the 35-year graha
+  cycle with intermediary periods, Varshphal month numbers and chart
+  rotation. Eleven transcription cells that break the table's structure
+  are corrected.
+
 - Fix the heliacal rising search reading an unset bound when no later
   conjunction is found, and report an error instead of unset coordinates
   from crescent visibility. The build is now free of -Wall -Wextra warnings.

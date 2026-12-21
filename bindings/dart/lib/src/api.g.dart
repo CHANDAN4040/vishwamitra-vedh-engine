@@ -629,6 +629,21 @@ external int _vv_lal_kitab_house(int ascendant_sign, int planet_sign, Pointer<In
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_chart', assetId: _asset)
 external int _vv_lal_kitab_chart(double jd, double lat, double lon, int mode, int true_node, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_cycle', assetId: _asset)
+external int _vv_lal_kitab_cycle(int first_graha, int elapsed_months, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_varshphal_house', assetId: _asset)
+external int _vv_lal_kitab_varshphal_house(int year_of_life, int natal_house, Pointer<Int32> house);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_varshphal', assetId: _asset)
+external int _vv_lal_kitab_varshphal(double jd, double lat, double lon, int mode, int true_node, int year_of_life, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_varshphal_month', assetId: _asset)
+external int _vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occupied, int annual_sun_house, Pointer<Int32> month);
+
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_rotate_house', assetId: _asset)
+external int _vv_lal_kitab_rotate_house(int house, int anchor_house, int target_house, Pointer<Int32> rotated_house);
+
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_gauquelin_sectors', assetId: _asset)
 external int _vv_gauquelin_sectors(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
@@ -1649,6 +1664,56 @@ List<double>? lalKitabChart(double jd, double lat, double lon, int mode, int tru
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_chart', r);
     return <double>[...o_out.asTypedList(9).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabCycle(int first_graha, int elapsed_months) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_lal_kitab_cycle(first_graha, elapsed_months, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_cycle', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabVarshphalHouse(int year_of_life, int natal_house) {
+  return using((arena) {
+    final o_house = arena<Int32>(1);
+    final r = _vv_lal_kitab_varshphal_house(year_of_life, natal_house, o_house);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_varshphal_house', r);
+    return <double>[...o_house.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabVarshphal(double jd, double lat, double lon, int mode, int true_node, int year_of_life) {
+  return using((arena) {
+    final o_out = arena<Double>(9);
+    final r = _vv_lal_kitab_varshphal(jd, lat, lon, mode, true_node, year_of_life, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_varshphal', r);
+    return <double>[...o_out.asTypedList(9).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabVarshphalMonth(int annual_house, int natal_house_occupied, int annual_sun_house) {
+  return using((arena) {
+    final o_month = arena<Int32>(1);
+    final r = _vv_lal_kitab_varshphal_month(annual_house, natal_house_occupied, annual_sun_house, o_month);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_varshphal_month', r);
+    return <double>[...o_month.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabRotateHouse(int house, int anchor_house, int target_house) {
+  return using((arena) {
+    final o_rotated_house = arena<Int32>(1);
+    final r = _vv_lal_kitab_rotate_house(house, anchor_house, target_house, o_rotated_house);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_rotate_house', r);
+    return <double>[...o_rotated_house.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

@@ -1,4 +1,4 @@
-/* Lal Kitab natal houses, counted in whole signs from the birth lagna. */
+/* Lal Kitab natal charts, Varshphal and graha periods. */
 #include "internal.h"
 
 static int house_from_signs(int lagna, int sign) {
@@ -27,5 +27,216 @@ VV_EXPORT int vv_lal_kitab_chart(double jd, double lat, double lon, int mode, in
     }
     /* The south node is exactly opposite the north node. */
     out[8] = 1 + ((int)out[7] - 1 + 6) % 12;
+    return VV_OK;
+}
+
+/* The 1952 edition, pp. 38–40. Each intermediary rules one third
+ * of its main period, measured in whole months. */
+static const struct {
+    int graha, months;
+    int intermediary[3];
+} cycle[] = {
+    {VV_JUPITER, 72, {VV_KETU, VV_JUPITER, VV_SUN}},
+    {VV_SUN,     24, {VV_SUN, VV_MOON, VV_MARS}},
+    {VV_MOON,    12, {VV_JUPITER, VV_SUN, VV_MOON}},
+    {VV_VENUS,   36, {VV_MARS, VV_VENUS, VV_MERCURY}},
+    {VV_MARS,    72, {VV_MARS, VV_SATURN, VV_VENUS}},
+    {VV_MERCURY, 24, {VV_MOON, VV_MARS, VV_JUPITER}},
+    {VV_SATURN,  72, {VV_RAHU, VV_MERCURY, VV_SATURN}},
+    {VV_RAHU,    72, {VV_MARS, VV_KETU, VV_RAHU}},
+    {VV_KETU,    36, {VV_SATURN, VV_RAHU, VV_KETU}},
+};
+
+VV_EXPORT int vv_lal_kitab_cycle(int first_graha, int elapsed_months, double out[6]) {
+    if (!out || elapsed_months < 0)
+        return VV_INVALID;
+
+    int first = 0;
+    while (first < 9 && cycle[first].graha != first_graha)
+        ++first;
+    if (first == 9)
+        return VV_INVALID;
+
+    int month = elapsed_months % (35 * 12);
+    int period = first;
+    while (month >= cycle[period].months) {
+        month -= cycle[period].months;
+        period = (period + 1) % 9;
+    }
+
+    const int third = cycle[period].months / 3;
+    out[0] = cycle[period].graha;
+    out[1] = cycle[period].intermediary[month / third];
+    out[2] = month;
+    out[3] = cycle[period].months;
+    out[4] = month % third;
+    out[5] = third;
+    return VV_OK;
+}
+
+/* Lal Kitab (1952), pp. 222–225, Hindi transcription by Haresh Pancholi.
+ * Each row maps a birth house to its annual house for that year of life.
+ * Every row and, within each block of twelve years, every column is a
+ * permutation of houses 1-12. Eleven printed cells break that structure
+ * and are corrected (years 51, 52, 82-88, 117, 120); see LAL_KITAB.md. */
+static const unsigned char varshphal_house[120][12] = {
+    { 1,  9, 10,  3,  5,  2, 11,  7,  6, 12,  4,  8}, /* 1 */
+    { 4,  1, 12,  9,  3,  7,  5,  6,  2,  8, 10, 11}, /* 2 */
+    { 9,  4,  1,  2,  8,  3, 10,  5,  7, 11, 12,  6}, /* 3 */
+    { 3,  8,  4,  1, 10,  9,  6, 11,  5,  7,  2, 12}, /* 4 */
+    {11,  3,  8,  4,  1,  5,  9,  2, 12,  6,  7, 10}, /* 5 */
+    { 5, 12,  3,  8,  4, 11,  2,  9,  1, 10,  6,  7}, /* 6 */
+    { 7,  6,  9,  5, 12,  4,  1, 10, 11,  2,  8,  3}, /* 7 */
+    { 2,  7,  6, 12,  9, 10,  3,  1,  8,  5, 11,  4}, /* 8 */
+    {12,  2,  7,  6, 11,  1,  8,  4, 10,  3,  5,  9}, /* 9 */
+    {10, 11,  2,  7,  6, 12,  4,  8,  3,  1,  9,  5}, /* 10 */
+    { 8,  5, 11, 10,  7,  6, 12,  3,  9,  4,  1,  2}, /* 11 */
+    { 6, 10,  5, 11,  2,  8,  7, 12,  4,  9,  3,  1}, /* 12 */
+    { 1,  5, 10,  8, 11,  6,  7,  2, 12,  3,  9,  4}, /* 13 */
+    { 4,  1,  3,  2,  5,  7,  8, 11,  6, 12, 10,  9}, /* 14 */
+    { 9,  4,  1,  6,  8,  5,  2,  7, 11, 10, 12,  3}, /* 15 */
+    { 3,  9,  4,  1, 12,  8,  6,  5,  2,  7, 11, 10}, /* 16 */
+    {11,  3,  9,  4,  1, 10,  5,  6,  7,  8,  2, 12}, /* 17 */
+    { 5, 11,  6,  9,  4,  1, 12,  8, 10,  2,  3,  7}, /* 18 */
+    { 7, 10, 11,  3,  9,  4,  1, 12,  8,  5,  6,  2}, /* 19 */
+    { 2,  7,  5, 12,  3,  9, 10,  1,  4,  6,  8, 11}, /* 20 */
+    {12,  2,  8,  5, 10,  3,  9,  4,  1, 11,  7,  6}, /* 21 */
+    {10, 12,  2,  7,  6, 11,  3,  9,  5,  1,  4,  8}, /* 22 */
+    { 8,  6, 12, 10,  7,  2, 11,  3,  9,  4,  1,  5}, /* 23 */
+    { 6,  8,  7, 11,  2, 12,  4, 10,  3,  9,  5,  1}, /* 24 */
+    { 1,  6, 10,  3,  2,  8,  7,  4, 11,  5, 12,  9}, /* 25 */
+    { 4,  1,  3,  8,  6,  7,  2, 11, 12,  9,  5, 10}, /* 26 */
+    { 9,  4,  1,  5, 10, 11, 12,  7,  6,  8,  2,  3}, /* 27 */
+    { 3,  9,  4,  1, 11,  5,  6,  8,  7,  2, 10, 12}, /* 28 */
+    {11,  3,  9,  4,  1,  6,  8,  2, 10, 12,  7,  5}, /* 29 */
+    { 5, 11,  8,  9,  4,  1,  3, 12,  2, 10,  6,  7}, /* 30 */
+    { 7,  5, 11, 12,  9,  4,  1, 10,  8,  6,  3,  2}, /* 31 */
+    { 2,  7,  5, 11,  3, 12, 10,  6,  4,  1,  9,  8}, /* 32 */
+    {12,  2,  6, 10,  8,  3,  9,  1,  5,  7,  4, 11}, /* 33 */
+    {10, 12,  2,  7,  5,  9, 11,  3,  1,  4,  8,  6}, /* 34 */
+    { 8, 10, 12,  6,  7,  2,  4,  5,  9,  3, 11,  1}, /* 35 */
+    { 6,  8,  7,  2, 12, 10,  5,  9,  3, 11,  1,  4}, /* 36 */
+    { 1,  3, 10,  6,  9, 12,  7,  5, 11,  2,  4,  8}, /* 37 */
+    { 4,  1,  3,  8,  6,  5,  2,  7, 12, 10, 11,  9}, /* 38 */
+    { 9,  4,  1, 12,  8,  2, 10, 11,  6,  3,  5,  7}, /* 39 */
+    { 3,  9,  4,  1, 11,  8,  6, 12,  2,  5,  7, 10}, /* 40 */
+    {11,  7,  9,  4,  1,  6,  8,  2, 10, 12,  3,  5}, /* 41 */
+    { 5, 11,  8,  9, 12,  1,  3,  4,  7,  6, 10,  2}, /* 42 */
+    { 7,  5, 11,  2,  3,  4,  1, 10,  8,  9, 12,  6}, /* 43 */
+    { 2, 10,  5,  3,  4,  9, 12,  8,  1,  7,  6, 11}, /* 44 */
+    {12,  2,  6,  5, 10,  7,  9,  1,  3, 11,  8,  4}, /* 45 */
+    {10, 12,  2,  7,  5,  3, 11,  6,  4,  8,  9,  1}, /* 46 */
+    { 8,  6, 12, 10,  7, 11,  4,  9,  5,  1,  2,  3}, /* 47 */
+    { 6,  8,  7, 11,  2, 10,  5,  3,  9,  4,  1, 12}, /* 48 */
+    { 1,  7, 10,  6, 12,  2,  8,  4, 11,  9,  3,  5}, /* 49 */
+    { 4,  1,  8,  3,  6, 12,  5, 11,  2,  7, 10,  9}, /* 50 */
+    { 9,  4,  1,  2,  8,  3, 12,  6,  7, 10,  5, 11}, /* 51 */
+    { 3,  9,  4,  1, 11,  7,  2, 12,  5,  8,  6, 10}, /* 52 */
+    {11, 10,  7,  4,  1,  6,  3,  9, 12,  5,  8,  2}, /* 53 */
+    { 5, 11,  3,  9,  4,  1,  6,  2, 10, 12,  7,  8}, /* 54 */
+    { 7,  5, 11,  8,  3,  9,  1, 10,  6,  4,  2, 12}, /* 55 */
+    { 2,  3,  5, 11,  9,  4, 10,  1,  8,  6, 12,  7}, /* 56 */
+    {12,  2,  6,  5, 10,  8,  9,  7,  4, 11,  1,  3}, /* 57 */
+    {10, 12,  2,  7,  5, 11,  4,  8,  3,  1,  9,  6}, /* 58 */
+    { 8,  6, 12, 10,  7,  5, 11,  3,  9,  2,  4,  1}, /* 59 */
+    { 6,  8,  9, 12,  2, 10,  7,  5,  1,  3, 11,  4}, /* 60 */
+    { 1, 11, 10,  6, 12,  2,  4,  7,  8,  9,  5,  3}, /* 61 */
+    { 4,  1,  6,  8,  3, 12,  2, 10,  9,  5,  7, 11}, /* 62 */
+    { 9,  4,  1,  2,  8,  6, 12, 11,  7,  3, 10,  5}, /* 63 */
+    { 3,  9,  4,  1,  6,  8,  7, 12,  5,  2, 11, 10}, /* 64 */
+    {11,  2,  9,  4,  1,  5,  8,  3, 10, 12,  6,  7}, /* 65 */
+    { 5, 10,  3,  9,  2,  1,  6,  8, 11,  7, 12,  4}, /* 66 */
+    { 7,  5, 11,  3, 10,  4,  1,  9, 12,  6,  8,  2}, /* 67 */
+    { 2,  3,  5, 11,  9,  7, 10,  1,  6,  8,  4, 12}, /* 68 */
+    {12,  8,  7,  5, 11,  3,  9,  4,  1, 10,  2,  6}, /* 69 */
+    {10, 12,  2,  7,  5, 11,  3,  6,  4,  1,  9,  8}, /* 70 */
+    { 8,  6, 12, 10,  7,  9, 11,  5,  2,  4,  3,  1}, /* 71 */
+    { 6,  7,  8, 12,  4, 10,  5,  2,  3, 11,  1,  9}, /* 72 */
+    { 1,  4, 10,  6, 12, 11,  7,  8,  2,  5,  9,  3}, /* 73 */
+    { 4,  2,  3,  8,  6, 12,  1, 11,  7, 10,  5,  9}, /* 74 */
+    { 9, 10,  1,  3,  8,  6,  2,  7,  5,  4, 12, 11}, /* 75 */
+    { 3,  9,  6,  1,  2,  8,  5, 12, 11,  7, 10,  4}, /* 76 */
+    {11,  3,  9,  4,  1,  2,  8, 10, 12,  6,  7,  5}, /* 77 */
+    { 5, 11,  4,  9,  7,  1,  6,  2, 10, 12,  3,  8}, /* 78 */
+    { 7,  5, 11,  2,  9,  4, 12,  6,  3,  1,  8, 10}, /* 79 */
+    { 2,  8,  5, 11,  4,  7, 10,  3,  1,  9,  6, 12}, /* 80 */
+    {12,  1,  7,  5, 11, 10,  9,  4,  8,  3,  2,  6}, /* 81 */
+    {10, 12,  2,  7,  5,  3,  4,  9,  6,  8, 11,  1}, /* 82 */
+    { 8,  6, 12, 10,  3,  5, 11,  1,  9,  2,  4,  7}, /* 83 */
+    { 6,  7,  8, 12, 10,  9,  3,  5,  4, 11,  1,  2}, /* 84 */
+    { 1,  3, 10,  6, 12,  2,  8, 11,  5,  4,  9,  7}, /* 85 */
+    { 4,  1,  8,  3,  6, 12, 11,  2,  7,  9, 10,  5}, /* 86 */
+    { 9,  4,  1,  7,  3,  8, 12,  5,  2,  6, 11, 10}, /* 87 */
+    { 3,  9,  4,  1,  8, 10,  2,  7, 12,  5,  6, 11}, /* 88 */
+    {11, 10,  9,  4,  1,  6,  7, 12,  3,  8,  5,  2}, /* 89 */
+    { 5, 11,  6,  9,  4,  1,  3,  8, 10,  2,  7, 12}, /* 90 */
+    { 7,  5, 11,  2, 10,  4,  6,  9,  8,  3, 12,  1}, /* 91 */
+    { 2,  7,  5, 11,  9,  3, 10,  4,  1, 12,  8,  6}, /* 92 */
+    {12,  8,  7,  5,  2, 11,  9,  1,  6, 10,  3,  4}, /* 93 */
+    {10, 12,  2,  8, 11,  5,  4,  6,  9,  7,  1,  3}, /* 94 */
+    { 8,  6, 12, 10,  5,  7,  1,  3,  4, 11,  2,  9}, /* 95 */
+    { 6,  2,  3, 12,  7,  9,  5, 10, 11,  1,  4,  8}, /* 96 */
+    { 1,  9, 10,  6, 12,  2,  7,  5,  3,  4,  8, 11}, /* 97 */
+    { 4,  1,  6,  8, 10, 12, 11,  2,  9,  7,  3,  5}, /* 98 */
+    { 9,  4,  1,  2,  6,  8, 12, 11,  5,  3, 10,  7}, /* 99 */
+    { 3, 10,  8,  1,  5,  7,  6, 12,  2,  9, 11,  4}, /* 100 */
+    {11,  3,  9,  4,  1,  6,  8, 10,  7,  5, 12,  2}, /* 101 */
+    { 5, 11,  3,  9,  4,  1,  2,  6,  8, 12,  7, 10}, /* 102 */
+    { 7,  5, 11,  3,  9,  4,  1,  8, 12, 10,  2,  6}, /* 103 */
+    { 2,  7,  5, 11,  3,  9, 10,  1,  6,  8,  4, 12}, /* 104 */
+    {12,  2,  4,  5, 11,  3,  9,  7, 10,  6,  1,  8}, /* 105 */
+    {10, 12,  2,  7,  8,  5,  3,  9,  4, 11,  6,  1}, /* 106 */
+    { 8,  6, 12, 10,  7, 11,  4,  3,  1,  2,  5,  9}, /* 107 */
+    { 6,  8,  7, 12,  2, 10,  5,  4, 11,  1,  9,  3}, /* 108 */
+    { 1,  9, 10,  6, 12,  2,  7, 11,  5,  3,  4,  8}, /* 109 */
+    { 4,  1,  6,  8, 10, 12,  3,  5,  7,  2, 11,  9}, /* 110 */
+    { 9,  4,  1,  2,  5,  8, 12, 10,  6,  7,  3, 11}, /* 111 */
+    { 3, 10,  8,  9, 11,  7,  4,  1,  2, 12,  6,  5}, /* 112 */
+    {11,  3,  9,  4,  1,  6,  2,  7, 10,  5,  8, 12}, /* 113 */
+    { 5, 11,  3,  1,  4, 10,  6,  8, 12,  9,  7,  2}, /* 114 */
+    { 7,  5, 11,  3,  9,  4,  1, 12,  8, 10,  2,  6}, /* 115 */
+    { 2,  7,  5, 11,  3,  9, 10,  6,  4,  8, 12,  1}, /* 116 */
+    {12,  2,  4,  5,  6,  1,  8,  9,  3, 11, 10,  7}, /* 117 */
+    {10, 12,  2,  7,  8, 11,  9,  3,  1,  6,  5,  4}, /* 118 */
+    { 8,  6, 12, 10,  7,  5, 11,  2,  9,  4,  1,  3}, /* 119 */
+    { 6,  8,  7, 12,  2,  3,  5,  4, 11,  1,  9, 10}, /* 120 */
+};
+
+VV_EXPORT int vv_lal_kitab_varshphal_house(int year_of_life, int natal_house, int *house) {
+    if (!house || year_of_life < 1 || year_of_life > 120 ||
+        natal_house < 1 || natal_house > 12)
+        return VV_INVALID;
+    *house = varshphal_house[year_of_life - 1][natal_house - 1];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_varshphal(double jd, double lat, double lon, int mode, int true_node,
+                                     int year_of_life, double out[9]) {
+    double natal[9];
+    if (!out || year_of_life < 1 || year_of_life > 120 ||
+        vv_lal_kitab_chart(jd, lat, lon, mode, true_node, natal) != VV_OK)
+        return VV_INVALID;
+
+    for (int i = 0; i < 9; ++i)
+        out[i] = varshphal_house[year_of_life - 1][(int)natal[i] - 1];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occupied,
+                                           int annual_sun_house, int *month) {
+    if (!month || annual_house < 1 || annual_house > 12 ||
+        annual_sun_house < 1 || annual_sun_house > 12 ||
+        (natal_house_occupied != 0 && natal_house_occupied != 1))
+        return VV_INVALID;
+    *month = natal_house_occupied ? annual_house : annual_sun_house;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_rotate_house(int house, int anchor_house, int target_house,
+                                        int *rotated_house) {
+    if (!rotated_house || house < 1 || house > 12 || anchor_house < 1 ||
+        anchor_house > 12 || target_house < 1 || target_house > 12)
+        return VV_INVALID;
+    *rotated_house = 1 + (house - anchor_house + target_house - 1 + 12) % 12;
     return VV_OK;
 }

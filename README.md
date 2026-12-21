@@ -152,10 +152,10 @@ from the Earth's barycentric velocity, frame bias and IAU 2006 precession:
 within 0.2 mas of SOFA over 1600-2600 (`tests/check_gaia.py`).
 `tools/generate_nutation_series.py` rebuilds the nutation tables from ERFA.
 
-Lal Kitab natal houses are available through `vv_lal_kitab_chart`, and
-`vv_lal_kitab_house` converts signs from an existing chart. See the
-[Lal Kitab natal chart reference](docs/LAL_KITAB.md) for the convention
-and an example.
+Lal Kitab includes natal houses, annual houses for 120 years, the month
+associated with an annual placement, chart rotation and the 35-year
+graha cycle. The [Lal Kitab reference](docs/LAL_KITAB.md) gives the
+numbering conventions, source edition and examples.
 
 ## Panchang
 
