@@ -159,6 +159,8 @@ VV_EXPORT int bd_moid_elements(double q1, double e1, double i1, double node1, do
 VV_EXPORT int bd_moid(int body, int target, double tt, double out[5]) { return vv_moid(body, target, tt, out); }
 VV_EXPORT int bd_spk_state(const char *path, int target, int center, double et, double out[6]) { return vv_spk_state(path, target, center, et, out); }
 VV_EXPORT int bd_spk_state_memory(const void *data, size_t size, int target, int center, double et, double out[6]) { return vv_spk_state_memory(data, size, target, center, et, out); }
+VV_EXPORT int bd_spk_state_files(const char *const *paths, size_t count, int target, int center, double et, double out[6]) { return vv_spk_state_files(paths, count, target, center, et, out); }
+VV_EXPORT int bd_spk_state_buffers(const void *const *buffers, const size_t *sizes, size_t count, int target, int center, double et, double out[6]) { return vv_spk_state_buffers(buffers, sizes, count, target, center, et, out); }
 VV_EXPORT int bd_add_data(const char *path) { return vv_add_data(path); }
 VV_EXPORT int bd_add_data_memory(const void *data, size_t size) { return vv_add_data_memory(data, size); }
 VV_EXPORT int bd_set_data_check(int mode) { return vv_set_data_check(mode); }

@@ -1155,6 +1155,16 @@ int vv_spk_state_memory(const void *data, size_t size, int target, int center,
                               double et, double out[6]);
 ```
 
+Combine states from count kernels using the same units as vv_spk_state. Each later kernel overrides earlier covering segments for the same target. Both target and center chains may cross kernel boundaries. The buffers and sizes arrays are parallel and borrowed for one call. A missing or malformed kernel fails the query without changing out.
+
+```c
+int vv_spk_state_files(const char *const *paths, size_t count, int target,
+                             int center, double et, double out[6]);
+int vv_spk_state_buffers(const void *const *buffers, const size_t *sizes,
+                               size_t count, int target, int center, double et,
+                               double out[6]);
+```
+
 vv_load_data and vv_load_data_memory replace every loaded pack.
 
 ```c

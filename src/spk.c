@@ -32,6 +32,7 @@ typedef struct {
 typedef struct {
     int target, center, frame, type;
     uint64_t first_word, last_word;
+    const spk_source *source;
 } spk_segment;
 
 typedef struct {
@@ -158,7 +159,7 @@ static int index_kernel(spk_source *src, double et, spk_index *index) {
             const double start = spk_double(src, entry), end = spk_double(src, entry + 8);
             const spk_segment seg = {spk_id(src, entry + 16), spk_id(src, entry + 20),
                                      spk_id(src, entry + 24), spk_id(src, entry + 28),
-                                     spk_u32(src, entry + 32), spk_u32(src, entry + 36)};
+                                     spk_u32(src, entry + 32), spk_u32(src, entry + 36), src};
             if (!isfinite(start) || !isfinite(end) || start > end || seg.first_word < 129 ||
                 seg.last_word < seg.first_word || seg.last_word >= free_word)
                 return 0;
@@ -319,16 +320,16 @@ static size_t chain(const spk_index *idx, int body, spk_link *links, int *cyclic
     return len;
 }
 
-static int accumulate(const spk_source *src, const spk_link *links, size_t count,
+static int accumulate(const spk_link *links, size_t count,
                       double et, double sign, double state[6]) {
     for (size_t i = 0; i < count; ++i) {
         const spk_segment *seg = links[i].edge;
         double local[6];
         if (!seg || seg->frame != 1) return 0;
         if (seg->type == 2 || seg->type == 3) {
-            if (!evaluate_chebyshev(src, seg, et, local)) return 0;
+            if (!evaluate_chebyshev(seg->source, seg, et, local)) return 0;
         } else if (seg->type == 21) {
-            if (!evaluate_mda(src, seg, et, local)) return 0;
+            if (!evaluate_mda(seg->source, seg, et, local)) return 0;
         } else return 0;
         for (int axis = 0; axis < 6; ++axis) {
             state[axis] += sign * local[axis];
@@ -338,7 +339,7 @@ static int accumulate(const spk_source *src, const spk_link *links, size_t count
     return 1;
 }
 
-static int resolve_state(const spk_source *src, const spk_index *idx, int target, int center,
+static int resolve_state(const spk_index *idx, int target, int center,
                          double et, double out[6]) {
     if (target == center) {
         for (int i = 0; i < 6; ++i) out[i] = 0;
@@ -357,8 +358,8 @@ static int resolve_state(const spk_source *src, const spk_index *idx, int target
             if (observer[c].body == paths[t].body) {
                 double state[6] = {0};
                 status = VV_INVALID;
-                if (accumulate(src, paths, t, et, 1, state) &&
-                    accumulate(src, observer, c, et, -1, state)) {
+                if (accumulate(paths, t, et, 1, state) &&
+                    accumulate(observer, c, et, -1, state)) {
                     memcpy(out, state, sizeof(state));
                     status = VV_OK;
                 }
@@ -369,42 +370,81 @@ static int resolve_state(const spk_source *src, const spk_index *idx, int target
     return status;
 }
 
-static int read_state(spk_source *src, int target, int center, double et, double out[6]) {
-    if (!out || !isfinite(et)) return VV_INVALID;
+static int read_states(spk_source *sources, size_t count, int target, int center,
+                       double et, double out[6]) {
     spk_index index = {0};
-    int status = VV_INVALID;
-    if (index_kernel(src, et, &index)) status = resolve_state(src, &index, target, center, et, out);
+    size_t i = 0;
+    /* Index in input order so the reverse lookup selects later kernels first. */
+    while (i < count && index_kernel(&sources[i], et, &index)) ++i;
+    const int status = i == count ? resolve_state(&index, target, center, et, out)
+                                  : VV_INVALID;
     free(index.segments);
     return status;
 }
 
-VV_EXPORT int vv_spk_state(const char *path, int target, int center, double et, double out[6]) {
-    if (!path || !out || !isfinite(et)) return VV_INVALID;
+VV_EXPORT int vv_spk_state_files(const char *const *paths, size_t count, int target,
+                                int center, double et, double out[6]) {
+    if (!paths || !count || !out || !isfinite(et) ||
+        count > SIZE_MAX / sizeof(spk_source)) return VV_INVALID;
 #if defined(__wasi__) || defined(__EMSCRIPTEN__)
     (void)target;
     (void)center;
     return VV_INVALID;
 #else
-    FILE *file = fopen(path, "rb");
-    if (!file) return VV_INVALID;
+    spk_source single;
+    spk_source *sources = count == 1 ? &single : malloc(count * sizeof(*sources));
+    if (!sources) return VV_INVALID;
+
+    size_t opened = 0;
+    while (opened < count) {
+        if (!paths[opened]) break;
+        FILE *file = fopen(paths[opened], "rb");
+        if (!file) break;
 #ifdef __ANDROID__
-    const int64_t size = lseek64(fileno(file), 0, SEEK_END);
+        const int64_t size = lseek64(fileno(file), 0, SEEK_END);
 #else
-    const int64_t size = spk_seek(file, 0, SEEK_END) ? -1 : spk_tell(file);
+        const int64_t size = spk_seek(file, 0, SEEK_END) ? -1 : spk_tell(file);
 #endif
-    int status = VV_INVALID;
-    if (size > 0) {
-        spk_source src = {file, NULL, (uint64_t)size, 0};
-        status = read_state(&src, target, center, et, out);
+        if (size <= 0) {
+            fclose(file);
+            break;
+        }
+        sources[opened++] = (spk_source){file, NULL, (uint64_t)size, 0};
     }
-    fclose(file);
+
+    const int status = opened == count ? read_states(sources, count, target, center, et, out)
+                                       : VV_INVALID;
+    for (size_t i = 0; i < opened; ++i) fclose(sources[i].file);
+    if (sources != &single) free(sources);
     return status;
 #endif
 }
 
+VV_EXPORT int vv_spk_state_buffers(const void *const *buffers, const size_t *sizes,
+                                  size_t count, int target, int center, double et,
+                                  double out[6]) {
+    if (!buffers || !sizes || !count || !out || !isfinite(et) ||
+        count > SIZE_MAX / sizeof(spk_source)) return VV_INVALID;
+    spk_source single;
+    spk_source *sources = count == 1 ? &single : malloc(count * sizeof(*sources));
+    if (!sources) return VV_INVALID;
+
+    size_t i = 0;
+    while (i < count && buffers[i] && sizes[i]) {
+        sources[i] = (spk_source){NULL, buffers[i], sizes[i], 0};
+        ++i;
+    }
+    const int status = i == count ? read_states(sources, count, target, center, et, out)
+                                  : VV_INVALID;
+    if (sources != &single) free(sources);
+    return status;
+}
+
+VV_EXPORT int vv_spk_state(const char *path, int target, int center, double et, double out[6]) {
+    return vv_spk_state_files(&path, 1, target, center, et, out);
+}
+
 VV_EXPORT int vv_spk_state_memory(const void *data, size_t size, int target, int center,
                                  double et, double out[6]) {
-    if (!data) return VV_INVALID;
-    spk_source src = {NULL, data, size, 0};
-    return read_state(&src, target, center, et, out);
+    return vv_spk_state_buffers(&data, &size, 1, target, center, et, out);
 }

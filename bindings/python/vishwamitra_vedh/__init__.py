@@ -19,7 +19,7 @@ from ._api import CONSTANTS, SIGNATURES, Observer, Position, Struct
 
 __all__ = ['VedhError', 'Position', 'Observer', 'EventResult', 'load_data', 'next_event',
            'event_contacts', 'solar_track_at', 'solar_coverage', 'lunar_visibility',
-           'star_catalogue_entry']
+           'star_catalogue_entry', 'spk_state_files']
 
 HERE = Path(__file__).resolve().parent
 
@@ -111,6 +111,8 @@ for _name, (_restype, _params) in SIGNATURES.items():
     globals()[_name[3:]] = _make(_name, _restype, _params)
     __all__.append(_name[3:])
 
+_lib.vv_spk_state_files.argtypes = [ct.POINTER(ct.c_char_p), ct.c_size_t, ct.c_int,
+                                    ct.c_int, ct.c_double, ct.POINTER(ct.c_double)]
 _lib.vv_load_data_memory.argtypes = [ct.c_void_p, ct.c_size_t]
 _lib.vv_next_event.argtypes = [ct.c_int, ct.c_int, ct.c_double, ct.c_double,
                                ct.POINTER(Observer), ct.POINTER(EventResult)]
@@ -132,6 +134,19 @@ def load_data(path):
     status = _lib.vv_load_data(str(path).encode())
     if status:
         raise VedhError('vv_load_data', status)
+
+
+def spk_state_files(paths, target, center, et):
+    """Combine ordered SPK paths to return a relative J2000 state, or None."""
+    paths = [os.fsencode(path) for path in paths]
+    inputs = (ct.c_char_p * len(paths))(*paths)
+    out = (ct.c_double * 6)()
+    status = _lib.vv_spk_state_files(inputs, len(paths), target, center, et, out)
+    if status == CONSTANTS['VV_NO_EVENT']:
+        return None
+    if status < 0:
+        raise VedhError('vv_spk_state_files', status)
+    return list(out)
 
 
 def next_event(event_type, body, start, end, site=None):

@@ -164,6 +164,8 @@
 #undef vv_version
 #undef vv_spk_state
 #undef vv_spk_state_memory
+#undef vv_spk_state_files
+#undef vv_spk_state_buffers
 #undef vv_load_data
 #undef vv_load_data_memory
 #undef vv_add_data
@@ -476,6 +478,8 @@ VV_GUARD_RESULT(read, int, vv_moid, (int body, int target, double tt, double out
 VV_GUARD_RESULT(read, const char *, vv_version, (void), vv_impl_version())
 VV_GUARD_RESULT(read, int, vv_spk_state, (const char *path, int target, int center, double et, double out[6]), vv_impl_spk_state(path, target, center, et, out))
 VV_GUARD_RESULT(read, int, vv_spk_state_memory, (const void *data, size_t size, int target, int center, double et, double out[6]), vv_impl_spk_state_memory(data, size, target, center, et, out))
+VV_GUARD_RESULT(read, int, vv_spk_state_files, (const char *const *paths, size_t count, int target, int center, double et, double out[6]), vv_impl_spk_state_files(paths, count, target, center, et, out))
+VV_GUARD_RESULT(read, int, vv_spk_state_buffers, (const void *const *buffers, const size_t *sizes, size_t count, int target, int center, double et, double out[6]), vv_impl_spk_state_buffers(buffers, sizes, count, target, center, et, out))
 VV_GUARD_RESULT(write, int, vv_load_data, (const char *path), vv_impl_load_data(path))
 VV_GUARD_RESULT(write, int, vv_load_data_memory, (const void *data, size_t size), vv_impl_load_data_memory(data, size))
 VV_GUARD_RESULT(write, int, vv_add_data, (const char *path), vv_impl_add_data(path))
@@ -776,6 +780,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_version vv_impl_version
 #define vv_spk_state vv_impl_spk_state
 #define vv_spk_state_memory vv_impl_spk_state_memory
+#define vv_spk_state_files vv_impl_spk_state_files
+#define vv_spk_state_buffers vv_impl_spk_state_buffers
 #define vv_load_data vv_impl_load_data
 #define vv_load_data_memory vv_impl_load_data_memory
 #define vv_add_data vv_impl_add_data

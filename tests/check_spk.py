@@ -76,6 +76,53 @@ def fixture_segments():
     return [parent, child, *fillers, override, mda]
 
 
+def check_multiple_kernels(lib, directory):
+    D, I, P = ct.c_double, ct.c_int, ct.POINTER
+    tail = [ct.c_size_t, I, I, D, P(D)]
+    lib.vv_spk_state_files.argtypes = [P(ct.c_char_p), *tail]
+    lib.vv_spk_state_buffers.argtypes = [P(ct.c_char_p), P(ct.c_size_t), *tail]
+    planet, minor, invalid, cycle = [Path(directory, name + '.bsp')
+                                    for name in ('planet', 'minor', 'invalid', 'cycle')]
+    segments = fixture_segments()
+    write_kernel(planet, [segments[0], segments[1]], '<')
+    write_kernel(minor, [segments[-2], segments[-1]], '>')
+    write_kernel(invalid, [replace(segments[-2], frame=2)], '<')
+    write_kernel(cycle, [chebyshev(0, 20000433, 0, 100, [1, 2, 3])], '>')
+
+    def compare(files, target, center, et, expected_status, expected=None):
+        paths = [os.fsencode(path) for path in files]
+        data = [path.read_bytes() for path in files]
+        count = len(files)
+        cases = [
+            (lib.vv_spk_state_files, ((ct.c_char_p * count)(*paths),)),
+            (lib.vv_spk_state_buffers, ((ct.c_char_p * count)(*data),
+                                        (ct.c_size_t * count)(*map(len, data)))),
+        ]
+        for fn, args in cases:
+            state = (D * 6)(*([42] * 6))
+            assert fn(*args, count, target, center, et, state) == expected_status
+            values = expected if expected_status == 0 else [42] * 6
+            assert all(abs(a - b) < 1e-11 for a, b in zip(state, values)), list(state)
+
+    compare([planet, minor], 20000433, 0, 30, 0, [2019, 1412, 2520, -27, 18, 14])
+    compare([planet, minor], 0, 20000433, 30, 0, [-2019, -1412, -2520, 27, -18, -14])
+    compare([planet, minor], 20000433, 0, 100, 0, [114, 212, 309, 8.2, 11.4, 13.98])
+    compare([minor, planet], 1001, 0, 30, 0, [96, 196.6, 300.4, 0.2, -0.16, -0.02])
+    compare([planet, minor], 1001, 0, 20, 0, [1000, 2000, 3000, 0, 0, 0])
+    compare([planet, minor], 1001, 0, 40, 0, [1000, 2000, 3000, 0, 0, 0])
+    compare([minor], 20000433, 0, 30, -2)
+    compare([planet, minor], 20000433, 0, 101, -2)
+    compare([planet, minor, invalid], 20000433, 0, 30, -1)
+    compare([planet, minor, cycle], 20000433, -333, 30, -1)
+    compare([], 1001, 0, 30, -1)
+    invalid.write_bytes(b'not a DAF')
+    compare([planet, invalid], 1001, 0, 30, -1)
+    sentinel = (D * 6)(*([42] * 6))
+    paths = (ct.c_char_p * 2)(os.fsencode(planet), os.fsencode(directory / 'absent.bsp'))
+    assert lib.vv_spk_state_files(paths, 2, 1001, 0, 30, sentinel) == -1
+    assert list(sentinel) == [42] * 6
+
+
 def main(library):
     lib = ct.CDLL(library)
     D, I, P = ct.c_double, ct.c_int, ct.POINTER
@@ -127,7 +174,9 @@ def main(library):
         assert list(sentinel) == [2, 3, 4, 5, 6, 7]
         assert lib.vv_spk_state(os.fsencode(file.with_name('absent.bsp')), 1002, 0, 30, sentinel) == -1
 
-    print('DAF/SPK: endian variants, types 2/3/21, linked summaries, priority and state chains')
+        check_multiple_kernels(lib, file.parent)
+
+    print('DAF/SPK: endian variants, types 2/3/21, priority and multi-kernel state chains')
 
 
 if __name__ == '__main__':
