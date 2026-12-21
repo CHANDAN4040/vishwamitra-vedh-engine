@@ -1243,6 +1243,64 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_house",
+   "ret": "int",
+   "params": [
+    {
+     "name": "ascendant_sign",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "planet_sign",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "house",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_chart",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
    "name": "vv_gauquelin_sectors",
    "ret": "int",
    "params": [

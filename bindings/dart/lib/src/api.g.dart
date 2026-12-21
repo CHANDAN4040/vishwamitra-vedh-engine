@@ -623,6 +623,12 @@ external int _vv_chart_ex(double jd, double lat, double lon, int mode, int true_
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_houses', assetId: _asset)
 external int _vv_houses(double jd, double lat, double lon, int system, int mode, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_house', assetId: _asset)
+external int _vv_lal_kitab_house(int ascendant_sign, int planet_sign, Pointer<Int32> house);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_chart', assetId: _asset)
+external int _vv_lal_kitab_chart(double jd, double lat, double lon, int mode, int true_node, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_gauquelin_sectors', assetId: _asset)
 external int _vv_gauquelin_sectors(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
@@ -1623,6 +1629,26 @@ List<double>? houses(double jd, double lat, double lon, int system, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_houses', r);
     return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabHouse(int ascendant_sign, int planet_sign) {
+  return using((arena) {
+    final o_house = arena<Int32>(1);
+    final r = _vv_lal_kitab_house(ascendant_sign, planet_sign, o_house);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_house', r);
+    return <double>[...o_house.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabChart(double jd, double lat, double lon, int mode, int true_node) {
+  return using((arena) {
+    final o_out = arena<Double>(9);
+    final r = _vv_lal_kitab_chart(jd, lat, lon, mode, true_node, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_chart', r);
+    return <double>[...o_out.asTypedList(9).map((v) => v.toDouble())];
   });
 }
 

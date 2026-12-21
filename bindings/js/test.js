@@ -14,6 +14,16 @@ test('calendar and positions', () => {
   assert.equal(vv.constellationSymbol?.(0) ?? vv.constellation_symbol(0), 'And');
 });
 
+test('Lal Kitab natal chart and sign conversion', () => {
+  assert.equal(vv.lal_kitab_house(11, 11), 1);
+  assert.equal(vv.lal_kitab_house(11, 1), 3);
+  const houses = vv.lal_kitab_chart(2451545, 28.6139, 77.209, vv.LAHIRI, 0);
+  assert.equal(houses.length, 9);
+  assert.ok(houses.every((house) => Number.isInteger(house) && house >= 1 && house <= 12));
+  assert.equal(Math.abs(houses[7] - houses[8]), 6);
+  assert.throws(() => vv.lal_kitab_house(0, 1), vv.VedhError);
+});
+
 test('events, nulls and errors', () => {
   const jd = 2451545;
   const eclipse = vv.nextEvent(vv.LUNAR_ECLIPSE, vv.MOON, jd, jd + 400);

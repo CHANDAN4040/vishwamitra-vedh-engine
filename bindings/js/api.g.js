@@ -1299,6 +1299,70 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_house": {
+  "ret": "int",
+  "params": [
+   [
+    "ascendant_sign",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "planet_sign",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "house",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_chart": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "true_node",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    9
+   ]
+  ]
+ },
  "vv_gauquelin_sectors": {
   "ret": "int",
   "params": [

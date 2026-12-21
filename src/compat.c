@@ -40,6 +40,8 @@ VV_EXPORT int bd_get_ayanamsa(double jd, int mode, double *degrees) { return vv_
 VV_EXPORT int bd_set_user_ayanamsa(double t0, double value_at_t0) { return vv_set_user_ayanamsa(t0, value_at_t0); }
 VV_EXPORT int bd_chart_ex(double jd, double lat, double lon, int mode, int true_node, double out[17]) { return vv_chart_ex(jd, lat, lon, mode, true_node, out); }
 VV_EXPORT int bd_houses(double jd, double lat, double lon, int system, int mode, double out[12]) { return vv_houses(jd, lat, lon, system, mode, out); }
+VV_EXPORT int bd_lal_kitab_house(int ascendant_sign, int planet_sign, int *house) { return vv_lal_kitab_house(ascendant_sign, planet_sign, house); }
+VV_EXPORT int bd_lal_kitab_chart(double jd, double lat, double lon, int mode, int true_node, double out[9]) { return vv_lal_kitab_chart(jd, lat, lon, mode, true_node, out); }
 VV_EXPORT int bd_gauquelin_sectors(double jd, double lat, double lon, int mode, double out[36]) { return vv_gauquelin_sectors(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_angles(double jd, double lat, double lon, int mode, double out[8]) { return vv_angles(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_house_position(double jd, double lat, double lon, int system, double ecl_lon, double ecl_lat, double *pos) { return vv_house_position(jd, lat, lon, system, ecl_lon, ecl_lat, pos); }
