@@ -202,6 +202,8 @@
 #undef vv_hora
 #undef vv_varga
 #undef vv_varga_ex
+#undef vv_navamsa_flags
+#undef vv_gandanta
 #undef vv_varga_chart
 #undef vv_varga_chart_ex
 #undef vv_upagrahas
@@ -212,6 +214,7 @@
 #undef vv_graha_drishti
 #undef vv_shayanadi
 #undef vv_ashtakavarga
+#undef vv_shodhya_pinda
 #undef vv_shadbala
 #undef vv_ishta_kashta
 #undef vv_surya_siddhanta
@@ -500,6 +503,8 @@ VV_GUARD_RESULT(read, int, vv_choghadiya, (double jd, double lat, double lon, do
 VV_GUARD_RESULT(read, int, vv_hora, (double jd, double lat, double lon, double out[72]), vv_impl_hora(jd, lat, lon, out))
 VV_GUARD_RESULT(read, int, vv_varga, (double longitude, int division, double out[2]), vv_impl_varga(longitude, division, out))
 VV_GUARD_RESULT(read, int, vv_varga_ex, (double longitude, int division, int scheme, double out[2]), vv_impl_varga_ex(longitude, division, scheme, out))
+VV_GUARD_RESULT(read, int, vv_navamsa_flags, (double longitude, int scheme, double tolerance, double out[6]), vv_impl_navamsa_flags(longitude, scheme, tolerance, out))
+VV_GUARD_RESULT(read, int, vv_gandanta, (double jd, int mode, double orb, double out[5]), vv_impl_gandanta(jd, mode, orb, out))
 VV_GUARD_RESULT(read, int, vv_varga_chart, (double jd, double lat, double lon, int mode, int true_node, int division, double out[20]), vv_impl_varga_chart(jd, lat, lon, mode, true_node, division, out))
 VV_GUARD_RESULT(read, int, vv_varga_chart_ex, (double jd, double lat, double lon, int mode, int true_node, int division, int scheme, double out[20]), vv_impl_varga_chart_ex(jd, lat, lon, mode, true_node, division, scheme, out))
 VV_GUARD_RESULT(read, int, vv_upagrahas, (double jd, double lat, double lon, int mode, double out[13]), vv_impl_upagrahas(jd, lat, lon, mode, out))
@@ -510,6 +515,7 @@ VV_GUARD_RESULT(read, int, vv_combustion_orbs, (double jd, double moon, double m
 VV_GUARD_RESULT(read, int, vv_graha_drishti, (double jd, double lat, double lon, int mode, int flags, double out[108]), vv_impl_graha_drishti(jd, lat, lon, mode, flags, out))
 VV_GUARD_RESULT(read, int, vv_shayanadi, (double jd, double lat, double lon, int mode, int name_value, double out[18]), vv_impl_shayanadi(jd, lat, lon, mode, name_value, out))
 VV_GUARD_RESULT(read, int, vv_ashtakavarga, (double jd, double lat, double lon, int mode, double out[96]), vv_impl_ashtakavarga(jd, lat, lon, mode, out))
+VV_GUARD_RESULT(read, int, vv_shodhya_pinda, (double jd, double lat, double lon, int mode, int body, double out[27]), vv_impl_shodhya_pinda(jd, lat, lon, mode, body, out))
 VV_GUARD_RESULT(read, int, vv_shadbala, (double jd, double lat, double lon, int mode, double out[168]), vv_impl_shadbala(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_ishta_kashta, (double jd, double lat, double lon, int mode, double out[14]), vv_impl_ishta_kashta(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_surya_siddhanta, (double jd, double out[11]), vv_impl_surya_siddhanta(jd, out))
@@ -786,6 +792,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_hora vv_impl_hora
 #define vv_varga vv_impl_varga
 #define vv_varga_ex vv_impl_varga_ex
+#define vv_navamsa_flags vv_impl_navamsa_flags
+#define vv_gandanta vv_impl_gandanta
 #define vv_varga_chart vv_impl_varga_chart
 #define vv_varga_chart_ex vv_impl_varga_chart_ex
 #define vv_upagrahas vv_impl_upagrahas
@@ -796,6 +804,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_graha_drishti vv_impl_graha_drishti
 #define vv_shayanadi vv_impl_shayanadi
 #define vv_ashtakavarga vv_impl_ashtakavarga
+#define vv_shodhya_pinda vv_impl_shodhya_pinda
 #define vv_shadbala vv_impl_shadbala
 #define vv_ishta_kashta vv_impl_ishta_kashta
 #define vv_surya_siddhanta vv_impl_surya_siddhanta

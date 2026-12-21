@@ -288,6 +288,8 @@
 #define BD_PSYCHE VV_PSYCHE
 #define BD_PULLEN_SD VV_PULLEN_SD
 #define BD_PULLEN_SR VV_PULLEN_SR
+#define BD_PUSHKARA_ELEMENTAL VV_PUSHKARA_ELEMENTAL
+#define BD_PUSHKARA_PARIJATA VV_PUSHKARA_PARIJATA
 #define BD_RADDA VV_RADDA
 #define BD_RAHU VV_RAHU
 #define BD_RAMAN VV_RAMAN
@@ -678,6 +680,8 @@
 #define bd_hora vv_hora
 #define bd_varga vv_varga
 #define bd_varga_ex vv_varga_ex
+#define bd_navamsa_flags vv_navamsa_flags
+#define bd_gandanta vv_gandanta
 #define bd_varga_chart vv_varga_chart
 #define bd_varga_chart_ex vv_varga_chart_ex
 #define bd_upagrahas vv_upagrahas
@@ -688,6 +692,7 @@
 #define bd_graha_drishti vv_graha_drishti
 #define bd_shayanadi vv_shayanadi
 #define bd_ashtakavarga vv_ashtakavarga
+#define bd_shodhya_pinda vv_shodhya_pinda
 #define bd_shadbala vv_shadbala
 #define bd_ishta_kashta vv_ishta_kashta
 #define bd_surya_siddhanta vv_surya_siddhanta

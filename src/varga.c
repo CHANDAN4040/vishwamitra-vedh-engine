@@ -89,6 +89,28 @@ VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_navamsa_flags(double longitude, int scheme, double tolerance, double out[6]) {
+    static const int bhaga[] = {21, 14, 18, 8, 19, 9, 24, 11, 23, 14, 19, 9};
+    static const int elemental[] = {21, 14, 24, 7};
+    static const int pushkara[4][2] = {{7, 9}, {3, 5}, {6, 8}, {1, 3}};
+    double navamsa[2];
+    if (!out || scheme < VV_PUSHKARA_PARIJATA || scheme > VV_PUSHKARA_ELEMENTAL ||
+        !(tolerance >= 0 && tolerance <= 1) || vv_varga(longitude, 9, navamsa))
+        return VV_INVALID;
+    const double lon = vv_wrap(longitude);
+    const int sign = (int)(lon / 30), element = sign % 4;
+    const double degree = lon - 30 * sign;
+    const int part = (int)(degree * 9 / 30) + 1;
+    const int target = scheme == VV_PUSHKARA_PARIJATA ? bhaga[sign] : elemental[element];
+    out[0] = sign + 1;
+    out[1] = navamsa[0];
+    out[2] = out[0] == out[1];
+    out[3] = part == pushkara[element][0] || part == pushkara[element][1];
+    out[4] = target;
+    out[5] = fabs(degree - target) <= tolerance;
+    return VV_OK;
+}
+
 /* Parivritti (cyclic) schemes: the N parts of each sign run on through the
  * zodiac from Aries, part p of sign s falling in sign (N s + p) mod 12
  * (Parashara's own rule for D9, D27 and D81). VV_VARGA_PARIVRITTI_EVEN_REVERSED
@@ -339,5 +361,47 @@ VV_EXPORT int vv_prastara_ashtakavarga(double jd, double lat, double lon, int mo
             const int house = (s - sign[c] + 12) % 12 + 1;
             out[12 * c + s] = (benefic[t][c] & H(house)) ? 1 : 0;
         }
+    return VV_OK;
+}
+
+
+VV_EXPORT int vv_shodhya_pinda(double jd, double lat, double lon, int mode, int body,
+                                double out[27]) {
+    static const int table_row[] = {0, 1, 3, 5, 2, 4, 6};
+    static const int pairs[5][2] = {{0, 7}, {1, 6}, {2, 5}, {8, 11}, {9, 10}};
+    static const int rashi_weight[] = {7, 10, 8, 4, 10, 6, 7, 8, 9, 5, 11, 12};
+    static const int graha_weight[] = {5, 5, 8, 5, 10, 7, 5}; /* weekday order */
+    int signs[8], occupied[12] = {0};
+    if (!out || body < VV_SUN || body > VV_SATURN || contributor_signs(jd, lat, lon, mode, signs))
+        return VV_INVALID;
+    for (int i = 0; i < 7; ++i) occupied[signs[i]] = 1;
+    for (int s = 0; s < 12; ++s) {
+        int bindus = 0;
+        for (int i = 0; i < 8; ++i) {
+            const int house = (s - signs[i] + 12) % 12 + 1;
+            bindus += !!(benefic[table_row[body]][i] & H(house));
+        }
+        out[s] = bindus;
+    }
+    for (int s = 0; s < 4; ++s) {
+        const double smallest = fmin(out[s], fmin(out[s + 4], out[s + 8]));
+        for (int i = s; i < 12; i += 4) out[i] -= smallest;
+    }
+    double *reduced = out + 12;
+    for (int s = 0; s < 12; ++s) reduced[s] = out[s];
+    for (int i = 0; i < 5; ++i) {
+        int a = pairs[i][0], b = pairs[i][1];
+        if (reduced[a] == 0 || reduced[b] == 0 || (occupied[a] && occupied[b])) continue;
+        if (!occupied[a] && !occupied[b]) {
+            reduced[a] = reduced[b] = reduced[a] == reduced[b] ? 0 : fmin(reduced[a], reduced[b]);
+        } else {
+            if (!occupied[a]) { const int swap = a; a = b; b = swap; }
+            reduced[b] = fmax(0, reduced[b] - reduced[a]);
+        }
+    }
+    out[24] = out[25] = 0;
+    for (int s = 0; s < 12; ++s) out[24] += reduced[s] * rashi_weight[s];
+    for (int i = 0; i < 7; ++i) out[25] += reduced[signs[i]] * graha_weight[i];
+    out[26] = out[24] + out[25];
     return VV_OK;
 }

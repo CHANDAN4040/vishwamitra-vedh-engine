@@ -326,6 +326,8 @@ public final class VishwamitraVedh {
     public static final int VARGA_JAGANNATHA = 4;
     public static final int VARGA_KASHINATHA = 5;
     public static final int VARGA_NADI = 6;
+    public static final int PUSHKARA_PARIJATA = 0;
+    public static final int PUSHKARA_ELEMENTAL = 1;
     public static final int SUN_AT_BIRTH = 131072;
     public static final int DRISHTI_PARTIAL = 1;
     public static final int DRISHTI_NODES = 2;
@@ -675,6 +677,8 @@ public final class VishwamitraVedh {
     public static native double[] hora(double jd, double lat, double lon);
     public static native double[] varga(double longitude, int division);
     public static native double[] vargaEx(double longitude, int division, int scheme);
+    public static native double[] navamsaFlags(double longitude, int scheme, double tolerance);
+    public static native double[] gandanta(double jd, int mode, double orb);
     public static native double[] vargaChart(double jd, double lat, double lon, int mode, int true_node, int division);
     public static native double[] vargaChartEx(double jd, double lat, double lon, int mode, int true_node, int division, int scheme);
     public static native double[] upagrahas(double jd, double lat, double lon, int mode);
@@ -685,6 +689,7 @@ public final class VishwamitraVedh {
     public static native double[] grahaDrishti(double jd, double lat, double lon, int mode, int flags);
     public static native double[] shayanadi(double jd, double lat, double lon, int mode, int name_value);
     public static native double[] ashtakavarga(double jd, double lat, double lon, int mode);
+    public static native double[] shodhyaPinda(double jd, double lat, double lon, int mode, int body);
     public static native double[] shadbala(double jd, double lat, double lon, int mode);
     public static native double[] ishtaKashta(double jd, double lat, double lon, int mode);
     public static native double[] suryaSiddhanta(double jd);

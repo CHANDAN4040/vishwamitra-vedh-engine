@@ -1371,6 +1371,20 @@ enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRI
                        VV_VARGA_NADI };
 VV_API int vv_varga_ex(double longitude, int division, int scheme, double out[2]);
 
+enum vv_pushkara_scheme { VV_PUSHKARA_PARIJATA = 0, VV_PUSHKARA_ELEMENTAL };
+/* Sidereal longitude, Pushkara Bhaga scheme and tolerance (0 to 1 degree).
+ * Returns Rashi, Navamsa sign, Vargottama flag, Pushkara Navamsa flag,
+ * Bhaga degree in the sign, and within-tolerance flag. Signs are 1–12. */
+VV_API int vv_navamsa_flags(double longitude, int scheme, double tolerance, double out[6]);
+
+/* Moon's Gandanta and Ganda Moola at a UT moment. A zero orb uses the
+ * BPHS interval of 48 minutes either side of the water–fire crossing.
+ * A positive orb (at most 3 1/3 degrees) selects an angular convention.
+ * Returns nakshatra (1–27), Ganda Moola flag, Gandanta flag, nearby
+ * junction longitude, and its UT Julian day. The last two are NaN
+ * outside the six Ganda Moola nakshatras. */
+VV_API int vv_gandanta(double jd, int mode, double orb, double out[5]);
+
 /* A varga chart: the ascendant, Sun, Moon, Mercury, Venus, Mars, Jupiter,
  * Saturn, Rahu (mean or true node) and Ketu, each as varga sign and varga
  * longitude, from vv_chart_ex with the ayanamsa mode. */
@@ -1482,6 +1496,11 @@ VV_API int vv_shayanadi(double jd, double lat, double lon, int mode, int name_va
  * twelve sarvashtakavarga totals. Totals are always 48, 49, 54, 52, 39,
  * 56 and 39, and 337 in all. */
 VV_API int vv_ashtakavarga(double jd, double lat, double lon, int mode, double out[96]);
+
+/* BPHS Ashtakavarga reductions for one body (Sun through Saturn). Returns
+ * 12 Trikona bindus, 12 Ekadhipatya bindus, Rashi Pinda, Graha Pinda,
+ * and Shodhya Pinda. The classical seven planets determine occupancy. */
+VV_API int vv_shodhya_pinda(double jd, double lat, double lon, int mode, int body, double out[27]);
 
 /* Shadbala at a UT moment and site with an ayanamsa, in virupas (60 to a
  * rupa), after BPHS ch. 27 as worked by B. V. Raman ("Graha and Bhava

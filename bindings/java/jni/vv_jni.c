@@ -1895,6 +1895,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 2);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_navamsaFlags(JNIEnv *env, jclass cls, jdouble longitude, jint scheme, jdouble tolerance) {
+    double o_out[6];
+    int r = vv_navamsa_flags(longitude, scheme, tolerance, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_navamsa_flags", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gandanta(JNIEnv *env, jclass cls, jdouble jd, jint mode, jdouble orb) {
+    double o_out[5];
+    int r = vv_gandanta(jd, mode, orb, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_gandanta", r); return NULL; }
+    double all[5];
+    int k = 0;
+    for (int i = 0; i < 5; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 5);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_vargaChart(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint true_node, jint division) {
     double o_out[20];
     int r = vv_varga_chart(jd, lat, lon, mode, true_node, division, o_out);
@@ -2003,6 +2025,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int k = 0;
     for (int i = 0; i < 96; ++i) all[k++] = o_out[i];
     return to_array(env, all, 96);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_shodhyaPinda(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint body) {
+    double o_out[27];
+    int r = vv_shodhya_pinda(jd, lat, lon, mode, body, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_shodhya_pinda", r); return NULL; }
+    double all[27];
+    int k = 0;
+    for (int i = 0; i < 27; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 27);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_shadbala(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {

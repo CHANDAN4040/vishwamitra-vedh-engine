@@ -329,6 +329,8 @@ const int VARGA_SOMANATHA = 3;
 const int VARGA_JAGANNATHA = 4;
 const int VARGA_KASHINATHA = 5;
 const int VARGA_NADI = 6;
+const int PUSHKARA_PARIJATA = 0;
+const int PUSHKARA_ELEMENTAL = 1;
 const int SUN_AT_BIRTH = 131072;
 const int DRISHTI_PARTIAL = 1;
 const int DRISHTI_NODES = 2;
@@ -1031,6 +1033,12 @@ external int _vv_varga(double longitude, int division, Pointer<Double> out);
 @Native<Int32 Function(Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_varga_ex', assetId: _asset)
 external int _vv_varga_ex(double longitude, int division, int scheme, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_navamsa_flags', assetId: _asset)
+external int _vv_navamsa_flags(double longitude, int scheme, double tolerance, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Int32, Double, Pointer<Double>)>(symbol: 'vv_gandanta', assetId: _asset)
+external int _vv_gandanta(double jd, int mode, double orb, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_varga_chart', assetId: _asset)
 external int _vv_varga_chart(double jd, double lat, double lon, int mode, int true_node, int division, Pointer<Double> out);
 
@@ -1060,6 +1068,9 @@ external int _vv_shayanadi(double jd, double lat, double lon, int mode, int name
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_ashtakavarga', assetId: _asset)
 external int _vv_ashtakavarga(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Pointer<Double>)>(symbol: 'vv_shodhya_pinda', assetId: _asset)
+external int _vv_shodhya_pinda(double jd, double lat, double lon, int mode, int body, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_shadbala', assetId: _asset)
 external int _vv_shadbala(double jd, double lat, double lon, int mode, Pointer<Double> out);
@@ -2964,6 +2975,26 @@ List<double>? vargaEx(double longitude, int division, int scheme) {
   });
 }
 
+List<double>? navamsaFlags(double longitude, int scheme, double tolerance) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_navamsa_flags(longitude, scheme, tolerance, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_navamsa_flags', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? gandanta(double jd, int mode, double orb) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_gandanta(jd, mode, orb, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_gandanta', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
+  });
+}
+
 List<double>? vargaChart(double jd, double lat, double lon, int mode, int true_node, int division) {
   return using((arena) {
     final o_out = arena<Double>(20);
@@ -3061,6 +3092,16 @@ List<double>? ashtakavarga(double jd, double lat, double lon, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_ashtakavarga', r);
     return <double>[...o_out.asTypedList(96).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? shodhyaPinda(double jd, double lat, double lon, int mode, int body) {
+  return using((arena) {
+    final o_out = arena<Double>(27);
+    final r = _vv_shodhya_pinda(jd, lat, lon, mode, body, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_shodhya_pinda', r);
+    return <double>[...o_out.asTypedList(27).map((v) => v.toDouble())];
   });
 }
 

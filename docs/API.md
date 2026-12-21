@@ -1417,6 +1417,20 @@ enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRI
                        VV_VARGA_SOMANATHA, VV_VARGA_JAGANNATHA, VV_VARGA_KASHINATHA,
                        VV_VARGA_NADI };
 int vv_varga_ex(double longitude, int division, int scheme, double out[2]);
+
+enum vv_pushkara_scheme { VV_PUSHKARA_PARIJATA = 0, VV_PUSHKARA_ELEMENTAL };
+```
+
+Sidereal longitude, Pushkara Bhaga scheme and tolerance (0 to 1 degree). Returns Rashi, Navamsa sign, Vargottama flag, Pushkara Navamsa flag, Bhaga degree in the sign, and within-tolerance flag. Signs are 1–12.
+
+```c
+int vv_navamsa_flags(double longitude, int scheme, double tolerance, double out[6]);
+```
+
+Moon's Gandanta and Ganda Moola at a UT moment. A zero orb uses the BPHS interval of 48 minutes either side of the water–fire crossing. A positive orb (at most 3 1/3 degrees) selects an angular convention. Returns nakshatra (1–27), Ganda Moola flag, Gandanta flag, nearby junction longitude, and its UT Julian day. The last two are NaN outside the six Ganda Moola nakshatras.
+
+```c
+int vv_gandanta(double jd, int mode, double orb, double out[5]);
 ```
 
 A varga chart: the ascendant, Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Rahu (mean or true node) and Ketu, each as varga sign and varga longitude, from vv_chart_ex with the ayanamsa mode.
@@ -1475,6 +1489,12 @@ Ashtakavarga (BPHS) at a UT moment and site with an ayanamsa: the bhinnashtakava
 
 ```c
 int vv_ashtakavarga(double jd, double lat, double lon, int mode, double out[96]);
+```
+
+BPHS Ashtakavarga reductions for one body (Sun through Saturn). Returns 12 Trikona bindus, 12 Ekadhipatya bindus, Rashi Pinda, Graha Pinda, and Shodhya Pinda. The classical seven planets determine occupancy.
+
+```c
+int vv_shodhya_pinda(double jd, double lat, double lon, int mode, int body, double out[27]);
 ```
 
 Shadbala at a UT moment and site with an ayanamsa, in virupas (60 to a rupa), after BPHS ch. 27 as worked by B. V. Raman ("Graha and Bhava Balas"); both of Raman's worked examples and V. P. Jain's are checked in tests/check_shadbala.py. Seven planets in the traditional order Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, 24 values each:  0 uchcha, 1 saptavargaja (D1, D2, D3, D7, D9, D12, D30; moolatrikona    45 in the rasi only, within BPHS's degree range (the whole sign with    VV_MOOLATRIKONA_BY_SIGN added to mode), own 30, then by    compound relationship adhimitra 22.5, mitra 15, sama 7.5, satru    3.75, adhisatru 1.875), 2 ojhayugma (rasi and navamsha), 3 kendradi    (by sign from the lagna), 4 drekkana (male planets in the 1st,    Mercury and Saturn in the 2nd, Moon and Venus in the 3rd),    5 sthana bala total;  6 dig bala (distance from the powerless angle / 3);  7 natonnata (from the Sun's hour angle; Mercury always 60), 8 paksha    (benefics Jupiter and Venus: elongation / 3, malefics 60 less that;    Mercury a malefic when the malefics in its sign (Sun, Mars, Saturn,    Rahu, Ketu, waning Moon) outnumber the benefics there; the Moon as a    benefic in Shukla paksha and a malefic in Krishna, doubled),    9 tribhaga, 10 abda (15), 11 masa (30) (lords of the 360-day year and    30-day month, ahargana counted from JD 588465 as in Raman's    examples), 12 vara (45), 13 hora (60), 14 ayana (30 (e +/- kranti) / e,    kranti from the tropical longitude; the Sun's doubled), 15 yuddha    (Mars to Saturn within 1 degree of longitude: the northern one wins    the difference of the two planets' sthana, dig and kala balas over    the difference of their disc diameters, the other loses it; else 0),    16 kala bala total;  17 chesta (Mars to Saturn from the cheshta kendra with modern mean     longitudes, the seeghrochchas of Mercury and Venus set 13.0 and 2.74     degrees ahead as in Raman's tables; 0 for the Sun and Moon, whose     doubled ayana and paksha balas stand for it), 18 naisargika,  19 drik (net sphuta drishti of benefics less malefics / 4, with the full     special aspects of Mars, Jupiter and Saturn);  20 total (virupas), 21 total in rupas, 22 required minimum in rupas     (6.5, 6, 5, 7, 6.5, 5.5, 5), 23 total over the minimum. Programs differ in several of these rules; compare before relying on small differences.
