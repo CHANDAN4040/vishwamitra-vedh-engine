@@ -152,6 +152,14 @@
 #define BD_GANYMEDE VV_GANYMEDE
 #define BD_GARA VV_GARA
 #define BD_GAU VV_GAU
+#define BD_GOWRI_AMIRDHA VV_GOWRI_AMIRDHA
+#define BD_GOWRI_DHANAM VV_GOWRI_DHANAM
+#define BD_GOWRI_LAABAM VV_GOWRI_LAABAM
+#define BD_GOWRI_ROGAM VV_GOWRI_ROGAM
+#define BD_GOWRI_SORAM VV_GOWRI_SORAM
+#define BD_GOWRI_SUGAM VV_GOWRI_SUGAM
+#define BD_GOWRI_UTHI VV_GOWRI_UTHI
+#define BD_GOWRI_VISHAM VV_GOWRI_VISHAM
 #define BD_GREGORIAN_CALENDAR VV_GREGORIAN_CALENDAR
 #define BD_GURUVARA VV_GURUVARA
 #define BD_HADES VV_HADES
@@ -680,6 +688,7 @@
 #define bd_panchang_periods vv_panchang_periods
 #define bd_panchang_bala vv_panchang_bala
 #define bd_choghadiya vv_choghadiya
+#define bd_gowri_panchangam vv_gowri_panchangam
 #define bd_hora vv_hora
 #define bd_varga vv_varga
 #define bd_varga_ex vv_varga_ex

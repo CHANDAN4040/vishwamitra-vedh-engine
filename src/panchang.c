@@ -558,6 +558,61 @@ VV_EXPORT int vv_choghadiya(double jd, double lat, double lon, double out[48]) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_gowri_panchangam(double jd, double lat, double lon, double out[48]) {
+    /* Pambu Panchangam table as published by Drik Panchang, Sunday first. */
+    static const unsigned char day[7][8] = {
+        {VV_GOWRI_UTHI, VV_GOWRI_AMIRDHA, VV_GOWRI_ROGAM, VV_GOWRI_LAABAM,
+         VV_GOWRI_DHANAM, VV_GOWRI_SUGAM, VV_GOWRI_SORAM, VV_GOWRI_VISHAM},
+        {VV_GOWRI_AMIRDHA, VV_GOWRI_VISHAM, VV_GOWRI_ROGAM, VV_GOWRI_LAABAM,
+         VV_GOWRI_DHANAM, VV_GOWRI_SUGAM, VV_GOWRI_SORAM, VV_GOWRI_UTHI},
+        {VV_GOWRI_ROGAM, VV_GOWRI_LAABAM, VV_GOWRI_DHANAM, VV_GOWRI_SUGAM,
+         VV_GOWRI_SORAM, VV_GOWRI_UTHI, VV_GOWRI_VISHAM, VV_GOWRI_AMIRDHA},
+        {VV_GOWRI_LAABAM, VV_GOWRI_DHANAM, VV_GOWRI_SUGAM, VV_GOWRI_SORAM,
+         VV_GOWRI_VISHAM, VV_GOWRI_UTHI, VV_GOWRI_AMIRDHA, VV_GOWRI_ROGAM},
+        {VV_GOWRI_DHANAM, VV_GOWRI_SUGAM, VV_GOWRI_SORAM, VV_GOWRI_UTHI,
+         VV_GOWRI_AMIRDHA, VV_GOWRI_VISHAM, VV_GOWRI_ROGAM, VV_GOWRI_LAABAM},
+        {VV_GOWRI_SUGAM, VV_GOWRI_SORAM, VV_GOWRI_UTHI, VV_GOWRI_VISHAM,
+         VV_GOWRI_AMIRDHA, VV_GOWRI_ROGAM, VV_GOWRI_LAABAM, VV_GOWRI_DHANAM},
+        {VV_GOWRI_SORAM, VV_GOWRI_UTHI, VV_GOWRI_VISHAM, VV_GOWRI_AMIRDHA,
+         VV_GOWRI_ROGAM, VV_GOWRI_LAABAM, VV_GOWRI_DHANAM, VV_GOWRI_SUGAM}
+    };
+    static const unsigned char night[7][8] = {
+        {VV_GOWRI_DHANAM, VV_GOWRI_SUGAM, VV_GOWRI_SORAM, VV_GOWRI_VISHAM,
+         VV_GOWRI_UTHI, VV_GOWRI_AMIRDHA, VV_GOWRI_ROGAM, VV_GOWRI_LAABAM},
+        {VV_GOWRI_SUGAM, VV_GOWRI_SORAM, VV_GOWRI_UTHI, VV_GOWRI_AMIRDHA,
+         VV_GOWRI_VISHAM, VV_GOWRI_ROGAM, VV_GOWRI_LAABAM, VV_GOWRI_DHANAM},
+        {VV_GOWRI_SORAM, VV_GOWRI_UTHI, VV_GOWRI_VISHAM, VV_GOWRI_AMIRDHA,
+         VV_GOWRI_ROGAM, VV_GOWRI_LAABAM, VV_GOWRI_DHANAM, VV_GOWRI_SUGAM},
+        {VV_GOWRI_UTHI, VV_GOWRI_AMIRDHA, VV_GOWRI_ROGAM, VV_GOWRI_LAABAM,
+         VV_GOWRI_DHANAM, VV_GOWRI_SUGAM, VV_GOWRI_SORAM, VV_GOWRI_VISHAM},
+        {VV_GOWRI_AMIRDHA, VV_GOWRI_VISHAM, VV_GOWRI_ROGAM, VV_GOWRI_LAABAM,
+         VV_GOWRI_DHANAM, VV_GOWRI_SUGAM, VV_GOWRI_SORAM, VV_GOWRI_UTHI},
+        {VV_GOWRI_ROGAM, VV_GOWRI_LAABAM, VV_GOWRI_DHANAM, VV_GOWRI_SUGAM,
+         VV_GOWRI_SORAM, VV_GOWRI_UTHI, VV_GOWRI_VISHAM, VV_GOWRI_AMIRDHA},
+        {VV_GOWRI_LAABAM, VV_GOWRI_DHANAM, VV_GOWRI_SUGAM, VV_GOWRI_SORAM,
+         VV_GOWRI_UTHI, VV_GOWRI_VISHAM, VV_GOWRI_AMIRDHA, VV_GOWRI_SORAM}
+    };
+    double rise, set, next;
+    int vara;
+    if (!out) return VV_INVALID;
+    const int status = day_frame(jd, lat, lon, &rise, &set, &next, &vara);
+    if (status != VV_OK) return status;
+    if (!(rise < set && set < next) || next - rise > 2) return VV_NO_EVENT;
+    const double frame[3] = {rise, set, next};
+    const unsigned char *kinds[2] = {day[vara - 1], night[vara - 1]};
+    for (int period = 0; period < 2; ++period) {
+        const double start = frame[period], end = frame[period + 1];
+        const double step = (end - start) / 8;
+        for (int i = 0; i < 8; ++i) {
+            double *row = &out[3 * (8 * period + i)];
+            row[0] = kinds[period][i];
+            row[1] = start + i * step;
+            row[2] = i == 7 ? end : start + (i + 1) * step;
+        }
+    }
+    return VV_OK;
+}
+
 VV_EXPORT int vv_hora(double jd, double lat, double lon, double out[72]) {
     if (!out) return VV_INVALID;
     double rise, set, next;

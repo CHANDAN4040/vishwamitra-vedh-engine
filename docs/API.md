@@ -1393,6 +1393,17 @@ enum vv_choghadiya_kind {
     VV_UDVEG = 1, VV_CHAR, VV_LABH, VV_AMRIT, VV_KAAL, VV_SHUBH, VV_ROG
 };
 int vv_choghadiya(double jd, double lat, double lon, double out[48]);
+
+enum vv_gowri_kind {
+    VV_GOWRI_UTHI = 1, VV_GOWRI_AMIRDHA, VV_GOWRI_LAABAM, VV_GOWRI_DHANAM,
+    VV_GOWRI_SUGAM, VV_GOWRI_ROGAM, VV_GOWRI_SORAM, VV_GOWRI_VISHAM
+};
+```
+
+Tamil Gowri Panchangam of the Hindu day containing the UT moment, eight intervals from sunrise to sunset and eight to next sunrise. Each row gives enum vv_gowri_kind and UT start and end. Kinds 1–5 are the favourable Gowri periods (Nalla Neram). Uses the Pambu Panchangam table, including Soram in the last slot of Saturday night. VV_NO_EVENT where the Sun does not rise and set.
+
+```c
+int vv_gowri_panchangam(double jd, double lat, double lon, double out[48]);
 ```
 
 The 24 horas of the Hindu day containing a UT moment, twelve from sunrise to sunset and twelve to the next sunrise, the first ruled by the lord of the vara and the rest in Chaldean order: for each, its lord (enum vv_body, Sun to Saturn) and UT start and end.
