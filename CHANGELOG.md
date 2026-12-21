@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add the Lal Kitab rules of the 1952 edition: graha relations, house
+  attributes and pakka ghar, drishti, sleeping grahas and houses, rin,
+  teva types, kayam and masnui grahas, deceptive (dhokha) grahas and the
+  minor-chart house table.
+
 - Add Lal Kitab Varshphal (1952 table, years 1–120), the 35-year graha
   cycle with intermediary periods, Varshphal month numbers and chart
   rotation. Eleven transcription cells that break the table's structure

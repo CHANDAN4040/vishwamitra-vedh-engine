@@ -99,6 +99,35 @@ export const CONSTANTS = {
  "VV_HOUSE_SYSTEM_COUNT": 22,
  "VV_DELTA_T_ESPENAK_MEEUS": 0,
  "VV_DELTA_T_SMH2016": 1,
+ "VV_LK_RIN_PITRI": 1,
+ "VV_LK_RIN_SELF": 2,
+ "VV_LK_RIN_MATRI": 4,
+ "VV_LK_RIN_STRI": 8,
+ "VV_LK_RIN_RELATIVES": 16,
+ "VV_LK_RIN_SISTER": 32,
+ "VV_LK_RIN_ZALIMANA": 64,
+ "VV_LK_RIN_UNBORN": 128,
+ "VV_LK_RIN_DARGAHI": 256,
+ "VV_LK_TEVA_BLIND": 1,
+ "VV_LK_TEVA_HALF_BLIND": 2,
+ "VV_LK_TEVA_MINOR": 4,
+ "VV_LK_TEVA_DHARMI": 8,
+ "VV_LK_TEVA_DHARMI_PAPA": 16,
+ "VV_LK_TEVA_DHARMI_SHANI": 32,
+ "VV_LK_TEVA_GURU_SHUKRA": 64,
+ "VV_LK_MASNUI_JUPITER": 1,
+ "VV_LK_MASNUI_SUN": 2,
+ "VV_LK_MASNUI_MOON": 4,
+ "VV_LK_MASNUI_VENUS": 8,
+ "VV_LK_MASNUI_MARS_NEK": 16,
+ "VV_LK_MASNUI_MARS_BAD": 32,
+ "VV_LK_MASNUI_MERCURY": 64,
+ "VV_LK_MASNUI_SATURN_KETU": 128,
+ "VV_LK_MASNUI_SATURN_RAHU": 256,
+ "VV_LK_MASNUI_RAHU_HIGH": 512,
+ "VV_LK_MASNUI_RAHU_LOW": 1024,
+ "VV_LK_MASNUI_KETU_HIGH": 2048,
+ "VV_LK_MASNUI_KETU_LOW": 4096,
  "VV_IO": 0,
  "VV_EUROPA": 1,
  "VV_GANYMEDE": 2,
@@ -1508,6 +1537,216 @@ export const SIGNATURES = {
    ],
    [
     "rotated_house",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_relation": {
+  "ret": "int",
+  "params": [
+   [
+    "graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "other",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "relation",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_house_info": {
+  "ret": "int",
+  "params": [
+   [
+    "house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    5
+   ]
+  ]
+ },
+ "vv_lal_kitab_drishti": {
+  "ret": "int",
+  "params": [
+   [
+    "house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_lal_kitab_analysis": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ]
+  ]
+ },
+ "vv_lal_kitab_dhokha": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    1
+   ]
+  ]
+ },
+ "vv_lal_kitab_minor_house": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "house",
     "out",
     "int*",
     null

@@ -48,6 +48,12 @@
 #undef vv_lal_kitab_varshphal
 #undef vv_lal_kitab_varshphal_month
 #undef vv_lal_kitab_rotate_house
+#undef vv_lal_kitab_relation
+#undef vv_lal_kitab_house_info
+#undef vv_lal_kitab_drishti
+#undef vv_lal_kitab_analysis
+#undef vv_lal_kitab_dhokha
+#undef vv_lal_kitab_minor_house
 #undef vv_gauquelin_sectors
 #undef vv_angles
 #undef vv_house_position
@@ -369,6 +375,12 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal_house, (int year_of_life, int 
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal, (double jd, double lat, double lon, int mode, int true_node, int year_of_life, double out[9]), vv_impl_lal_kitab_varshphal(jd, lat, lon, mode, true_node, year_of_life, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal_month, (int annual_house, int natal_house_occupied, int annual_sun_house, int *month), vv_impl_lal_kitab_varshphal_month(annual_house, natal_house_occupied, annual_sun_house, month))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rotate_house, (int house, int anchor_house, int target_house, int *rotated_house), vv_impl_lal_kitab_rotate_house(house, anchor_house, target_house, rotated_house))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_relation, (int graha, int other, int *relation), vv_impl_lal_kitab_relation(graha, other, relation))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_house_info, (int house, double out[5]), vv_impl_lal_kitab_house_info(house, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_drishti, (int house, double out[3]), vv_impl_lal_kitab_drishti(house, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_analysis, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]), vv_impl_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_dhokha, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life, double out[1]), vv_impl_lal_kitab_dhokha(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, year_of_life, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_minor_house, (int year_of_life, int *house), vv_impl_lal_kitab_minor_house(year_of_life, house))
 VV_GUARD_RESULT(read, int, vv_gauquelin_sectors, (double jd, double lat, double lon, int mode, double out[36]), vv_impl_gauquelin_sectors(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_angles, (double jd, double lat, double lon, int mode, double out[8]), vv_impl_angles(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_house_position, (double jd, double lat, double lon, int system, double ecl_lon, double ecl_lat, double *pos), vv_impl_house_position(jd, lat, lon, system, ecl_lon, ecl_lat, pos))
@@ -678,6 +690,12 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_varshphal vv_impl_lal_kitab_varshphal
 #define vv_lal_kitab_varshphal_month vv_impl_lal_kitab_varshphal_month
 #define vv_lal_kitab_rotate_house vv_impl_lal_kitab_rotate_house
+#define vv_lal_kitab_relation vv_impl_lal_kitab_relation
+#define vv_lal_kitab_house_info vv_impl_lal_kitab_house_info
+#define vv_lal_kitab_drishti vv_impl_lal_kitab_drishti
+#define vv_lal_kitab_analysis vv_impl_lal_kitab_analysis
+#define vv_lal_kitab_dhokha vv_impl_lal_kitab_dhokha
+#define vv_lal_kitab_minor_house vv_impl_lal_kitab_minor_house
 #define vv_gauquelin_sectors vv_impl_gauquelin_sectors
 #define vv_angles vv_impl_angles
 #define vv_house_position vv_impl_house_position

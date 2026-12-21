@@ -109,3 +109,83 @@ annual = vv.lal_kitab_varshphal(jd_ut, 28.6139, 77.2090, vv.LAHIRI, 0, 25)
 sun_house = int(annual[0])
 monthly = [vv.lal_kitab_rotate_house(int(h), sun_house, 5) for h in annual]
 ```
+
+## Rules of the 1952 edition
+
+These functions follow the 1952 edition as transcribed by Haresh
+Pancholi. Page numbers are the printed numbers of that transcription (the
+PDF page is seven higher). Graha sets are bitmasks in the
+`vv_lal_kitab_chart` order (bit 0 Sun … bit 8 Ketu); house sets have
+house 1 in bit 0. Every function that reads a chart takes the nine
+houses, so it works for a natal chart and for a Varshphal chart alike.
+
+| Function | What it returns | Source |
+|---|---|---|
+| `vv_lal_kitab_relation` | friend (1), equal (0) or enemy (−1) | p. 31 |
+| `vv_lal_kitab_house_info` | lord, exalted, debilitated, pakka ghar and awakening graha of a house | pp. 29, 51, 97–98 |
+| `vv_lal_kitab_drishti` | the houses a house aspects and the strength | p. 102 |
+| `vv_lal_kitab_analysis` | sleeping grahas and houses, rin, teva flags, kayam grahas, masnui grahas | see below |
+| `vv_lal_kitab_dhokha` | deceptive grahas of a year of life | pp. 148–149 |
+| `vv_lal_kitab_minor_house` | governing house of years 1–12 in a minor chart | p. 49 |
+
+### Drishti
+
+The arrow chart on p. 102 has seven arrows: 1→7 and 4→10 at 100%,
+3→9, 3→11 and 5→9 at 50%, 6→12 and 8→2 at 25%. The book has no 2→6
+arrow, which some later writers add. The special aspects of Mercury in 12
+and Saturn in 6 (p. 104) are described in the planet chapters and are not
+part of the table.
+
+### Sleeping grahas and houses
+
+A house sleeps when it is empty and no graha aspects it (p. 97). A graha
+in its pakka ghar is always awake. A graha in 1, 3, 4, 5, 6 or 8 sleeps
+when every house it aspects is empty (p. 97). A graha of the later side
+sleeps when the house that wakes it is empty: 7 needs 1 (p. 73), 11 needs
+3 (the Venus example on p. 98), 12 needs 6, 2 needs 10 (p. 60), 10 needs 2
+(p. 79), and 9 needs any of 2, 3 or 5 (p. 77 and p. 98).
+
+### Rin
+
+`VV_LK_RIN_*` follow the table on pp. 125–127: a rin is indicated when
+one of the listed enemy grahas sits in one of the listed houses. The book
+also asks that the afflicted graha itself be manda (p. 122); that is a
+judgment the engine leaves to the reader.
+
+### Teva
+
+`VV_LK_TEVA_*` follow pp. 43–49 and 226–227. Blind: two of the enemy
+pairs listed on p. 226 together in house 10. Half blind (nuhrata): Sun in
+4 and Saturn in 7. Minor (nabalig): houses 1, 4, 7 and 10 are empty, hold
+only Saturn, Rahu or Ketu, or hold Mercury alone. Dharmi: Rahu or Ketu in
+4 or with the Moon, and Saturn in 11 or with Jupiter; p. 43 joins the two
+with "and", and both halves are also reported on their own.
+
+### Kayam
+
+A kayam graha (p. 47) is untouched by any enemy: no enemy shares its
+house, owns it, has it as pakka ghar or aspects it, and the graha is not
+debilitated there.
+
+### Masnui
+
+`VV_LK_MASNUI_*` are the thirteen pairs of the table on p. 27. A pair
+counts when both grahas share a house.
+
+### Dhokha
+
+Twelve slots in the order Sun, Moon, Ketu, Mars, Mercury, Saturn, Rahu,
+grahas of house 8, grahas of house 9, Jupiter, Venus, grahas of house 12
+are laid out from the Sun's natal house onwards; the slot over a year's
+column is that year's deceptive graha (pp. 148–149). An empty house 8
+gives Mars and Saturn, an empty 9 or 12 gives Jupiter. A Sun in 6 starts
+at column 9, a Sun in 9 at column 6, and a Sun in 7 at column 5 when
+house 1 is empty. The engine reproduces both tables printed in the book.
+The second test on p. 149, a natal house-10 graha that returns to house
+10 in the Varshphal, is available through `vv_lal_kitab_varshphal_house`.
+
+### Remedies
+
+The engine does not carry remedy text. The rin, teva and masnui
+constants are stable codes: an app can map them to remedies written in
+its own words.

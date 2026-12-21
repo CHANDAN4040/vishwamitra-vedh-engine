@@ -47,6 +47,12 @@ VV_EXPORT int bd_lal_kitab_varshphal_house(int year_of_life, int natal_house, in
 VV_EXPORT int bd_lal_kitab_varshphal(double jd, double lat, double lon, int mode, int true_node, int year_of_life, double out[9]) { return vv_lal_kitab_varshphal(jd, lat, lon, mode, true_node, year_of_life, out); }
 VV_EXPORT int bd_lal_kitab_varshphal_month(int annual_house, int natal_house_occupied, int annual_sun_house, int *month) { return vv_lal_kitab_varshphal_month(annual_house, natal_house_occupied, annual_sun_house, month); }
 VV_EXPORT int bd_lal_kitab_rotate_house(int house, int anchor_house, int target_house, int *rotated_house) { return vv_lal_kitab_rotate_house(house, anchor_house, target_house, rotated_house); }
+VV_EXPORT int bd_lal_kitab_relation(int graha, int other, int *relation) { return vv_lal_kitab_relation(graha, other, relation); }
+VV_EXPORT int bd_lal_kitab_house_info(int house, double out[5]) { return vv_lal_kitab_house_info(house, out); }
+VV_EXPORT int bd_lal_kitab_drishti(int house, double out[3]) { return vv_lal_kitab_drishti(house, out); }
+VV_EXPORT int bd_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]) { return vv_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out); }
+VV_EXPORT int bd_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life, double out[1]) { return vv_lal_kitab_dhokha(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, year_of_life, out); }
+VV_EXPORT int bd_lal_kitab_minor_house(int year_of_life, int *house) { return vv_lal_kitab_minor_house(year_of_life, house); }
 VV_EXPORT int bd_gauquelin_sectors(double jd, double lat, double lon, int mode, double out[36]) { return vv_gauquelin_sectors(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_angles(double jd, double lat, double lon, int mode, double out[8]) { return vv_angles(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_house_position(double jd, double lat, double lon, int system, double ecl_lon, double ecl_lat, double *pos) { return vv_house_position(jd, lat, lon, system, ecl_lon, ecl_lat, pos); }
