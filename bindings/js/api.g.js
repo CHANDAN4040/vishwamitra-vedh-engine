@@ -313,6 +313,14 @@ export const CONSTANTS = {
  "VV_KAAL": 5,
  "VV_SHUBH": 6,
  "VV_ROG": 7,
+ "VV_GOWRI_UTHI": 1,
+ "VV_GOWRI_AMIRDHA": 2,
+ "VV_GOWRI_LAABAM": 3,
+ "VV_GOWRI_DHANAM": 4,
+ "VV_GOWRI_SUGAM": 5,
+ "VV_GOWRI_ROGAM": 6,
+ "VV_GOWRI_SORAM": 7,
+ "VV_GOWRI_VISHAM": 8,
  "VV_VARGA_PARASHARA": 0,
  "VV_VARGA_PARIVRITTI": 1,
  "VV_VARGA_PARIVRITTI_EVEN_REVERSED": 2,
@@ -6006,6 +6014,35 @@ export const SIGNATURES = {
   ]
  },
  "vv_choghadiya": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    48
+   ]
+  ]
+ },
+ "vv_gowri_panchangam": {
   "ret": "int",
   "params": [
    [

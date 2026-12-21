@@ -319,6 +319,14 @@ public final class VishwamitraVedh {
     public static final int KAAL = 5;
     public static final int SHUBH = 6;
     public static final int ROG = 7;
+    public static final int GOWRI_UTHI = 1;
+    public static final int GOWRI_AMIRDHA = 2;
+    public static final int GOWRI_LAABAM = 3;
+    public static final int GOWRI_DHANAM = 4;
+    public static final int GOWRI_SUGAM = 5;
+    public static final int GOWRI_ROGAM = 6;
+    public static final int GOWRI_SORAM = 7;
+    public static final int GOWRI_VISHAM = 8;
     public static final int VARGA_PARASHARA = 0;
     public static final int VARGA_PARIVRITTI = 1;
     public static final int VARGA_PARIVRITTI_EVEN_REVERSED = 2;
@@ -693,6 +701,7 @@ public final class VishwamitraVedh {
     public static native double[] panchangPeriods(double jd, double lat, double lon, int mode, int kind);
     public static native double[] panchangBala(int birth_nak, int transit_nak, int birth_rashi, int transit_rashi);
     public static native double[] choghadiya(double jd, double lat, double lon);
+    public static native double[] gowriPanchangam(double jd, double lat, double lon);
     public static native double[] hora(double jd, double lat, double lon);
     public static native double[] varga(double longitude, int division);
     public static native double[] vargaEx(double longitude, int division, int scheme);
