@@ -1,6 +1,6 @@
 /* Native NAIF DAF/SPK state evaluation. Kernel layout and interpolation
  * conventions follow the DAF and SPK Required Reading documents. */
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__ANDROID__)
 #ifndef _FILE_OFFSET_BITS
 #define _FILE_OFFSET_BITS 64
 #endif
@@ -16,6 +16,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef __ANDROID__
+#include <unistd.h>
+#endif
 
 enum { DAF_RECORD = 1024, DAF_WORD = 8, SPK_SUMMARY = 40, SPK_BATCH = 64 };
 
@@ -41,7 +44,7 @@ typedef struct {
     const spk_segment *edge;
 } spk_link;
 
-#if !defined(__wasi__) && !defined(__EMSCRIPTEN__)
+#if !defined(__wasi__) && !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
 #ifdef _WIN32
 #define spk_seek _fseeki64
 #define spk_tell _ftelli64
@@ -59,6 +62,10 @@ static int read_at(const spk_source *src, uint64_t offset, void *buffer, size_t 
     }
 #if defined(__wasi__) || defined(__EMSCRIPTEN__)
     return 0;
+#elif defined(__ANDROID__)
+    /* The Android API 21 stdio interface lacks the large-file seekers.
+     * Descriptor I/O supports 64-bit offsets on the same ABI. */
+    return pread64(fileno(src->file), buffer, size, (off64_t)offset) == (ssize_t)size;
 #else
     return !spk_seek(src->file, (int64_t)offset, SEEK_SET) &&
            fread(buffer, 1, size, src->file) == size;
@@ -380,13 +387,15 @@ VV_EXPORT int vv_spk_state(const char *path, int target, int center, double et, 
 #else
     FILE *file = fopen(path, "rb");
     if (!file) return VV_INVALID;
+#ifdef __ANDROID__
+    const int64_t size = lseek64(fileno(file), 0, SEEK_END);
+#else
+    const int64_t size = spk_seek(file, 0, SEEK_END) ? -1 : spk_tell(file);
+#endif
     int status = VV_INVALID;
-    if (!spk_seek(file, 0, SEEK_END)) {
-        const int64_t size = spk_tell(file);
-        if (size > 0) {
-            spk_source src = {file, NULL, (uint64_t)size, 0};
-            status = read_state(&src, target, center, et, out);
-        }
+    if (size > 0) {
+        spk_source src = {file, NULL, (uint64_t)size, 0};
+        status = read_state(&src, target, center, et, out);
     }
     fclose(file);
     return status;
