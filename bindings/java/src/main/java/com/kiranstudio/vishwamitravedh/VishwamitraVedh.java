@@ -565,6 +565,8 @@ public final class VishwamitraVedh {
     public static native int setUserAyanamsa(double t0, double value_at_t0);
     public static native double[] chartEx(double jd, double lat, double lon, int mode, int true_node);
     public static native double[] houses(double jd, double lat, double lon, int system, int mode);
+    public static native double[] lalKitabHouse(int ascendant_sign, int planet_sign);
+    public static native double[] lalKitabChart(double jd, double lat, double lon, int mode, int true_node);
     public static native double[] gauquelinSectors(double jd, double lat, double lon, int mode);
     public static native double[] angles(double jd, double lat, double lon, int mode);
     public static native double[] housePosition(double jd, double lat, double lon, int system, double ecl_lon, double ecl_lat);

@@ -279,6 +279,19 @@ int vv_chart_ex(double jd, double lat, double lon, int mode, int true_node, doub
 int vv_houses(double jd, double lat, double lon, int system, int mode, double out[12]);
 ```
 
+Lal Kitab natal whole-sign conversion. Birth lagna is house 1. Both input signs use Aries = 1 through Pisces = 12. The result is a house number (1-12) and is written only on success.
+
+```c
+int vv_lal_kitab_house(int ascendant_sign, int planet_sign, int *house);
+```
+
+Lal Kitab natal houses for the nine grahas. Coordinates and UT Julian day are as in vv_chart_ex. true_node: 0 for mean, 1 for true. Output order: Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Rahu, Ketu. Each result is a house number (1-12). Output is written only on success.
+
+```c
+int vv_lal_kitab_chart(double jd, double lat, double lon, int mode, int true_node,
+                              double out[9]);
+```
+
 The 36 Gauquelin sector boundaries, sector 1 at the Ascendant, counted clockwise (towards the MC).
 
 ```c

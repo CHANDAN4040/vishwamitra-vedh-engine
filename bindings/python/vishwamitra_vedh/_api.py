@@ -585,6 +585,8 @@ SIGNATURES = {
     'vv_set_user_ayanamsa': (I, [('t0', 'in', D, None), ('value_at_t0', 'in', D, None)]),
     'vv_chart_ex': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('true_node', 'in', I, None), ('out', 'out_array', D, 17)]),
     'vv_houses': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('system', 'in', I, None), ('mode', 'in', I, None), ('out', 'out_array', D, 12)]),
+    'vv_lal_kitab_house': (I, [('ascendant_sign', 'in', I, None), ('planet_sign', 'in', I, None), ('house', 'out', P(I), None)]),
+    'vv_lal_kitab_chart': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('true_node', 'in', I, None), ('out', 'out_array', D, 9)]),
     'vv_gauquelin_sectors': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 36)]),
     'vv_angles': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('out', 'out_array', D, 8)]),
     'vv_house_position': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('system', 'in', I, None), ('ecl_lon', 'in', D, None), ('ecl_lat', 'in', D, None), ('pos', 'out', P(D), None)]),

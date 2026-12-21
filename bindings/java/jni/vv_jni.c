@@ -356,6 +356,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 12);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabHouse(JNIEnv *env, jclass cls, jint ascendant_sign, jint planet_sign) {
+    int o_house;
+    int r = vv_lal_kitab_house(ascendant_sign, planet_sign, &o_house);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_house", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_house;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabChart(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode, jint true_node) {
+    double o_out[9];
+    int r = vv_lal_kitab_chart(jd, lat, lon, mode, true_node, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_chart", r); return NULL; }
+    double all[9];
+    int k = 0;
+    for (int i = 0; i < 9; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 9);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_gauquelinSectors(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
     double o_out[36];
     int r = vv_gauquelin_sectors(jd, lat, lon, mode, o_out);

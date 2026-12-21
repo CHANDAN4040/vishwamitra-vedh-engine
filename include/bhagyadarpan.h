@@ -568,6 +568,8 @@
 #define bd_set_user_ayanamsa vv_set_user_ayanamsa
 #define bd_chart_ex vv_chart_ex
 #define bd_houses vv_houses
+#define bd_lal_kitab_house vv_lal_kitab_house
+#define bd_lal_kitab_chart vv_lal_kitab_chart
 #define bd_gauquelin_sectors vv_gauquelin_sectors
 #define bd_angles vv_angles
 #define bd_house_position vv_house_position
