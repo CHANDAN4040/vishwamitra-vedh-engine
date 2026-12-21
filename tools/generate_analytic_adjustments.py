@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Fit compact fallback corrections against the engine's DE440 core pack."""
+
+import argparse
+import ctypes as ct
+import math
+from pathlib import Path
+
+import numpy as np
+
+from generate_vsop87_fallback import compile_body
+
+ROOT = Path(__file__).resolve().parents[1]
+D = ct.c_double
+AU_ARC = 3600
+BIAS = np.array([
+    [.999999999999994116, 7.078368694637675e-8, -8.056214211620056e-8],
+    [-7.078368960971557e-8, .999999999999996780, -3.305943168846477e-8],
+    [8.056213977613186e-8, 3.305943733930155e-8, .999999999999996225],
+])
+
+
+def rotation_x(arcseconds):
+    angle = math.radians(arcseconds / 3600)
+    c, s = math.cos(angle), math.sin(angle)
+    return np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+
+
+def initialize(library, pack):
+    lib = ct.CDLL(str(library.resolve()))
+    lib.vv_calc.argtypes = [D, ct.c_int, ct.c_int, ct.c_int, D * 6]
+    lib.vv_position.argtypes = [D, ct.c_int, D * 3]
+    lib.vv_time_convert.argtypes = [D, D, ct.c_int, ct.c_int, D * 2, ct.POINTER(ct.c_int)]
+    lib.vv_set_delta_t.argtypes = [D]
+    lib.vv_load_data.argtypes = [ct.c_char_p]
+    if lib.vv_set_delta_t(0) or lib.vv_load_data(str(pack.resolve()).encode()):
+        raise ValueError("could not load the DE440 reference")
+    lib.vv_data_range.argtypes = [ct.POINTER(D), ct.POINTER(D)]
+    start, end = D(), D()
+    if lib.vv_data_range(ct.byref(start), ct.byref(end)):
+        raise ValueError("no DE440 range")
+    # Protect reference samples from the integration window's TDB edges.
+    return lib, start.value + .05, end.value - .05
+
+
+def to_tt(lib, tdb):
+    parts = (D * 2)()
+    if lib.vv_time_convert(tdb, 0, 3, 2, parts, None):
+        raise ValueError(f"cannot convert TDB {tdb} to TT")
+    return sum(parts)
+
+
+def xyz(lib, body, dates):
+    frame = rotation_x(-84381.448) @ BIAS @ rotation_x(84381.406)
+    native = []
+    for date in dates:
+        state = (D * 6)()
+        if lib.vv_calc(to_tt(lib, date), body, 2 | 4 | 16 | 32, 0, state):
+            raise ValueError(f"missing reference for body {body} at {date}")
+        native.append(state[:3])
+    return np.asarray(native) @ frame.T
+
+
+def vsop(source, dates):
+    terms, blocks = compile_body(source)
+    data = np.asarray(terms, dtype=float).T
+    t = (dates - 2451545) / 365250
+    out = np.zeros((len(dates), 3))
+    for axis, power, first, end in blocks:
+        a, b, c = data[:, first:end]
+        for i in range(0, len(t), 128):
+            sample = t[i:i + 128]
+            out[i:i + len(sample), axis] += sample**power * (np.cos(b + np.outer(sample, c)) @ a)
+    return out
+
+
+def adjustment(lib, source, solar_source, body, start, end, nominal, terms):
+    count = math.ceil((end - start) / nominal)
+    width = (end - start) / count
+    centers = start + width * (.5 + np.arange(count))
+    samples = terms * 2
+    theta = np.pi * (np.arange(samples) + .5) / samples
+    nodes = np.cos(theta)
+    dates = (centers[:, None] + nodes * width / 2).ravel()
+    # Keep the Sun and Earth in the same VSOP origin. Remove the common
+    # solar barycentre offset before applying a planet-specific correction.
+    values = xyz(lib, body, dates) - xyz(lib, 0, dates) + vsop(solar_source, dates)
+    if source:
+        values -= vsop(source, dates)
+    transform = np.cos(theta[:, None] * np.arange(terms)) * (2 / samples)
+    transform[:, 0] *= .5
+    coeff = values.reshape(count, samples, 3).transpose(0, 2, 1) @ transform
+    return width, coeff
+
+
+def moon_shift(lib, start, end, pack):
+    dates = np.linspace(start, end, 4096)
+    full = []
+    out = (D * 3)()
+    for date in dates:
+        if lib.vv_position(date, 1, out):
+            raise ValueError(f"missing lunar reference at {date}")
+        full.append(out[:2])
+    lib.vv_unload_data()
+    if lib.vv_set_fallback(1):
+        raise ValueError("cannot enable the analytical Moon")
+    deltas = []
+    for date, (lon, lat) in zip(dates, full):
+        if lib.vv_position(date, 1, out):
+            raise ValueError(f"missing analytical Moon at {date}")
+        deltas.append((((lon - out[0] + 180) % 360 - 180) * AU_ARC, (lat - out[1]) * AU_ARC))
+    if lib.vv_load_data(str(pack.resolve()).encode()):
+        raise ValueError("could not reload DE440")
+    time = (dates - 2451545) / 365250
+    return np.polynomial.polynomial.polyfit(time, deltas, 4).T
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("library", type=Path, help="build with uncorrected analytic fallback")
+    parser.add_argument("pack", type=Path, help="same DE440 reference used by the engine")
+    parser.add_argument("vsop", type=Path, help="directory with the published VSOP87E tables")
+    parser.add_argument("--uncorrected-moon", action="store_true",
+                        help="the supplied library was built without a lunar adjustment")
+    args = parser.parse_args()
+    lib, start, end = initialize(args.library, args.pack)
+    lines = ["/* Generated by tools/generate_analytic_adjustments.py from DE440. */"]
+    trees = ROOT / "src" / "vsop87"
+    for name, body, nominal, terms in (("mar", 4, 650, 14), ("sat", 6, 3000, 14),
+                                      ("ura", 7, 5000, 14), ("nep", 8, 5000, 14),
+                                      ("plu", 9, 5000, 14)):
+        file = args.vsop / f"VSOP87E.{name}" if body != 9 else None
+        width, coeff = adjustment(lib, file, args.vsop / "VSOP87E.sun", body, start, end, nominal, terms)
+        line = [lines[0], f"static const float {name}_adjustment[][3][{terms}] = {{"]
+        for grid in coeff:
+            line.append("    {")
+            for axis in grid:
+                line.append("        {" + ", ".join(f"{x:.8e}f" for x in axis) + "},")
+            line.append("    },")
+        line.extend(("};", f"static const double {name}_step = {width:.16g};",
+                     f"static const double {name}_start = {start:.16g};", ""))
+        (trees / f"{name}_adjustment.inc").write_text("\n".join(line))
+        print(name, len(coeff), "records", flush=True)
+    lunar = moon_shift(lib, start, end, args.pack)
+    if not args.uncorrected_moon:
+        previous = (trees / "moon_adjustment.inc").read_text().split("= {", 1)[1].splitlines()
+        coefficients = [[float(x.strip()) for x in row.strip().strip("{},").split(",")]
+                        for row in previous if row.strip().startswith("{")]
+        lunar += np.asarray(coefficients)
+    lines.append("static const double moon_angular_adjustment[2][5] = {")
+    for axis in lunar:
+        lines.append("    {" + ", ".join(f"{x:.11g}" for x in axis) + "},")
+    lines.extend(("};", ""))
+    (trees / "moon_adjustment.inc").write_text("\n".join(lines))
+
+
+if __name__ == "__main__":
+    main()

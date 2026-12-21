@@ -22,7 +22,7 @@ add_custom_target(vv_data_pack ALL DEPENDS "${DATA_PACK}")
 set(ENGINE_SOURCES
   src/ephemeris.c src/events.c src/stars.c src/objects.c src/sky.c src/calendar.c
   src/houses.c src/orbits.c src/astro.c src/data.c src/calc.c
-  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/festival.c src/sha256.c src/mutual.c src/meteors.c src/eop.c src/earth.c src/uncertainty.c src/batch.c src/fallback.c src/chakra.c src/jaimini.c src/yogas.c src/tajik.c src/yoga.c src/muhurta_search.c src/kp.c src/vimshopaka.c src/gochar.c src/naming.c src/json.c src/lagnas.c src/avastha.c src/kalachakra.c src/tajik2.c)
+  src/timecoord.c src/minor.c src/longterm.c src/panchang.c src/varga.c src/dasha.c src/shadbala.c src/suryasiddhanta.c src/satellite.c src/festival.c src/sha256.c src/mutual.c src/meteors.c src/eop.c src/earth.c src/uncertainty.c src/batch.c src/fallback.c src/analytic_moon.c src/analytic_planets.c src/chakra.c src/jaimini.c src/yogas.c src/tajik.c src/yoga.c src/muhurta_search.c src/kp.c src/vimshopaka.c src/gochar.c src/naming.c src/json.c src/lagnas.c src/avastha.c src/kalachakra.c src/tajik2.c)
 if(VV_BD_COMPAT)
   list(APPEND ENGINE_SOURCES src/compat.c)
 endif()

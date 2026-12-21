@@ -3,6 +3,8 @@
 | Files | Origin and license |
 |---|---|
 | `data/*.gz` (planets, Moon, nodes, heliocentric and barycentric channels) | Original compact Chebyshev fits to numerical positions from the NASA/JPL DE440 ephemeris (public). Provenance, source hash and regeneration are in the [README](README.md). |
+| `src/analytic_moon.c` | Stephen L. Moshier's DE404 lunar tables and mean elements as adapted by Michael Sternberg for [XEphem](https://github.com/XEphem/XEphem/blob/f88018d53439edf75b8d92710b8282513ac21a6f/libastro/moon.c). XEphem distributes this source under the MIT license below. The engine evaluates the tables with per-call state. |
+| `src/vsop87/*.inc` | Published VSOP87 Version E numerical coefficients of P. Bretagnon and G. Francou, *A&A* 202, 309–315 (1988), from [CDS VI/81](https://cdsarc.cds.unistra.fr/viz-bin/cat/VI/81). The `*_adjustment.inc` files are original numerical fits against the engine's DE440 reference. |
 | `data/io_*`, `europa_*`, `ganymede_*`, `callisto_*`, small-body files | Fits to JPL JUP365 and JPL Horizons SPK files. |
 | `src/astronomy_tables.h` | IAU constellation boundaries (Roman 1987, CDS VI/42) and the L1.2 Galilean moon theory (Lainey, Duriez and Vienne, IMCCE), as tabulated by [Astronomy Engine](https://github.com/cosinekitty/astronomy), MIT License, Copyright (c) 2019-2023 Don Cross. Libration, rotation axes, Lagrange points, standard atmosphere and gravity in `src/astro.c` follow the same library. |
 | `src/star_catalog.h` | Derived from the HYG Star Database v4.1 (David Nash / Astronexus), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), including its distances (as parallaxes) and radial velocities. Space motion and apparent places in `src/stars.c` follow ERFA `starpv`, `starpm`, `ld` and `ab` (BSD 3-clause). `tests/gaia_cases.json` and `tests/star_cases.json` hold values computed with pyerfa and DE440. |
@@ -34,3 +36,27 @@
 | `src/kp.c` | K. S. Krishnamurti's sub division, significator levels, ruling planets and 249 horary numbers, restated; no code copied. |
 | `src/vimshopaka.c`, `src/gochar.c`, Tribhagi and Sudarshan Chakra in `src/dasha.c`, `vv_prashna` in `src/tajik.c` | BPHS (Vimshopaka, ch. 7; Sudarshan Chakra) and Tajika Neelakanthi (Prashna), restated; no code copied. |
 | `src/naming.c` | The traditional swara (name syllable) table of the 108 nakshatra padas as printed in panchangas, and the Chandra Kala Nadi count of the 150 nadi amshas; no code copied. |
+
+## XEphem license
+
+MIT License
+
+Copyright (c) 1990-2020 Elwood Charles Downey
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

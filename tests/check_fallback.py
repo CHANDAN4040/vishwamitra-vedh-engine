@@ -2,11 +2,11 @@
 positions, and that charts, panchang and the rest still work. No network
 or third-party modules."""
 import ctypes as ct
+import math
 import random
 import sys
 
 D, I, P = ct.c_double, ct.c_int, ct.POINTER
-LIMIT_ARCMIN = [0.8, 8, 2, 2.5, 4, 2.5, 4, 3.5, 3, 2]   # Sun ... Pluto, 1800-2100
 
 
 class Position(ct.Structure):
@@ -18,8 +18,20 @@ def main(path):
     lib.vv_position.argtypes = [D, I, P(Position)]
     lib.vv_panchang.argtypes = [D, I, P(D)]
     lib.vv_uncertainty.argtypes = [D, I, P(D)]
-    rng = random.Random(1800)
-    jds = [2378496.5 + rng.uniform(0, 109572) for _ in range(300)]   # 1800-2100
+    rng = random.Random(2026)
+    start, stop = 2287186.5, 2688973.5
+    jds = [start + (stop - start) * (i + rng.random()) / 480 for i in range(480)]
+    lib.vv_panchang_span.argtypes = [D, I, I, D * 3]
+    boundary_dates = jds[::16]
+    def boundaries():
+        ends = []
+        for jd in boundary_dates:
+            for limb in (0, 1):
+                span = (D * 3)()
+                assert lib.vv_panchang_span(jd, limb, 1, span) == 0
+                ends.append(span[2])
+        return ends
+    reference_ends = boundaries()
     p = Position()
     full, tithi = [], []
     pan = (D * 12)()
@@ -38,10 +50,14 @@ def main(path):
     for jd, row in zip(jds, full):
         for b in range(10):
             assert lib.vv_position(jd, b, ct.byref(p)) == 0
-            worst[b] = max(worst[b], abs((p.longitude - row[b][0] + 180) % 360 - 180) * 60)
-    for b in range(10):
-        assert worst[b] < LIMIT_ARCMIN[b], (b, worst[b])
-    # Tithis agree except within minutes of a boundary.
+            lon, lat = row[b]
+            dl = (p.longitude - lon + 180) % 360 - 180
+            error = 3600 * math.hypot(dl * math.cos(math.radians(lat)), p.latitude - lat)
+            worst[b] = max(worst[b], error)
+    for body, error in enumerate(worst):
+        assert error < 1.3, (body, error)
+    assert max(abs(a - b) * 86400 for a, b in zip(reference_ends, boundaries())) < 3
+    # Tithis agree except very close to a boundary.
     agree = 0
     for jd, t in zip(jds, tithi):
         lib.vv_panchang(jd, 1, pan)
@@ -59,10 +75,10 @@ def main(path):
         assert f(*args, out) == 0, name
     u = (D * 4)()
     lib.vv_uncertainty(jd, 1, u)
-    assert u[0] >= 300            # the Moon is good to minutes, and says so
+    assert u[0] >= 300            # the legacy conservative fallback estimate is retained
     lib.vv_set_fallback(0)
     assert lib.vv_position(jd, 0, ct.byref(p)) != 0
-    print('fallback within', ', '.join(f'{w:.1f}' for w in worst), 'arcmin; tithi', agree, '/', len(jds))
+    print('fallback within', ', '.join(f'{w:.1f}' for w in worst), 'arcsec; tithi', agree, '/', len(jds))
 
 
 if __name__ == '__main__':

@@ -1,11 +1,7 @@
-/* Fallback ephemeris for builds without a data pack: Keplerian elements of
- * date with the main perturbations of the Moon, Jupiter, Saturn and Uranus
- * and a series for Pluto, after Paul Schlyter, "How to compute planetary
- * positions" (public domain), and JPL's approximate elements for Pluto
- * (Standish). About an arcminute for the Sun and planets
- * and a few arcminutes for the Moon near the present; see
- * vv_set_fallback. Positions are apparent (annual aberration) in the mean
- * ecliptic of date, like the fitted ephemeris. */
+/* Pack-free apparent geocentric positions in the mean ecliptic of date.
+ * The modern range uses VSOP87E, Moshier's lunar series and compact
+ * DE440 adjustments. Schlyter's elements and perturbations, with
+ * Standish's approximate Pluto elements, remain the wide-range backup. */
 #include "internal.h"
 
 #include <math.h>
@@ -169,13 +165,23 @@ int vv_fallback_geocentric(double tt, int body, double *lon, double *lat, double
     vv_fallback_note_use();
     if (body < VV_SUN || body > VV_PLUTO) return VV_INVALID;
     const double d = tt - 2451543.5;
-    double sl, sr, ms;
-    sun_of(d, &sl, &sr, &ms);
     if (body == VV_MOON) {
-        moon_of(d, lon, lat, dist);
+        if (tt >= 1221000.5 && tt < 2798525.5) {
+            const double tdb = tt + vv_tdb_lookup_offset(tt) / 86400;
+            vv_analytic_moon(tdb - .00257 / 173.1446326742403, lon, lat, dist);
+            if (tt >= 2287185.5 && tt < 2688975.5) vv_adjust_analytic_moon(tt, lon, lat);
+        } else {
+            moon_of(d, lon, lat, dist);
+        }
         return VV_OK;
     }
-    double l, b, r;
+    /* Julian days bounding the verified VSOP87 interval (1550–2650). */
+    if (tt >= 2287185.5 && tt < 2688975.5) {
+        vv_analytic_planet(tt, body, lon, lat, dist);
+        return VV_OK;
+    }
+    double l, b, r, sl, sr, ms;
+    sun_of(d, &sl, &sr, &ms);
     if (body == VV_SUN) {
         l = sl;
         b = 0;
