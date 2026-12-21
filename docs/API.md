@@ -958,7 +958,7 @@ never the fallback theories, even when                                    vv_set
 };
 ```
 
-Bits vv_calc_ex reports: what a result rests on besides the data pack. VV_MODEL_DELTA_T          UT to TT from the Delta T model (no IERS table                           for the date; see vv_load_eop); VV_MODEL_DELTA_T_SET      UT to TT from a value the caller set; VV_MODEL_NUTATION_2000B   true-of-date places with IAU 2000B (within                           1 mas of 2000A near the present, 0.03" at                           1550/2650; VV_FLG_IAU2000A for the full series); VV_MODEL_FALLBACK         an approximate theory, not the data pack                           (about an arcminute; vv_set_fallback); VV_MODEL_LONG_TERM        precession from Vondrak et al. (2011), blended                           in outside 1300-2700.
+Bits vv_calc_ex reports: what a result rests on besides the data pack. VV_MODEL_DELTA_T          UT to TT from the Delta T model (no IERS table                           for the date; see vv_load_eop); VV_MODEL_DELTA_T_SET      UT to TT from a value the caller set; VV_MODEL_NUTATION_2000B   true-of-date places with IAU 2000B (within                           1 mas of 2000A near the present, 0.03" at                           1550/2650; VV_FLG_IAU2000A for the full series); VV_MODEL_FALLBACK         an approximate theory, not the data pack                           (see vv_set_fallback for coverage); VV_MODEL_LONG_TERM        precession from Vondrak et al. (2011), blended                           in outside 1300-2700.
 
 ```c
 enum vv_model_flag {
@@ -1192,7 +1192,7 @@ Recompute a loaded pack's SHA-256: VV_OK when it matches, VV_NO_EVENT for a pack
 int vv_data_verify(int index);
 ```
 
-Fallback ephemeris for dates no loaded pack covers, or for builds with no pack at all (1 on, 0 off, the default): Keplerian elements of date with the main perturbations (Paul Schlyter's method). Geocentric apparent positions of the Sun, Moon and planets then still come out, as do the charts, houses, panchang, muhurta, dashas and vargas built on them, to about an arcminute (the Moon a few, Pluto 1800-2100 only); functions that need vectors (heliocentric, barycentric, vv_calc frames) still need data. Process-wide. vv_uncertainty reports the larger error.
+Opt-in fallback when a data pack is unavailable (off by default). VSOP87E, the Moshier lunar series and compact DE440 corrections cover 1550–2649 for geocentric apparent positions. Unadjusted lunar and Schlyter theories serve other dates. Charts, panchang and related functions use the configured fallback. Requests for heliocentric and barycentric vectors and strict calls still require ephemeris data.
 
 ```c
 int vv_set_fallback(int on);

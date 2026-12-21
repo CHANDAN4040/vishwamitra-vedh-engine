@@ -47,6 +47,9 @@
 int vv_thread_delta_t_model(void);
 /* Fallback ephemeris (src/fallback.c) for dates without data. */
 int vv_fallback_enabled(void);
+void vv_analytic_planet(double tt, int body, double *lon, double *lat, double *distance);
+void vv_adjust_analytic_moon(double tt, double *lon, double *lat);
+void vv_analytic_moon(double tdb, double *lon, double *lat, double *distance);
 int vv_fallback_geocentric(double tt, int body, double *lon, double *lat, double *dist);
 
 double vv_curve(int channel, double jd, double scale);

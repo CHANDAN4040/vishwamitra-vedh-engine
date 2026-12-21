@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Improve pack-free astronomy with VSOP87E, the Moshier lunar series and
+  compact DE440 adjustments over 1550–2649.
+
 - Add daily Durmuhurta, Varjyam, Amrit Kaal and five named yoga windows,
   plus birth-relative Tarabala and Chandrabala filters in muhurta search.
 
