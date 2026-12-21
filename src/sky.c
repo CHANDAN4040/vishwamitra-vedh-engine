@@ -942,7 +942,7 @@ static int planet_heliacal(const target *t, double lat, double lon, const atmosp
     double c;
     if (conjunction(t->body, start, setting ? 1 : -1, &c)) return VV_NO_EVENT;
     for (int cycle = 0; cycle < 8 && c - (setting ? 1200 : 0) < end; ++cycle) {
-        double next;
+        double next = c; /* Used only when the next conjunction is found. */
         const int more = conjunction(t->body, c + 1, 1, &next);
         double previous = c - 1200;
         if (setting) {
@@ -952,8 +952,9 @@ static int planet_heliacal(const target *t, double lat, double lon, const atmosp
         int found = 0;
         double when = 0;
         if (!setting) {
-            const double stop = more ? end : fmin(end, c + 1200);
-            for (double day = floor(c - 0.5) + 0.5; day < fmin(stop, more ? next : stop); day += 1) {
+            /* Search up to the next conjunction when it is known. */
+            const double stop = more ? end : fmin(fmin(end, c + 1200), next);
+            for (double day = floor(c - 0.5) + 0.5; day < stop; day += 1) {
                 int visible;
                 double w;
                 if (seen_in_twilight(day, lat, lon, a, t, 0, 0, &visible, &w)) return VV_INVALID;
@@ -1043,22 +1044,23 @@ VV_EXPORT int vv_next_star_heliacal(double ra, double dec, double pm_ra, double 
 }
 
 /* Geocentric airless altitude and azimuth (degrees) of a body. */
-static void geocentric_altaz(double jd, double lat, double lon, int body, double *alt, double *az) {
+static int geocentric_altaz(double jd, double lat, double lon, int body, double *alt, double *az) {
     double eq[3];
-    vv_equatorial(jd, body, eq);
+    if (vv_equatorial(jd, body, eq)) return VV_INVALID;
     const double h = vv_apparent_sidereal_time(jd, lon) - eq[0] * VV_RAD;
     const double d = eq[1] * VV_RAD, phi = lat * VV_RAD;
     *alt = asin(sin(phi) * sin(d) + cos(phi) * cos(d) * cos(h)) / VV_RAD;
     *az = vv_wrap(atan2(sin(h), cos(h) * sin(phi) - tan(d) * cos(phi)) / VV_RAD + 180);
+    return VV_OK;
 }
 
 /* Yallop (1997) crescent visibility parameter q at the best time. */
 static int yallop(double jd, double lat, double lon, double *q) {
     double sun_alt, sun_az, moon_alt, moon_az, ph[5];
-    geocentric_altaz(jd, lat, lon, VV_SUN, &sun_alt, &sun_az);
-    geocentric_altaz(jd, lat, lon, VV_MOON, &moon_alt, &moon_az);
     vv_position_result topo;
-    if (vv_phenomena(jd, VV_MOON, ph) || vv_topocentric_position(jd, lat, lon, VV_MOON, &topo))
+    if (geocentric_altaz(jd, lat, lon, VV_SUN, &sun_alt, &sun_az) ||
+        geocentric_altaz(jd, lat, lon, VV_MOON, &moon_alt, &moon_az) ||
+        vv_phenomena(jd, VV_MOON, ph) || vv_topocentric_position(jd, lat, lon, VV_MOON, &topo))
         return VV_INVALID;
     const double arcv = moon_alt - sun_alt;
     /* Topocentric semi-diameter (arcmin) and crescent width W'. */
