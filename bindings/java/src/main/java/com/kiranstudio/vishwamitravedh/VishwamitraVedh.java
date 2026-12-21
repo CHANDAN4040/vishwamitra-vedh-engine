@@ -331,6 +331,9 @@ public final class VishwamitraVedh {
     public static final int SUN_AT_BIRTH = 131072;
     public static final int DRISHTI_PARTIAL = 1;
     public static final int DRISHTI_NODES = 2;
+    public static final int PINDAYU = 1;
+    public static final int NISARGAYU = 2;
+    public static final int AMSAYU = 4;
     public static final int MOOLATRIKONA_BY_SIGN = 65536;
     public static final int SAT_TEME = 0;
     public static final int SAT_ITRS = 1;
@@ -691,6 +694,7 @@ public final class VishwamitraVedh {
     public static native double[] ashtakavarga(double jd, double lat, double lon, int mode);
     public static native double[] shodhyaPinda(double jd, double lat, double lon, int mode, int body);
     public static native double[] shadbala(double jd, double lat, double lon, int mode);
+    public static native double[] ayurdaya(double jd, double lat, double lon, int mode);
     public static native double[] ishtaKashta(double jd, double lat, double lon, int mode);
     public static native double[] suryaSiddhanta(double jd);
     public static native double[] positions(double jd, int mode, int true_node);

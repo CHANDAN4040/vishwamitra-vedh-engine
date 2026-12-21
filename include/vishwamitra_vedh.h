@@ -1541,6 +1541,17 @@ VV_API int vv_shodhya_pinda(double jd, double lat, double lon, int mode, int bod
  * small differences. */
 VV_API int vv_shadbala(double jd, double lat, double lon, int mode, double out[168]);
 
+enum vv_ayurdaya_method { VV_PINDAYU = 1, VV_NISARGAYU = 2, VV_AMSAYU = 4 };
+
+/* Traditional BPHS Ayurdaya at a UT moment and site. Decimal years are
+ * arithmetic outputs of Jyotish formulae. Three rows of eight adjusted
+ * contributions (Pindayu, Nisargayu, Amsayu), each Sun, Moon, Mars,
+ * Mercury, Jupiter, Venus, Saturn and lagna. Then three row totals,
+ * the selected total (averaged on ties), and the selection bit mask.
+ * With VV_NO_EVENT from Shadbala, the function returns VV_NO_EVENT.
+ * See docs/AYURDAYA.md for conventions used in the reductions. */
+VV_API int vv_ayurdaya(double jd, double lat, double lon, int mode, double out[29]);
+
 /* Ishta and Kashta phala of Sun, Moon, Mars, Mercury, Jupiter, Venus,
  * Saturn (virupas, 0-60), pairs from vv_shadbala: ishta the square root of
  * uchcha times chesta bala, kashta of their shortfalls from 60. The Sun's

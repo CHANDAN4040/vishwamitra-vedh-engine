@@ -334,6 +334,9 @@ const int PUSHKARA_ELEMENTAL = 1;
 const int SUN_AT_BIRTH = 131072;
 const int DRISHTI_PARTIAL = 1;
 const int DRISHTI_NODES = 2;
+const int PINDAYU = 1;
+const int NISARGAYU = 2;
+const int AMSAYU = 4;
 const int MOOLATRIKONA_BY_SIGN = 65536;
 const int SAT_TEME = 0;
 const int SAT_ITRS = 1;
@@ -1074,6 +1077,9 @@ external int _vv_shodhya_pinda(double jd, double lat, double lon, int mode, int 
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_shadbala', assetId: _asset)
 external int _vv_shadbala(double jd, double lat, double lon, int mode, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_ayurdaya', assetId: _asset)
+external int _vv_ayurdaya(double jd, double lat, double lon, int mode, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_ishta_kashta', assetId: _asset)
 external int _vv_ishta_kashta(double jd, double lat, double lon, int mode, Pointer<Double> out);
@@ -3112,6 +3118,16 @@ List<double>? shadbala(double jd, double lat, double lon, int mode) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_shadbala', r);
     return <double>[...o_out.asTypedList(168).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? ayurdaya(double jd, double lat, double lon, int mode) {
+  return using((arena) {
+    final o_out = arena<Double>(29);
+    final r = _vv_ayurdaya(jd, lat, lon, mode, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_ayurdaya', r);
+    return <double>[...o_out.asTypedList(29).map((v) => v.toDouble())];
   });
 }
 

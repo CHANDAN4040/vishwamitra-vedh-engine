@@ -325,6 +325,9 @@
   "VV_SUN_AT_BIRTH": 131072,
   "VV_DRISHTI_PARTIAL": 1,
   "VV_DRISHTI_NODES": 2,
+  "VV_PINDAYU": 1,
+  "VV_NISARGAYU": 2,
+  "VV_AMSAYU": 4,
   "VV_MOOLATRIKONA_BY_SIGN": 65536,
   "VV_SAT_TEME": 0,
   "VV_SAT_ITRS": 1,
@@ -6080,6 +6083,38 @@
      "type": "double",
      "kind": "out_array",
      "size": 168
+    }
+   ]
+  },
+  {
+   "name": "vv_ayurdaya",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 29
     }
    ]
   },

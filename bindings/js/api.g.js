@@ -325,6 +325,9 @@ export const CONSTANTS = {
  "VV_SUN_AT_BIRTH": 131072,
  "VV_DRISHTI_PARTIAL": 1,
  "VV_DRISHTI_NODES": 2,
+ "VV_PINDAYU": 1,
+ "VV_NISARGAYU": 2,
+ "VV_AMSAYU": 4,
  "VV_MOOLATRIKONA_BY_SIGN": 65536,
  "VV_SAT_TEME": 0,
  "VV_SAT_ITRS": 1,
@@ -6637,6 +6640,41 @@ export const SIGNATURES = {
     "out_array",
     "double",
     168
+   ]
+  ]
+ },
+ "vv_ayurdaya": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    29
    ]
   ]
  },

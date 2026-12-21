@@ -216,6 +216,7 @@
 #undef vv_ashtakavarga
 #undef vv_shodhya_pinda
 #undef vv_shadbala
+#undef vv_ayurdaya
 #undef vv_ishta_kashta
 #undef vv_surya_siddhanta
 #undef vv_positions
@@ -517,6 +518,7 @@ VV_GUARD_RESULT(read, int, vv_shayanadi, (double jd, double lat, double lon, int
 VV_GUARD_RESULT(read, int, vv_ashtakavarga, (double jd, double lat, double lon, int mode, double out[96]), vv_impl_ashtakavarga(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_shodhya_pinda, (double jd, double lat, double lon, int mode, int body, double out[27]), vv_impl_shodhya_pinda(jd, lat, lon, mode, body, out))
 VV_GUARD_RESULT(read, int, vv_shadbala, (double jd, double lat, double lon, int mode, double out[168]), vv_impl_shadbala(jd, lat, lon, mode, out))
+VV_GUARD_RESULT(read, int, vv_ayurdaya, (double jd, double lat, double lon, int mode, double out[29]), vv_impl_ayurdaya(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_ishta_kashta, (double jd, double lat, double lon, int mode, double out[14]), vv_impl_ishta_kashta(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_surya_siddhanta, (double jd, double out[11]), vv_impl_surya_siddhanta(jd, out))
 VV_GUARD_RESULT(read, int, vv_positions, (double jd, int mode, int true_node, double out[36]), vv_impl_positions(jd, mode, true_node, out))
@@ -806,6 +808,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_ashtakavarga vv_impl_ashtakavarga
 #define vv_shodhya_pinda vv_impl_shodhya_pinda
 #define vv_shadbala vv_impl_shadbala
+#define vv_ayurdaya vv_impl_ayurdaya
 #define vv_ishta_kashta vv_impl_ishta_kashta
 #define vv_surya_siddhanta vv_impl_surya_siddhanta
 #define vv_positions vv_impl_positions

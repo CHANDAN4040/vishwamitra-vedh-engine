@@ -10,6 +10,7 @@
 #define BD_ALCABITIUS VV_ALCABITIUS
 #define BD_ALDEBARAN_15TAU VV_ALDEBARAN_15TAU
 #define BD_AMRIT VV_AMRIT
+#define BD_AMSAYU VV_AMSAYU
 #define BD_ANNULAR VV_ANNULAR
 #define BD_APC VV_APC
 #define BD_APOLLON VV_APOLLON
@@ -252,6 +253,7 @@
 #define BD_NEPTUNE_LEVERRIER VV_NEPTUNE_LEVERRIER
 #define BD_NEREID VV_NEREID
 #define BD_NIBIRU VV_NIBIRU
+#define BD_NISARGAYU VV_NISARGAYU
 #define BD_NO_EVENT VV_NO_EVENT
 #define BD_NO_REFRACTION VV_NO_REFRACTION
 #define BD_OBERON VV_OBERON
@@ -276,6 +278,7 @@
 #define BD_PERIOD_VARJYAM VV_PERIOD_VARJYAM
 #define BD_PHOBOS VV_PHOBOS
 #define BD_PHOEBE VV_PHOEBE
+#define BD_PINDAYU VV_PINDAYU
 #define BD_PINGALA VV_PINGALA
 #define BD_PLACIDUS VV_PLACIDUS
 #define BD_PLANET_MOON_BODY VV_PLANET_MOON_BODY
@@ -694,6 +697,7 @@
 #define bd_ashtakavarga vv_ashtakavarga
 #define bd_shodhya_pinda vv_shodhya_pinda
 #define bd_shadbala vv_shadbala
+#define bd_ayurdaya vv_ayurdaya
 #define bd_ishta_kashta vv_ishta_kashta
 #define bd_surya_siddhanta vv_surya_siddhanta
 #define bd_positions vv_positions

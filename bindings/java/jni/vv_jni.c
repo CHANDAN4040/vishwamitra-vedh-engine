@@ -2049,6 +2049,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 168);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_ayurdaya(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
+    double o_out[29];
+    int r = vv_ayurdaya(jd, lat, lon, mode, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_ayurdaya", r); return NULL; }
+    double all[29];
+    int k = 0;
+    for (int i = 0; i < 29; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 29);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_ishtaKashta(JNIEnv *env, jclass cls, jdouble jd, jdouble lat, jdouble lon, jint mode) {
     double o_out[14];
     int r = vv_ishta_kashta(jd, lat, lon, mode, o_out);
