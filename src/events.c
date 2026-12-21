@@ -159,6 +159,82 @@ VV_EXPORT int vv_next_lunar_apsis(int apogee, double start, double end,
     return VV_NO_EVENT;
 }
 
+/* Derivative at the shared knot of two intervals. The weighted
+ * harmonic mean preserves the shape of each sampled coordinate. */
+static double apsis_slope(double left_width, double right_width, double left, double right) {
+    if (left == 0 || right == 0 || signbit(left) != signbit(right)) return 0;
+    const double a = 2 * right_width + left_width, b = right_width + 2 * left_width;
+    return (a + b) / (a / left + b / right);
+}
+
+static double interpolate_apsis(const double times[4], const double values[4], double jd) {
+    const double h0 = times[1] - times[0], h1 = times[2] - times[1], h2 = times[3] - times[2];
+    const double d0 = (values[1] - values[0]) / h0, d1 = (values[2] - values[1]) / h1;
+    const double d2 = (values[3] - values[2]) / h2;
+    const double m1 = apsis_slope(h0, h1, d0, d1), m2 = apsis_slope(h1, h2, d1, d2);
+    const double t = (jd - times[1]) / h1, u = 1 - t;
+    return u * u * ((1 + 2 * t) * values[1] + t * h1 * m1) +
+           t * t * ((1 + 2 * u) * values[2] - u * h1 * m2);
+}
+
+/* Keep the search inside the same usable ephemeris when the nominal
+ * window extends past a data boundary. The end probe also leaves room
+ * for vv_next_lunar_apsis to classify the last extremum. */
+static double limit_apsis_search(double edge, double center, double probe_after) {
+    if (isfinite(lunar_radial_rate(edge + probe_after, NULL))) return edge;
+    double outside = edge, inside = center;
+    for (int i = 0; i < 14; ++i) {
+        const double middle = (outside + inside) / 2;
+        if (isfinite(lunar_radial_rate(middle + probe_after, NULL))) inside = middle;
+        else outside = middle;
+    }
+    return inside;
+}
+
+VV_EXPORT int vv_interpolated_lunar_apsis(double jd, int apogee, double out[3]) {
+    if (!out || !isfinite(jd) || (apogee != 0 && apogee != 1)) return VV_INVALID;
+    double times[4];
+    int before = 0, after = 0;
+    /* Two anomalistic months to either side, with margin for perturbations. */
+    if (!isfinite(lunar_radial_rate(jd, NULL))) {
+        vv_position_result moon;
+        return vv_position(jd, VV_MOON, &moon) == VV_OK ? VV_NO_EVENT : VV_INVALID;
+    }
+    const double first = limit_apsis_search(jd - 65, jd, 0);
+    const double end = limit_apsis_search(jd + 65, jd, .03);
+    for (double start = first; start < end && after < 2;) {
+        double event, distance;
+        const int status = vv_next_lunar_apsis(apogee, start, end, &event, &distance);
+        if (status == VV_INVALID) {
+            vv_position_result moon;
+            return vv_position(jd, VV_MOON, &moon) == VV_OK ? VV_NO_EVENT : VV_INVALID;
+        }
+        if (status != VV_OK) break;
+        if (event < jd) {
+            if (before == 2) {
+                times[0] = times[1];
+                times[1] = event;
+            } else times[before++] = event;
+        } else times[2 + after++] = event;
+        start = event + 0.001;
+        if (start <= event) return VV_INVALID;
+    }
+    if (before != 2 || after != 2) return VV_NO_EVENT;
+    double coordinates[3][4];
+    for (int i = 0; i < 4; ++i) {
+        vv_position_result moon;
+        if (vv_position(times[i], VV_MOON, &moon)) return VV_INVALID;
+        coordinates[0][i] = i ? coordinates[0][i - 1] +
+                                 vv_signed_angle(moon.longitude - coordinates[0][i - 1]) : moon.longitude;
+        coordinates[1][i] = moon.latitude;
+        coordinates[2][i] = moon.distance_au;
+    }
+    out[0] = vv_wrap(interpolate_apsis(times, coordinates[0], jd));
+    out[1] = interpolate_apsis(times, coordinates[1], jd);
+    out[2] = interpolate_apsis(times, coordinates[2], jd);
+    return VV_OK;
+}
+
 typedef struct { double x, y, z; } vector;
 static const double sun_radius = 695700;
 static const double moon_radius = 1737.4;

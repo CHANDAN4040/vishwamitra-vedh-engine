@@ -336,6 +336,10 @@ public final class VishwamitraVedh {
     public static final int VARGA_NADI = 6;
     public static final int PUSHKARA_PARIJATA = 0;
     public static final int PUSHKARA_ELEMENTAL = 1;
+    public static final int SPHUTA_KERALA = 0;
+    public static final int SPHUTA_GULIKA_START = 1;
+    public static final int SPHUTA_GULIKA_MIDDLE = 2;
+    public static final int SPHUTA_GULIKA_END = 3;
     public static final int SUN_AT_BIRTH = 131072;
     public static final int DRISHTI_PARTIAL = 1;
     public static final int DRISHTI_NODES = 2;
@@ -408,6 +412,12 @@ public final class VishwamitraVedh {
     public static final int RASHI_CHAKRA_SEASONAL = 2;
     public static final int RASHI_NAVAMSA_ADARSHA = 3;
     public static final int RASHI_VARNADA_SEED_DIRECTION = 4;
+    public static final int KOTA_STAMBHA = 1;
+    public static final int KOTA_MADHYA = 2;
+    public static final int KOTA_PRAKARA = 3;
+    public static final int KOTA_BAHYA = 4;
+    public static final int KOTA_OUTWARD = -1;
+    public static final int KOTA_INWARD = 1;
     public static final int ITHASALA = 1;
     public static final int ISHARAPHA = 2;
     public static final int NAKTA = 4;
@@ -587,6 +597,7 @@ public final class VishwamitraVedh {
     public static native double[] meteorRadiant(int index, double jd, double lat, double lon);
     public static native double[] lunarApogee(double jd);
     public static native double[] osculatingApogee(double jd);
+    public static native double[] interpolatedLunarApsis(double jd, int apogee);
     public static native double[] nextOccultation(int body, double start, double end);
     public static native double[] nextStarOccultation(double ra, double dec, double pm_ra, double pm_dec, double start, double end);
     public static native double[] nextLocalOccultation(int body, double lat, double lon, double height, double start, double end);
@@ -711,6 +722,7 @@ public final class VishwamitraVedh {
     public static native double[] vargaChart(double jd, double lat, double lon, int mode, int true_node, int division);
     public static native double[] vargaChartEx(double jd, double lat, double lon, int mode, int true_node, int division, int scheme);
     public static native double[] upagrahas(double jd, double lat, double lon, int mode);
+    public static native double[] sphutas(double jd, double lat, double lon, int mode, int convention, int true_node);
     public static native double[] specialLagnas(double jd, double lat, double lon, int mode);
     public static native double[] avasthas(double jd, double lat, double lon, int mode);
     public static native double[] combustion(double jd);
@@ -752,6 +764,7 @@ public final class VishwamitraVedh {
     public static native double[] sadeSati(int moon_sign, int mode, double start, double end);
     public static native double[] rashiDrishti(int sign);
     public static native double[] arudha(double jd, double lat, double lon, int mode);
+    public static native double[] grahaArudhas(double jd, int mode, int true_node, int division, int scheme);
     public static native double[] charaDasha(double birth, double lat, double lon, int mode, double year_days);
     public static native double[] narayanaDasha(double birth, double lat, double lon, int mode, double year_days);
     public static native double[] narayanaAntardasha(double birth, double lat, double lon, int mode, int sign);
@@ -765,6 +778,7 @@ public final class VishwamitraVedh {
     public static native double[] sarvatobhadra(double jd, int mode);
     public static native double[] kalanala(double jd, double birth, int mode);
     public static native double[] shoolaChakra(double jd, double birth, int mode);
+    public static native double[] kotaChakra(double jd, double birth, int mode);
     public static native double[] kalachakraDasha(double birth, int mode, double year_days);
     public static native double[] kalachakraAntardasha(double birth, int mode, double year_days, int index);
     public static native double[] varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age);

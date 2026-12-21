@@ -75,6 +75,7 @@ VV_EXPORT int bd_next_meteor_shower_peak(int index, double start, double *peak) 
 VV_EXPORT int bd_meteor_radiant(int index, double jd, double lat, double lon, double out[5]) { return vv_meteor_radiant(index, jd, lat, lon, out); }
 VV_EXPORT int bd_lunar_apogee(double jd, double *mean_apogee) { return vv_lunar_apogee(jd, mean_apogee); }
 VV_EXPORT int bd_osculating_apogee(double jd, vv_position_result *out) { return vv_osculating_apogee(jd, out); }
+VV_EXPORT int bd_interpolated_lunar_apsis(double jd, int apogee, double out[3]) { return vv_interpolated_lunar_apsis(jd, apogee, out); }
 VV_EXPORT int bd_next_occultation(int body, double start, double end, double out[2]) { return vv_next_occultation(body, start, end, out); }
 VV_EXPORT int bd_next_star_occultation(double ra, double dec, double pm_ra, double pm_dec, double start, double end, double out[2]) { return vv_next_star_occultation(ra, dec, pm_ra, pm_dec, start, end, out); }
 VV_EXPORT int bd_next_local_occultation(int body, double lat, double lon, double height, double start, double end, double out[10]) { return vv_next_local_occultation(body, lat, lon, height, start, end, out); }
@@ -197,6 +198,7 @@ VV_EXPORT int bd_gandanta(double jd, int mode, double orb, double out[5]) { retu
 VV_EXPORT int bd_varga_chart(double jd, double lat, double lon, int mode, int true_node, int division, double out[20]) { return vv_varga_chart(jd, lat, lon, mode, true_node, division, out); }
 VV_EXPORT int bd_varga_chart_ex(double jd, double lat, double lon, int mode, int true_node, int division, int scheme, double out[20]) { return vv_varga_chart_ex(jd, lat, lon, mode, true_node, division, scheme, out); }
 VV_EXPORT int bd_upagrahas(double jd, double lat, double lon, int mode, double out[13]) { return vv_upagrahas(jd, lat, lon, mode, out); }
+VV_EXPORT int bd_sphutas(double jd, double lat, double lon, int mode, int convention, int true_node, double out[6]) { return vv_sphutas(jd, lat, lon, mode, convention, true_node, out); }
 VV_EXPORT int bd_special_lagnas(double jd, double lat, double lon, int mode, double out[15]) { return vv_special_lagnas(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_avasthas(double jd, double lat, double lon, int mode, double out[28]) { return vv_avasthas(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_combustion(double jd, double out[18]) { return vv_combustion(jd, out); }
@@ -238,6 +240,7 @@ VV_EXPORT int bd_kaal_sarp(double jd, double lat, double lon, int mode, int true
 VV_EXPORT int bd_sade_sati(int moon_sign, int mode, double start, double end, double out[300]) { return vv_sade_sati(moon_sign, mode, start, end, out); }
 VV_EXPORT int bd_rashi_drishti(int sign, double out[3]) { return vv_rashi_drishti(sign, out); }
 VV_EXPORT int bd_arudha(double jd, double lat, double lon, int mode, double out[12]) { return vv_arudha(jd, lat, lon, mode, out); }
+VV_EXPORT int bd_graha_arudhas(double jd, int mode, int true_node, int division, int scheme, double out[9]) { return vv_graha_arudhas(jd, mode, true_node, division, scheme, out); }
 VV_EXPORT int bd_chara_dasha(double birth, double lat, double lon, int mode, double year_days, double out[72]) { return vv_chara_dasha(birth, lat, lon, mode, year_days, out); }
 VV_EXPORT int bd_narayana_dasha(double birth, double lat, double lon, int mode, double year_days, double out[72]) { return vv_narayana_dasha(birth, lat, lon, mode, year_days, out); }
 VV_EXPORT int bd_narayana_antardasha(double birth, double lat, double lon, int mode, int sign, double out[12]) { return vv_narayana_antardasha(birth, lat, lon, mode, sign, out); }
@@ -251,6 +254,7 @@ VV_EXPORT int bd_argala(double jd, double lat, double lon, int mode, double out[
 VV_EXPORT int bd_sarvatobhadra(double jd, int mode, double out[49]) { return vv_sarvatobhadra(jd, mode, out); }
 VV_EXPORT int bd_kalanala(double jd, double birth, int mode, double out[5]) { return vv_kalanala(jd, birth, mode, out); }
 VV_EXPORT int bd_shoola_chakra(double jd, double birth, int mode, double out[10]) { return vv_shoola_chakra(jd, birth, mode, out); }
+VV_EXPORT int bd_kota_chakra(double jd, double birth, int mode, double out[49]) { return vv_kota_chakra(jd, birth, mode, out); }
 VV_EXPORT int bd_kalachakra_dasha(double birth, int mode, double year_days, double out[90]) { return vv_kalachakra_dasha(birth, mode, year_days, out); }
 VV_EXPORT int bd_kalachakra_antardasha(double birth, int mode, double year_days, int index, double out[27]) { return vv_kalachakra_antardasha(birth, mode, year_days, index, out); }
 VV_EXPORT int bd_varshphal(double birth, double birth_lat, double birth_lon, double lat, double lon, int mode, int age, double out[61]) { return vv_varshphal(birth, birth_lat, birth_lon, lat, lon, mode, age, out); }

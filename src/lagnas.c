@@ -43,6 +43,25 @@ static int hindu_sunrise(double jd, double lat, double lon, double *out) {
     return VV_NO_EVENT;
 }
 
+VV_EXPORT int vv_sphutas(double jd, double lat, double lon, int mode, int convention,
+                         int true_node, double out[6]) {
+    if (!out || convention < VV_SPHUTA_KERALA || convention > VV_SPHUTA_GULIKA_END ||
+        (true_node != 0 && true_node != 1))
+        return VV_INVALID;
+    double chart[17], upagrahas[13];
+    if (vv_chart_ex(jd, lat, lon, mode, true_node, chart)) return VV_INVALID;
+    const int status = vv_upagrahas(jd, lat, lon, mode, upagrahas);
+    if (status != VV_OK) return status;
+    const double lagna = chart[0], sun = chart[1], moon = chart[3], rahu = chart[15];
+    const double gulika = upagrahas[convention == VV_SPHUTA_KERALA ? 3 : convention - 1];
+    const double tri = lagna + moon + gulika;
+    const double chatur = tri + sun;
+    const double values[6] = {tri, chatur, chatur + rahu,
+                              5 * lagna + gulika, 8 * moon + gulika, 7 * gulika + sun};
+    for (int i = 0; i < 6; ++i) out[i] = vv_wrap(values[i]);
+    return VV_OK;
+}
+
 VV_EXPORT int vv_special_lagnas(double jd, double lat, double lon, int mode, double out[15]) {
     const int sun_at_birth = (mode & VV_SUN_AT_BIRTH) != 0;
     mode &= ~VV_SUN_AT_BIRTH;

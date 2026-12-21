@@ -330,6 +330,10 @@
   "VV_VARGA_NADI": 6,
   "VV_PUSHKARA_PARIJATA": 0,
   "VV_PUSHKARA_ELEMENTAL": 1,
+  "VV_SPHUTA_KERALA": 0,
+  "VV_SPHUTA_GULIKA_START": 1,
+  "VV_SPHUTA_GULIKA_MIDDLE": 2,
+  "VV_SPHUTA_GULIKA_END": 3,
   "VV_SUN_AT_BIRTH": 131072,
   "VV_DRISHTI_PARTIAL": 1,
   "VV_DRISHTI_NODES": 2,
@@ -402,6 +406,12 @@
   "VV_RASHI_CHAKRA_SEASONAL": 2,
   "VV_RASHI_NAVAMSA_ADARSHA": 3,
   "VV_RASHI_VARNADA_SEED_DIRECTION": 4,
+  "VV_KOTA_STAMBHA": 1,
+  "VV_KOTA_MADHYA": 2,
+  "VV_KOTA_PRAKARA": 3,
+  "VV_KOTA_BAHYA": 4,
+  "VV_KOTA_OUTWARD": -1,
+  "VV_KOTA_INWARD": 1,
   "VV_ITHASALA": 1,
   "VV_ISHARAPHA": 2,
   "VV_NAKTA": 4,
@@ -2147,6 +2157,28 @@
      "name": "out",
      "type": "vv_position_result*",
      "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_interpolated_lunar_apsis",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "apogee",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
     }
    ]
   },
@@ -5852,6 +5884,48 @@
    ]
   },
   {
+   "name": "vv_sphutas",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "convention",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
    "name": "vv_special_lagnas",
    "ret": "int",
    "params": [
@@ -7223,6 +7297,43 @@
    ]
   },
   {
+   "name": "vv_graha_arudhas",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "true_node",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "division",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "scheme",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
+    }
+   ]
+  },
+  {
    "name": "vv_chara_dasha",
    "ret": "int",
    "params": [
@@ -7690,6 +7801,33 @@
      "type": "double",
      "kind": "out_array",
      "size": 10
+    }
+   ]
+  },
+  {
+   "name": "vv_kota_chakra",
+   "ret": "int",
+   "params": [
+    {
+     "name": "jd",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 49
     }
    ]
   },
