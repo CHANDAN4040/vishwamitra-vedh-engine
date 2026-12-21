@@ -203,6 +203,7 @@ VV_EXPORT int bd_shayanadi(double jd, double lat, double lon, int mode, int name
 VV_EXPORT int bd_ashtakavarga(double jd, double lat, double lon, int mode, double out[96]) { return vv_ashtakavarga(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_shodhya_pinda(double jd, double lat, double lon, int mode, int body, double out[27]) { return vv_shodhya_pinda(jd, lat, lon, mode, body, out); }
 VV_EXPORT int bd_shadbala(double jd, double lat, double lon, int mode, double out[168]) { return vv_shadbala(jd, lat, lon, mode, out); }
+VV_EXPORT int bd_ayurdaya(double jd, double lat, double lon, int mode, double out[29]) { return vv_ayurdaya(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_ishta_kashta(double jd, double lat, double lon, int mode, double out[14]) { return vv_ishta_kashta(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_surya_siddhanta(double jd, double out[11]) { return vv_surya_siddhanta(jd, out); }
 VV_EXPORT int bd_positions(double jd, int mode, int true_node, double out[36]) { return vv_positions(jd, mode, true_node, out); }

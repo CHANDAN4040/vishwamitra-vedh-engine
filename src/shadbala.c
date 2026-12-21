@@ -29,6 +29,7 @@ static double reduce180(double a) {
 }
 
 static int sign_of(double lon) { return (int)floor(vv_wrap(lon) / 30) % 12; }
+static const int chart_slot[7] = {0, 1, 4, 2, 5, 3, 6}; /* in vv_chart order */
 
 /* Points in one varga for planet p whose varga sign is s, given the rasi
  * signs of all planets (for temporary relationships). */
@@ -100,7 +101,6 @@ VV_EXPORT int vv_shadbala(double jd, double lat, double lon, int mode, double ou
         vv_angles(jd, lat, lon, mode, angles) ||
         vv_hora(jd, lat, lon, hora))
         return VV_INVALID;
-    static const int chart_slot[7] = {0, 1, 4, 2, 5, 3, 6}; /* in vv_chart order */
     double L[7], T[7];
     int rasi[7];
     for (int p = 0; p < 7; ++p) {
@@ -308,7 +308,6 @@ VV_EXPORT int vv_bhava_bala(double jd, double lat, double lon, int mode, double 
         vv_houses(jd, lat, lon, VV_PORPHYRY, mode, madhya) ||
         vv_houses(jd, lat, lon, VV_SRIPATI, mode, sandhi))
         return VV_INVALID;
-    static const int chart_slot[7] = {0, 1, 4, 2, 5, 3, 6};
     double L[7];
     for (int p = 0; p < 7; ++p) L[p] = sid[1 + 2 * chart_slot[p]];
     const int shukla = vv_wrap(L[MO] - L[SU]) < 180;
@@ -368,6 +367,93 @@ VV_EXPORT int vv_bhava_bala(double jd, double lat, double lon, int mode, double 
  * mean of uchcha and chesta bala, and of their shortfalls from 60. The
  * Sun's chesta is its ayana bala, the Moon's its paksha bala (vv_shadbala
  * gives both doubled). */
+VV_EXPORT int vv_ayurdaya(double jd, double lat, double lon, int mode, double out[29]) {
+    static const double pinda[7] = {19, 25, 15, 12, 15, 21, 20};
+    static const double nisarga[7] = {20, 1, 2, 9, 18, 20, 50};
+    double chart[17], bala[168], combustion[18], aspects[108];
+    if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT) return VV_INVALID;
+    int status = vv_shadbala(jd, lat, lon, mode, bala);
+    if (status != VV_OK) return status;
+    if ((status = vv_chart_ex(jd, lat, lon, mode, 0, chart)) != VV_OK ||
+        (status = vv_combustion(jd, combustion)) != VV_OK ||
+        (status = vv_graha_drishti(jd, lat, lon, mode, 0, aspects)) != VV_OK)
+        return status;
+
+    double longitude[7], strength[7];
+    int sign[7], strongest[12];
+    for (int s = 0; s < 12; ++s) strongest[s] = -1;
+    for (int p = 0; p < 7; ++p) {
+        longitude[p] = chart[1 + 2 * chart_slot[p]];
+        strength[p] = bala[p * 24 + 20];
+        const int s = sign[p] = sign_of(longitude[p]);
+        if (strongest[s] < 0 || strength[p] > strength[strongest[s]]) strongest[s] = p;
+    }
+    const int asc = sign_of(chart[0]), lord = sign_lord[asc];
+    const int mercury_benefic = sign[ME] != sign[SU] && sign[ME] != sign[MA] &&
+                                sign[ME] != sign[SA];
+    const int is_benefic[7] = {0, vv_wrap(longitude[MO] - longitude[SU]) < 180,
+                              0, mercury_benefic, 1, 1, 0};
+    double rising_factor = 1;
+    if (sign[SU] == asc || sign[MA] == asc || sign[SA] == asc) {
+        int aspected = 0;
+        for (int p = 0; p < 7; ++p) aspected |= is_benefic[p] && aspects[p * 12 + asc] == 1;
+        rising_factor -= chart[0] / (aspected ? 720 : 360);
+    }
+
+    for (int p = 0; p < 7; ++p) {
+        const int house = (sign[p] - asc + 12) % 12 + 1;
+        const int combust = p > SU && p < VE && combustion[3 * (p - 1) + 2] == 1;
+        const int enemy = vv_natural_relation[p][sign_lord[sign[p]]] < 0 &&
+                          chart[2 + 2 * chart_slot[p]] >= 0;
+        double remaining = combust ? 0.5 : enemy ? 2.0 / 3 : 1;
+        if (house >= 7 && strongest[sign[p]] == p) {
+            const int benefic = p == MO || is_benefic[p];
+            remaining *= 1 - (benefic ? 0.5 : 1.0) / (13 - house);
+        }
+        remaining *= rising_factor;
+        const double exalted_fraction = 1 - reduce180(longitude[p] - exaltation[p]) / 360;
+        double d3[2], d9[2];
+        if (vv_varga(longitude[p], 3, d3) || vv_varga(longitude[p], 9, d9)) return VV_INVALID;
+        const int drekkana = (int)d3[0] - 1, navamsa = (int)d9[0] - 1;
+        const int triple = sign[p] == sign_of(exaltation[p]) || sign_lord[sign[p]] == p;
+        const int double_years = sign_lord[drekkana] == p || sign_lord[navamsa] == p ||
+                                 sign[p] == navamsa;
+        out[p] = pinda[p] * exalted_fraction * remaining;
+        out[8 + p] = nisarga[p] * exalted_fraction * remaining;
+        out[16 + p] = fmod(longitude[p] * 0.3, 12) * (triple ? 3 : double_years ? 2 : 1)
+                      * remaining;
+    }
+
+    double d9[2];
+    if (vv_varga(chart[0], 9, d9)) return VV_INVALID;
+    const int navamsa_lord = sign_lord[(int)d9[0] - 1];
+    const double lagna = strength[navamsa_lord] > strength[lord] ?
+                         fmod(chart[0], 30) * 0.3 : chart[0] / 30;
+    out[7] = out[15] = lagna;
+    out[23] = fmod(chart[0] * 0.3, 12);
+
+    int lord_aspected = 0;
+    for (int p = 0; p < 7; ++p)
+        lord_aspected |= is_benefic[p] && aspects[p * 12 + sign[lord]] == 1;
+    const double score[3] = {strength[SU], strength[MO], lord_aspected ? strength[lord] : -INFINITY};
+    const double best = fmax(fmax(score[0], score[1]), score[2]);
+    double sum = 0;
+    int mask = 0, count = 0;
+    for (int method = 0; method < 3; ++method) {
+        double total = 0;
+        for (int p = 0; p < 8; ++p) total += out[8 * method + p];
+        out[24 + method] = total;
+        if (best - score[method] <= 1e-9) {
+            sum += total;
+            ++count;
+            mask |= 1 << method;
+        }
+    }
+    out[27] = sum / count;
+    out[28] = mask;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_ishta_kashta(double jd, double lat, double lon, int mode, double out[14]) {
     double sb[168];
     if (!out) return VV_INVALID;

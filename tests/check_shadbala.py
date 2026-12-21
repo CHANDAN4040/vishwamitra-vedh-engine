@@ -70,6 +70,96 @@ def main(path):
     assert lib.vv_shadbala(2461212.5, 80, 0, 1, out) == -2
     print('150 charts: shadbala components follow their rules')
     books(lib)
+    ayurdaya(lib)
+
+
+def ayurdaya(lib):
+    lib.vv_ayurdaya.argtypes = [D, D, D, I, P(D)]
+    lib.vv_maitri.argtypes = [D, I, P(D)]
+    out, chart, bala, maitri = (D * 29)(), (D * 17)(), (D * 168)(), (D * 147)()
+    slot = [1, 3, 9, 5, 11, 7, 13]
+    lords = [MA, VE, ME, MO, SU, ME, VE, MA, JU, SA, SA, JU]
+    pinda = [19, 25, 15, 12, 15, 21, 20]
+    nisarga = [20, 1, 2, 9, 18, 20, 50]
+    orbs = [0, 12, 17, 14, 11, 0, 0]
+    rng = random.Random(43)
+    mask_seen, reductions_seen = set(), set()
+    for _ in range(150):
+        jd = rng.uniform(2415020.5, 2488020.5)
+        lat, lon = rng.uniform(-55, 55), rng.uniform(-179, 179)
+        mode = rng.choice([0, 1, 2, 3])
+        assert lib.vv_ayurdaya(jd, lat, lon, mode, out) == 0
+        assert lib.vv_chart_ex(jd, lat, lon, mode, 0, chart) == 0
+        assert lib.vv_shadbala(jd, lat, lon, mode, bala) == 0
+        assert lib.vv_maitri(jd, mode, maitri) == 0
+        degrees = [chart[s] for s in slot]
+        signs = [int(x / 30) for x in degrees]
+        powers = list(bala[20::24])
+        asc = int(chart[0] / 30)
+        lord = lords[asc]
+        occupied = {signs[p] for p in (SU, MA, SA)}
+        benefics = {JU, VE}
+        if signs[ME] not in occupied:
+            benefics.add(ME)
+        if (degrees[MO] - degrees[SU]) % 360 < 180:
+            benefics.add(MO)
+        aspected = {(signs[p] + 6) % 12 for p in benefics}
+        aspected.update((signs[JU] + offset) % 12 for offset in (4, 8))
+        rows = [[], [], []]
+        for p, x in enumerate(degrees):
+            sign, within = divmod(x, 30)
+            sign = int(sign)
+            navamsas = x / (10 / 3)
+            d3 = (sign + 4 * int(within / 10)) % 12
+            d9 = int(navamsas) % 12
+            year_factor = 1
+            if lords[sign] == p or int(EXALTATION[p] / 30) == sign:
+                year_factor = 3
+            elif p in (lords[d3], lords[d9]) or d9 == sign:
+                year_factor = 2
+            elong = reduce180(x - degrees[SU])
+            retrograde = chart[slot[p] + 1] < 0
+            orb = 12 if retrograde and p == ME else orbs[p]
+            loss = (0.5 if elong < orb else 1 / 3
+                    if not retrograde and maitri[7 * p + lords[sign]] < 0 else 0)
+            if loss:
+                reductions_seen.add(loss)
+            behind = (asc - sign) % 12
+            peers = [q for q in range(7) if signs[q] == sign]
+            whole_sign_loss = 0
+            if 1 <= behind <= 6 and p == max(peers, key=powers.__getitem__):
+                beneficiary = p in benefics or p == MO
+                whole_sign_loss = (0.5 if beneficiary else 1) / behind
+                reductions_seen.add('visible')
+            rising_loss = chart[0] / 360 if asc in occupied else 0
+            if asc in aspected:
+                rising_loss /= 2
+            if rising_loss:
+                reductions_seen.add('rising')
+            remaining = (1 - whole_sign_loss) * (1 - rising_loss) * (1 - loss)
+            arc = 360 - reduce180(x - EXALTATION[p])
+            rows[0].append(pinda[p] * arc * remaining / 360)
+            rows[1].append(nisarga[p] * arc * remaining / 360)
+            rows[2].append((navamsas % 12) * year_factor * remaining)
+        d9_lord = lords[int(chart[0] / (10 / 3)) % 12]
+        lagna = ((chart[0] % 30) / (10 / 3)
+                 if powers[d9_lord] > powers[lord] else chart[0] / 30)
+        rows[0].append(lagna)
+        rows[1].append(lagna)
+        rows[2].append(chart[0] / (10 / 3) % 12)
+        totals = list(map(sum, rows))
+        candidates = [powers[SU], powers[MO], powers[lord] if signs[lord] in aspected else -float('inf')]
+        selected = [i for i, score in enumerate(candidates) if abs(score - max(candidates)) <= 1e-9]
+        mask = sum(2 ** i for i in selected)
+        mask_seen.add(mask)
+        expected = sum(rows, []) + totals + [sum(totals[i] for i in selected) / len(selected), mask]
+        assert max(abs(a - b) for a, b in zip(out, expected)) < 1e-9, (jd, lat, lon, out[:], expected)
+    assert {1, 2, 4}.issubset(mask_seen)
+    assert reductions_seen == {0.5, 1 / 3, 'visible', 'rising'}
+    assert lib.vv_ayurdaya(2461212.5, 80, 0, 1, out) == -2
+    assert lib.vv_ayurdaya(2451545, 0, 0, -2, out) != 0
+    assert lib.vv_ayurdaya(2451545, 0, 0, 1, None) != 0
+    print('150 charts: all three Ayurdaya methods, Haranas and selection')
 
 
 # Worked examples, Sun Moon Mars Mercury Jupiter Venus Saturn, in virupas.
