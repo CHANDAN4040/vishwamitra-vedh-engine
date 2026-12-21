@@ -392,6 +392,17 @@ const int KENDRADI_LAGNA = 1;
 const int KENDRADI_ATMAKARAKA = 2;
 const int MANDUKA = 3;
 const int TRIKONA = 4;
+const int SUDASA = 5;
+const int DRIG = 6;
+const int CHAKRA_DASHA = 7;
+const int VARNADA_DASHA = 8;
+const int NAVAMSA_DASHA = 9;
+const int PARYAYA = 10;
+const int RASHI_DEFAULT = 0;
+const int RASHI_SUDASA_PLANET_DIRECTION = 1;
+const int RASHI_CHAKRA_SEASONAL = 2;
+const int RASHI_NAVAMSA_ADARSHA = 3;
+const int RASHI_VARNADA_SEED_DIRECTION = 4;
 const int ITHASALA = 1;
 const int ISHARAPHA = 2;
 const int NAKTA = 4;
@@ -1199,6 +1210,12 @@ external int _vv_shoola_antardasha(double birth, double lat, double lon, int mod
 
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Double, Pointer<Double>)>(symbol: 'vv_rashi_dasha', assetId: _asset)
 external int _vv_rashi_dasha(double birth, double lat, double lon, int mode, int system, double year_days, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Double, Pointer<Double>)>(symbol: 'vv_rashi_dasha_ex', assetId: _asset)
+external int _vv_rashi_dasha_ex(double birth, double lat, double lon, int mode, int system, int tradition, double year_days, Pointer<Double> out);
+
+@Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Double, Int32, Pointer<Double>)>(symbol: 'vv_rashi_antardasha', assetId: _asset)
+external int _vv_rashi_antardasha(double birth, double lat, double lon, int mode, int system, int tradition, double year_days, int period, Pointer<Double> out);
 
 @Native<Int32 Function(Double, Double, Double, Int32, Pointer<Double>)>(symbol: 'vv_argala', assetId: _asset)
 external int _vv_argala(double jd, double lat, double lon, int mode, Pointer<Double> out);
@@ -3530,6 +3547,26 @@ List<double>? rashiDasha(double birth, double lat, double lon, int mode, int sys
     final r = _vv_rashi_dasha(birth, lat, lon, mode, system, year_days, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_rashi_dasha', r);
+    return <double>[...o_out.asTypedList(36).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? rashiDashaEx(double birth, double lat, double lon, int mode, int system, int tradition, double year_days) {
+  return using((arena) {
+    final o_out = arena<Double>(36);
+    final r = _vv_rashi_dasha_ex(birth, lat, lon, mode, system, tradition, year_days, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_rashi_dasha_ex', r);
+    return <double>[...o_out.asTypedList(36).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? rashiAntardasha(double birth, double lat, double lon, int mode, int system, int tradition, double year_days, int period) {
+  return using((arena) {
+    final o_out = arena<Double>(36);
+    final r = _vv_rashi_antardasha(birth, lat, lon, mode, system, tradition, year_days, period, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_rashi_antardasha', r);
     return <double>[...o_out.asTypedList(36).map((v) => v.toDouble())];
   });
 }

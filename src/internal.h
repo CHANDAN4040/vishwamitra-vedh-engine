@@ -60,6 +60,7 @@ int vv_channel_loaded(int channel);
 double vv_curve_with_rate(int channel, double jd, double scale, double *rate);
 const unsigned char *vv_channel_data(int channel, double jd);
 double vv_wrap(double degree);
+double vv_sree_lagna(double asc, double moon);
 /* Naisargika relationship of Sun ... Saturn in the order Su Mo Ma Me Ju Ve
  * Sa: 1 friend, 0 neutral, -1 enemy (chakra.c). */
 extern const int vv_natural_relation[7][7];

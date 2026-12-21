@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Add Yogardha, Lagna and Atmakaraka Kendradi, Manduka and Trikona sign dashas.
+- Add eleven sign-dasha schedules, shared antardashas, and selectable
+  traditions for Sudasa, Chakra, Varnada and Navamsa.
 - Add Gandanta, Vargottama and Pushkara checks, and Shodhya Pinda reductions.
 
 - Add eight BPHS conditional graha dashas with a separate applicability

@@ -383,6 +383,17 @@
   "VV_KENDRADI_ATMAKARAKA": 2,
   "VV_MANDUKA": 3,
   "VV_TRIKONA": 4,
+  "VV_SUDASA": 5,
+  "VV_DRIG": 6,
+  "VV_CHAKRA_DASHA": 7,
+  "VV_VARNADA_DASHA": 8,
+  "VV_NAVAMSA_DASHA": 9,
+  "VV_PARYAYA": 10,
+  "VV_RASHI_DEFAULT": 0,
+  "VV_RASHI_SUDASA_PLANET_DIRECTION": 1,
+  "VV_RASHI_CHAKRA_SEASONAL": 2,
+  "VV_RASHI_NAVAMSA_ADARSHA": 3,
+  "VV_RASHI_VARNADA_SEED_DIRECTION": 4,
   "VV_ITHASALA": 1,
   "VV_ISHARAPHA": 2,
   "VV_NAKTA": 4,
@@ -7398,6 +7409,105 @@
     {
      "name": "year_days",
      "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 36
+    }
+   ]
+  },
+  {
+   "name": "vv_rashi_dasha_ex",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "system",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tradition",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year_days",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 36
+    }
+   ]
+  },
+  {
+   "name": "vv_rashi_antardasha",
+   "ret": "int",
+   "params": [
+    {
+     "name": "birth",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "system",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tradition",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "year_days",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "period",
+     "type": "int",
      "kind": "in"
     },
     {

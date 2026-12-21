@@ -255,6 +255,8 @@
 #undef vv_shoola_dasha
 #undef vv_shoola_antardasha
 #undef vv_rashi_dasha
+#undef vv_rashi_dasha_ex
+#undef vv_rashi_antardasha
 #undef vv_argala
 #undef vv_sarvatobhadra
 #undef vv_kalanala
@@ -558,6 +560,8 @@ VV_GUARD_RESULT(read, int, vv_sthira_dasha, (double birth, double lat, double lo
 VV_GUARD_RESULT(read, int, vv_shoola_dasha, (double birth, double lat, double lon, int mode, double year_days, double out[36]), vv_impl_shoola_dasha(birth, lat, lon, mode, year_days, out))
 VV_GUARD_RESULT(read, int, vv_shoola_antardasha, (double birth, double lat, double lon, int mode, int sign, double out[12]), vv_impl_shoola_antardasha(birth, lat, lon, mode, sign, out))
 VV_GUARD_RESULT(read, int, vv_rashi_dasha, (double birth, double lat, double lon, int mode, int system, double year_days, double out[36]), vv_impl_rashi_dasha(birth, lat, lon, mode, system, year_days, out))
+VV_GUARD_RESULT(read, int, vv_rashi_dasha_ex, (double birth, double lat, double lon, int mode, int system, int tradition, double year_days, double out[36]), vv_impl_rashi_dasha_ex(birth, lat, lon, mode, system, tradition, year_days, out))
+VV_GUARD_RESULT(read, int, vv_rashi_antardasha, (double birth, double lat, double lon, int mode, int system, int tradition, double year_days, int period, double out[36]), vv_impl_rashi_antardasha(birth, lat, lon, mode, system, tradition, year_days, period, out))
 VV_GUARD_RESULT(read, int, vv_argala, (double jd, double lat, double lon, int mode, double out[180]), vv_impl_argala(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_sarvatobhadra, (double jd, int mode, double out[49]), vv_impl_sarvatobhadra(jd, mode, out))
 VV_GUARD_RESULT(read, int, vv_kalanala, (double jd, double birth, int mode, double out[5]), vv_impl_kalanala(jd, birth, mode, out))
@@ -849,6 +853,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_shoola_dasha vv_impl_shoola_dasha
 #define vv_shoola_antardasha vv_impl_shoola_antardasha
 #define vv_rashi_dasha vv_impl_rashi_dasha
+#define vv_rashi_dasha_ex vv_impl_rashi_dasha_ex
+#define vv_rashi_antardasha vv_impl_rashi_antardasha
 #define vv_argala vv_impl_argala
 #define vv_sarvatobhadra vv_impl_sarvatobhadra
 #define vv_kalanala vv_impl_kalanala

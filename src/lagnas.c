@@ -18,6 +18,10 @@ static int nakshatra_lord_of(double lon) {
     return nakshatra_lord[(int)floor(vv_wrap(lon) / (40.0 / 3)) % 27 % 9];
 }
 
+double vv_sree_lagna(double asc, double moon) {
+    return vv_wrap(asc + fmod(vv_wrap(moon), 40.0 / 3) * 27);
+}
+
 /* The Hindu sunrise (disc centre on the true horizon, no refraction) that
  * starts the day holding jd. */
 static int hindu_sunrise(double jd, double lat, double lon, double *out) {
@@ -68,7 +72,7 @@ VV_EXPORT int vv_special_lagnas(double jd, double lat, double lon, int mode, dou
     out[4] = vv_wrap(base + minutes * 5 + offset[sign_of(sun) % 3]);
     /* Sree lagna: the lagna advanced by the Moon's progress through its
      * nakshatra, a whole circle for a whole nakshatra. */
-    out[5] = vv_wrap(asc + fmod(vv_wrap(moon), 40.0 / 3) * 27);
+    out[5] = vv_sree_lagna(asc, moon);
     /* Indu lagna: the kalas of the 9th lords from the lagna and the Moon
      * (Sun 30, Moon 16, Mars 6, Mercury 8, Jupiter 10, Venus 12, Saturn 1),
      * their sum's remainder by 12 counted from the Moon's sign; the Moon's

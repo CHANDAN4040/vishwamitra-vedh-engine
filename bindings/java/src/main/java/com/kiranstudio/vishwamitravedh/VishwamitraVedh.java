@@ -389,6 +389,17 @@ public final class VishwamitraVedh {
     public static final int KENDRADI_ATMAKARAKA = 2;
     public static final int MANDUKA = 3;
     public static final int TRIKONA = 4;
+    public static final int SUDASA = 5;
+    public static final int DRIG = 6;
+    public static final int CHAKRA_DASHA = 7;
+    public static final int VARNADA_DASHA = 8;
+    public static final int NAVAMSA_DASHA = 9;
+    public static final int PARYAYA = 10;
+    public static final int RASHI_DEFAULT = 0;
+    public static final int RASHI_SUDASA_PLANET_DIRECTION = 1;
+    public static final int RASHI_CHAKRA_SEASONAL = 2;
+    public static final int RASHI_NAVAMSA_ADARSHA = 3;
+    public static final int RASHI_VARNADA_SEED_DIRECTION = 4;
     public static final int ITHASALA = 1;
     public static final int ISHARAPHA = 2;
     public static final int NAKTA = 4;
@@ -738,6 +749,8 @@ public final class VishwamitraVedh {
     public static native double[] shoolaDasha(double birth, double lat, double lon, int mode, double year_days);
     public static native double[] shoolaAntardasha(double birth, double lat, double lon, int mode, int sign);
     public static native double[] rashiDasha(double birth, double lat, double lon, int mode, int system, double year_days);
+    public static native double[] rashiDashaEx(double birth, double lat, double lon, int mode, int system, int tradition, double year_days);
+    public static native double[] rashiAntardasha(double birth, double lat, double lon, int mode, int system, int tradition, double year_days, int period);
     public static native double[] argala(double jd, double lat, double lon, int mode);
     public static native double[] sarvatobhadra(double jd, int mode);
     public static native double[] kalanala(double jd, double birth, int mode);

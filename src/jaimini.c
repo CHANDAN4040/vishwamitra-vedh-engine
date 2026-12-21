@@ -23,6 +23,7 @@ typedef struct {
     double lon[9];
     int sign[9];
     int lagna;
+    double asc;
 } jaimini_chart;
 
 static int load_chart(double jd, double lat, double lon, int mode, jaimini_chart *c) {
@@ -35,7 +36,8 @@ static int load_chart(double jd, double lat, double lon, int mode, jaimini_chart
     for (int i = 0; i < 8; ++i) c->lon[slot[i]] = vv_wrap(chart[1 + 2 * i]);
     c->lon[KE] = vv_wrap(c->lon[RA] + 180);
     for (int i = 0; i < 9; ++i) c->sign[i] = sign_of(c->lon[i]);
-    c->lagna = sign_of(chart[0]);
+    c->asc = vv_wrap(chart[0]);
+    c->lagna = sign_of(c->asc);
     return VV_OK;
 }
 
@@ -315,18 +317,23 @@ VV_EXPORT int vv_narayana_dasha(double birth, double lat, double lon, int mode, 
     return VV_OK;
 }
 
+static void narayana_children(const jaimini_chart *c, int sign, int order[12]) {
+    const int seed = stronger_sign(c, sign, (sign + 6) % 12);
+    const int start = c->sign[pvr_lord(c, seed, 1)];
+    int step = start % 2 == 0 ? 1 : 11;  /* odd signs (Mesha, Mithuna, ...) forward */
+    if (c->sign[SA] == seed) step = 1;
+    if (c->sign[KE] == seed) step = 12 - step;
+    for (int k = 0; k < 12; ++k) order[k] = (start + step * k) % 12;
+}
+
 VV_EXPORT int vv_narayana_antardasha(double birth, double lat, double lon, int mode, int sign,
                                      double out[12]) {
     jaimini_chart c;
     if (!out || sign < 1 || sign > 12 || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
         return VV_INVALID;
-    const int s = sign - 1;
-    const int seed = stronger_sign(&c, s, (s + 6) % 12);
-    const int start = c.sign[pvr_lord(&c, seed, 1)];
-    int step = start % 2 == 0 ? 1 : 11;  /* odd signs (Mesha, Mithuna, ...) forward */
-    if (c.sign[SA] == seed) step = 1;
-    if (c.sign[KE] == seed) step = 12 - step;
-    for (int k = 0; k < 12; ++k) out[k] = (start + step * k) % 12 + 1;
+    int order[12];
+    narayana_children(&c, sign - 1, order);
+    for (int k = 0; k < 12; ++k) out[k] = order[k] + 1;
     return VV_OK;
 }
 
@@ -447,37 +454,210 @@ static int rashi_seed(const jaimini_chart *c, int system) {
     return stronger_sign(c, (c->lagna + 6) % 12, c->lagna);
 }
 
-VV_EXPORT int vv_rashi_dasha(double birth, double lat, double lon, int mode, int system,
-                            double year_days, double out[36]) {
-    jaimini_chart c;
-    if (year_days == 0) year_days = 365.25;
-    if (!out || system < VV_YOGARDHA || system > VV_TRIKONA || !vv_year_days_ok(year_days) ||
-        !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
-        return VV_INVALID;
-    const int seed = rashi_seed(&c, system);
-    const int step = seed % 2 == 0 ? 1 : 11;
-    int order[12];
-    if (system == VV_KENDRADI_LAGNA || system == VV_KENDRADI_ATMAKARAKA) {
-        kendradi_order(&c, seed, step, order);
-    } else {
-        for (int k = 0; k < 12; ++k) {
-            const int offset = system == VV_MANDUKA ? k / 4 + 3 * (k % 4) : k;
-            order[k] = (seed + step * offset) % 12;
+static int rashi_tradition_valid(int system, int tradition) {
+    if (system < VV_YOGARDHA || system > VV_PARYAYA) return 0;
+    switch (tradition) {
+    case VV_RASHI_DEFAULT: return 1;
+    case VV_RASHI_SUDASA_PLANET_DIRECTION: return system == VV_SUDASA;
+    case VV_RASHI_CHAKRA_SEASONAL: return system == VV_CHAKRA_DASHA;
+    case VV_RASHI_NAVAMSA_ADARSHA: return system == VV_NAVAMSA_DASHA;
+    case VV_RASHI_VARNADA_SEED_DIRECTION: return system == VV_VARNADA_DASHA;
+    default: return 0;
+    }
+}
+
+static void grouped_order(int seed, int step, int stride, int order[12]) {
+    int k = 0;
+    for (int group = 0; group < stride; ++group)
+        for (int offset = group; offset < 12; offset += stride)
+            order[k++] = (seed + step * offset) % 12;
+}
+
+static void drig_order(const jaimini_chart *c, int order[12]) {
+    int k = 0;
+    for (int house = 8; house <= 10; ++house) {
+        const int sign = (c->lagna + house) % 12;
+        const int step = savya(sign) ? 1 : 11;
+        int aspects[3];
+        rashi_aspects(sign, aspects);
+        order[k++] = sign;
+        for (int i = 1; i < 12; ++i) {
+            const int candidate = (sign + step * i) % 12;
+            if (candidate == aspects[0] || candidate == aspects[1] || candidate == aspects[2])
+                order[k++] = candidate;
         }
     }
+}
+
+static int chakra_seed(const jaimini_chart *c, double birth, double lat, double lon, int mode,
+                       int tradition, int *seed) {
+    double day[12];
+    const int status = vv_hindu_day(birth, lat, lon, mode, day);
+    if (status != VV_OK) return status;
+    if (!isfinite(day[1])) return VV_NO_EVENT;
+    const double night = day[2] - day[1];
+    double dawn = 5.0 / 60, dusk = dawn, next_dawn = dawn;
+    if (tradition == VV_RASHI_CHAKRA_SEASONAL) {
+        double previous[12];
+        const int prev_status = vv_hindu_day(day[0] - 0.01, lat, lon, mode, previous);
+        if (prev_status != VV_OK) return prev_status;
+        if (!isfinite(previous[1])) return VV_NO_EVENT;
+        dawn = (day[0] - previous[1]) / 6;
+        dusk = next_dawn = night / 6;
+    }
+    const int twilight = birth - day[0] < dawn || fabs(birth - day[1]) < dusk ||
+                         day[2] - birth < next_dawn;
+    *seed = twilight ? (c->lagna + 1) % 12 :
+            birth < day[1] ? c->sign[lord_of[c->lagna]] : c->lagna;
+    return VV_OK;
+}
+
+static void paryaya_order(const jaimini_chart *c, int order[12]) {
+    const int stride = c->lagna % 3 == 0 ? 3 : c->lagna % 3 == 1 ? 6 : 4;
+    int seed = c->lagna;
+    for (int i = stride; i < 12; i += stride)
+        seed = stronger_sign(c, (c->lagna + i) % 12, seed);
+    const int forward = savya(seed) != (c->sign[SA] == seed);
+    grouped_order(seed, forward ? 1 : 11, stride, order);
+}
+
+static int rashi_periods(const jaimini_chart *c, double birth, double lat, double lon, int mode,
+                         int system, int tradition, double year_days, double out[36]) {
+    int seed = c->lagna, step = 1, varnada = 0;
+    int order[12];
+    double balance = 1;
+    switch (system) {
+    case VV_SUDASA: {
+        const double sree = vv_sree_lagna(c->asc, c->lon[MO]);
+        seed = sign_of(sree);
+        balance = 1 - fmod(sree, 30) / 30;
+        step = seed % 2 == 0 ? 1 : 11;
+        if (tradition == VV_RASHI_SUDASA_PLANET_DIRECTION) {
+            if (c->sign[SA] == seed) step = 1;
+            if (c->sign[KE] == seed) step = 12 - step;
+        }
+        grouped_order(seed, step, 3, order);
+        break;
+    }
+    case VV_DRIG:
+        drig_order(c, order);
+        break;
+    case VV_CHAKRA_DASHA: {
+        const int status = chakra_seed(c, birth, lat, lon, mode, tradition, &seed);
+        if (status != VV_OK) return status;
+        grouped_order(seed, 1, 1, order);
+        break;
+    }
+    case VV_VARNADA_DASHA: {
+        double lagnas[15];
+        const int status = vv_special_lagnas(birth, lat, lon, mode, lagnas);
+        if (status != VV_OK) return status;
+        varnada = sign_of(lagnas[7]);
+        seed = stronger_sign(c, sign_of(lagnas[1]), c->lagna);
+        const int direction_sign = tradition == VV_RASHI_VARNADA_SEED_DIRECTION ? seed : c->lagna;
+        grouped_order(seed, direction_sign % 2 == 0 ? 1 : 11, 1, order);
+        break;
+    }
+    case VV_NAVAMSA_DASHA: {
+        double nav[2];
+        if (vv_varga(c->asc, 9, nav) != VV_OK) return VV_INVALID;
+        seed = (int)nav[0] - 1;
+        if (tradition == VV_RASHI_NAVAMSA_ADARSHA && seed % 2 != 0) {
+            static const int counterpart[6] = {6, 10, 2, 0, 4, 8};
+            seed = counterpart[seed / 2];
+        }
+        grouped_order(seed, seed % 2 == 0 ? 1 : 11, 1, order);
+        break;
+    }
+    case VV_PARYAYA:
+        paryaya_order(c, order);
+        break;
+    default:
+        seed = rashi_seed(c, system);
+        step = seed % 2 == 0 ? 1 : 11;
+        if (system == VV_KENDRADI_LAGNA || system == VV_KENDRADI_ATMAKARAKA)
+            kendradi_order(c, seed, step, order);
+        else
+            grouped_order(seed, step, system == VV_MANDUKA ? 3 : 1, order);
+    }
+
     double t = birth;
     for (int k = 0; k < 12; ++k) {
         const int sign = order[k];
         const int fixed = 7 + sign % 3;
-        double years = fixed;
-        if (system != VV_MANDUKA) {
-            years = chara_years(&c, sign);
-            if (system == VV_YOGARDHA) years = (years + fixed) / 2;
+        double years;
+        switch (system) {
+        case VV_MANDUKA: years = fixed; break;
+        case VV_YOGARDHA: years = (chara_years(c, sign) + fixed) / 2.0; break;
+        case VV_CHAKRA_DASHA: years = 10; break;
+        case VV_NAVAMSA_DASHA: years = 9; break;
+        case VV_VARNADA_DASHA: years = (sign + 12 - varnada) % 12; break;
+        case VV_SUDASA:
+        case VV_DRIG:
+        case VV_PARYAYA: years = narayana_years(c, sign); break;
+        default: years = chara_years(c, sign);
         }
+        /* The initial Sudasa interval starts at birth and contains its
+         * remaining fraction, matching the worked book schedule. */
+        if (k == 0) years *= balance;
         out[3 * k] = sign + 1;
         out[3 * k + 1] = t;
         t += years * year_days;
         out[3 * k + 2] = t;
+    }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_rashi_dasha_ex(double birth, double lat, double lon, int mode, int system,
+                              int tradition, double year_days, double out[36]) {
+    jaimini_chart c;
+    if (year_days == 0) year_days = 365.25;
+    if (!out || !rashi_tradition_valid(system, tradition) || !vv_year_days_ok(year_days) ||
+        !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+        return VV_INVALID;
+    return rashi_periods(&c, birth, lat, lon, mode, system, tradition, year_days, out);
+}
+
+VV_EXPORT int vv_rashi_dasha(double birth, double lat, double lon, int mode, int system,
+                            double year_days, double out[36]) {
+    return vv_rashi_dasha_ex(birth, lat, lon, mode, system, VV_RASHI_DEFAULT, year_days, out);
+}
+
+VV_EXPORT int vv_rashi_antardasha(double birth, double lat, double lon, int mode, int system,
+                                 int tradition, double year_days, int period, double out[36]) {
+    jaimini_chart c;
+    if (year_days == 0) year_days = 365.25;
+    if (!out || period < 0 || period >= 12 || !rashi_tradition_valid(system, tradition) ||
+        !vv_year_days_ok(year_days) || !isfinite(birth) || load_chart(birth, lat, lon, mode, &c))
+        return VV_INVALID;
+    double parents[36];
+    const int status = rashi_periods(&c, birth, lat, lon, mode, system, tradition, year_days, parents);
+    if (status != VV_OK) return status;
+    const int sign = (int)parents[3 * period] - 1;
+    const double start = parents[3 * period + 1], end = parents[3 * period + 2];
+    if (start == end) return VV_NO_EVENT;
+    int order[12];
+    if (system == VV_CHAKRA_DASHA)
+        grouped_order(c.sign[lord_of[sign]], 1, 1, order);
+    else if (system == VV_VARNADA_DASHA)
+        grouped_order(sign, sign % 2 == 0 ? 1 : 11, 1, order);
+    else
+        narayana_children(&c, sign, order);
+    /* Sudasa at birth is the tail of a full period. Preserve the original
+     * subdivisions and mark antardashas that already ended as NaN. */
+    double full_start = start;
+    if (system == VV_SUDASA && period == 0)
+        full_start = end - narayana_years(&c, sign) * year_days;
+    for (int k = 0; k < 12; ++k) {
+        const double child_end = k == 11 ? end : full_start + (end - full_start) * (k + 1) / 12;
+        if (child_end <= start) {
+            out[3 * k] = out[3 * k + 1] = out[3 * k + 2] = NAN;
+        } else {
+            const double child_start = full_start + (end - full_start) * k / 12;
+            out[3 * k] = order[k] + 1;
+            out[3 * k + 1] = fmax(start, child_start);
+            out[3 * k + 2] = child_end;
+        }
     }
     return VV_OK;
 }

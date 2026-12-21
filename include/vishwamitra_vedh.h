@@ -1947,9 +1947,15 @@ VV_API int vv_shoola_antardasha(double birth, double lat, double lon, int mode, 
 
 enum vv_rashi_dasha_system {
     VV_YOGARDHA = 0, VV_KENDRADI_LAGNA = 1, VV_KENDRADI_ATMAKARAKA = 2,
-    VV_MANDUKA = 3, VV_TRIKONA = 4
+    VV_MANDUKA = 3, VV_TRIKONA = 4, VV_SUDASA = 5, VV_DRIG = 6,
+    VV_CHAKRA_DASHA = 7, VV_VARNADA_DASHA = 8, VV_NAVAMSA_DASHA = 9, VV_PARYAYA = 10
 };
-/* BPHS 46 sign dashas. Yogardha and Manduka start from the stronger of
+enum vv_rashi_dasha_tradition {
+    VV_RASHI_DEFAULT = 0, VV_RASHI_SUDASA_PLANET_DIRECTION = 1,
+    VV_RASHI_CHAKRA_SEASONAL = 2, VV_RASHI_NAVAMSA_ADARSHA = 3,
+    VV_RASHI_VARNADA_SEED_DIRECTION = 4
+};
+/* Sign dashas, with the default traditions in docs/RASHI_DASHAS.md. Yogardha and Manduka start from the stronger of
  * lagna and its opposite, as does Lagna Kendradi. Atmakaraka Kendradi
  * starts from the seven-karaka Atmakaraka's sign; Trikona from the
  * strongest of the lagna, fifth and ninth. Direction is from the seed's
@@ -1961,6 +1967,18 @@ enum vv_rashi_dasha_system {
  * end. year_days 0 means 365.25. See docs/RASHI_DASHAS.md. */
 VV_API int vv_rashi_dasha(double birth, double lat, double lon, int mode, int system,
                          double year_days, double out[36]);
+
+/* Like vv_rashi_dasha, with an explicit tradition. VV_RASHI_DEFAULT
+ * works for every system. Other values must match the system's name.
+ * Sudasa's first period is the balance at birth. Zero-length periods
+ * retain their sign and have identical start and end. */
+VV_API int vv_rashi_dasha_ex(double birth, double lat, double lon, int mode, int system,
+                           int tradition, double year_days, double out[36]);
+/* Twelve subdivisions (sign, UT start, UT end) of one major period,
+ * indexed 0-11 as in vv_rashi_dasha_ex. For Sudasa at birth, fully
+ * elapsed rows are NaN. VV_NO_EVENT for a zero-length major period. */
+VV_API int vv_rashi_antardasha(double birth, double lat, double lon, int mode, int system,
+                             int tradition, double year_days, int period, double out[36]);
 
 /* Argala and virodhargala (BPHS 31) on each sign from Mesha: for the
  * argala houses 2nd, 4th, 11th, 5th and 3rd (malefics only: Sun, Mars,

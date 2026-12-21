@@ -242,6 +242,8 @@ VV_EXPORT int bd_sthira_dasha(double birth, double lat, double lon, int mode, do
 VV_EXPORT int bd_shoola_dasha(double birth, double lat, double lon, int mode, double year_days, double out[36]) { return vv_shoola_dasha(birth, lat, lon, mode, year_days, out); }
 VV_EXPORT int bd_shoola_antardasha(double birth, double lat, double lon, int mode, int sign, double out[12]) { return vv_shoola_antardasha(birth, lat, lon, mode, sign, out); }
 VV_EXPORT int bd_rashi_dasha(double birth, double lat, double lon, int mode, int system, double year_days, double out[36]) { return vv_rashi_dasha(birth, lat, lon, mode, system, year_days, out); }
+VV_EXPORT int bd_rashi_dasha_ex(double birth, double lat, double lon, int mode, int system, int tradition, double year_days, double out[36]) { return vv_rashi_dasha_ex(birth, lat, lon, mode, system, tradition, year_days, out); }
+VV_EXPORT int bd_rashi_antardasha(double birth, double lat, double lon, int mode, int system, int tradition, double year_days, int period, double out[36]) { return vv_rashi_antardasha(birth, lat, lon, mode, system, tradition, year_days, period, out); }
 VV_EXPORT int bd_argala(double jd, double lat, double lon, int mode, double out[180]) { return vv_argala(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_sarvatobhadra(double jd, int mode, double out[49]) { return vv_sarvatobhadra(jd, mode, out); }
 VV_EXPORT int bd_kalanala(double jd, double birth, int mode, double out[5]) { return vv_kalanala(jd, birth, mode, out); }
