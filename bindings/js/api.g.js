@@ -1363,6 +1363,157 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_cycle": {
+  "ret": "int",
+  "params": [
+   [
+    "first_graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "elapsed_months",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ]
+  ]
+ },
+ "vv_lal_kitab_varshphal_house": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "natal_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "house",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_varshphal": {
+  "ret": "int",
+  "params": [
+   [
+    "jd",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "true_node",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    9
+   ]
+  ]
+ },
+ "vv_lal_kitab_varshphal_month": {
+  "ret": "int",
+  "params": [
+   [
+    "annual_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "natal_house_occupied",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "annual_sun_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "month",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_rotate_house": {
+  "ret": "int",
+  "params": [
+   [
+    "house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "anchor_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "target_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rotated_house",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
  "vv_gauquelin_sectors": {
   "ret": "int",
   "params": [

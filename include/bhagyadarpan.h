@@ -570,6 +570,11 @@
 #define bd_houses vv_houses
 #define bd_lal_kitab_house vv_lal_kitab_house
 #define bd_lal_kitab_chart vv_lal_kitab_chart
+#define bd_lal_kitab_cycle vv_lal_kitab_cycle
+#define bd_lal_kitab_varshphal_house vv_lal_kitab_varshphal_house
+#define bd_lal_kitab_varshphal vv_lal_kitab_varshphal
+#define bd_lal_kitab_varshphal_month vv_lal_kitab_varshphal_month
+#define bd_lal_kitab_rotate_house vv_lal_kitab_rotate_house
 #define bd_gauquelin_sectors vv_gauquelin_sectors
 #define bd_angles vv_angles
 #define bd_house_position vv_house_position

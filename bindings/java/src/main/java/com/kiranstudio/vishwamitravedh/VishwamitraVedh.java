@@ -567,6 +567,11 @@ public final class VishwamitraVedh {
     public static native double[] houses(double jd, double lat, double lon, int system, int mode);
     public static native double[] lalKitabHouse(int ascendant_sign, int planet_sign);
     public static native double[] lalKitabChart(double jd, double lat, double lon, int mode, int true_node);
+    public static native double[] lalKitabCycle(int first_graha, int elapsed_months);
+    public static native double[] lalKitabVarshphalHouse(int year_of_life, int natal_house);
+    public static native double[] lalKitabVarshphal(double jd, double lat, double lon, int mode, int true_node, int year_of_life);
+    public static native double[] lalKitabVarshphalMonth(int annual_house, int natal_house_occupied, int annual_sun_house);
+    public static native double[] lalKitabRotateHouse(int house, int anchor_house, int target_house);
     public static native double[] gauquelinSectors(double jd, double lat, double lon, int mode);
     public static native double[] angles(double jd, double lat, double lon, int mode);
     public static native double[] housePosition(double jd, double lat, double lon, int system, double ecl_lon, double ecl_lat);
