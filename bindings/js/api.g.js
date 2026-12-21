@@ -5068,6 +5068,41 @@ export const SIGNATURES = {
   "ret": "const char *",
   "params": []
  },
+ "vv_spk_state": {
+  "ret": "int",
+  "params": [
+   [
+    "path",
+    "in",
+    "const char *",
+    null
+   ],
+   [
+    "target",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "center",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "et",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ]
+  ]
+ },
  "vv_load_data": {
   "ret": "int",
   "params": [

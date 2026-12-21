@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read native DAF/SPK kernels in IEEE formats with segments of types 2, 3 and 21.
+
 - Add eleven sign-dasha schedules, shared antardashas, and selectable
   traditions for Sudasa, Chakra, Varnada and Navamsa.
 - Add Gandanta, Vargottama and Pushkara checks, and Shodhya Pinda reductions.
