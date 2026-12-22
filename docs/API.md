@@ -358,6 +358,13 @@ int vv_lal_kitab_ordinary_effect_house(int year_of_life, int natal_house,
                                               int occupied_houses, int *house);
 ```
 
+Children-related reference house for a running year (1–120), Lal Kitab (1952), p. 217. occupied_houses is the natal mask, including Ketu's natal house. Output is the house and a flag: 0 for a natal reference, 1 for Ketu's annual placement.
+
+```c
+int vv_lal_kitab_children_effect_house(int year_of_life, int ketu_natal_house,
+                                              int occupied_houses, double out[2]);
+```
+
 Month number associated with an annual placement. If the annual house was occupied in the natal chart (flag 1), use its number in the Vaisakh-based month sequence. Otherwise use the annual Sun's house number in the sequence counted from the birthday.
 
 ```c

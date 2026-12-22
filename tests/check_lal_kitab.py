@@ -298,6 +298,40 @@ def check_effect_houses(lib):
     assert ordinary(25, 3, 0, None) == -1
 
 
+def check_children_effect_house(lib):
+    i, d = ct.c_int, ct.c_double
+    children = lib.vv_lal_kitab_children_effect_house
+    children.argtypes = [i, i, i, ct.POINTER(d)]
+    annual_house = lib.vv_lal_kitab_varshphal_house
+    annual_house.argtypes = [i, i, ct.POINTER(i)]
+
+    house1, house5, house8 = 1, 1 << 4, 1 << 7
+    out = (d * 2)()
+    # Printed p. 217: year 25 has a zero remainder; year 26 only
+    # uses house 1 when it is occupied in the natal chart.
+    assert children(25, 8, house1 | house5 | house8, out) == 0
+    assert tuple(out) == (5, 0)
+    assert children(26, 8, house1 | house5 | house8, out) == 0
+    assert tuple(out) == (1, 0)
+    assert children(26, 8, house5 | house8, out) == 0
+    assert tuple(out) == (5, 0)
+    expected = i()
+    for year in range(1, 121):
+        for ketu in range(1, 13):
+            if ketu == 5:
+                continue
+            assert annual_house(year, ketu, ct.byref(expected)) == 0
+            assert children(year, ketu, 1 << (ketu - 1), out) == 0
+            assert tuple(out) == (expected.value, 1)
+
+    sentinel = (d * 2)(42, 42)
+    for args in ((0, 8, house8), (121, 8, house8), (1, 0, house8),
+                 (1, 8, house1), (1, 8, -1), (1, 8, house8 | 0x1000)):
+        assert children(*args, sentinel) == -1
+        assert tuple(sentinel) == (42, 42)
+    assert children(1, 8, house8, None) == -1
+
+
 def check_subcharts(lib):
     subchart = lib.vv_lal_kitab_subchart
     subchart.argtypes = [ct.c_int] * 11 + [ct.POINTER(ct.c_double)]
@@ -625,6 +659,7 @@ def main(library):
     check_cycle(lib)
     check_varshphal(lib)
     check_effect_houses(lib)
+    check_children_effect_house(lib)
     check_subcharts(lib)
     check_conditional_rules(lib)
     check_rajayoga(lib)

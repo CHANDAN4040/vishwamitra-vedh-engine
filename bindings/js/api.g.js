@@ -1633,6 +1633,35 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_children_effect_house": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu_natal_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "occupied_houses",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
+   ]
+  ]
+ },
  "vv_lal_kitab_varshphal_month": {
   "ret": "int",
   "params": [

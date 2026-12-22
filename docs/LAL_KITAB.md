@@ -176,6 +176,13 @@ The 1952 text also gives remainder-based rules for a graha's effect:
   217 uses divisor 3 for a house-3 Moon, conflicting with the explicit
   list of divisors on p. 216. This function uses the explicit list.
 
+For a children-related reading, `vv_lal_kitab_children_effect_house`
+applies the worked rule on p. 217 to house 5. If house 5 is occupied, the
+reference stays in the natal chart. Year 25 uses house 5; year 26 uses
+house 1 if occupied, otherwise house 5. When natal house 5 is vacant,
+the reference is Ketu's house in the year's Varshphal. The returned
+flag distinguishes the natal and annual references.
+
 ### Varshphal subcharts
 
 `vv_lal_kitab_subchart` rotates the nine houses together using the worked

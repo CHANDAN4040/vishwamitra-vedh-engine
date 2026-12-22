@@ -695,6 +695,9 @@ external int _vv_lal_kitab_individual_effect_house(int year_of_life, int natal_h
 @Native<Int32 Function(Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_ordinary_effect_house', assetId: _asset)
 external int _vv_lal_kitab_ordinary_effect_house(int year_of_life, int natal_house, int occupied_houses, Pointer<Int32> house);
 
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_children_effect_house', assetId: _asset)
+external int _vv_lal_kitab_children_effect_house(int year_of_life, int ketu_natal_house, int occupied_houses, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_varshphal_month', assetId: _asset)
 external int _vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occupied, int annual_sun_house, Pointer<Int32> month);
 
@@ -1844,6 +1847,16 @@ List<double>? lalKitabOrdinaryEffectHouse(int year_of_life, int natal_house, int
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_ordinary_effect_house', r);
     return <double>[...o_house.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabChildrenEffectHouse(int year_of_life, int ketu_natal_house, int occupied_houses) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_lal_kitab_children_effect_house(year_of_life, ketu_natal_house, occupied_houses, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_children_effect_house', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
   });
 }
 
