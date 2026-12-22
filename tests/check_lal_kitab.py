@@ -107,6 +107,38 @@ def check_upay_helpers(lib):
     assert helper(0, 1, 1, 511, None) == -1
 
 
+def check_effect_classes(lib):
+    i, d = ct.c_int, ct.c_double
+    rule = lib.vv_lal_kitab_effect_classes
+    rule.argtypes = [i] * 9 + [ct.POINTER(d)]
+    house_info = lib.vv_lal_kitab_house_info
+    house_info.argtypes = [i, ct.POINTER(d)]
+    sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu = range(9)
+    fixed = ((mars,), (rahu, ketu), (saturn,), (moon,), (jupiter, sun), (mercury, ketu),
+             (venus,), (mars,), (jupiter,), (saturn,), (jupiter, saturn), (rahu,))
+    rashiphal = ((rahu,), (), (saturn,), (mars,), (), (),
+                 (), (venus, ketu), (saturn,), (mercury, ketu), (saturn,), (mercury, jupiter, rahu))
+    wealth = {6: (sun, mars, jupiter), 7: (sun,)}
+    out, dignity = (d * 4)(), (d * 5)()
+    for house in range(1, 13):
+        assert house_info(house, dignity) == 0
+        assert rule(*([house] * 9), out) == 0
+        assert tuple(out) == (
+            sum(1 << g for g in fixed[house - 1]),
+            sum(1 << g for g in rashiphal[house - 1]),
+            sum(1 << g for g in wealth.get(house, ())),
+            dignity[2],
+        )
+    # Saturn in 3 and Rahu in 12 have both labels.
+    assert rule(7, 8, 10, 8, 6, 6, 3, 12, 10, out) == 0
+    assert int(out[0]) & int(out[1]) == (1 << saturn) | (1 << rahu)
+    assert out[2] == (1 << sun) | (1 << mars) | (1 << jupiter)
+    sentinel = (d * 4)(*([42] * 4))
+    assert rule(*([1] * 8), 13, sentinel) == -1
+    assert tuple(sentinel) == (42,) * 4
+    assert rule(*([1] * 9), None) == -1
+
+
 def check_chart_upay(lib):
     i, d = ct.c_int, ct.c_double
     detect = lib.vv_lal_kitab_chart_upay
@@ -828,6 +860,7 @@ def main(library):
     check_palm_and_property(lib)
     check_birth_and_upay(lib)
     check_upay_helpers(lib)
+    check_effect_classes(lib)
     check_chart_upay(lib)
     check_cycle(lib)
     check_varshphal(lib)

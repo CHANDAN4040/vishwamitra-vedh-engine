@@ -64,6 +64,7 @@
 #undef vv_lal_kitab_graha_drishti
 #undef vv_lal_kitab_saturn_eye_houses
 #undef vv_lal_kitab_mercury_reference
+#undef vv_lal_kitab_effect_classes
 #undef vv_lal_kitab_rin_confirmed
 #undef vv_lal_kitab_analysis
 #undef vv_lal_kitab_phaladesh_page
@@ -409,6 +410,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_drishti, (int house, double out[3]), vv_
 VV_GUARD_RESULT(read, int, vv_lal_kitab_graha_drishti, (int graha, int house, double out[4]), vv_impl_lal_kitab_graha_drishti(graha, house, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_saturn_eye_houses, (int saturn_house, int *target_houses), vv_impl_lal_kitab_saturn_eye_houses(saturn_house, target_houses))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_mercury_reference, (int mercury_house, double out[2]), vv_impl_lal_kitab_mercury_reference(mercury_house, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_effect_classes, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[4]), vv_impl_lal_kitab_effect_classes(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rin_confirmed, (int placement_rin, int manda_grahas, int *confirmed_rin), vv_impl_lal_kitab_rin_confirmed(placement_rin, manda_grahas, confirmed_rin))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_analysis, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]), vv_impl_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_phaladesh_page, (int graha, int house, int *printed_page), vv_impl_lal_kitab_phaladesh_page(graha, house, printed_page))
@@ -742,6 +744,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_graha_drishti vv_impl_lal_kitab_graha_drishti
 #define vv_lal_kitab_saturn_eye_houses vv_impl_lal_kitab_saturn_eye_houses
 #define vv_lal_kitab_mercury_reference vv_impl_lal_kitab_mercury_reference
+#define vv_lal_kitab_effect_classes vv_impl_lal_kitab_effect_classes
 #define vv_lal_kitab_rin_confirmed vv_impl_lal_kitab_rin_confirmed
 #define vv_lal_kitab_analysis vv_impl_lal_kitab_analysis
 #define vv_lal_kitab_phaladesh_page vv_impl_lal_kitab_phaladesh_page
