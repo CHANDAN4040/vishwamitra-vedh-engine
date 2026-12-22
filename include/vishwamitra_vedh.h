@@ -1068,6 +1068,13 @@ VV_API int vv_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int ma
                                int jupiter, int saturn, int rahu, int ketu,
                                int year_of_life, double out[1]);
 
+/* Both dhokha tests on pp. 148–149 for running year 1–120. Return the
+ * table mask, the mask of natal house-10 grahas returning to house 10
+ * in the Varshphal, and their intersection, in chart order. */
+VV_API int vv_lal_kitab_dhokha_detail(int sun, int moon, int mercury, int venus, int mars,
+                                      int jupiter, int saturn, int rahu, int ketu,
+                                      int year_of_life, double out[3]);
+
 /* For a minor (nabalig) chart, the house that governs fortune in years
  * of life 1-12, p. 49. */
 VV_API int vv_lal_kitab_minor_house(int year_of_life, int *house);

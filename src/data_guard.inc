@@ -99,6 +99,7 @@
 #undef vv_lal_kitab_rajayoga
 #undef vv_lal_kitab_rajayoga_status
 #undef vv_lal_kitab_dhokha
+#undef vv_lal_kitab_dhokha_detail
 #undef vv_lal_kitab_minor_house
 #undef vv_gauquelin_sectors
 #undef vv_angles
@@ -472,6 +473,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_marriage_table_flags, (int moon_house, i
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rajayoga, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[2]), vv_impl_lal_kitab_rajayoga(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rajayoga_status, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[4]), vv_impl_lal_kitab_rajayoga_status(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_dhokha, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life, double out[1]), vv_impl_lal_kitab_dhokha(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, year_of_life, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_dhokha_detail, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life, double out[3]), vv_impl_lal_kitab_dhokha_detail(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, year_of_life, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_minor_house, (int year_of_life, int *house), vv_impl_lal_kitab_minor_house(year_of_life, house))
 VV_GUARD_RESULT(read, int, vv_gauquelin_sectors, (double jd, double lat, double lon, int mode, double out[36]), vv_impl_gauquelin_sectors(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_angles, (double jd, double lat, double lon, int mode, double out[8]), vv_impl_angles(jd, lat, lon, mode, out))
@@ -833,6 +835,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_rajayoga vv_impl_lal_kitab_rajayoga
 #define vv_lal_kitab_rajayoga_status vv_impl_lal_kitab_rajayoga_status
 #define vv_lal_kitab_dhokha vv_impl_lal_kitab_dhokha
+#define vv_lal_kitab_dhokha_detail vv_impl_lal_kitab_dhokha_detail
 #define vv_lal_kitab_minor_house vv_impl_lal_kitab_minor_house
 #define vv_gauquelin_sectors vv_impl_gauquelin_sectors
 #define vv_angles vv_impl_angles

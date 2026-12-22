@@ -1497,6 +1497,35 @@ def check_marriage_table_flags(lib):
     assert flags(*([1] * 6), None) == -1
 
 
+def check_dhokha_detail(lib):
+    i, d = ct.c_int, ct.c_double
+    detail = lib.vv_lal_kitab_dhokha_detail
+    table = lib.vv_lal_kitab_dhokha
+    detail.argtypes = table.argtypes = [i] * 10 + [ct.POINTER(d)]
+    annual = lib.vv_lal_kitab_varshphal_house
+    annual.argtypes = [i, i, ct.POINTER(i)]
+    result, slot, annual_house = (d * 3)(), (d * 1)(), i()
+    chart = [11, 10, 10, 7, 10, 4, 10, 5, 11]
+    returned, confirmed = False, False
+    for year in range(1, 121):
+        assert annual(year, 10, ct.byref(annual_house)) == 0
+        assert table(*chart, year, slot) == 0
+        assert detail(*chart, year, result) == 0
+        annual_mask = 2 | 4 | 16 | 64 if annual_house.value == 10 else 0
+        assert tuple(result) == (slot[0], annual_mask, int(slot[0]) & annual_mask)
+        returned |= bool(result[1])
+        confirmed |= bool(result[2])
+    assert returned and confirmed
+
+    chart = [1] * 9
+    assert detail(*chart, 1, result) == 0 and tuple(result)[1:] == (0, 0)
+    result[:] = (42,) * 3
+    assert detail(*chart, 0, result) == -1 and tuple(result) == (42,) * 3
+    assert detail(*chart, 121, result) == -1 and tuple(result) == (42,) * 3
+    assert detail(*chart[:-1], 13, 1, result) == -1 and tuple(result) == (42,) * 3
+    assert detail(*chart, 1, None) == -1
+
+
 def check_rajayoga(lib):
     # Printed p. 983. Transcribed by house, in contrast to the C table's
     # graha order. Names below index the nine Lal Kitab chart positions.
@@ -1777,6 +1806,7 @@ def main(library):
     check_marriage_flags(lib)
     check_marriage_annual_flags(lib)
     check_marriage_table_flags(lib)
+    check_dhokha_detail(lib)
     check_rajayoga(lib)
     check_planet_references(lib)
     check_saturn_eye_conditions(lib)

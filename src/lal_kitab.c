@@ -1974,6 +1974,27 @@ VV_EXPORT int vv_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_dhokha_detail(int sun, int moon, int mercury, int venus, int mars,
+                                         int jupiter, int saturn, int rahu, int ketu,
+                                         int year_of_life, double out[3]) {
+    if (!out || vv_lal_kitab_dhokha(sun, moon, mercury, venus, mars, jupiter, saturn,
+                                     rahu, ketu, year_of_life, out) != VV_OK)
+        return VV_INVALID;
+
+    const int natal[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int annual_return = 0;
+    if (varshphal_house[year_of_life - 1][9] == 10) {
+        for (int graha = 0; graha < 9; ++graha) {
+            if (natal[graha] == 10)
+                annual_return |= B(graha);
+        }
+    }
+    out[1] = annual_return;
+    out[2] = (int)out[0] & annual_return;
+    return VV_OK;
+}
+
+
 /* p. 49: for a minor (nabalig) chart, the house that governs fortune in
  * each year of life 1–12. */
 VV_EXPORT int vv_lal_kitab_minor_house(int year_of_life, int *house) {

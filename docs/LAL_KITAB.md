@@ -704,8 +704,11 @@ column is that year's deceptive graha (pp. 148–149). An empty house 8
 gives Mars and Saturn, an empty 9 or 12 gives Jupiter. A Sun in 6 starts
 at column 9, a Sun in 9 at column 6, and a Sun in 7 at column 5 when
 house 1 is empty. The engine reproduces both tables printed in the book.
-The second test on p. 149, a natal house-10 graha that returns to house
-10 in the Varshphal, is available through `vv_lal_kitab_varshphal_house`.
+`vv_lal_kitab_dhokha_detail` also reports the p. 149 test for natal
+house-10 grahas returning to house 10 in the Varshphal. Its three masks
+give the table match, the annual return, and the intersection that
+the passage treats as confirmation. The calculation leaves the
+interpretation of the matched graha to the house-10 reading.
 
 ### Grahaphal, rashiphal and neech placements
 
