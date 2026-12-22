@@ -769,6 +769,35 @@ VV_EXPORT int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, in
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house,
+                                               int mercury_house, int saturn_house, double out[3]) {
+    int last_year;
+    if (!out || moon_house < 1 || moon_house > 12 || mercury_house < 1 || mercury_house > 12 ||
+        saturn_house < 1 || saturn_house > 12 ||
+        vv_lal_kitab_sun_jupiter_year(sun_house, jupiter_house, &last_year) != VV_OK)
+        return VV_INVALID;
+    int flags = 0;
+    if (last_year) {
+        if (mercury_house == sun_house)
+            flags |= VV_LK_SUN_JUPITER_MERCURY_COMPANION;
+        if (lk_aspect[sun_house - 1].to[0] == moon_house ||
+            lk_aspect[sun_house - 1].to[1] == moon_house)
+            flags |= VV_LK_SUN_JUPITER_ASPECTS_MOON;
+        if (sun_house == 5 && moon_house == 4)
+            flags |= VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH;
+
+        double targets[4];
+        vv_lal_kitab_graha_drishti(VV_SATURN, saturn_house, targets);
+        if (targets[0] == sun_house || targets[1] == sun_house || targets[3] == sun_house ||
+            (sun_house == 4 && saturn_house == 10))
+            flags |= VV_LK_SUN_JUPITER_SATURN_CONDITION;
+    }
+    out[0] = last_year ? sun_house : 0;
+    out[1] = last_year;
+    out[2] = flags;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_page) {
     /* Individual readings, printed pp. 246–744. */
     static const unsigned short pages[9][12] = {

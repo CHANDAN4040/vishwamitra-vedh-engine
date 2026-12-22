@@ -691,6 +691,24 @@ Last running year in the Sun–Jupiter conjunction table (p. 751). Houses are 1�
 int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year);
 ```
 
+Selected conditions in the Sun–Jupiter reading (printed pp. 750–754).
+
+```c
+enum {
+    VV_LK_SUN_JUPITER_MERCURY_COMPANION = 1,
+    VV_LK_SUN_JUPITER_ASPECTS_MOON = 2,
+    VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4,
+    VV_LK_SUN_JUPITER_SATURN_CONDITION = 8
+};
+```
+
+Sun–Jupiter shared house, table year endpoint, and condition mask. All house inputs are 1–12. A separated pair returns three zeros.
+
+```c
+int vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house,
+                                            int mercury_house, int saturn_house, double out[3]);
+```
+
 Printed starting page for a single graha's house-specific Phaladesh reading in the 1952 Pancholi transcription. House 1–12. Add seven to obtain the PDF viewer's one-based page number.
 
 ```c

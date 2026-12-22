@@ -542,6 +542,32 @@ def check_pair_readings(lib):
     assert endpoint(1, 1, None) == -1
 
 
+def check_sun_jupiter_reading(lib):
+    i, d = ct.c_int, ct.c_double
+    reading = lib.vv_lal_kitab_sun_jupiter_reading
+    reading.argtypes = [i] * 5 + [ct.POINTER(d)]
+    out = (d * 3)()
+    cases = (
+        ((4, 4, 10, 4, 10), (4, 41, 11)),
+        ((5, 5, 4, 3, 8), (5, 42, 4)),
+        ((2, 2, 5, 3, 6), (2, 39, 8)),
+        ((7, 7, 3, 5, 1), (7, 44, 8)),
+        ((3, 3, 11, 9, 12), (3, 40, 2)),
+        ((3, 4, 11, 3, 12), (0, 0, 0)),
+    )
+    for houses, expected in cases:
+        assert reading(*houses, out) == 0
+        assert tuple(out) == expected
+    sentinel = (d * 3)(42, 42, 42)
+    for graha in range(5):
+        for invalid in (0, 13):
+            houses = [1] * 5
+            houses[graha] = invalid
+            assert reading(*houses, sentinel) == -1
+            assert tuple(sentinel) == (42, 42, 42)
+    assert reading(1, 1, 1, 1, 1, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -938,6 +964,7 @@ def main(library):
     check_planet_references(lib)
     check_phaladesh_pages(lib)
     check_pair_readings(lib)
+    check_sun_jupiter_reading(lib)
     check_rules(lib)
 
     print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes, 1952 rules and Varshphal subcharts')

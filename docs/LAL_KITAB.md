@@ -339,6 +339,15 @@ of years 38–49, respectively. The function returns zero if the two
 grahas occupy different houses. This reproduces the first table on
 that page. The second table discusses a different comparison.
 
+`vv_lal_kitab_sun_jupiter_reading` adds four conditions from printed
+pp. 750–754. It returns the shared house, the year endpoint and a
+bitmask for Mercury in the shared house, the pair aspecting the Moon,
+the pair in house 5 with the Moon in 4, and the Saturn condition.
+The Saturn condition covers Saturn aspecting the pair or Saturn
+in 10 while the pair is in 4. The aspect checks use the engine's
+Lal Kitab targets, including Saturn's special reverse aspect from
+6 to 2. Opposing or simultaneous conditions can be reported together.
+
 ### Mars placement flags
 
 `vv_lal_kitab_mars_flags` reports the Mars chapter's explicit placement

@@ -151,6 +151,10 @@ const int LK_MASNUI_RAHU_HIGH = 512;
 const int LK_MASNUI_RAHU_LOW = 1024;
 const int LK_MASNUI_KETU_HIGH = 2048;
 const int LK_MASNUI_KETU_LOW = 4096;
+const int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
+const int LK_SUN_JUPITER_ASPECTS_MOON = 2;
+const int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
+const int LK_SUN_JUPITER_SATURN_CONDITION = 8;
 const int LK_MARS_NEK_PAIR = 1;
 const int LK_MARS_BAD_PAIR = 2;
 const int LK_MARS_NAMED_COMPANIONS = 4;
@@ -756,6 +760,9 @@ external int _vv_lal_kitab_pair_page(int grahas, Pointer<Int32> printed_page);
 
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_sun_jupiter_year', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, Pointer<Int32> last_year);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_jupiter_reading', assetId: _asset)
+external int _vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_phaladesh_page', assetId: _asset)
 external int _vv_lal_kitab_phaladesh_page(int graha, int house, Pointer<Int32> printed_page);
@@ -2058,6 +2065,16 @@ List<double>? lalKitabSunJupiterYear(int sun_house, int jupiter_house) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_sun_jupiter_year', r);
     return <double>[...o_last_year.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabSunJupiterReading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_lal_kitab_sun_jupiter_reading(sun_house, jupiter_house, moon_house, mercury_house, saturn_house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_sun_jupiter_reading', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
   });
 }
 

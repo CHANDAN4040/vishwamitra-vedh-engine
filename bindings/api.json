@@ -142,6 +142,10 @@
   "VV_LK_MASNUI_RAHU_LOW": 1024,
   "VV_LK_MASNUI_KETU_HIGH": 2048,
   "VV_LK_MASNUI_KETU_LOW": 4096,
+  "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
+  "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
+  "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
+  "VV_LK_SUN_JUPITER_SATURN_CONDITION": 8,
   "VV_LK_MARS_NEK_PAIR": 1,
   "VV_LK_MARS_BAD_PAIR": 2,
   "VV_LK_MARS_NAMED_COMPANIONS": 4,
@@ -2088,6 +2092,43 @@
      "name": "last_year",
      "type": "int*",
      "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_sun_jupiter_reading",
+   "ret": "int",
+   "params": [
+    {
+     "name": "sun_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
     }
    ]
   },
