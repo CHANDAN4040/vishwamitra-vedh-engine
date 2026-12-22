@@ -1086,6 +1086,49 @@ def check_marriage_flags(lib):
     assert flags(22, *([1] * 9), None) == -1
 
 
+def check_marriage_annual_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_marriage_annual_flags
+    flags.argtypes = [i] * 10 + [ct.POINTER(i)]
+    varshphal = lib.vv_lal_kitab_varshphal_house
+    varshphal.argtypes = [i, i, ct.POINTER(i)]
+    out = i()
+
+    # Apply the criteria on pp. 1079–1080 to varied charts in every year.
+    from random import Random
+    rng = Random(1080)
+    matched = 0
+    for year in range(1, 121):
+        mapped = {}
+        for natal_house in range(1, 13):
+            assert varshphal(year, natal_house, ct.byref(out)) == 0
+            mapped[natal_house] = out.value
+        for _ in range(70):
+            natal = [rng.randint(1, 12) for _ in range(9)]
+            sun, moon, mercury, venus, _, _, _, rahu, ketu = (mapped[h] for h in natal)
+            expected = (venus == natal[3]) + 2 * (mercury == natal[2])
+            if natal[3] >= 7 and {mercury, venus} <= {1, 7} and not {sun, moon, rahu} & {3, 11}:
+                expected |= 4
+            if mercury in (9, 10, 12):
+                expected |= 8
+                if {rahu, ketu} & {1, 7}:
+                    expected |= 16
+            if moon == 1 and year in (24, 27):
+                expected |= 32
+            if rahu == 7 and year == 21:
+                expected |= 64
+            assert flags(year, *natal, ct.byref(out)) == 0
+            assert out.value == expected
+            matched |= out.value
+    assert matched == 127
+
+    natal = [1] * 9
+    out.value = 42
+    for year, houses in ((0, natal), (121, natal), (1, natal[:-1] + [13])):
+        assert flags(year, *houses, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *natal, None) == -1
+
+
 def check_rajayoga(lib):
     # Printed p. 983. Transcribed by house, in contrast to the C table's
     # graha order. Names below index the nine Lal Kitab chart positions.
@@ -1346,6 +1389,7 @@ def main(library):
     check_mars_context_flags(lib)
     check_wealth_references(lib)
     check_marriage_flags(lib)
+    check_marriage_annual_flags(lib)
     check_rajayoga(lib)
     check_planet_references(lib)
     check_saturn_eye_conditions(lib)

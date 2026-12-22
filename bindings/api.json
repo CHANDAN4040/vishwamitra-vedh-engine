@@ -237,6 +237,13 @@
   "VV_LK_MARRIAGE_VENUS4_AGE": 1,
   "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
   "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
+  "VV_LK_MARRIAGE_ANNUAL_VENUS_RETURN": 1,
+  "VV_LK_MARRIAGE_ANNUAL_MERCURY_RETURN": 2,
+  "VV_LK_MARRIAGE_ANNUAL_FIRST_SEVENTH": 4,
+  "VV_LK_MARRIAGE_ANNUAL_MERCURY_CAUTION": 8,
+  "VV_LK_MARRIAGE_ANNUAL_NODE_CAUTION": 16,
+  "VV_LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION": 32,
+  "VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION": 64,
   "VV_IO": 0,
   "VV_EUROPA": 1,
   "VV_GANYMEDE": 2,
@@ -2941,6 +2948,67 @@
   },
   {
    "name": "vv_lal_kitab_marriage_flags",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_marriage_annual_flags",
    "ret": "int",
    "params": [
     {

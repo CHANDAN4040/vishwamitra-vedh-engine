@@ -1334,6 +1334,12 @@ VV_EXPORT int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int
     return VV_OK;
 }
 
+static void annual_house_chart(int year_of_life, const int natal[9], int annual[9]) {
+    const unsigned char *row = varshphal_house[year_of_life - 1];
+    for (int graha = 0; graha < 9; ++graha)
+        annual[graha] = row[natal[graha] - 1];
+}
+
 VV_EXPORT int vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, int mercury,
                                           int venus, int mars, int jupiter, int saturn,
                                           int rahu, int ketu, int *flags) {
@@ -1344,8 +1350,7 @@ VV_EXPORT int vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, i
         return VV_INVALID;
 
     int annual[9];
-    for (int graha = 0; graha < 9; ++graha)
-        annual[graha] = varshphal_house[year_of_life - 1][houses[graha] - 1];
+    annual_house_chart(year_of_life, houses, annual);
 
     static const unsigned char venus4_ages[121] = {
         [22] = 1, [24] = 1, [29] = 1, [32] = 1,
@@ -1367,6 +1372,40 @@ VV_EXPORT int vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, i
         if (occupants == 1)
             result |= VV_LK_MARRIAGE_SATURN6_CAUTION;
     }
+    *flags = result;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_marriage_annual_flags(int year_of_life, int sun, int moon, int mercury,
+                                                 int venus, int mars, int jupiter, int saturn,
+                                                 int rahu, int ketu, int *flags) {
+    const int natal[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!flags || year_of_life < 1 || year_of_life > 120 ||
+        read_houses(natal, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    int annual[9];
+    annual_house_chart(year_of_life, houses, annual);
+    const int axis = H(1) | H(7);
+    const int malefic_houses = H(annual[SU]) | H(annual[MO]) | H(annual[RA]);
+    int result = 0;
+    if (annual[VE] == venus)
+        result |= VV_LK_MARRIAGE_ANNUAL_VENUS_RETURN;
+    if (annual[ME] == mercury)
+        result |= VV_LK_MARRIAGE_ANNUAL_MERCURY_RETURN;
+    if (venus >= 7 && (axis & H(annual[VE])) && (axis & H(annual[ME])) &&
+        !(malefic_houses & (H(3) | H(11))))
+        result |= VV_LK_MARRIAGE_ANNUAL_FIRST_SEVENTH;
+    if ((H(9) | H(10) | H(12)) & H(annual[ME])) {
+        result |= VV_LK_MARRIAGE_ANNUAL_MERCURY_CAUTION;
+        if (axis & (H(annual[RA]) | H(annual[KE])))
+            result |= VV_LK_MARRIAGE_ANNUAL_NODE_CAUTION;
+    }
+    if (annual[MO] == 1 && (year_of_life == 24 || year_of_life == 27))
+        result |= VV_LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION;
+    if (annual[RA] == 7 && year_of_life == 21)
+        result |= VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION;
     *flags = result;
     return VV_OK;
 }
