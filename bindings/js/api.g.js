@@ -142,6 +142,10 @@ export const CONSTANTS = {
  "VV_LK_MASNUI_RAHU_LOW": 1024,
  "VV_LK_MASNUI_KETU_HIGH": 2048,
  "VV_LK_MASNUI_KETU_LOW": 4096,
+ "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
+ "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
+ "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
+ "VV_LK_SUN_JUPITER_SATURN_CONDITION": 8,
  "VV_LK_MARS_NEK_PAIR": 1,
  "VV_LK_MARS_BAD_PAIR": 2,
  "VV_LK_MARS_NAMED_COMPANIONS": 4,
@@ -2224,6 +2228,47 @@ export const SIGNATURES = {
     "out",
     "int*",
     null
+   ]
+  ]
+ },
+ "vv_lal_kitab_sun_jupiter_reading": {
+  "ret": "int",
+  "params": [
+   [
+    "sun_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
    ]
   ]
  },

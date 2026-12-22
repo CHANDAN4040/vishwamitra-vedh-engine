@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Evaluate the named lunar, Mercury and Saturn conditions in the
+  Lal Kitab Sun–Jupiter conjunction reading.
+
 - Detect the printed Lal Kitab Mars nek/bad pairs, named companions,
   and the condition for Mars in house 10.
 
