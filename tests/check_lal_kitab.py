@@ -1525,6 +1525,13 @@ def check_rajayoga(lib):
     rajayoga = lib.vv_lal_kitab_rajayoga
     rajayoga.argtypes = [ct.c_int] * 9 + [ct.POINTER(ct.c_double)]
     out = (ct.c_double * 2)()
+    status = lib.vv_lal_kitab_rajayoga_status
+    status.argtypes = rajayoga.argtypes
+    detail = (ct.c_double * 4)()
+    unresolved = (
+        sum(1 << (row - 1) for row in (7, 9, 10, 12, 13)),
+        sum(1 << (row - 1) for row in (5, 6, 8, 10)),
+    )
 
     def expected(chart, table):
         return sum(1 << (row - 1) for row, rules in table.items()
@@ -1539,6 +1546,10 @@ def check_rajayoga(lib):
                     chart[graha] = house
             assert rajayoga(*chart, out) == 0
             assert tuple(out) == (expected(chart, upper), expected(chart, lower))
+            assert status(*chart, detail) == 0
+            assert tuple(detail) == (*out, *unresolved)
+            assert not int(detail[0]) & unresolved[0]
+            assert not int(detail[1]) & unresolved[1]
             for house, grahas in rules.items():
                 for graha in grahas:
                     changed = chart.copy()
@@ -1550,6 +1561,9 @@ def check_rajayoga(lib):
     assert rajayoga(*([1] * 8), 13, sentinel) == -1
     assert tuple(sentinel) == (42, 42)
     assert rajayoga(*([1] * 9), None) == -1
+    detail[:] = (42,) * 4
+    assert status(*([1] * 8), 13, detail) == -1 and tuple(detail) == (42,) * 4
+    assert status(*([1] * 9), None) == -1
 
 
 def check_conditional_rules(lib):

@@ -686,6 +686,15 @@ Other rows repeat a graha across different houses or use the ambiguous
 A notation, so their bits are left clear. The masks identify the
 traditional chart patterns for use with a natal or derived chart.
 
+`vv_lal_kitab_rajayoga_status` retains the match masks and returns two
+additional masks for the rows that need source clarification. The upper
+table's unresolved rows are 7, 9, 10, 12 and 13. The lower table's are
+5, 6, 8 and 10. For example, the upper table's seventh row places both
+Jupiter and Mars in multiple houses, and the lower table's fifth and
+sixth rows use the printed A notation. Callers can report these rows
+as unresolved instead of interpreting an unset match bit as a definite
+nonmatch.
+
 ### Dhokha
 
 Twelve slots in the order Sun, Moon, Ketu, Mars, Mercury, Saturn, Rahu,

@@ -1298,6 +1298,13 @@ int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,
                                  int jupiter, int saturn, int rahu, int ketu, double out[2]);
 ```
 
+Return four printed p. 983 row masks: matches for the upper and lower tables, then the unresolved rows for those tables. Row 1 is bit 0. A resolved row outside the match mask did not match the chart.
+
+```c
+int vv_lal_kitab_rajayoga_status(int sun, int moon, int mercury, int venus, int mars,
+                                        int jupiter, int saturn, int rahu, int ketu, double out[4]);
+```
+
 Deceptive (dhokha) grahas of a year of life (1-120), pp. 148-149, as a graha bitmask. Uses the natal chart.
 
 ```c
