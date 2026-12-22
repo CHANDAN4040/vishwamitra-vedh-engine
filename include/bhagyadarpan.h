@@ -229,6 +229,9 @@
 #define BD_LIMB_SUN_RASHI VV_LIMB_SUN_RASHI
 #define BD_LIMB_TITHI VV_LIMB_TITHI
 #define BD_LIMB_YOGA VV_LIMB_YOGA
+#define BD_LK_MARRIAGE_SATURN6_CAUTION VV_LK_MARRIAGE_SATURN6_CAUTION
+#define BD_LK_MARRIAGE_VENUS4_AGE VV_LK_MARRIAGE_VENUS4_AGE
+#define BD_LK_MARRIAGE_VENUS4_OBSTRUCTION VV_LK_MARRIAGE_VENUS4_OBSTRUCTION
 #define BD_LK_MASNUI_JUPITER VV_LK_MASNUI_JUPITER
 #define BD_LK_MASNUI_KETU_HIGH VV_LK_MASNUI_KETU_HIGH
 #define BD_LK_MASNUI_KETU_LOW VV_LK_MASNUI_KETU_LOW
@@ -637,6 +640,7 @@
 #define bd_lal_kitab_rin_confirmed vv_lal_kitab_rin_confirmed
 #define bd_lal_kitab_analysis vv_lal_kitab_analysis
 #define bd_lal_kitab_phaladesh_page vv_lal_kitab_phaladesh_page
+#define bd_lal_kitab_marriage_flags vv_lal_kitab_marriage_flags
 #define bd_lal_kitab_rajayoga vv_lal_kitab_rajayoga
 #define bd_lal_kitab_dhokha vv_lal_kitab_dhokha
 #define bd_lal_kitab_minor_house vv_lal_kitab_minor_house

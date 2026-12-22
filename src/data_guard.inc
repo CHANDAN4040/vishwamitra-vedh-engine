@@ -67,6 +67,7 @@
 #undef vv_lal_kitab_rin_confirmed
 #undef vv_lal_kitab_analysis
 #undef vv_lal_kitab_phaladesh_page
+#undef vv_lal_kitab_marriage_flags
 #undef vv_lal_kitab_rajayoga
 #undef vv_lal_kitab_dhokha
 #undef vv_lal_kitab_minor_house
@@ -410,6 +411,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_mercury_reference, (int mercury_house, d
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rin_confirmed, (int placement_rin, int manda_grahas, int *confirmed_rin), vv_impl_lal_kitab_rin_confirmed(placement_rin, manda_grahas, confirmed_rin))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_analysis, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]), vv_impl_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_phaladesh_page, (int graha, int house, int *printed_page), vv_impl_lal_kitab_phaladesh_page(graha, house, printed_page))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_marriage_flags, (int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int *flags), vv_impl_lal_kitab_marriage_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, flags))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rajayoga, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[2]), vv_impl_lal_kitab_rajayoga(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_dhokha, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life, double out[1]), vv_impl_lal_kitab_dhokha(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, year_of_life, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_minor_house, (int year_of_life, int *house), vv_impl_lal_kitab_minor_house(year_of_life, house))
@@ -741,6 +743,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_rin_confirmed vv_impl_lal_kitab_rin_confirmed
 #define vv_lal_kitab_analysis vv_impl_lal_kitab_analysis
 #define vv_lal_kitab_phaladesh_page vv_impl_lal_kitab_phaladesh_page
+#define vv_lal_kitab_marriage_flags vv_impl_lal_kitab_marriage_flags
 #define vv_lal_kitab_rajayoga vv_impl_lal_kitab_rajayoga
 #define vv_lal_kitab_dhokha vv_impl_lal_kitab_dhokha
 #define vv_lal_kitab_minor_house vv_impl_lal_kitab_minor_house
