@@ -366,6 +366,11 @@ const int LK_MARRIAGE_ANNUAL_MERCURY_CAUTION = 8;
 const int LK_MARRIAGE_ANNUAL_NODE_CAUTION = 16;
 const int LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION = 32;
 const int LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION = 64;
+const int LK_MARRIAGE_TABLE_VENUS_SATURN = 1;
+const int LK_MARRIAGE_TABLE_MERCURY_SATURN = 2;
+const int LK_MARRIAGE_TABLE_VENUS_SUPPORT = 4;
+const int LK_MARRIAGE_TABLE_MERCURY_SUPPORT = 8;
+const int LK_MARRIAGE_TABLE_MOON_CAUTION = 16;
 const int IO = 0;
 const int EUROPA = 1;
 const int GANYMEDE = 2;
@@ -1042,6 +1047,9 @@ external int _vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, i
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_marriage_annual_flags', assetId: _asset)
 external int _vv_lal_kitab_marriage_annual_flags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_marriage_table_flags', assetId: _asset)
+external int _vv_lal_kitab_marriage_table_flags(int moon_house, int mercury_house, int venus_house, int mars_house, int jupiter_house, int saturn_house, Pointer<Int32> flags);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_rajayoga', assetId: _asset)
 external int _vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
@@ -2591,6 +2599,16 @@ List<double>? lalKitabMarriageAnnualFlags(int year_of_life, int sun, int moon, i
     final r = _vv_lal_kitab_marriage_annual_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_flags);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_marriage_annual_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabMarriageTableFlags(int moon_house, int mercury_house, int venus_house, int mars_house, int jupiter_house, int saturn_house) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_marriage_table_flags(moon_house, mercury_house, venus_house, mars_house, jupiter_house, saturn_house, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_marriage_table_flags', r);
     return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }

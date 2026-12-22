@@ -1844,6 +1844,56 @@ VV_EXPORT int vv_lal_kitab_marriage_annual_flags(int year_of_life, int sun, int 
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_marriage_table_flags(int moon_house, int mercury_house, int venus_house,
+                                                int mars_house, int jupiter_house, int saturn_house,
+                                                int *flags) {
+    const int houses[] = {moon_house, mercury_house, venus_house, mars_house, jupiter_house, saturn_house};
+    if (!flags)
+        return VV_INVALID;
+    for (size_t i = 0; i < sizeof houses / sizeof houses[0]; ++i) {
+        if (houses[i] < 1 || houses[i] > 12)
+            return VV_INVALID;
+    }
+
+    static const struct {
+        int saturn_options, mercury_exclusion;
+    } saturn_table[13] = {
+        [1] = {H(5) | H(9), 7}, [2] = {H(6) | H(10), 8},
+        [10] = {H(2) | H(6), 4}, [11] = {H(3) | H(7), 5},
+        [12] = {H(4) | H(8), 6},
+    };
+    const int shared_saturn = H(1) | H(2) | H(7) | H(10) | H(12);
+    static const int support_graha[13] = {
+        [3] = B(MA), [4] = B(MO), [5] = B(JU),
+        [6] = B(MA), [8] = B(MA), [9] = B(MA),
+    };
+    const int support_houses = H(2) | H(10) | H(11) | H(12);
+    int support = 0;
+    if ((support_houses & H(moon_house)) || (lk_pakka[moon_house - 1] & B(MO)))
+        support |= B(MO);
+    if ((support_houses & H(mars_house)) || (lk_pakka[mars_house - 1] & B(MA)))
+        support |= B(MA);
+    if ((support_houses & H(jupiter_house)) || (lk_pakka[jupiter_house - 1] & B(JU)))
+        support |= B(JU);
+
+    const int reading_houses[] = {venus_house, mercury_house};
+    int result = 0;
+    for (int i = 0; i < 2; ++i) {
+        const int house = reading_houses[i];
+        if (saturn_table[house].mercury_exclusion &&
+            mercury_house != saturn_table[house].mercury_exclusion &&
+            ((shared_saturn | saturn_table[house].saturn_options) & H(saturn_house)))
+            result |= i == 0 ? VV_LK_MARRIAGE_TABLE_VENUS_SATURN : VV_LK_MARRIAGE_TABLE_MERCURY_SATURN;
+        if (support_graha[house] & support) {
+            result |= i == 0 ? VV_LK_MARRIAGE_TABLE_VENUS_SUPPORT : VV_LK_MARRIAGE_TABLE_MERCURY_SUPPORT;
+            if (house == 4)
+                result |= VV_LK_MARRIAGE_TABLE_MOON_CAUTION;
+        }
+    }
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,
                                     int jupiter, int saturn, int rahu, int ketu, double out[2]) {
     /* Printed p. 983. Zero is an unspecified graha; the row number

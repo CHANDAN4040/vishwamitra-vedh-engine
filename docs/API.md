@@ -1271,6 +1271,26 @@ int vv_lal_kitab_marriage_annual_flags(int year_of_life, int sun, int moon, int 
                                               int rahu, int ketu, int *flags);
 ```
 
+Independent matches to the two marriage tables on printed p. 1080.
+
+```c
+enum {
+    VV_LK_MARRIAGE_TABLE_VENUS_SATURN = 1,
+    VV_LK_MARRIAGE_TABLE_MERCURY_SATURN = 2,
+    VV_LK_MARRIAGE_TABLE_VENUS_SUPPORT = 4,
+    VV_LK_MARRIAGE_TABLE_MERCURY_SUPPORT = 8,
+    VV_LK_MARRIAGE_TABLE_MOON_CAUTION = 16
+};
+```
+
+All houses are annual Varshphal placements (1–12). The result is a VV_LK_MARRIAGE_TABLE_* mask.
+
+```c
+int vv_lal_kitab_marriage_table_flags(int moon_house, int mercury_house, int venus_house,
+                                             int mars_house, int jupiter_house, int saturn_house,
+                                             int *flags);
+```
+
 Lal Kitab rajayoga placement patterns, printed p. 983. out[0] and out[1] are row masks for the upper and lower tables, respectively (row 1 is bit 0). Includes the 17 rows with unambiguous placements; repeated grahas and the A notation are not interpreted.
 
 ```c

@@ -357,6 +357,11 @@ export const CONSTANTS = {
  "VV_LK_MARRIAGE_ANNUAL_NODE_CAUTION": 16,
  "VV_LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION": 32,
  "VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION": 64,
+ "VV_LK_MARRIAGE_TABLE_VENUS_SATURN": 1,
+ "VV_LK_MARRIAGE_TABLE_MERCURY_SATURN": 2,
+ "VV_LK_MARRIAGE_TABLE_VENUS_SUPPORT": 4,
+ "VV_LK_MARRIAGE_TABLE_MERCURY_SUPPORT": 8,
+ "VV_LK_MARRIAGE_TABLE_MOON_CAUTION": 16,
  "VV_IO": 0,
  "VV_EUROPA": 1,
  "VV_GANYMEDE": 2,
@@ -4065,6 +4070,53 @@ export const SIGNATURES = {
    ],
    [
     "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_marriage_table_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "moon_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn_house",
     "in",
     "int",
     null

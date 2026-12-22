@@ -357,6 +357,11 @@
   "VV_LK_MARRIAGE_ANNUAL_NODE_CAUTION": 16,
   "VV_LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION": 32,
   "VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION": 64,
+  "VV_LK_MARRIAGE_TABLE_VENUS_SATURN": 1,
+  "VV_LK_MARRIAGE_TABLE_MERCURY_SATURN": 2,
+  "VV_LK_MARRIAGE_TABLE_VENUS_SUPPORT": 4,
+  "VV_LK_MARRIAGE_TABLE_MERCURY_SUPPORT": 8,
+  "VV_LK_MARRIAGE_TABLE_MOON_CAUTION": 16,
   "VV_IO": 0,
   "VV_EUROPA": 1,
   "VV_GANYMEDE": 2,
@@ -3714,6 +3719,47 @@
     },
     {
      "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_marriage_table_flags",
+   "ret": "int",
+   "params": [
+    {
+     "name": "moon_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn_house",
      "type": "int",
      "kind": "in"
     },

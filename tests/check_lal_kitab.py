@@ -1459,6 +1459,44 @@ def check_marriage_annual_flags(lib):
     assert flags(1, *natal, None) == -1
 
 
+def check_marriage_table_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_marriage_table_flags
+    flags.argtypes = [i] * 6 + [ct.POINTER(i)]
+    out = i()
+    # Printed p. 1080, Saturn columns and the Mercury exclusions.
+    saturn_columns = {1: ({5, 9}, 7), 2: ({6, 10}, 8), 10: ({2, 6}, 4),
+                      11: ({3, 7}, 5), 12: ({4, 8}, 6)}
+    common = {1, 2, 7, 10, 12}
+    for mercury in range(1, 13):
+        for venus in range(1, 13):
+            for saturn in range(1, 13):
+                expected = 0
+                for bit, house in ((1, venus), (2, mercury)):
+                    if house in saturn_columns:
+                        extras, excluded = saturn_columns[house]
+                        if saturn in extras | common and mercury != excluded:
+                            expected |= bit
+                assert flags(1, mercury, venus, 1, 1, saturn, ct.byref(out)) == 0
+                assert out.value == expected
+    support = {3: 3, 4: 0, 5: 4, 6: 3, 8: 3, 9: 3}
+    for house, planet in support.items():
+        for helper_house in range(1, 13):
+            chart = [1, house, house, 1, 1, 1]
+            chart[planet] = helper_house
+            candidates = {2, 10, 11, 12} | {0: {4}, 3: {3, 8}, 4: {2, 5, 9, 11}}[planet]
+            expected = 0 if helper_house not in candidates else 12 | (16 if house == 4 else 0)
+            assert flags(*chart, ct.byref(out)) == 0
+            assert out.value == expected
+
+    out.value = 42
+    for index in range(6):
+        chart = [1] * 6
+        chart[index] = 13
+        assert flags(*chart, ct.byref(out)) == -1 and out.value == 42
+    assert flags(*([1] * 6), None) == -1
+
+
 def check_rajayoga(lib):
     # Printed p. 983. Transcribed by house, in contrast to the C table's
     # graha order. Names below index the nine Lal Kitab chart positions.
@@ -1724,6 +1762,7 @@ def main(library):
     check_wealth_savings_pairs(lib)
     check_marriage_flags(lib)
     check_marriage_annual_flags(lib)
+    check_marriage_table_flags(lib)
     check_rajayoga(lib)
     check_planet_references(lib)
     check_saturn_eye_conditions(lib)
