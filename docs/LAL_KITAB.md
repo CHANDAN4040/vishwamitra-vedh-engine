@@ -468,6 +468,25 @@ criterion is kept separately from the general graha sleep calculation.
 These passages name Mercury, Venus, Rahu and Saturn assessed as papi
 as enemies. Each flag retains its own criterion.
 
+### Jupiter in the ninth through twelfth houses
+
+`vv_lal_kitab_jupiter_ninth_twelfth_flags` matches 43 criteria on
+printed pp. 286–303. The result uses the mask for Jupiter's actual
+natal house. The caller supplies contextual manda, uttam and kayam
+graha masks. An exalted Ketu in the twelfth-house reading uses the
+engine's existing Lal Kitab dignity table.
+
+| Natal Jupiter | Criteria |
+|---|---|
+| 9 | The named reference houses clear of Mercury, Venus and the papi group; vacancies in 3 and 5 or in 1; Sun uttam or kayam; Mercury in 4 or 5; a male graha in 3 or 5; Saturn in 5; both Moon and Venus in 3 or 5. |
+| 10 | Saturn in 11, 10 or 2, or assessed as manda; empty 2 or empty 2, 4, 5 and 6; Sun in 4 or in 1, 4 or 5; Venus or Mars in 4; Sun in 3 or 5 with Saturn in 9; Sun or Moon in 2; Mercury in 4, 9 or 10; Saturn uttam with kayam Sun or Moon in 2 or 6; Saturn in 11 with kayam Sun or Moon in 2, 4, 5 or 6. |
+| 11 | House 3 empty or a friend in 3; a friend in 5; Sun in 1, 4 or 5; Rahu in 9; Mercury uttam; Moon in 1 or Jupiter manda; Mercury in 6 with Moon in 2; Mars or Mercury in 3. |
+| 12 | Separate year lists from pp. 299 and 301; Rahu in 6, uttam or neech; Ketu uttam or exalted; Mercury or Jupiter manda; houses 2, 8, 9 and 10 empty; a papi graha in 2, 5, 9 or 12, with Ketu exempt in 9 and 12. |
+
+The p. 301 year list adds 9 and 89 to the p. 299 list. The flags preserve
+the two lists as printed and identify the listed years for interpretation
+with the rest of each passage.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their

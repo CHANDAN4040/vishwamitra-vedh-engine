@@ -1059,6 +1059,52 @@ def check_jupiter_seventh_eighth_flags(lib):
     assert flags(*eighth, 0, 0, 0, 0, None) == -1
 
 
+def check_jupiter_ninth_twelfth_flags(lib):
+    from random import Random
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_jupiter_ninth_twelfth_flags
+    flags.argtypes = [i] * 13 + [ct.POINTER(i)]
+    out = i()
+    rng = Random(286)
+
+    for jupiter, count in ((9, 9), (10, 14), (11, 10), (12, 10)):
+        covered = 0
+        for _ in range(1500):
+            chart = [rng.randrange(1, 13) for _ in range(9)]
+            chart[5] = jupiter
+            masks = [rng.randrange(512) for _ in range(3)]
+            assert flags(rng.randrange(1, 121), *chart, *masks, ct.byref(out)) == 0
+            assert out.value < (1 << count)
+            covered |= out.value
+        assert covered == (1 << count) - 1
+
+    common_years = {11, 19, 31, 42, 53, 67, 84, 101, 114}
+    later_years = common_years | {9, 89}
+    twelfth = [3, 4, 6, 3, 6, 12, 7, 6, 12]
+    for year in range(1, 121):
+        assert flags(year, *twelfth, 0, 0, 0, ct.byref(out)) == 0
+        assert out.value == (year in common_years) | (2 * (year in later_years)) | 4 | 16 | 64
+    twelfth[8] = 5
+    assert flags(1, *twelfth, 0, 0, 0, ct.byref(out)) == 0
+    assert out.value == 4 | 64 | 512
+
+    tenth = [4, 6, 8, 1, 4, 10, 11, 7, 8]
+    assert flags(1, *tenth, 0, 64, 3, ct.byref(out)) == 0
+    assert out.value == 1 | 4 | 8 | 32 | 512 | 4096 | 8192
+    ninth = [3, 5, 4, 3, 6, 9, 5, 7, 8]
+    assert flags(1, *ninth, 0, 1, 1, ct.byref(out)) == 0
+    assert out.value == 4 | 8 | 16 | 32 | 64 | 128 | 256
+
+    ninth[5] = 8
+    assert flags(1, *ninth, 511, 511, 511, ct.byref(out)) == 0 and out.value == 0
+    out.value = 42
+    assert flags(0, *ninth, 0, 0, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(121, *ninth, 0, 0, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *ninth, 0, 0, 512, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *ninth[:-1], 13, 0, 0, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *ninth, 0, 0, 0, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1660,6 +1706,7 @@ def main(library):
     check_jupiter_second_flags(lib)
     check_jupiter_fifth_sixth_flags(lib)
     check_jupiter_seventh_eighth_flags(lib)
+    check_jupiter_ninth_twelfth_flags(lib)
     check_jupiter_fourth_flags(lib)
     check_jupiter_third_flags(lib)
     check_sun_jupiter_reading(lib)
