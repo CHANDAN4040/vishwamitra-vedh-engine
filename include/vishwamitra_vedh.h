@@ -312,6 +312,20 @@ VV_API int vv_lal_kitab_varshphal_house(int year_of_life, int natal_house, int *
 VV_API int vv_lal_kitab_varshphal(double jd, double lat, double lon, int mode, int true_node,
                                   int year_of_life, double out[9]);
 
+/* Individual graha's effect house for the running year (1–120),
+ * Lal Kitab (1952), p. 219. Divide the year by its natal house (1–12);
+ * retain its natal house if the remainder is zero. The other grahas
+ * are not moved. */
+VV_API int vv_lal_kitab_individual_effect_house(int year_of_life, int natal_house, int *house);
+
+/* Ordinary effect on a graha's associated living things, pp. 216–217.
+ * Use divisors 12, 11 and 10 for natal houses 1, 2 and 3, and the
+ * natal house number elsewhere. Retain the natal house when the
+ * remainder is zero or its house is vacant. occupied_houses is a
+ * natal house mask with house 1 at bit 0. */
+VV_API int vv_lal_kitab_ordinary_effect_house(int year_of_life, int natal_house,
+                                              int occupied_houses, int *house);
+
 /* Month number associated with an annual placement. If the annual house
  * was occupied in the natal chart (flag 1), use its number in the
  * Vaisakh-based month sequence. Otherwise use the annual Sun's house

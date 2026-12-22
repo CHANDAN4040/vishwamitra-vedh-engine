@@ -110,6 +110,21 @@ sun_house = int(annual[0])
 monthly = [vv.lal_kitab_rotate_house(int(h), sun_house, 5) for h in annual]
 ```
 
+### Effect houses for a year
+
+The 1952 text also gives remainder-based rules for a graha's effect:
+
+- `vv_lal_kitab_individual_effect_house` (p. 219) divides the running year
+  by the natal house. The remainder is the effect house; a zero keeps
+  the natal house. The example puts a natal house-11 Sun in effect house
+  8 in year 52, with the other grahas retaining their natal houses.
+- `vv_lal_kitab_ordinary_effect_house` (pp. 216–217) describes the ordinary
+  effect on things associated with a graha. It uses special divisors 12,
+  11 and 10 for houses 1, 2 and 3. The natal house is kept if the
+  remainder is zero or points to a vacant house. The Moon example on p.
+  217 uses divisor 3 for a house-3 Moon, conflicting with the explicit
+  list of divisors on p. 216. This function uses the explicit list.
+
 ### Varshphal subcharts
 
 `vv_lal_kitab_subchart` rotates the nine houses together using the worked

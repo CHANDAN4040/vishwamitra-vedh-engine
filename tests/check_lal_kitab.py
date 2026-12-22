@@ -192,6 +192,41 @@ def expected_dhokha(h, year):
     return mask(slots[(column - start) % 12])
 
 
+def check_effect_houses(lib):
+    i = ct.c_int
+    individual = lib.vv_lal_kitab_individual_effect_house
+    ordinary = lib.vv_lal_kitab_ordinary_effect_house
+    individual.argtypes = [i, i, ct.POINTER(i)]
+    ordinary.argtypes = [i, i, i, ct.POINTER(i)]
+
+    def effect(function, *args):
+        out = i(42)
+        assert function(*args, ct.byref(out)) == 0
+        return out.value
+
+    assert effect(individual, 52, 11) == 8  # p. 219
+    assert effect(individual, 25, 3) == 1
+    assert effect(ordinary, 25, 3, 1 << 4) == 5  # p. 216 divisor 10
+    for year in range(1, 121):
+        for natal in range(1, 13):
+            assert effect(individual, year, natal) == (year % natal or natal)
+            divisor = {1: 12, 2: 11, 3: 10}.get(natal, natal)
+            expected = year % divisor or natal
+            assert effect(ordinary, year, natal, 0xfff) == expected
+            assert effect(ordinary, year, natal, 0) == natal
+
+    out = i(42)
+    for year, house in ((0, 1), (121, 1), (1, 0), (1, 13)):
+        assert individual(year, house, ct.byref(out)) == -1
+        assert ordinary(year, house, 0, ct.byref(out)) == -1
+        assert out.value == 42
+    for mask in (-1, 0x1000):
+        assert ordinary(25, 3, mask, ct.byref(out)) == -1
+        assert out.value == 42
+    assert individual(25, 3, None) == -1
+    assert ordinary(25, 3, 0, None) == -1
+
+
 def check_subcharts(lib):
     subchart = lib.vv_lal_kitab_subchart
     subchart.argtypes = [ct.c_int] * 11 + [ct.POINTER(ct.c_double)]
@@ -432,6 +467,7 @@ def main(library):
 
     check_cycle(lib)
     check_varshphal(lib)
+    check_effect_houses(lib)
     check_subcharts(lib)
     check_conditional_rules(lib)
     check_rules(lib)

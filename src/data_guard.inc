@@ -46,6 +46,8 @@
 #undef vv_lal_kitab_cycle
 #undef vv_lal_kitab_varshphal_house
 #undef vv_lal_kitab_varshphal
+#undef vv_lal_kitab_individual_effect_house
+#undef vv_lal_kitab_ordinary_effect_house
 #undef vv_lal_kitab_varshphal_month
 #undef vv_lal_kitab_rotate_house
 #undef vv_lal_kitab_subchart
@@ -376,6 +378,8 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_chart, (double jd, double lat, double lo
 VV_GUARD_RESULT(read, int, vv_lal_kitab_cycle, (int first_graha, int elapsed_months, double out[6]), vv_impl_lal_kitab_cycle(first_graha, elapsed_months, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal_house, (int year_of_life, int natal_house, int *house), vv_impl_lal_kitab_varshphal_house(year_of_life, natal_house, house))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal, (double jd, double lat, double lon, int mode, int true_node, int year_of_life, double out[9]), vv_impl_lal_kitab_varshphal(jd, lat, lon, mode, true_node, year_of_life, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_individual_effect_house, (int year_of_life, int natal_house, int *house), vv_impl_lal_kitab_individual_effect_house(year_of_life, natal_house, house))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_ordinary_effect_house, (int year_of_life, int natal_house, int occupied_houses, int *house), vv_impl_lal_kitab_ordinary_effect_house(year_of_life, natal_house, occupied_houses, house))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal_month, (int annual_house, int natal_house_occupied, int annual_sun_house, int *month), vv_impl_lal_kitab_varshphal_month(annual_house, natal_house_occupied, annual_sun_house, month))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rotate_house, (int house, int anchor_house, int target_house, int *rotated_house), vv_impl_lal_kitab_rotate_house(house, anchor_house, target_house, rotated_house))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_subchart, (int kind, int ordinal, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[9]), vv_impl_lal_kitab_subchart(kind, ordinal, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
@@ -694,6 +698,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_cycle vv_impl_lal_kitab_cycle
 #define vv_lal_kitab_varshphal_house vv_impl_lal_kitab_varshphal_house
 #define vv_lal_kitab_varshphal vv_impl_lal_kitab_varshphal
+#define vv_lal_kitab_individual_effect_house vv_impl_lal_kitab_individual_effect_house
+#define vv_lal_kitab_ordinary_effect_house vv_impl_lal_kitab_ordinary_effect_house
 #define vv_lal_kitab_varshphal_month vv_impl_lal_kitab_varshphal_month
 #define vv_lal_kitab_rotate_house vv_impl_lal_kitab_rotate_house
 #define vv_lal_kitab_subchart vv_impl_lal_kitab_subchart

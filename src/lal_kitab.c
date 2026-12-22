@@ -222,6 +222,25 @@ VV_EXPORT int vv_lal_kitab_varshphal(double jd, double lat, double lon, int mode
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_individual_effect_house(int year_of_life, int natal_house, int *house) {
+    if (!house || year_of_life < 1 || year_of_life > 120 || natal_house < 1 || natal_house > 12)
+        return VV_INVALID;
+    const int remainder = year_of_life % natal_house;
+    *house = remainder ? remainder : natal_house;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_ordinary_effect_house(int year_of_life, int natal_house,
+                                                 int occupied_houses, int *house) {
+    if (!house || year_of_life < 1 || year_of_life > 120 || natal_house < 1 || natal_house > 12 ||
+        (occupied_houses & ~0xfff))
+        return VV_INVALID;
+    const int divisor = natal_house <= 3 ? 13 - natal_house : natal_house;
+    const int remainder = year_of_life % divisor;
+    *house = remainder && (occupied_houses & (1 << (remainder - 1))) ? remainder : natal_house;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occupied,
                                            int annual_sun_house, int *month) {
     if (!month || annual_house < 1 || annual_house > 12 ||
