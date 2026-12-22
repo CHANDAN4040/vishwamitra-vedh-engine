@@ -616,6 +616,7 @@
 #define bd_lal_kitab_birth_rulers vv_lal_kitab_birth_rulers
 #define bd_lal_kitab_upay_reference vv_lal_kitab_upay_reference
 #define bd_lal_kitab_upay_helper_mask vv_lal_kitab_upay_helper_mask
+#define bd_lal_kitab_chart_upay vv_lal_kitab_chart_upay
 #define bd_lal_kitab_palm_sign_chart vv_lal_kitab_palm_sign_chart
 #define bd_lal_kitab_house_direction vv_lal_kitab_house_direction
 #define bd_lal_kitab_cycle vv_lal_kitab_cycle
