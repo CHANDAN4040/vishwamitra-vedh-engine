@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Detect the printed Lal Kitab Mars nek/bad pairs, named companions,
+  and the condition for Mars in house 10.
+
 - Index all two-graha Lal Kitab readings and evaluate the Sun–Jupiter
   conjunction's twelve house-specific year endpoints.
 

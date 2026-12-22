@@ -70,6 +70,7 @@
 #undef vv_lal_kitab_pair_page
 #undef vv_lal_kitab_sun_jupiter_year
 #undef vv_lal_kitab_phaladesh_page
+#undef vv_lal_kitab_mars_flags
 #undef vv_lal_kitab_wealth_references
 #undef vv_lal_kitab_marriage_flags
 #undef vv_lal_kitab_rajayoga
@@ -418,6 +419,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_analysis, (int sun, int moon, int mercur
 VV_GUARD_RESULT(read, int, vv_lal_kitab_pair_page, (int grahas, int *printed_page), vv_impl_lal_kitab_pair_page(grahas, printed_page))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_sun_jupiter_year, (int sun_house, int jupiter_house, int *last_year), vv_impl_lal_kitab_sun_jupiter_year(sun_house, jupiter_house, last_year))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_phaladesh_page, (int graha, int house, int *printed_page), vv_impl_lal_kitab_phaladesh_page(graha, house, printed_page))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_mars_flags, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int *flags), vv_impl_lal_kitab_mars_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, flags))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_wealth_references, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[7]), vv_impl_lal_kitab_wealth_references(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_marriage_flags, (int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int *flags), vv_impl_lal_kitab_marriage_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, flags))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rajayoga, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[2]), vv_impl_lal_kitab_rajayoga(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
@@ -754,6 +756,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_pair_page vv_impl_lal_kitab_pair_page
 #define vv_lal_kitab_sun_jupiter_year vv_impl_lal_kitab_sun_jupiter_year
 #define vv_lal_kitab_phaladesh_page vv_impl_lal_kitab_phaladesh_page
+#define vv_lal_kitab_mars_flags vv_impl_lal_kitab_mars_flags
 #define vv_lal_kitab_wealth_references vv_impl_lal_kitab_wealth_references
 #define vv_lal_kitab_marriage_flags vv_impl_lal_kitab_marriage_flags
 #define vv_lal_kitab_rajayoga vv_impl_lal_kitab_rajayoga

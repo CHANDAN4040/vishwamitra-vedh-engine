@@ -571,6 +571,34 @@ def check_phaladesh_pages(lib):
     assert lookup(0, 1, None) == -1
 
 
+def check_mars_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_mars_flags
+    flags.argtypes = [i] * 9 + [ct.POINTER(i)]
+    sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu = range(9)
+    out = i()
+    base = [1, 2, 3, 4, 10, 6, 7, 8, 9]
+    for pairs in ((saturn, rahu), (saturn, ketu), (mercury, ketu), (sun, venus)):
+        chart = base.copy()
+        for companion in pairs:
+            chart[companion] = chart[mars]
+        assert flags(*chart, ct.byref(out)) == 0 and out.value == 4
+
+    assert flags(*base, ct.byref(out)) == 0 and out.value == 8
+    chart = base.copy()
+    chart[saturn] = 10
+    assert flags(*chart, ct.byref(out)) == 0 and out.value == 8
+    chart[moon] = 10
+    assert flags(*chart, ct.byref(out)) == 0 and out.value == 0
+
+    chart = base.copy()
+    chart[sun] = chart[saturn] = chart[mercury] = 12
+    assert flags(*chart, ct.byref(out)) == 0 and out.value == 11
+    out.value = 42
+    assert flags(*base[:-1], 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(*base, None) == -1
+
+
 def check_wealth_references(lib):
     i, d = ct.c_int, ct.c_double
     lookup = lib.vv_lal_kitab_wealth_references
@@ -903,6 +931,7 @@ def main(library):
     check_children_effect_house(lib)
     check_subcharts(lib)
     check_conditional_rules(lib)
+    check_mars_flags(lib)
     check_wealth_references(lib)
     check_marriage_flags(lib)
     check_rajayoga(lib)

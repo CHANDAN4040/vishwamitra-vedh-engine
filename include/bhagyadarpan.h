@@ -232,6 +232,10 @@
 #define BD_LK_MARRIAGE_SATURN6_CAUTION VV_LK_MARRIAGE_SATURN6_CAUTION
 #define BD_LK_MARRIAGE_VENUS4_AGE VV_LK_MARRIAGE_VENUS4_AGE
 #define BD_LK_MARRIAGE_VENUS4_OBSTRUCTION VV_LK_MARRIAGE_VENUS4_OBSTRUCTION
+#define BD_LK_MARS_BAD_PAIR VV_LK_MARS_BAD_PAIR
+#define BD_LK_MARS_NAMED_COMPANIONS VV_LK_MARS_NAMED_COMPANIONS
+#define BD_LK_MARS_NEK_PAIR VV_LK_MARS_NEK_PAIR
+#define BD_LK_MARS_TENTH VV_LK_MARS_TENTH
 #define BD_LK_MASNUI_JUPITER VV_LK_MASNUI_JUPITER
 #define BD_LK_MASNUI_KETU_HIGH VV_LK_MASNUI_KETU_HIGH
 #define BD_LK_MASNUI_KETU_LOW VV_LK_MASNUI_KETU_LOW
@@ -643,6 +647,7 @@
 #define bd_lal_kitab_pair_page vv_lal_kitab_pair_page
 #define bd_lal_kitab_sun_jupiter_year vv_lal_kitab_sun_jupiter_year
 #define bd_lal_kitab_phaladesh_page vv_lal_kitab_phaladesh_page
+#define bd_lal_kitab_mars_flags vv_lal_kitab_mars_flags
 #define bd_lal_kitab_wealth_references vv_lal_kitab_wealth_references
 #define bd_lal_kitab_marriage_flags vv_lal_kitab_marriage_flags
 #define bd_lal_kitab_rajayoga vv_lal_kitab_rajayoga

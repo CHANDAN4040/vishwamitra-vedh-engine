@@ -789,6 +789,33 @@ VV_EXPORT int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_pag
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_mars_flags(int sun, int moon, int mercury, int venus, int mars,
+                                      int jupiter, int saturn, int rahu, int ketu, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!flags || read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    int result = 0;
+    if (houses[SU] == houses[ME])
+        result |= VV_LK_MARS_NEK_PAIR;
+    if (houses[SU] == houses[SA])
+        result |= VV_LK_MARS_BAD_PAIR;
+
+    static const int named_pairs[] = {
+        B(SA) | B(RA), B(SA) | B(KE), B(ME) | B(KE), B(SU) | B(VE),
+    };
+    const int mars_occupants = occupied[houses[MA]];
+    for (size_t p = 0; p < sizeof named_pairs / sizeof named_pairs[0]; ++p) {
+        if ((mars_occupants & named_pairs[p]) == named_pairs[p])
+            result |= VV_LK_MARS_NAMED_COMPANIONS;
+    }
+    if (houses[MA] == 10 && !(mars_occupants & ~(B(MA) | B(SA))))
+        result |= VV_LK_MARS_TENTH;
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus,
                                              int mars, int jupiter, int saturn, int rahu,
                                              int ketu, double out[7]) {

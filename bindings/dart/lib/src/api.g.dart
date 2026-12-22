@@ -151,6 +151,10 @@ const int LK_MASNUI_RAHU_HIGH = 512;
 const int LK_MASNUI_RAHU_LOW = 1024;
 const int LK_MASNUI_KETU_HIGH = 2048;
 const int LK_MASNUI_KETU_LOW = 4096;
+const int LK_MARS_NEK_PAIR = 1;
+const int LK_MARS_BAD_PAIR = 2;
+const int LK_MARS_NAMED_COMPANIONS = 4;
+const int LK_MARS_TENTH = 8;
 const int LK_MARRIAGE_VENUS4_AGE = 1;
 const int LK_MARRIAGE_VENUS4_OBSTRUCTION = 2;
 const int LK_MARRIAGE_SATURN6_CAUTION = 4;
@@ -755,6 +759,9 @@ external int _vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, Po
 
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_phaladesh_page', assetId: _asset)
 external int _vv_lal_kitab_phaladesh_page(int graha, int house, Pointer<Int32> printed_page);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_mars_flags', assetId: _asset)
+external int _vv_lal_kitab_mars_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_wealth_references', assetId: _asset)
 external int _vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
@@ -2061,6 +2068,16 @@ List<double>? lalKitabPhaladeshPage(int graha, int house) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_phaladesh_page', r);
     return <double>[...o_printed_page.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabMarsFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_mars_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_mars_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 
