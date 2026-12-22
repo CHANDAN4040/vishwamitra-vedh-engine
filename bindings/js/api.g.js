@@ -221,6 +221,13 @@ export const CONSTANTS = {
  "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
  "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
  "VV_LK_SUN_JUPITER_SATURN_CONDITION": 8,
+ "VV_LK_SUN_MOON_FIRST_SIX": 1,
+ "VV_LK_SUN_MOON_FOURTH_TENTH_VACANT": 2,
+ "VV_LK_SUN_MOON_FOURTH_SATURN_TENTH": 4,
+ "VV_LK_SUN_MOON_SIXTH_NO_PAPI": 8,
+ "VV_LK_SUN_MOON_SIXTH_SECOND_VACANT": 16,
+ "VV_LK_SUN_MOON_SIXTH_SECOND_PAP": 32,
+ "VV_LK_SUN_MOON_HOSTILE_ROOTS": 64,
  "VV_LK_MARS_NEK_PAIR": 1,
  "VV_LK_MARS_BAD_PAIR": 2,
  "VV_LK_MARS_NAMED_COMPANIONS": 4,
@@ -3010,6 +3017,71 @@ export const SIGNATURES = {
    ],
    [
     "saturn_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_lal_kitab_sun_moon_reading": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
     "in",
     "int",
     null
