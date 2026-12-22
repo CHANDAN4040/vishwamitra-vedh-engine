@@ -348,6 +348,20 @@ in 10 while the pair is in 4. The aspect checks use the engine's
 Lal Kitab targets, including Saturn's special reverse aspect from
 6 to 2. Opposing or simultaneous conditions can be reported together.
 
+### Readings for three or more grahas
+
+`vv_lal_kitab_group_page` locates 59 three-graha headings and the
+Jupiter–Sun–Moon–Mars heading on printed pp. 917–944. The result is
+the printed page number for that exact combination. The Jupiter–
+Moon–Saturn entry follows the p. 922 heading's spelling variant
+for Saturn. A zero result means there is no dedicated indexed
+heading for the requested group.
+
+`vv_lal_kitab_chart_reading_pages` returns all twelve page references
+from a chart's placements. Single occupants use the house-specific
+reading, pairs use their pair entry, and larger groups use their
+exact group entry. Empty and unindexed houses return zero.
+
 ### Mars placement flags
 
 `vv_lal_kitab_mars_flags` reports the Mars chapter's explicit placement

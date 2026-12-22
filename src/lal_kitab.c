@@ -762,6 +762,109 @@ VV_EXPORT int vv_lal_kitab_pair_page(int grahas, int *printed_page) {
     return VV_OK;
 }
 
+/* Dedicated group headings in the Pancholi transcription, in page order. */
+static const unsigned short lk_group_pages[1 << 9] = {
+    [B(JU) | B(SU) | B(MO)] = 917,
+    [B(JU) | B(SU) | B(VE)] = 917,
+    [B(JU) | B(SU) | B(MA)] = 917,
+    [B(JU) | B(SU) | B(ME)] = 918,
+    [B(JU) | B(SU) | B(SA)] = 919,
+    [B(JU) | B(SU) | B(RA)] = 920,
+    [B(JU) | B(SU) | B(KE)] = 920,
+    [B(JU) | B(MO) | B(VE)] = 920,
+    [B(JU) | B(MO) | B(MA)] = 921,
+    [B(JU) | B(MO) | B(ME)] = 921,
+    [B(JU) | B(MO) | B(SA)] = 922,
+    [B(JU) | B(MO) | B(RA)] = 922,
+    [B(JU) | B(MO) | B(KE)] = 923,
+    [B(JU) | B(VE) | B(MA)] = 923,
+    [B(JU) | B(VE) | B(ME)] = 923,
+    [B(JU) | B(VE) | B(SA)] = 924,
+    [B(JU) | B(MA) | B(ME)] = 924,
+    [B(JU) | B(MA) | B(SA)] = 924,
+    [B(JU) | B(MA) | B(KE)] = 925,
+    [B(JU) | B(ME) | B(SA)] = 925,
+    [B(JU) | B(ME) | B(RA)] = 926,
+    [B(JU) | B(ME) | B(KE)] = 926,
+    [B(JU) | B(SA) | B(RA)] = 926,
+    [B(JU) | B(SA) | B(KE)] = 927,
+    [B(JU) | B(RA) | B(KE)] = 927,
+    [B(SU) | B(MO) | B(VE)] = 927,
+    [B(SU) | B(MO) | B(ME)] = 928,
+    [B(SU) | B(MO) | B(RA)] = 928,
+    [B(SU) | B(MO) | B(KE)] = 929,
+    [B(SU) | B(VE) | B(ME)] = 929,
+    [B(SU) | B(VE) | B(SA)] = 931,
+    [B(SU) | B(VE) | B(RA)] = 931,
+    [B(SU) | B(VE) | B(KE)] = 931,
+    [B(SU) | B(MA) | B(ME)] = 932,
+    [B(SU) | B(MA) | B(SA)] = 932,
+    [B(SU) | B(ME) | B(SA)] = 932,
+    [B(SU) | B(ME) | B(RA)] = 933,
+    [B(SU) | B(ME) | B(KE)] = 934,
+    [B(MO) | B(VE) | B(ME)] = 934,
+    [B(MO) | B(VE) | B(SA)] = 935,
+    [B(MO) | B(MA) | B(ME)] = 936,
+    [B(MO) | B(MA) | B(SA)] = 936,
+    [B(MO) | B(MA) | B(RA)] = 937,
+    [B(MO) | B(MA) | B(KE)] = 937,
+    [B(MO) | B(ME) | B(SA)] = 937,
+    [B(MO) | B(ME) | B(RA)] = 938,
+    [B(MO) | B(SA) | B(RA)] = 938,
+    [B(VE) | B(MA) | B(ME)] = 938,
+    [B(VE) | B(MA) | B(SA)] = 938,
+    [B(VE) | B(ME) | B(SA)] = 939,
+    [B(VE) | B(ME) | B(RA)] = 940,
+    [B(VE) | B(ME) | B(KE)] = 940,
+    [B(VE) | B(SA) | B(KE)] = 940,
+    [B(VE) | B(RA) | B(KE)] = 940,
+    [B(MA) | B(ME) | B(SA)] = 941,
+    [B(MA) | B(SA) | B(KE)] = 941,
+    [B(ME) | B(SA) | B(RA)] = 942,
+    [B(ME) | B(RA) | B(KE)] = 942,
+    [B(SA) | B(RA) | B(KE)] = 942,
+    [B(JU) | B(SU) | B(MO) | B(MA)] = 944,
+};
+
+VV_EXPORT int vv_lal_kitab_group_page(int grahas, int *printed_page) {
+    if (!printed_page || (grahas & ~(B(9) - 1)))
+        return VV_INVALID;
+    const int others = grahas & (grahas - 1);
+    if (!(others & (others - 1)))
+        return VV_INVALID;
+    *printed_page = lk_group_pages[grahas];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus,
+                                               int mars, int jupiter, int saturn, int rahu,
+                                               int ketu, double out[12]) {
+    static const int bodies[9] = {
+        VV_SUN, VV_MOON, VV_MERCURY, VV_VENUS, VV_MARS, VV_JUPITER, VV_SATURN, VV_RAHU, VV_KETU,
+    };
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupants[13];
+    if (!out || read_houses(in, houses, occupants) != VV_OK)
+        return VV_INVALID;
+    for (int house = 1; house <= 12; ++house) {
+        const int grahas = occupants[house];
+        const int others = grahas & (grahas - 1);
+        int page = 0;
+        if (others & (others - 1))
+            page = lk_group_pages[grahas];
+        else if (others)
+            vv_lal_kitab_pair_page(grahas, &page);
+        else if (grahas) {
+            int graha = 0;
+            while (!(grahas & B(graha)))
+                ++graha;
+            vv_lal_kitab_phaladesh_page(bodies[graha], house, &page);
+        }
+        out[house - 1] = page;
+    }
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year) {
     if (!last_year || sun_house < 1 || sun_house > 12 || jupiter_house < 1 || jupiter_house > 12)
         return VV_INVALID;

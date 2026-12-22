@@ -2231,6 +2231,88 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_group_page": {
+  "ret": "int",
+  "params": [
+   [
+    "grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "printed_page",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_chart_reading_pages": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    12
+   ]
+  ]
+ },
  "vv_lal_kitab_sun_jupiter_reading": {
   "ret": "int",
   "params": [

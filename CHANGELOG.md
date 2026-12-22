@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Index the 60 dedicated larger graha-group headings and look up
+  individual, pair and group reading pages for a chart's twelve houses.
+
 - Evaluate the named lunar, Mercury and Saturn conditions in the
   Lal Kitab Sun–Jupiter conjunction reading.
 
