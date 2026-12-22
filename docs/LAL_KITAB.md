@@ -107,6 +107,22 @@ assert (main, intermediary, elapsed, length) == (
 )
 ```
 
+Printed pp. 214–215 also build the cycle around a known event.
+`vv_lal_kitab_cycle_from_event` takes the event's graha, age in
+completed months, and whether it marks the start or end of that
+graha's period. It evaluates the cycle before and after the event.
+The text uses a first marriage to mark the start of Venus and uses
+the end of a Venus period when the event instead establishes its
+ending date. The caller identifies the event and converts its date
+to age in months. In the printed example the start of running year
+17 anchors Venus at month 192. It lasts through running year 19,
+and the following Mars period starts at month 228.
+
+```python
+main, *_ = vv.lal_kitab_cycle_from_event(vv.VENUS, 192, 0, 228)
+assert main == vv.MARS
+```
+
 ## Varshphal
 
 `vv_lal_kitab_varshphal_house` maps a natal house to its annual house

@@ -1702,6 +1702,41 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_cycle_from_event": {
+  "ret": "int",
+  "params": [
+   [
+    "event_graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "event_age_months",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ends_period",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "age_months",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    6
+   ]
+  ]
+ },
  "vv_lal_kitab_varshphal_house": {
   "ret": "int",
   "params": [

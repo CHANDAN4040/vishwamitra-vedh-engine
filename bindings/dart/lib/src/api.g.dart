@@ -768,6 +768,9 @@ external int _vv_lal_kitab_house_direction(int house, Pointer<Double> out);
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_cycle', assetId: _asset)
 external int _vv_lal_kitab_cycle(int first_graha, int elapsed_months, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_cycle_from_event', assetId: _asset)
+external int _vv_lal_kitab_cycle_from_event(int event_graha, int event_age_months, int ends_period, int age_months, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_varshphal_house', assetId: _asset)
 external int _vv_lal_kitab_varshphal_house(int year_of_life, int natal_house, Pointer<Int32> house);
 
@@ -1965,6 +1968,16 @@ List<double>? lalKitabCycle(int first_graha, int elapsed_months) {
     final r = _vv_lal_kitab_cycle(first_graha, elapsed_months, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_cycle', r);
+    return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabCycleFromEvent(int event_graha, int event_age_months, int ends_period, int age_months) {
+  return using((arena) {
+    final o_out = arena<Double>(6);
+    final r = _vv_lal_kitab_cycle_from_event(event_graha, event_age_months, ends_period, age_months, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_cycle_from_event', r);
     return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
   });
 }

@@ -712,6 +712,7 @@ SIGNATURES = {
     'vv_lal_kitab_palm_sign_chart': (I, [('marked_house', 'in', I, None), ('marked_sign', 'in', I, None), ('out', 'out_array', D, 12)]),
     'vv_lal_kitab_house_direction': (I, [('house', 'in', I, None), ('out', 'out_array', D, 2)]),
     'vv_lal_kitab_cycle': (I, [('first_graha', 'in', I, None), ('elapsed_months', 'in', I, None), ('out', 'out_array', D, 6)]),
+    'vv_lal_kitab_cycle_from_event': (I, [('event_graha', 'in', I, None), ('event_age_months', 'in', I, None), ('ends_period', 'in', I, None), ('age_months', 'in', I, None), ('out', 'out_array', D, 6)]),
     'vv_lal_kitab_varshphal_house': (I, [('year_of_life', 'in', I, None), ('natal_house', 'in', I, None), ('house', 'out', P(I), None)]),
     'vv_lal_kitab_varshphal': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('true_node', 'in', I, None), ('year_of_life', 'in', I, None), ('out', 'out_array', D, 9)]),
     'vv_lal_kitab_individual_effect_house': (I, [('year_of_life', 'in', I, None), ('natal_house', 'in', I, None), ('house', 'out', P(I), None)]),

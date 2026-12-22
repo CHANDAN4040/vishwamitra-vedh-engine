@@ -1622,6 +1622,38 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_cycle_from_event",
+   "ret": "int",
+   "params": [
+    {
+     "name": "event_graha",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "event_age_months",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ends_period",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "age_months",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 6
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_varshphal_house",
    "ret": "int",
    "params": [

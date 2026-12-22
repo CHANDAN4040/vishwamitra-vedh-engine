@@ -47,18 +47,14 @@ static const struct {
     {VV_KETU,    36, {VV_SATURN, VV_RAHU, VV_KETU}},
 };
 
-VV_EXPORT int vv_lal_kitab_cycle(int first_graha, int elapsed_months, double out[6]) {
-    if (!out || elapsed_months < 0)
-        return VV_INVALID;
+static int cycle_index(int graha) {
+    for (size_t period = 0; period < sizeof cycle / sizeof cycle[0]; ++period)
+        if (cycle[period].graha == graha)
+            return (int)period;
+    return -1;
+}
 
-    int first = 0;
-    while (first < 9 && cycle[first].graha != first_graha)
-        ++first;
-    if (first == 9)
-        return VV_INVALID;
-
-    int month = elapsed_months % (35 * 12);
-    int period = first;
+static void cycle_position(int period, int month, double out[6]) {
     while (month >= cycle[period].months) {
         month -= cycle[period].months;
         period = (period + 1) % 9;
@@ -71,6 +67,28 @@ VV_EXPORT int vv_lal_kitab_cycle(int first_graha, int elapsed_months, double out
     out[3] = cycle[period].months;
     out[4] = month % third;
     out[5] = third;
+}
+
+VV_EXPORT int vv_lal_kitab_cycle(int first_graha, int elapsed_months, double out[6]) {
+    const int first = cycle_index(first_graha);
+    if (!out || elapsed_months < 0 || first < 0)
+        return VV_INVALID;
+    cycle_position(first, elapsed_months % (35 * 12), out);
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_cycle_from_event(int event_graha, int event_age_months,
+                                            int ends_period, int age_months, double out[6]) {
+    const int anchor = cycle_index(event_graha);
+    if (!out || anchor < 0 || event_age_months < 0 || age_months < 0 ||
+        (ends_period != 0 && ends_period != 1))
+        return VV_INVALID;
+
+    const int cycle_months = 35 * 12;
+    int phase = (age_months - event_age_months) % cycle_months;
+    if (ends_period)
+        phase += cycle[anchor].months;
+    cycle_position(anchor, (phase + cycle_months) % cycle_months, out);
     return VV_OK;
 }
 
