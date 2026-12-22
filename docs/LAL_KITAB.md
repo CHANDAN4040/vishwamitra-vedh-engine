@@ -418,6 +418,19 @@ implements shared-house matches for the named examples. The text also
 discusses other forms of assistance and influence, which can change
 the contextual reading of Mars.
 
+`vv_lal_kitab_mars_context_flags` adds five explicit conditions. The
+first two follow the p. 499 Moon or Venus exception: either occupies
+house 3, 4 or 8 alone or shares it with Mars only. The third follows
+p. 502: Mars, Mercury and Ketu occupy the three distinct houses
+3, 4 and 8, with Mars alone in its house. The fourth and fifth flags
+distinguish Mars looking at Saturn from Saturn looking at Mars
+(p. 485), using the Lal Kitab aspect table and Saturn's reverse
+aspect where applicable.
+
+These flags can coexist with one another and with the earlier Mars
+flags. Other contextual assistance described on pp. 499–502 is still
+read separately.
+
 ### Wealth-reading references
 
 `vv_lal_kitab_wealth_references` returns five graha masks for the

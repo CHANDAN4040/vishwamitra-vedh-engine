@@ -1038,6 +1038,34 @@ VV_EXPORT int vv_lal_kitab_mars_flags(int sun, int moon, int mercury, int venus,
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_mars_context_flags(int sun, int moon, int mercury, int venus,
+                                              int mars, int jupiter, int saturn, int rahu,
+                                              int ketu, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!flags || read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    const int special_houses = H(3) | H(4) | H(8);
+    int result = 0;
+    if ((special_houses & H(moon)) && !(occupied[moon] & ~(B(MO) | B(MA))))
+        result |= VV_LK_MARS_CONTEXT_MOON_348;
+    if ((special_houses & H(venus)) && !(occupied[venus] & ~(B(VE) | B(MA))))
+        result |= VV_LK_MARS_CONTEXT_VENUS_348;
+    if (occupied[mars] == B(MA) && (H(mars) | H(mercury) | H(ketu)) == special_houses)
+        result |= VV_LK_MARS_CONTEXT_LONE_MARS_MERCURY_KETU_348;
+
+    if (lk_aspect[mars - 1].to[0] == saturn || lk_aspect[mars - 1].to[1] == saturn)
+        result |= VV_LK_MARS_CONTEXT_MARS_TO_SATURN;
+    double targets[4] = {0};
+    vv_lal_kitab_graha_drishti(VV_SATURN, saturn, targets);
+    if (targets[0] == mars || targets[1] == mars || targets[3] == mars)
+        result |= VV_LK_MARS_CONTEXT_SATURN_TO_MARS;
+
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus,
                                              int mars, int jupiter, int saturn, int rahu,
                                              int ketu, double out[7]) {

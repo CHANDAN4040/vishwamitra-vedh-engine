@@ -167,6 +167,11 @@ export const CONSTANTS = {
  "VV_LK_MARS_BAD_PAIR": 2,
  "VV_LK_MARS_NAMED_COMPANIONS": 4,
  "VV_LK_MARS_TENTH": 8,
+ "VV_LK_MARS_CONTEXT_MOON_348": 1,
+ "VV_LK_MARS_CONTEXT_VENUS_348": 2,
+ "VV_LK_MARS_CONTEXT_LONE_MARS_MERCURY_KETU_348": 4,
+ "VV_LK_MARS_CONTEXT_MARS_TO_SATURN": 8,
+ "VV_LK_MARS_CONTEXT_SATURN_TO_MARS": 16,
  "VV_LK_MARRIAGE_VENUS4_AGE": 1,
  "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
  "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -2525,6 +2530,71 @@ export const SIGNATURES = {
   ]
  },
  "vv_lal_kitab_mars_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_mars_context_flags": {
   "ret": "int",
   "params": [
    [

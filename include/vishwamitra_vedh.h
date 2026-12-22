@@ -616,6 +616,21 @@ enum {
 VV_API int vv_lal_kitab_mars_flags(int sun, int moon, int mercury, int venus, int mars,
                                    int jupiter, int saturn, int rahu, int ketu, int *flags);
 
+/* Additional Mars conditions from printed pp. 485, 499 and 502. */
+enum {
+    VV_LK_MARS_CONTEXT_MOON_348 = 1,
+    VV_LK_MARS_CONTEXT_VENUS_348 = 2,
+    VV_LK_MARS_CONTEXT_LONE_MARS_MERCURY_KETU_348 = 4,
+    VV_LK_MARS_CONTEXT_MARS_TO_SATURN = 8,
+    VV_LK_MARS_CONTEXT_SATURN_TO_MARS = 16
+};
+
+/* Report named placement and directional aspect conditions. The flags
+ * can coexist with the base conditions of vv_lal_kitab_mars_flags. */
+VV_API int vv_lal_kitab_mars_context_flags(int sun, int moon, int mercury, int venus,
+                                           int mars, int jupiter, int saturn, int rahu,
+                                           int ketu, int *flags);
+
 /* Traditional wealth-reading references (printed pp. 1111, 1113–1114).
  * Return occupant masks for houses 11, 12, 9, 2 and 5, then the
  * separate-kayam pair mask (Jupiter/Sun, Sun/Mercury, Jupiter/Saturn,
