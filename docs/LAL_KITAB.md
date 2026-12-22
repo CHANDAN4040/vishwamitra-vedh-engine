@@ -325,6 +325,20 @@ The index covers the individual readings. The multi-graha narratives
 and the detailed conditions described on these pages require separate
 rule data.
 
+### Two-graha readings
+
+`vv_lal_kitab_pair_page` accepts two graha bits and locates their
+reading in the printed pp. 750–909 section. Its 36 entries cover all
+distinct pairs of the nine grahas. For Jupiter–Moon the first page
+with the pair's discussion in this transcription is p. 755, where
+the text begins mid-sentence. Add seven for the PDF page position.
+
+`vv_lal_kitab_sun_jupiter_year` evaluates the house-by-house table on
+printed p. 751. The conjunction in houses 1–12 has a listed endpoint
+of years 38–49, respectively. The function returns zero if the two
+grahas occupy different houses. This reproduces the first table on
+that page. The second table discusses a different comparison.
+
 ### Wealth-reading references
 
 `vv_lal_kitab_wealth_references` returns five graha masks for the

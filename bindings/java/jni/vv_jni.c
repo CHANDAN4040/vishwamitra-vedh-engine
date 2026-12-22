@@ -642,6 +642,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 6);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabPairPage(JNIEnv *env, jclass cls, jint grahas) {
+    int o_printed_page;
+    int r = vv_lal_kitab_pair_page(grahas, &o_printed_page);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_pair_page", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_printed_page;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabSunJupiterYear(JNIEnv *env, jclass cls, jint sun_house, jint jupiter_house) {
+    int o_last_year;
+    int r = vv_lal_kitab_sun_jupiter_year(sun_house, jupiter_house, &o_last_year);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_sun_jupiter_year", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_last_year;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabPhaladeshPage(JNIEnv *env, jclass cls, jint graha, jint house) {
     int o_printed_page;
     int r = vv_lal_kitab_phaladesh_page(graha, house, &o_printed_page);

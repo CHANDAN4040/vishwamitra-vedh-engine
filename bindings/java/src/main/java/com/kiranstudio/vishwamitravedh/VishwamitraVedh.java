@@ -637,6 +637,8 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabEffectClasses(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabRinConfirmed(int placement_rin, int manda_grahas);
     public static native double[] lalKitabAnalysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
+    public static native double[] lalKitabPairPage(int grahas);
+    public static native double[] lalKitabSunJupiterYear(int sun_house, int jupiter_house);
     public static native double[] lalKitabPhaladeshPage(int graha, int house);
     public static native double[] lalKitabWealthReferences(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabMarriageFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);

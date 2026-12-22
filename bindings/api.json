@@ -2051,6 +2051,43 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_pair_page",
+   "ret": "int",
+   "params": [
+    {
+     "name": "grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "printed_page",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_sun_jupiter_year",
+   "ret": "int",
+   "params": [
+    {
+     "name": "sun_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "last_year",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_phaladesh_page",
    "ret": "int",
    "params": [

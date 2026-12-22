@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Index all two-graha Lal Kitab readings and evaluate the Sun–Jupiter
+  conjunction's twelve house-specific year endpoints.
+
 - Match the Lal Kitab grahaphal, rashiphal and neech table against a
   chart, retaining overlapping entries and the separate wealth note.
 

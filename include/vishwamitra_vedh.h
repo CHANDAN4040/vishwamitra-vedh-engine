@@ -527,6 +527,15 @@ VV_API int vv_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, int *
 VV_API int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars,
                                  int jupiter, int saturn, int rahu, int ketu, double out[6]);
 
+/* Source page of a two-graha reading, printed pp. 750–909. Supply
+ * exactly two graha bits in vv_lal_kitab_chart order. */
+VV_API int vv_lal_kitab_pair_page(int grahas, int *printed_page);
+
+/* Last running year in the Sun–Jupiter conjunction table (p. 751).
+ * Houses are 1–12. A zero result means the grahas are in different
+ * houses and the table does not apply. */
+VV_API int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year);
+
 /* Printed starting page for a single graha's house-specific Phaladesh
  * reading in the 1952 Pancholi transcription. House 1–12. Add seven
  * to obtain the PDF viewer's one-based page number. */
