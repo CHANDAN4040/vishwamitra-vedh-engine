@@ -400,6 +400,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 4);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabPalmSignChart(JNIEnv *env, jclass cls, jint marked_house, jint marked_sign) {
+    double o_out[12];
+    int r = vv_lal_kitab_palm_sign_chart(marked_house, marked_sign, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_palm_sign_chart", r); return NULL; }
+    double all[12];
+    int k = 0;
+    for (int i = 0; i < 12; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 12);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabHouseDirection(JNIEnv *env, jclass cls, jint house) {
+    double o_out[2];
+    int r = vv_lal_kitab_house_direction(house, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_house_direction", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabCycle(JNIEnv *env, jclass cls, jint first_graha, jint elapsed_months) {
     double o_out[6];
     int r = vv_lal_kitab_cycle(first_graha, elapsed_months, o_out);

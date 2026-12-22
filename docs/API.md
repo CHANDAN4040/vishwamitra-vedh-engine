@@ -304,6 +304,28 @@ Historical upay reference, pp. 154–156: row in the printed graha table (1–9)
 int vv_lal_kitab_upay_reference(int graha, int family, double out[4]);
 ```
 
+Zodiac signs of houses 1–12 from a caller-identified palm sign mark at a fixed house, Lal Kitab (1952), p. 155. Output starts with the sign of house 1. Houses and signs are numbered 1–12.
+
+```c
+int vv_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, double out[12]);
+```
+
+Property references in the house-wise table (printed p. 1004).
+
+```c
+enum {
+    VV_LK_PROPERTY_DIRECTION = 0,
+    VV_LK_PROPERTY_WALL = 1,
+    VV_LK_PROPERTY_COURTYARD = 2
+};
+```
+
+Return the property reference kind and its compass bearing (degrees clockwise from north). The courtyard has bearing -1.
+
+```c
+int vv_lal_kitab_house_direction(int house, double out[2]);
+```
+
 Lal Kitab 35-year graha cycle, including its three intermediary periods. Supply the first graha (VV_SUN through VV_SATURN, VV_RAHU or VV_KETU) and whole months elapsed since that graha's period began. Month zero is the beginning of the caller's selected starting period. Output: main graha, intermediary graha, elapsed and total main months, elapsed and total intermediary months. Output is written on success.
 
 ```c

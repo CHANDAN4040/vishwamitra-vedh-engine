@@ -242,6 +242,9 @@
 #define BD_LK_MASNUI_SATURN_RAHU VV_LK_MASNUI_SATURN_RAHU
 #define BD_LK_MASNUI_SUN VV_LK_MASNUI_SUN
 #define BD_LK_MASNUI_VENUS VV_LK_MASNUI_VENUS
+#define BD_LK_PROPERTY_COURTYARD VV_LK_PROPERTY_COURTYARD
+#define BD_LK_PROPERTY_DIRECTION VV_LK_PROPERTY_DIRECTION
+#define BD_LK_PROPERTY_WALL VV_LK_PROPERTY_WALL
 #define BD_LK_RIN_DARGAHI VV_LK_RIN_DARGAHI
 #define BD_LK_RIN_MATRI VV_LK_RIN_MATRI
 #define BD_LK_RIN_PITRI VV_LK_RIN_PITRI
@@ -608,6 +611,8 @@
 #define bd_lal_kitab_chart vv_lal_kitab_chart
 #define bd_lal_kitab_birth_rulers vv_lal_kitab_birth_rulers
 #define bd_lal_kitab_upay_reference vv_lal_kitab_upay_reference
+#define bd_lal_kitab_palm_sign_chart vv_lal_kitab_palm_sign_chart
+#define bd_lal_kitab_house_direction vv_lal_kitab_house_direction
 #define bd_lal_kitab_cycle vv_lal_kitab_cycle
 #define bd_lal_kitab_varshphal_house vv_lal_kitab_varshphal_house
 #define bd_lal_kitab_varshphal vv_lal_kitab_varshphal

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the Lal Kitab palm-sign chart conversion and the twelve traditional
+  property-direction references, including wall and courtyard distinctions.
+
 - Index all 108 individual Lal Kitab Phaladesh readings by graha and
   house using the printed page numbers of the 1952 Pancholi transcription.
 

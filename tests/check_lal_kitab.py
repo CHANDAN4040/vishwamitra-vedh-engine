@@ -6,6 +6,44 @@ import sys
 import zlib
 
 
+def check_palm_and_property(lib):
+    i, d = ct.c_int, ct.c_double
+    palm = lib.vv_lal_kitab_palm_sign_chart
+    direction = lib.vv_lal_kitab_house_direction
+    palm.argtypes = [i, i, ct.POINTER(d)]
+    direction.argtypes = [i, ct.POINTER(d)]
+    out = (d * 12)()
+    assert palm(12, 3, out) == 0
+    assert tuple(out) == (4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3)
+    for house in range(1, 13):
+        for sign in range(1, 13):
+            assert palm(house, sign, out) == 0
+            assert out[house - 1] == sign
+            assert set(out) == set(range(1, 13))
+            assert all(b == a % 12 + 1 for a, b in zip(out, out[1:]))
+
+    compass, wall, courtyard = 0, 1, 2
+    property_out = (d * 2)()
+    for house, expected in enumerate((
+        (compass, 90), (compass, 315), (compass, 180), (compass, 45),
+        (wall, 90), (compass, 0), (compass, 225), (wall, 180),
+        (courtyard, -1), (compass, 270), (wall, 270), (compass, 135),
+    ), 1):
+        assert direction(house, property_out) == 0
+        assert tuple(property_out) == expected
+
+    sentinel = (d * 12)(*([42] * 12))
+    for house, sign in ((0, 1), (13, 1), (1, 0), (1, 13)):
+        assert palm(house, sign, sentinel) == -1
+        assert tuple(sentinel) == (42,) * 12
+    assert palm(12, 3, None) == -1
+    prop_sentinel = (d * 2)(42, 42)
+    assert direction(0, prop_sentinel) == -1
+    assert direction(13, prop_sentinel) == -1
+    assert tuple(prop_sentinel) == (42, 42)
+    assert direction(9, None) == -1
+
+
 def check_birth_and_upay(lib):
     i, d = ct.c_int, ct.c_double
     birth = lib.vv_lal_kitab_birth_rulers
@@ -582,6 +620,7 @@ def main(library):
         assert list(sentinel) == [42] * 9
     assert lib.vv_lal_kitab_chart(2451545, 28.6, 77.2, 1, 0, None) == -1
 
+    check_palm_and_property(lib)
     check_birth_and_upay(lib)
     check_cycle(lib)
     check_varshphal(lib)
