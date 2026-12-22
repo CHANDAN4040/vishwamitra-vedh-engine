@@ -374,6 +374,22 @@ so its assessment is supplied separately.
 
 The flags describe the chart and age premises of the selected entries.
 
+### Jupiter in the third house
+
+`vv_lal_kitab_jupiter_third_flags` evaluates 14 chart criteria on
+printed pp. 263–265 for natal Jupiter in house 3. The context mask
+supplies the reader's assessments of kayam Jupiter, nek or bad Mars,
+uttam house 2, manda Mercury and nek Saturn.
+
+| Printed page | Covered criteria |
+| --- | --- |
+| 263 | Kayam Jupiter. The annual-return criterion is checked from year 26 when Jupiter returns to house 3 and either Mars is nek with an uttam house 2 or a friend of Jupiter occupies house 2. |
+| 264 | Kayam Jupiter with house 11 occupied, house 9 occupied, or a friend in 5. Also Mars in 2 or Saturn in 9, the separate Saturn-in-9 reading, Saturn in 2, nek Saturn, and Mercury in 7. |
+| 265 | Sleeping Jupiter, Moon in 12, bad Mars, and Saturn in 4 with manda Mercury. The sleep criterion uses the engine's existing Lal Kitab sleep calculation. |
+
+Friendship uses the p. 31 table. Each criterion retains its own flag
+where more than one condition applies.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their

@@ -754,6 +754,57 @@ def check_jupiter_second_flags(lib):
     assert flags(1, *chart, 0, 0, 0, None) == -1
 
 
+def check_jupiter_third_flags(lib):
+    i, d = ct.c_int, ct.c_double
+    flags = lib.vv_lal_kitab_jupiter_third_flags
+    flags.argtypes = [i] * 11 + [ct.POINTER(i)]
+    annual = lib.vv_lal_kitab_varshphal_house
+    annual.argtypes = [i, i, ct.POINTER(i)]
+    analysis = lib.vv_lal_kitab_analysis
+    analysis.argtypes = [i] * 9 + [ct.POINTER(d)]
+    out, yearly, general = i(), i(), (d * 6)()
+
+    # Sun in 5, Mars in 2, and occupied houses 9 and 11.
+    chart = [5, 12, 7, 11, 2, 3, 9, 6, 8]
+    assert analysis(*chart, general) == 0
+    sleeping = 1024 if int(general[0]) & 32 else 0
+    seen_return = False
+    for year in range(1, 121):
+        assert annual(year, 3, ct.byref(yearly)) == 0
+        expected = 1 | 2 | 4 | 8 | 16 | 64 | 128 | 4096 | 8192 | sleeping
+        if year >= 26 and yearly.value == 3:
+            expected |= 2048
+            seen_return = True
+        assert flags(year, *chart, 33, ct.byref(out)) == 0
+        assert out.value == expected
+    assert seen_return
+    chart[6] = 2
+    assert flags(1, *chart, 0, ct.byref(out)) == 0 and out.value & 32 and not out.value & 8192
+    chart[6] = 4
+    assert flags(1, *chart, 24, ct.byref(out)) == 0
+    assert out.value & (256 | 512) == (256 | 512)
+    assert flags(1, *chart, 0, ct.byref(out)) == 0 and not out.value & (256 | 512)
+
+    # Alternate annual-return path relies on the two contextual inputs.
+    chart[4] = 6
+    for year in range(26, 121):
+        assert annual(year, 3, ct.byref(yearly)) == 0
+        if yearly.value == 3:
+            assert flags(year, *chart, 6, ct.byref(out)) == 0 and out.value & 2048
+            assert flags(year, *chart, 2, ct.byref(out)) == 0 and not out.value & 2048
+            break
+    else:
+        raise AssertionError('expected a Jupiter return after year 26')
+
+    chart[5] = 4
+    assert flags(26, *chart, 63, ct.byref(out)) == 0 and out.value == 0
+    out.value = 42
+    for year, context in ((0, 0), (121, 0), (26, 64), (26, -1)):
+        assert flags(year, *chart, context, ct.byref(out)) == -1 and out.value == 42
+    assert flags(26, *chart[:-1], 13, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(26, *chart, 0, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1194,6 +1245,7 @@ def main(library):
     check_triple_flags(lib)
     check_jupiter_first_flags(lib)
     check_jupiter_second_flags(lib)
+    check_jupiter_third_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 
