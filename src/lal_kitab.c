@@ -577,19 +577,20 @@ VV_EXPORT int vv_lal_kitab_subchart(int kind, int ordinal, int sun, int moon, in
                                     int venus, int mars, int jupiter, int saturn, int rahu,
                                     int ketu, double out[9]) {
     static const struct {
-        int graha, limit, relative;
+        int graha, first, last, relative;
     } rules[] = {
-        [VV_LK_SUBCHART_MONTH]    = {SU, 12, 0},
-        [VV_LK_SUBCHART_DAY]      = {MA, 31, 1},
-        [VV_LK_SUBCHART_HOUR]     = {JU, 24, 1},
-        [VV_LK_SUBCHART_MINUTE]   = {SA, 60, 0},
-        [VV_LK_SUBCHART_SECOND]   = {ME, 60, 1},
-        [VV_LK_SUBCHART_NIGHT]    = {RA,  2, 0},
-        [VV_LK_SUBCHART_DAYLIGHT] = {KE,  2, 0},
+        [VV_LK_SUBCHART_MONTH]    = {SU, 1, 12, 0},
+        [VV_LK_SUBCHART_DAY]      = {MA, 1, 31, 1},
+        [VV_LK_SUBCHART_HOUR]     = {JU, 1, 24, 1},
+        [VV_LK_SUBCHART_MINUTE]   = {SA, 1, 60, 0},
+        [VV_LK_SUBCHART_SECOND]   = {ME, 1, 60, 1},
+        [VV_LK_SUBCHART_NIGHT]    = {RA, 2,  2, 0},
+        [VV_LK_SUBCHART_DAYLIGHT] = {KE, 2,  2, 0},
+        [VV_LK_SUBCHART_WEEK]     = {VE, 1, 12, 0},
+        [VV_LK_SUBCHART_DEGREE]   = {MO, 1, 12, 0},
     };
-    if (!out || kind < VV_LK_SUBCHART_MONTH || kind > VV_LK_SUBCHART_DAYLIGHT ||
-        ordinal < 1 || ordinal > rules[kind].limit ||
-        (kind >= VV_LK_SUBCHART_NIGHT && ordinal != 2))
+    if (!out || kind < VV_LK_SUBCHART_MONTH || kind > VV_LK_SUBCHART_DEGREE ||
+        ordinal < rules[kind].first || ordinal > rules[kind].last)
         return VV_INVALID;
 
     const int houses[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};

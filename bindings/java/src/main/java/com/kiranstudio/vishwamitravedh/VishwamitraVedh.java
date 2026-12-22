@@ -119,6 +119,8 @@ public final class VishwamitraVedh {
     public static final int LK_SUBCHART_SECOND = 4;
     public static final int LK_SUBCHART_NIGHT = 5;
     public static final int LK_SUBCHART_DAYLIGHT = 6;
+    public static final int LK_SUBCHART_WEEK = 7;
+    public static final int LK_SUBCHART_DEGREE = 8;
     public static final int LK_RIN_PITRI = 1;
     public static final int LK_RIN_SELF = 2;
     public static final int LK_RIN_MATRI = 4;

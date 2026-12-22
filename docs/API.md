@@ -422,11 +422,13 @@ enum {
     VV_LK_SUBCHART_MINUTE = 3,
     VV_LK_SUBCHART_SECOND = 4,
     VV_LK_SUBCHART_NIGHT = 5,
-    VV_LK_SUBCHART_DAYLIGHT = 6
+    VV_LK_SUBCHART_DAYLIGHT = 6,
+    VV_LK_SUBCHART_WEEK = 7,
+    VV_LK_SUBCHART_DEGREE = 8
 };
 ```
 
-Rotate all nine houses in vv_lal_kitab_chart order. Supply the annual chart for month, night or daylight; the preceding subchart for day, hour, minute or second. Ordinals start at 1: month 1–12, day 1–31, hour 1–24, minute or second 1–60. For night and daylight pass 2, the fixed destination house. Output is written only on success.
+Rotate all nine houses in vv_lal_kitab_chart order. Supply the annual chart for month, night or daylight; the preceding subchart for day, hour, minute or second. Ordinals start at 1: month 1–12, day 1–31, hour 1–24, minute or second 1–60. For night and daylight pass 2, the fixed destination house. For week and degree, pass a destination house (1–12) for Venus and the Moon respectively. Use the second chart for degree as in the worked example. Output is written only on success.
 
 ```c
 int vv_lal_kitab_subchart(int kind, int ordinal, int sun, int moon, int mercury,

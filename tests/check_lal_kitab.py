@@ -462,7 +462,7 @@ def check_children_effect_house(lib):
 def check_subcharts(lib):
     subchart = lib.vv_lal_kitab_subchart
     subchart.argtypes = [ct.c_int] * 11 + [ct.POINTER(ct.c_double)]
-    month, day, hour, minute, second, night, daylight = range(7)
+    month, day, hour, minute, second, night, daylight, week, degree = range(9)
     annual = (12, 5, 12, 8, 9, 11, 10, 5, 1)
 
     # Printed p. 221, all nine placements at each step of the worked chart.
@@ -479,6 +479,10 @@ def check_subcharts(lib):
         assert tuple(out) == expected
         chart = tuple(map(int, out))
 
+    # Printed p. 221: the degree example places the Moon in house 3.
+    assert subchart(degree, 3, *chart, out) == 0
+    assert tuple(out) == (10, 3, 10, 6, 7, 9, 8, 3, 11)
+
     assert subchart(night, 2, *annual, out) == 0
     assert tuple(out) == (9, 2, 9, 5, 6, 8, 7, 2, 10)
     # Printed p. 222 says Ketu goes to house 2, consistent with the
@@ -489,6 +493,7 @@ def check_subcharts(lib):
     for kind, anchor, limit, relative in (
         (month, 0, 12, False), (day, 4, 31, True), (hour, 5, 24, True),
         (minute, 6, 60, False), (second, 2, 60, True),
+        (week, 3, 12, False), (degree, 1, 12, False),
     ):
         for ordinal in range(1, limit + 1):
             assert subchart(kind, ordinal, *annual, out) == 0
@@ -498,7 +503,9 @@ def check_subcharts(lib):
 
     sentinel = (ct.c_double * 9)(*([42] * 9))
     for kind, ordinal, houses in (
-        (-1, 1, annual), (7, 1, annual), (month, 0, annual),
+        (-1, 1, annual), (9, 1, annual), (month, 0, annual),
+        (week, 0, annual), (week, 13, annual), (degree, 0, annual),
+        (degree, 35, annual),
         (month, 13, annual), (day, 32, annual), (hour, 25, annual),
         (minute, 61, annual), (second, 61, annual), (night, 1, annual),
         (daylight, 3, annual), (month, 1, (*annual[:-1], 13)),
