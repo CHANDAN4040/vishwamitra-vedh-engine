@@ -247,6 +247,33 @@ debilitated there.
 `VV_LK_MASNUI_*` are the thirteen pairs of the table on p. 27. A pair
 counts when both grahas share a house.
 
+### Phaladesh reading index
+
+`vv_lal_kitab_phaladesh_page` locates all 108 individual graha-and-house
+readings in the [1952 Pancholi transcription](https://www.lalqitab.com/downloads/Updated-2025/LalQitab_1952.pdf).
+The table gives printed start pages. Add seven to the page for the
+one-based PDF viewer position. Mercury in house 6 and Saturn in house 1
+begin at the first house-specific reading on pp. 562 and 599.
+The Ketu house-9 material is repeated on p. 735, so the index uses its
+first occurrence on p. 732.
+
+| Graha | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sun | 317 | 320 | 323 | 326 | 330 | 333 | 338 | 344 | 347 | 350 | 353 | 356 |
+| Moon | 372 | 378 | 383 | 388 | 392 | 395 | 399 | 403 | 407 | 410 | 414 | 418 |
+| Mercury | 544 | 547 | 551 | 556 | 559 | 562 | 564 | 567 | 572 | 576 | 578 | 581 |
+| Venus | 433 | 438 | 442 | 446 | 449 | 453 | 461 | 467 | 470 | 473 | 476 | 479 |
+| Mars | 489 | 492 | 495 | 498 | 506 | 509 | 513 | 516 | 520 | 522 | 525 | 527 |
+| Jupiter | 246 | 255 | 262 | 266 | 271 | 275 | 278 | 283 | 286 | 290 | 295 | 299 |
+| Saturn | 599 | 602 | 606 | 609 | 612 | 616 | 620 | 625 | 628 | 632 | 636 | 641 |
+| Rahu | 651 | 656 | 660 | 663 | 666 | 670 | 673 | 677 | 680 | 683 | 686 | 690 |
+| Ketu | 701 | 704 | 706 | 709 | 712 | 715 | 724 | 727 | 732 | 738 | 741 | 744 |
+
+The page numbers can be presented alongside the house placements.
+The index covers the individual readings. The multi-graha narratives
+and the detailed conditions described on these pages require separate
+rule data.
+
 ### Rajayoga placement patterns
 
 `vv_lal_kitab_rajayoga` reports matching rows from the two printed tables

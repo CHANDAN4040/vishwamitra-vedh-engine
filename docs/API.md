@@ -604,6 +604,12 @@ int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars,
                                  int jupiter, int saturn, int rahu, int ketu, double out[6]);
 ```
 
+Printed starting page for a single graha's house-specific Phaladesh reading in the 1952 Pancholi transcription. House 1–12. Add seven to obtain the PDF viewer's one-based page number.
+
+```c
+int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_page);
+```
+
 Lal Kitab rajayoga placement patterns, printed p. 983. out[0] and out[1] are row masks for the upper and lower tables, respectively (row 1 is bit 0). Includes the 17 rows with unambiguous placements; repeated grahas and the A notation are not interpreted.
 
 ```c

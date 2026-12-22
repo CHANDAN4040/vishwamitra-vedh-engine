@@ -713,6 +713,9 @@ external int _vv_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, Po
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_analysis', assetId: _asset)
 external int _vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_phaladesh_page', assetId: _asset)
+external int _vv_lal_kitab_phaladesh_page(int graha, int house, Pointer<Int32> printed_page);
+
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_rajayoga', assetId: _asset)
 external int _vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
@@ -1902,6 +1905,16 @@ List<double>? lalKitabAnalysis(int sun, int moon, int mercury, int venus, int ma
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_analysis', r);
     return <double>[...o_out.asTypedList(6).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabPhaladeshPage(int graha, int house) {
+  return using((arena) {
+    final o_printed_page = arena<Int32>(1);
+    final r = _vv_lal_kitab_phaladesh_page(graha, house, o_printed_page);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_phaladesh_page', r);
+    return <double>[...o_printed_page.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

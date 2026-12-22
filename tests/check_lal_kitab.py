@@ -309,6 +309,35 @@ def check_subcharts(lib):
     assert subchart(month, 1, *annual, None) == -1
 
 
+def check_phaladesh_pages(lib):
+    i = ct.c_int
+    lookup = lib.vv_lal_kitab_phaladesh_page
+    lookup.argtypes = [i, i, ct.POINTER(i)]
+    out = i()
+    all_pages = []
+    for graha, first, last in (
+        (0, 317, 356), (1, 372, 418), (2, 544, 581), (3, 433, 479),
+        (4, 489, 527), (5, 246, 299), (6, 599, 641),
+        (101, 651, 690), (102, 701, 744),
+    ):
+        row = []
+        for house in range(1, 13):
+            assert lookup(graha, house, ct.byref(out)) == 0
+            row.append(out.value)
+        assert row[0] == first and row[-1] == last
+        assert all(a < b for a, b in zip(row, row[1:]))
+        all_pages.extend(row)
+    assert len(set(all_pages)) == 108
+    for graha, house, expected in ((2, 6, 562), (6, 6, 616), (102, 9, 732), (5, 9, 286)):
+        assert lookup(graha, house, ct.byref(out)) == 0
+        assert out.value == expected
+    out.value = 42
+    for graha, house in ((7, 1), (0, 0), (0, 13)):
+        assert lookup(graha, house, ct.byref(out)) == -1
+        assert out.value == 42
+    assert lookup(0, 1, None) == -1
+
+
 def check_rajayoga(lib):
     # Printed p. 983. Transcribed by house, in contrast to the C table's
     # graha order. Names below index the nine Lal Kitab chart positions.
@@ -560,6 +589,7 @@ def main(library):
     check_subcharts(lib)
     check_conditional_rules(lib)
     check_rajayoga(lib)
+    check_phaladesh_pages(lib)
     check_rules(lib)
 
     print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes, 1952 rules and Varshphal subcharts')

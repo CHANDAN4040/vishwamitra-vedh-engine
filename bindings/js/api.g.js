@@ -1893,6 +1893,29 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_phaladesh_page": {
+  "ret": "int",
+  "params": [
+   [
+    "graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "printed_page",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
  "vv_lal_kitab_rajayoga": {
   "ret": "int",
   "params": [

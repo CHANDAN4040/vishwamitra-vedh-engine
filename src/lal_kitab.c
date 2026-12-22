@@ -574,6 +574,26 @@ VV_EXPORT int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, i
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_page) {
+    /* Individual readings, printed pp. 246–744. */
+    static const unsigned short pages[9][12] = {
+        {317, 320, 323, 326, 330, 333, 338, 344, 347, 350, 353, 356}, /* Sun */
+        {372, 378, 383, 388, 392, 395, 399, 403, 407, 410, 414, 418}, /* Moon */
+        {544, 547, 551, 556, 559, 562, 564, 567, 572, 576, 578, 581}, /* Mercury */
+        {433, 438, 442, 446, 449, 453, 461, 467, 470, 473, 476, 479}, /* Venus */
+        {489, 492, 495, 498, 506, 509, 513, 516, 520, 522, 525, 527}, /* Mars */
+        {246, 255, 262, 266, 271, 275, 278, 283, 286, 290, 295, 299}, /* Jupiter */
+        {599, 602, 606, 609, 612, 616, 620, 625, 628, 632, 636, 641}, /* Saturn */
+        {651, 656, 660, 663, 666, 670, 673, 677, 680, 683, 686, 690}, /* Rahu */
+        {701, 704, 706, 709, 712, 715, 724, 727, 732, 738, 741, 744}, /* Ketu */
+    };
+    const int index = graha_index(graha);
+    if (!printed_page || index < 0 || house < 1 || house > 12)
+        return VV_INVALID;
+    *printed_page = pages[index][house - 1];
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,
                                     int jupiter, int saturn, int rahu, int ketu, double out[2]) {
     /* Printed p. 983. Zero is an unspecified graha; the row number
