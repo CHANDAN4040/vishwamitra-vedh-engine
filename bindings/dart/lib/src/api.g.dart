@@ -796,6 +796,9 @@ external int _vv_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus,
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_palm_sign_chart', assetId: _asset)
 external int _vv_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_palm_effect_classes', assetId: _asset)
+external int _vv_lal_kitab_palm_effect_classes(int sign_mark_house, int marked_sign, int graha_mark_house, int marked_graha, int subject_house, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_house_direction', assetId: _asset)
 external int _vv_lal_kitab_house_direction(int house, Pointer<Double> out);
 
@@ -2002,6 +2005,16 @@ List<double>? lalKitabPalmSignChart(int marked_house, int marked_sign) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_palm_sign_chart', r);
     return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabPalmEffectClasses(int sign_mark_house, int marked_sign, int graha_mark_house, int marked_graha, int subject_house) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_lal_kitab_palm_effect_classes(sign_mark_house, marked_sign, graha_mark_house, marked_graha, subject_house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_palm_effect_classes', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
   });
 }
 

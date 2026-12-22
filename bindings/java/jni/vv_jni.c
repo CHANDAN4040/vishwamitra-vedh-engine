@@ -444,6 +444,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 12);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabPalmEffectClasses(JNIEnv *env, jclass cls, jint sign_mark_house, jint marked_sign, jint graha_mark_house, jint marked_graha, jint subject_house) {
+    double o_out[3];
+    int r = vv_lal_kitab_palm_effect_classes(sign_mark_house, marked_sign, graha_mark_house, marked_graha, subject_house, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_palm_effect_classes", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabHouseDirection(JNIEnv *env, jclass cls, jint house) {
     double o_out[2];
     int r = vv_lal_kitab_house_direction(house, o_out);

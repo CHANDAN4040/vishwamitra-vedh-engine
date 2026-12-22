@@ -742,6 +742,7 @@ SIGNATURES = {
     'vv_lal_kitab_upay_helper_mask': (I, [('context', 'in', I, None), ('mars_house', 'in', I, None), ('mercury_house', 'in', I, None), ('rashiphal_grahas', 'in', I, None), ('helper_grahas', 'out', P(I), None)]),
     'vv_lal_kitab_chart_upay': (I, [('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('manda_grahas', 'in', I, None), ('rashiphal_grahas', 'in', I, None), ('out', 'out_array', D, 5)]),
     'vv_lal_kitab_palm_sign_chart': (I, [('marked_house', 'in', I, None), ('marked_sign', 'in', I, None), ('out', 'out_array', D, 12)]),
+    'vv_lal_kitab_palm_effect_classes': (I, [('sign_mark_house', 'in', I, None), ('marked_sign', 'in', I, None), ('graha_mark_house', 'in', I, None), ('marked_graha', 'in', I, None), ('subject_house', 'in', I, None), ('out', 'out_array', D, 3)]),
     'vv_lal_kitab_house_direction': (I, [('house', 'in', I, None), ('out', 'out_array', D, 2)]),
     'vv_lal_kitab_cycle': (I, [('first_graha', 'in', I, None), ('elapsed_months', 'in', I, None), ('out', 'out_array', D, 6)]),
     'vv_lal_kitab_cycle_from_event': (I, [('event_graha', 'in', I, None), ('event_age_months', 'in', I, None), ('ends_period', 'in', I, None), ('age_months', 'in', I, None), ('out', 'out_array', D, 6)]),

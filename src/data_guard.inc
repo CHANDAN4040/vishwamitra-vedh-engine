@@ -49,6 +49,7 @@
 #undef vv_lal_kitab_upay_helper_mask
 #undef vv_lal_kitab_chart_upay
 #undef vv_lal_kitab_palm_sign_chart
+#undef vv_lal_kitab_palm_effect_classes
 #undef vv_lal_kitab_house_direction
 #undef vv_lal_kitab_cycle
 #undef vv_lal_kitab_cycle_from_event
@@ -413,6 +414,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_upay_reference, (int graha, int family, 
 VV_GUARD_RESULT(read, int, vv_lal_kitab_upay_helper_mask, (int context, int mars_house, int mercury_house, int rashiphal_grahas, int *helper_grahas), vv_impl_lal_kitab_upay_helper_mask(context, mars_house, mercury_house, rashiphal_grahas, helper_grahas))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_chart_upay, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int rashiphal_grahas, double out[5]), vv_impl_lal_kitab_chart_upay(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, rashiphal_grahas, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_palm_sign_chart, (int marked_house, int marked_sign, double out[12]), vv_impl_lal_kitab_palm_sign_chart(marked_house, marked_sign, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_palm_effect_classes, (int sign_mark_house, int marked_sign, int graha_mark_house, int marked_graha, int subject_house, double out[3]), vv_impl_lal_kitab_palm_effect_classes(sign_mark_house, marked_sign, graha_mark_house, marked_graha, subject_house, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_house_direction, (int house, double out[2]), vv_impl_lal_kitab_house_direction(house, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_cycle, (int first_graha, int elapsed_months, double out[6]), vv_impl_lal_kitab_cycle(first_graha, elapsed_months, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_cycle_from_event, (int event_graha, int event_age_months, int ends_period, int age_months, double out[6]), vv_impl_lal_kitab_cycle_from_event(event_graha, event_age_months, ends_period, age_months, out))
@@ -765,6 +767,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_upay_helper_mask vv_impl_lal_kitab_upay_helper_mask
 #define vv_lal_kitab_chart_upay vv_impl_lal_kitab_chart_upay
 #define vv_lal_kitab_palm_sign_chart vv_impl_lal_kitab_palm_sign_chart
+#define vv_lal_kitab_palm_effect_classes vv_impl_lal_kitab_palm_effect_classes
 #define vv_lal_kitab_house_direction vv_impl_lal_kitab_house_direction
 #define vv_lal_kitab_cycle vv_impl_lal_kitab_cycle
 #define vv_lal_kitab_cycle_from_event vv_impl_lal_kitab_cycle_from_event

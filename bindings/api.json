@@ -1645,6 +1645,43 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_palm_effect_classes",
+   "ret": "int",
+   "params": [
+    {
+     "name": "sign_mark_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "marked_sign",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "graha_mark_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "marked_graha",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "subject_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_house_direction",
    "ret": "int",
    "params": [

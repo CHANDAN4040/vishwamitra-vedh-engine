@@ -343,6 +343,16 @@ VV_API int vv_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus, in
  * the sign of house 1. Houses and signs are numbered 1–12. */
 VV_API int vv_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, double out[12]);
 
+/* Match the two palm-mark classes from printed p. 155. The sign mark
+ * determines the ascendant and its rashiphal lord. An observed graha
+ * marks grahaphal only for its own fixed house. Output is the ascendant
+ * sign, its lord as a chart-order mask, and a chart-order grahaphal mask
+ * for the supplied subject house. Use graha_mark_house=0 without a
+ * graha mark. All other house and sign inputs are 1–12. */
+VV_API int vv_lal_kitab_palm_effect_classes(int sign_mark_house, int marked_sign,
+                                            int graha_mark_house, int marked_graha,
+                                            int subject_house, double out[3]);
+
 /* Property references in the house-wise table (printed p. 1004). */
 enum {
     VV_LK_PROPERTY_DIRECTION = 0,

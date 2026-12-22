@@ -40,6 +40,11 @@ order. `vv_lal_kitab_palm_sign_chart` accepts that observation as a house
 and sign number. Its first result is the sign of house 1. The book's
 example places Gemini (3) in house 12, producing Cancer (4) in house 1.
 The caller identifies the mark and its house before calling the API.
+`vv_lal_kitab_palm_effect_classes` returns the resulting ascendant
+sign and its lord as rashiphal, as described on p. 155. The same page
+uses a Moon observed in house 5 as a grahaphal reference specifically
+for matters of house 5. Pass an optional graha mark and the subject
+house to evaluate that second rule.
 
 `vv_lal_kitab_house_direction` returns the kind and compass bearing from
 the direction row on p. 1004.
