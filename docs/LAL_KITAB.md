@@ -342,6 +342,20 @@ The index covers the individual readings. The multi-graha narratives
 and the detailed conditions described on these pages require separate
 rule data.
 
+### Jupiter in the first house
+
+`vv_lal_kitab_jupiter_first_flags` evaluates nine named conditions from
+printed pp. 248–253. It returns zero if natal Jupiter is outside house 1.
+
+| Printed page | Conditions covered |
+| --- | --- |
+| 248–251 | House 7 occupied with no p. 31 enemy of Jupiter in house 1, house 7 empty, Mars in 7, and Sun in 9. |
+| 252 | Rahu in years 8–12, Venus in 13–15 and Mercury in 16–19, when the named graha is with Jupiter or in house 2, 5, 9 or 12. Mercury's stated outer limit of years 20–21 has a separate flag. |
+| 253 | Saturn assessed as manda reaches annual house 7 in years 18–27. The printed sample row for all twelve natal houses matches the engine's Varshphal table. |
+
+Multiple conditions may be returned together. The function takes
+Saturn's contextual manda assessment from the caller.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their

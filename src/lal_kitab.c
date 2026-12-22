@@ -955,6 +955,50 @@ VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venu
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_jupiter_first_flags(int year_of_life, int sun, int moon, int mercury,
+                                               int venus, int mars, int jupiter, int saturn,
+                                               int rahu, int ketu, int saturn_manda, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!flags || year_of_life < 1 || year_of_life > 120 ||
+        (saturn_manda != 0 && saturn_manda != 1) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+    if (jupiter != 1) {
+        *flags = 0;
+        return VV_OK;
+    }
+
+    int result = 0;
+    if (occupied[7] && !(occupied[1] & lk_enemies[JU]))
+        result |= VV_LK_JUPITER_FIRST_OCCUPIED_SEVENTH;
+    if (!occupied[7])
+        result |= VV_LK_JUPITER_FIRST_EMPTY_SEVENTH;
+    if (mars == 7)
+        result |= VV_LK_JUPITER_FIRST_MARS_SEVENTH;
+    if (sun == 9)
+        result |= VV_LK_JUPITER_FIRST_SUN_NINTH;
+
+    /* The p. 252 conditions name either Jupiter's company in 1 or
+     * a placement in the four houses specified in that passage. */
+    const int relevant = H(1) | H(2) | H(5) | H(9) | H(12);
+    if ((relevant & H(rahu)) && year_of_life >= 8 && year_of_life <= 12)
+        result |= VV_LK_JUPITER_FIRST_RAHU_8_12;
+    if ((relevant & H(venus)) && year_of_life >= 13 && year_of_life <= 15)
+        result |= VV_LK_JUPITER_FIRST_VENUS_13_15;
+    if (relevant & H(mercury)) {
+        if (year_of_life >= 16 && year_of_life <= 19)
+            result |= VV_LK_JUPITER_FIRST_MERCURY_16_19;
+        else if (year_of_life >= 20 && year_of_life <= 21)
+            result |= VV_LK_JUPITER_FIRST_MERCURY_LIMIT_20_21;
+    }
+    if (saturn_manda && year_of_life >= 18 && year_of_life <= 27 &&
+        varshphal_house[year_of_life - 1][saturn - 1] == 7)
+        result |= VV_LK_JUPITER_FIRST_MANDA_SATURN_ANNUAL_SEVENTH;
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year) {
     if (!last_year || sun_house < 1 || sun_house > 12 || jupiter_house < 1 || jupiter_house > 12)
         return VV_INVALID;

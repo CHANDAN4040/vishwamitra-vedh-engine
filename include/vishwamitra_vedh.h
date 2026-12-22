@@ -584,6 +584,27 @@ enum {
 VV_API int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venus, int mars,
                                      int jupiter, int saturn, int rahu, int ketu, int *flags);
 
+/* Named first-house Jupiter criteria (printed pp. 248–253). */
+enum {
+    VV_LK_JUPITER_FIRST_OCCUPIED_SEVENTH = 1,
+    VV_LK_JUPITER_FIRST_EMPTY_SEVENTH = 2,
+    VV_LK_JUPITER_FIRST_MARS_SEVENTH = 4,
+    VV_LK_JUPITER_FIRST_SUN_NINTH = 8,
+    VV_LK_JUPITER_FIRST_RAHU_8_12 = 16,
+    VV_LK_JUPITER_FIRST_VENUS_13_15 = 32,
+    VV_LK_JUPITER_FIRST_MERCURY_16_19 = 64,
+    VV_LK_JUPITER_FIRST_MERCURY_LIMIT_20_21 = 128,
+    VV_LK_JUPITER_FIRST_MANDA_SATURN_ANNUAL_SEVENTH = 256
+};
+
+/* Detect the selected Jupiter-in-1 placements and running-year windows.
+ * Houses are natal, in chart order. Year is 1–120. saturn_manda is 0
+ * or 1 according to the caller's assessment. Other Jupiter houses
+ * return a zero flag mask. */
+VV_API int vv_lal_kitab_jupiter_first_flags(int year_of_life, int sun, int moon, int mercury,
+                                            int venus, int mars, int jupiter, int saturn,
+                                            int rahu, int ketu, int saturn_manda, int *flags);
+
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {
     VV_LK_SUN_JUPITER_MERCURY_COMPANION = 1,
