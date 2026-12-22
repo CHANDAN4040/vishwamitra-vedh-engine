@@ -825,6 +825,71 @@ VV_API int vv_lal_kitab_jupiter_seventh_eighth_flags(int sun, int moon, int merc
                                                       int ketu, int manda_grahas, int uttam_grahas,
                                                       int uttam_houses, int context, int *flags);
 
+/* Placement masks from the Jupiter chapters on printed pp. 286–303.
+ * Each enum applies to its named natal house. */
+enum {
+    VV_LK_JUPITER_NINTH_REFERENCE_CLEAR = 1,
+    VV_LK_JUPITER_NINTH_THIRD_FIFTH_EMPTY = 2,
+    VV_LK_JUPITER_NINTH_FIRST_EMPTY = 4,
+    VV_LK_JUPITER_NINTH_SUN_UTTAM = 8,
+    VV_LK_JUPITER_NINTH_MERCURY_4_OR_5 = 16,
+    VV_LK_JUPITER_NINTH_SUN_KAYAM = 32,
+    VV_LK_JUPITER_NINTH_MALE_THIRD_OR_FIFTH = 64,
+    VV_LK_JUPITER_NINTH_SATURN_FIFTH = 128,
+    VV_LK_JUPITER_NINTH_MOON_VENUS_THIRD_FIFTH = 256
+};
+
+enum {
+    VV_LK_JUPITER_TENTH_SATURN_ELEVENTH = 1,
+    VV_LK_JUPITER_TENTH_REFERENCE_EMPTY = 2,
+    VV_LK_JUPITER_TENTH_SECOND_EMPTY = 4,
+    VV_LK_JUPITER_TENTH_SUN_FOURTH = 8,
+    VV_LK_JUPITER_TENTH_SATURN_TENTH = 16,
+    VV_LK_JUPITER_TENTH_VENUS_OR_MARS_FOURTH = 32,
+    VV_LK_JUPITER_TENTH_SATURN_SECOND = 64,
+    VV_LK_JUPITER_TENTH_SUN_3_OR_5_SATURN_9 = 128,
+    VV_LK_JUPITER_TENTH_SUN_OR_MOON_SECOND = 256,
+    VV_LK_JUPITER_TENTH_SUN_1_4_5 = 512,
+    VV_LK_JUPITER_TENTH_SATURN_MANDA = 1024,
+    VV_LK_JUPITER_TENTH_MERCURY_4_9_10 = 2048,
+    VV_LK_JUPITER_TENTH_LUMINARY_2_OR_6_SATURN_UTTAM = 4096,
+    VV_LK_JUPITER_TENTH_SATURN_11_KAYAM_LUMINARY = 8192
+};
+
+enum {
+    VV_LK_JUPITER_ELEVENTH_THIRD_EMPTY = 1,
+    VV_LK_JUPITER_ELEVENTH_FRIEND_THIRD = 2,
+    VV_LK_JUPITER_ELEVENTH_FRIEND_FIFTH = 4,
+    VV_LK_JUPITER_ELEVENTH_SUN_1_4_5 = 8,
+    VV_LK_JUPITER_ELEVENTH_RAHU_NINTH = 16,
+    VV_LK_JUPITER_ELEVENTH_MERCURY_UTTAM = 32,
+    VV_LK_JUPITER_ELEVENTH_MOON_FIRST_OR_JUPITER_MANDA = 64,
+    VV_LK_JUPITER_ELEVENTH_MERCURY_6_MOON_2 = 128,
+    VV_LK_JUPITER_ELEVENTH_MARS_THIRD = 256,
+    VV_LK_JUPITER_ELEVENTH_MERCURY_THIRD = 512
+};
+
+enum {
+    VV_LK_JUPITER_TWELFTH_PAGE_299_YEAR = 1,
+    VV_LK_JUPITER_TWELFTH_PAGE_301_YEAR = 2,
+    VV_LK_JUPITER_TWELFTH_RAHU_SIXTH = 4,
+    VV_LK_JUPITER_TWELFTH_RAHU_UTTAM = 8,
+    VV_LK_JUPITER_TWELFTH_KETU_UTTAM = 16,
+    VV_LK_JUPITER_TWELFTH_MERCURY_MANDA = 32,
+    VV_LK_JUPITER_TWELFTH_REFERENCE_EMPTY = 64,
+    VV_LK_JUPITER_TWELFTH_JUPITER_MANDA = 128,
+    VV_LK_JUPITER_TWELFTH_RAHU_NEECH = 256,
+    VV_LK_JUPITER_TWELFTH_PAPI_REFERENCE = 512
+};
+
+/* Pass running year 1–120, natal chart-order houses, and the caller's
+ * manda, uttam and kayam graha masks. Interpret the output using the
+ * enum for Jupiter's natal house. Other Jupiter houses return zero. */
+VV_API int vv_lal_kitab_jupiter_ninth_twelfth_flags(int year_of_life, int sun, int moon, int mercury,
+                                                    int venus, int mars, int jupiter, int saturn,
+                                                    int rahu, int ketu, int manda_grahas,
+                                                    int uttam_grahas, int kayam_grahas, int *flags);
+
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {
     VV_LK_SUN_JUPITER_MERCURY_COMPANION = 1,
