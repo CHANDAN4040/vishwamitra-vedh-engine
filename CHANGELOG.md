@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the two Lal Kitab remainder-based rules for annual graha effect houses,
+  including the ordinary rule's fallback for vacant natal houses.
+
 - Add Lal Kitab's special Mercury and Saturn drishti targets, and filter the
   placement rin indications by the afflicted grahas assessed as manda.
 

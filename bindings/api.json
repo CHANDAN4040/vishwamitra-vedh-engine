@@ -1422,6 +1422,53 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_individual_effect_house",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "natal_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "house",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_ordinary_effect_house",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "natal_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "occupied_houses",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "house",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_varshphal_month",
    "ret": "int",
    "params": [

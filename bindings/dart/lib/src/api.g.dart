@@ -674,6 +674,12 @@ external int _vv_lal_kitab_varshphal_house(int year_of_life, int natal_house, Po
 @Native<Int32 Function(Double, Double, Double, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_varshphal', assetId: _asset)
 external int _vv_lal_kitab_varshphal(double jd, double lat, double lon, int mode, int true_node, int year_of_life, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_individual_effect_house', assetId: _asset)
+external int _vv_lal_kitab_individual_effect_house(int year_of_life, int natal_house, Pointer<Int32> house);
+
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_ordinary_effect_house', assetId: _asset)
+external int _vv_lal_kitab_ordinary_effect_house(int year_of_life, int natal_house, int occupied_houses, Pointer<Int32> house);
+
 @Native<Int32 Function(Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_varshphal_month', assetId: _asset)
 external int _vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occupied, int annual_sun_house, Pointer<Int32> month);
 
@@ -1757,6 +1763,26 @@ List<double>? lalKitabVarshphal(double jd, double lat, double lon, int mode, int
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_varshphal', r);
     return <double>[...o_out.asTypedList(9).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabIndividualEffectHouse(int year_of_life, int natal_house) {
+  return using((arena) {
+    final o_house = arena<Int32>(1);
+    final r = _vv_lal_kitab_individual_effect_house(year_of_life, natal_house, o_house);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_individual_effect_house', r);
+    return <double>[...o_house.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabOrdinaryEffectHouse(int year_of_life, int natal_house, int occupied_houses) {
+  return using((arena) {
+    final o_house = arena<Int32>(1);
+    final r = _vv_lal_kitab_ordinary_effect_house(year_of_life, natal_house, occupied_houses, o_house);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_ordinary_effect_house', r);
+    return <double>[...o_house.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 
