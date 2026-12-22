@@ -737,6 +737,44 @@ def check_mars_flags(lib):
     assert flags(*base, None) == -1
 
 
+def check_mars_context_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_mars_context_flags
+    flags.argtypes = [i] * 9 + [ct.POINTER(i)]
+    from itertools import permutations
+
+    out = i()
+    # Isolate Moon or Venus, then add Mars and a second companion.
+    for body, bit in ((1, 1), (3, 2)):
+        for house in (3, 4, 8):
+            chart = [11] * 9
+            chart[body] = house
+            assert flags(*chart, ct.byref(out)) == 0 and out.value & bit
+            chart[4] = house
+            assert flags(*chart, ct.byref(out)) == 0 and out.value & bit
+            chart[0] = house
+            assert flags(*chart, ct.byref(out)) == 0 and not out.value & bit
+
+    for mars, mercury, ketu in permutations((3, 4, 8)):
+        chart = [11, 11, mercury, 11, mars, 11, 11, 11, ketu]
+        assert flags(*chart, ct.byref(out)) == 0 and out.value & 4
+        chart[0] = mars
+        assert flags(*chart, ct.byref(out)) == 0 and not out.value & 4
+
+    aspects = {1: (7,), 3: (9, 11), 4: (10,), 5: (9,), 6: (12,), 8: (2,)}
+    for mars in range(1, 13):
+        for saturn in range(1, 13):
+            chart = [11, 11, 11, 11, mars, 11, saturn, 11, 11]
+            assert flags(*chart, ct.byref(out)) == 0
+            expected = 8 if saturn in aspects.get(mars, ()) else 0
+            if mars in aspects.get(saturn, ()) or (saturn, mars) == (6, 2):
+                expected |= 16
+            assert out.value & 24 == expected
+    out.value = 42
+    assert flags(*([1] * 8), 13, ct.byref(out)) == -1 and out.value == 42
+    assert flags(*([1] * 9), None) == -1
+
+
 def check_wealth_references(lib):
     i, d = ct.c_int, ct.c_double
     lookup = lib.vv_lal_kitab_wealth_references
@@ -1070,6 +1108,7 @@ def main(library):
     check_subcharts(lib)
     check_conditional_rules(lib)
     check_mars_flags(lib)
+    check_mars_context_flags(lib)
     check_wealth_references(lib)
     check_marriage_flags(lib)
     check_rajayoga(lib)

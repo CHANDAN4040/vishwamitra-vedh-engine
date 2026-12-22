@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the explicit Moon/Venus and Mercury/Ketu placement conditions and
+  distinguish the two directions of Mars–Saturn aspect in Lal Kitab.
+
 - Evaluate the chart-dependent conditions in the Lal Kitab Saturn
   eye passage, alongside the existing explicit target houses.
 
