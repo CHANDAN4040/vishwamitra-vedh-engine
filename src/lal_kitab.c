@@ -1303,6 +1303,43 @@ VV_EXPORT int vv_lal_kitab_sun_saturn_state(int year_of_life, int sun_house, int
     return VV_OK;
 }
 
+static const int lk_savings_pairs[][2] = {
+    {JU, SU}, {SU, ME}, {JU, SA}, {ME, SA},
+};
+
+VV_EXPORT int vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, int venus,
+                                                int mars, int jupiter, int saturn, int rahu,
+                                                int ketu, int nek_houses, int companion_pairs,
+                                                double out[4]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!out || (nek_houses & ~(B(12) - 1)) || (companion_pairs & ~(B(4) - 1)) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    const int kayam = kayam_mask(houses, occupied);
+    int shared_nek = 0, separate_kayam = 0, separate_with_friends = 0;
+    for (int p = 0; p < 4; ++p) {
+        const int first = lk_savings_pairs[p][0], second = lk_savings_pairs[p][1];
+        const int a = houses[first], b = houses[second];
+        const int pair = B(first) | B(second);
+        if (a == b) {
+            if (nek_houses & H(a))
+                shared_nek |= B(p);
+            continue;
+        }
+        if ((kayam & pair) == pair)
+            separate_kayam |= B(p);
+        if ((occupied[a] & lk_friends[first]) && (occupied[b] & lk_friends[second]))
+            separate_with_friends |= B(p);
+    }
+    out[0] = shared_nek;
+    out[1] = companion_pairs;
+    out[2] = separate_kayam;
+    out[3] = separate_with_friends;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus,
                                              int mars, int jupiter, int saturn, int rahu,
                                              int ketu, double out[7]) {
@@ -1312,12 +1349,11 @@ VV_EXPORT int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int
         return VV_INVALID;
 
     static const int reference_houses[] = {11, 12, 9, 2, 5};
-    static const int kayam_pairs[][2] = {{JU, SU}, {SU, ME}, {JU, SA}, {ME, SA}};
     static const int isolated_pairs[][2] = {{ME, JU}, {VE, JU}, {SA, SU}};
     const int kayam = kayam_mask(houses, occupants);
     int separate = 0, isolated = 0;
     for (int p = 0; p < 4; ++p) {
-        const int first = kayam_pairs[p][0], second = kayam_pairs[p][1];
+        const int first = lk_savings_pairs[p][0], second = lk_savings_pairs[p][1];
         const int pair = B(first) | B(second);
         if (houses[first] != houses[second] && (kayam & pair) == pair)
             separate |= B(p);

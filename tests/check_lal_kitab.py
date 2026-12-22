@@ -1045,6 +1045,57 @@ def check_wealth_references(lib):
     assert lookup(*([1] * 9), None) == -1
 
 
+def check_wealth_savings_pairs(lib):
+    from random import Random
+    i, d = ct.c_int, ct.c_double
+    savings = lib.vv_lal_kitab_wealth_savings_pairs
+    savings.argtypes = [i] * 11 + [ct.POINTER(d)]
+    references = lib.vv_lal_kitab_wealth_references
+    references.argtypes = [i] * 9 + [ct.POINTER(d)]
+    relation = lib.vv_lal_kitab_relation
+    relation.argtypes = [i, i, ct.POINTER(i)]
+    chart_ids = (0, 1, 2, 3, 4, 5, 6, 101, 102)
+    friends = []
+    state = i()
+    for graha in chart_ids:
+        matching = set()
+        for index, other in enumerate(chart_ids):
+            assert relation(graha, other, ct.byref(state)) == 0
+            if state.value == 1:
+                matching.add(index)
+        friends.append(matching)
+
+    pairs = ((5, 0), (0, 2), (5, 6), (2, 6))
+    rng = Random(1113)
+    out, old = (d * 4)(), (d * 7)()
+    covered = [0] * 4
+    for _ in range(1500):
+        chart = [rng.randint(1, 12) for _ in chart_ids]
+        nek, companions = rng.randrange(4096), rng.randrange(16)
+        assert savings(*chart, nek, companions, out) == 0
+        assert references(*chart, old) == 0
+        shared, separate = 0, 0
+        for bit, (first, second) in enumerate(pairs):
+            a, b = chart[first], chart[second]
+            if a == b and nek & (1 << (a - 1)):
+                shared |= 1 << bit
+            if a != b and a in (chart[g] for g in friends[first]) and b in (chart[g] for g in friends[second]):
+                separate |= 1 << bit
+        assert tuple(out) == (shared, companions, old[5], separate)
+        for index in range(4):
+            covered[index] |= int(out[index])
+    assert covered == [15] * 4
+
+    chart = [12] * 9
+    assert savings(*chart, 2048, 0, out) == 0 and tuple(out) == (15, 0, 0, 0)
+    out[:] = (42,) * 4
+    for houses, nek, companions in ((chart, 4096, 0), (chart, 0, 16),
+                                     (chart[:-1] + [13], 0, 0), (chart, -1, 0)):
+        assert savings(*houses, nek, companions, out) == -1
+        assert tuple(out) == (42,) * 4
+    assert savings(*chart, 0, 0, None) == -1
+
+
 def check_marriage_flags(lib):
     i = ct.c_int
     flags = lib.vv_lal_kitab_marriage_flags
@@ -1388,6 +1439,7 @@ def main(library):
     check_sun_saturn_state(lib)
     check_mars_context_flags(lib)
     check_wealth_references(lib)
+    check_wealth_savings_pairs(lib)
     check_marriage_flags(lib)
     check_marriage_annual_flags(lib)
     check_rajayoga(lib)
