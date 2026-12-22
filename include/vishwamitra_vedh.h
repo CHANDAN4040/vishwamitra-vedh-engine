@@ -306,6 +306,22 @@ VV_API int vv_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3])
  * between occurrences. Use family=0 for daily or family=1 for weekly. */
 VV_API int vv_lal_kitab_upay_reference(int graha, int family, double out[4]);
 
+/* Zodiac signs of houses 1–12 from a caller-identified palm sign
+ * mark at a fixed house, Lal Kitab (1952), p. 155. Output starts with
+ * the sign of house 1. Houses and signs are numbered 1–12. */
+VV_API int vv_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, double out[12]);
+
+/* Property references in the house-wise table (printed p. 1004). */
+enum {
+    VV_LK_PROPERTY_DIRECTION = 0,
+    VV_LK_PROPERTY_WALL = 1,
+    VV_LK_PROPERTY_COURTYARD = 2
+};
+
+/* Return the property reference kind and its compass bearing (degrees
+ * clockwise from north). The courtyard has bearing -1. */
+VV_API int vv_lal_kitab_house_direction(int house, double out[2]);
+
 /* Lal Kitab 35-year graha cycle, including its three intermediary
  * periods. Supply the first graha (VV_SUN through VV_SATURN, VV_RAHU or
  * VV_KETU) and whole months elapsed since that graha's period began.

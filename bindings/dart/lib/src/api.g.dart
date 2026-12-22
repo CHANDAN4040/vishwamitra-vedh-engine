@@ -108,6 +108,9 @@ const int SUNSHINE = 21;
 const int HOUSE_SYSTEM_COUNT = 22;
 const int DELTA_T_ESPENAK_MEEUS = 0;
 const int DELTA_T_SMH2016 = 1;
+const int LK_PROPERTY_DIRECTION = 0;
+const int LK_PROPERTY_WALL = 1;
+const int LK_PROPERTY_COURTYARD = 2;
 const int LK_SUBCHART_MONTH = 0;
 const int LK_SUBCHART_DAY = 1;
 const int LK_SUBCHART_HOUR = 2;
@@ -670,6 +673,12 @@ external int _vv_lal_kitab_birth_rulers(int weekday, int time_graha, Pointer<Dou
 
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_upay_reference', assetId: _asset)
 external int _vv_lal_kitab_upay_reference(int graha, int family, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_palm_sign_chart', assetId: _asset)
+external int _vv_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_house_direction', assetId: _asset)
+external int _vv_lal_kitab_house_direction(int house, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_cycle', assetId: _asset)
 external int _vv_lal_kitab_cycle(int first_graha, int elapsed_months, Pointer<Double> out);
@@ -1765,6 +1774,26 @@ List<double>? lalKitabUpayReference(int graha, int family) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_upay_reference', r);
     return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabPalmSignChart(int marked_house, int marked_sign) {
+  return using((arena) {
+    final o_out = arena<Double>(12);
+    final r = _vv_lal_kitab_palm_sign_chart(marked_house, marked_sign, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_palm_sign_chart', r);
+    return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabHouseDirection(int house) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_lal_kitab_house_direction(house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_house_direction', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
   });
 }
 

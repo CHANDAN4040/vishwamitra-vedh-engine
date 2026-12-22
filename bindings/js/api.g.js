@@ -99,6 +99,9 @@ export const CONSTANTS = {
  "VV_HOUSE_SYSTEM_COUNT": 22,
  "VV_DELTA_T_ESPENAK_MEEUS": 0,
  "VV_DELTA_T_SMH2016": 1,
+ "VV_LK_PROPERTY_DIRECTION": 0,
+ "VV_LK_PROPERTY_WALL": 1,
+ "VV_LK_PROPERTY_COURTYARD": 2,
  "VV_LK_SUBCHART_MONTH": 0,
  "VV_LK_SUBCHART_DAY": 1,
  "VV_LK_SUBCHART_HOUR": 2,
@@ -1442,6 +1445,46 @@ export const SIGNATURES = {
     "out_array",
     "double",
     4
+   ]
+  ]
+ },
+ "vv_lal_kitab_palm_sign_chart": {
+  "ret": "int",
+  "params": [
+   [
+    "marked_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "marked_sign",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    12
+   ]
+  ]
+ },
+ "vv_lal_kitab_house_direction": {
+  "ret": "int",
+  "params": [
+   [
+    "house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
    ]
   ]
  },

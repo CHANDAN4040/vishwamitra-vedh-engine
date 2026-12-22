@@ -264,6 +264,32 @@ VV_EXPORT int vv_lal_kitab_rotate_house(int house, int anchor_house, int target_
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, double out[12]) {
+    if (!out || marked_house < 1 || marked_house > 12 || marked_sign < 1 || marked_sign > 12)
+        return VV_INVALID;
+    for (int house = 1; house <= 12; ++house)
+        out[house - 1] = rotate_house_number(house, marked_house, marked_sign);
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_house_direction(int house, double out[2]) {
+    static const struct {
+        int kind, bearing;
+    } direction[12] = {
+        {VV_LK_PROPERTY_DIRECTION, 90},  {VV_LK_PROPERTY_DIRECTION, 315},
+        {VV_LK_PROPERTY_DIRECTION, 180}, {VV_LK_PROPERTY_DIRECTION, 45},
+        {VV_LK_PROPERTY_WALL, 90},       {VV_LK_PROPERTY_DIRECTION, 0},
+        {VV_LK_PROPERTY_DIRECTION, 225}, {VV_LK_PROPERTY_WALL, 180},
+        {VV_LK_PROPERTY_COURTYARD, -1},  {VV_LK_PROPERTY_DIRECTION, 270},
+        {VV_LK_PROPERTY_WALL, 270},      {VV_LK_PROPERTY_DIRECTION, 135},
+    };
+    if (!out || house < 1 || house > 12)
+        return VV_INVALID;
+    out[0] = direction[house - 1].kind;
+    out[1] = direction[house - 1].bearing;
+    return VV_OK;
+}
+
 /* ---------------------------------------------------------------------
  * Rules of the 1952 edition (Pancholi transcription). Graha indices
  * follow vv_lal_kitab_chart: Sun, Moon, Mercury, Venus, Mars, Jupiter,

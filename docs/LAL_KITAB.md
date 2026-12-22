@@ -32,6 +32,33 @@ houses = vv.lal_kitab_chart(jd_ut, 28.6139, 77.2090, vv.LAHIRI, 0)
 The native regression checks the published Aquarius example, all 144
 sign pairs and 144 natal charts using both node options.
 
+## Palm sign chart and property directions
+
+The procedure on p. 155 assigns the identified zodiac sign to the
+palm or finger's fixed house and fills the remaining houses in zodiac
+order. `vv_lal_kitab_palm_sign_chart` accepts that observation as a house
+and sign number. Its first result is the sign of house 1. The book's
+example places Gemini (3) in house 12, producing Cancer (4) in house 1.
+The caller identifies the mark and its house before calling the API.
+
+`vv_lal_kitab_house_direction` returns the kind and compass bearing from
+the direction row on p. 1004.
+
+| House | Property reference | Bearing |
+| --- | --- | --- |
+| 1 | East | 90° |
+| 2 | Northwest | 315° |
+| 3 | South | 180° |
+| 4 | Northeast | 45° |
+| 5 | East wall | 90° |
+| 6 | North | 0° |
+| 7 | Southwest | 225° |
+| 8 | South wall | 180° |
+| 9 | Courtyard | None (-1) |
+| 10 | West | 270° |
+| 11 | West wall | 270° |
+| 12 | Southeast | 135° |
+
 ## Birth weekday and time grahas
 
 On pp. 41–42 the day starts at local sunrise. Supply the weekday of

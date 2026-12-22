@@ -99,6 +99,9 @@
   "VV_HOUSE_SYSTEM_COUNT": 22,
   "VV_DELTA_T_ESPENAK_MEEUS": 0,
   "VV_DELTA_T_SMH2016": 1,
+  "VV_LK_PROPERTY_DIRECTION": 0,
+  "VV_LK_PROPERTY_WALL": 1,
+  "VV_LK_PROPERTY_COURTYARD": 2,
   "VV_LK_SUBCHART_MONTH": 0,
   "VV_LK_SUBCHART_DAY": 1,
   "VV_LK_SUBCHART_HOUR": 2,
@@ -1377,6 +1380,45 @@
      "type": "double",
      "kind": "out_array",
      "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_palm_sign_chart",
+   "ret": "int",
+   "params": [
+    {
+     "name": "marked_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "marked_sign",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 12
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_house_direction",
+   "ret": "int",
+   "params": [
+    {
+     "name": "house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
     }
    ]
   },
