@@ -215,13 +215,21 @@ chart; the caller determines dates and times in the chosen calendar.
 | `SECOND` | Minute | Mercury | Second 1–60, counted from Mercury's house |
 | `NIGHT` | Annual | Rahu | House 2 |
 | `DAYLIGHT` | Annual | Ketu | House 2 |
+| `WEEK` | Selected source chart | Venus | Destination house 1–12 |
+| `DEGREE` | Second | Moon | Destination house 1–12 |
 
 Counting from a graha's house starts at one and wraps through the
 twelve houses. The worked example puts Saturn in house 1 for minute 25
 and Mercury in house 6 for second 28. For the daylight chart, the text
 of p. 222 puts Ketu in house 2; the diagram draws it in house 4, although
 its other eight placements match the rotation to house 2. The engine
-uses the text. The week and degree charts are not automated.
+uses the text.
+
+Printed p. 219 lists the anchors for week and degree charts. The degree
+example on p. 221 rotates the second chart so the Moon moves from house
+11 to house 3. The page labels this example 35 degrees. The week and
+degree modes require a destination house because these passages give
+no general rule for mapping a week or degree to that house.
 
 ```python
 monthly = vv.lal_kitab_subchart(vv.LK_SUBCHART_MONTH, 5, *map(int, annual))
