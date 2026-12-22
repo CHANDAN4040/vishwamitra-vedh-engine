@@ -325,6 +325,27 @@ The index covers the individual readings. The multi-graha narratives
 and the detailed conditions described on these pages require separate
 rule data.
 
+### Wealth-reading references
+
+`vv_lal_kitab_wealth_references` returns five graha masks for the
+reference houses described on printed p. 1111. It accepts natal or
+derived placements in the usual chart order.
+
+| Output index | House | Traditional reading |
+| --- | --- | --- |
+| 0 | 11 | Income |
+| 1 | 12 | Expenditure |
+| 2 | 9 | Savings linked to elders |
+| 3 | 2 | Savings from personal earnings |
+| 4 | 5 | Savings linked to children |
+
+The sixth output identifies the separately placed kayam pairs named on
+p. 1113, in bit order Jupiter–Sun, Sun–Mercury, Jupiter–Saturn and
+Mercury–Saturn. The seventh marks the named conjunctions of p. 1114
+when the two grahas are alone in their house, in bit order
+Mercury–Jupiter, Venus–Jupiter and Saturn–Sun. Other variants in the
+traditional discussion require their own rules.
+
 ### Marriage passage
 
 `vv_lal_kitab_marriage_flags` evaluates the following printed criteria

@@ -717,6 +717,37 @@ VV_EXPORT int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_pag
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus,
+                                             int mars, int jupiter, int saturn, int rahu,
+                                             int ketu, double out[7]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupants[13];
+    if (!out || read_houses(in, houses, occupants) != VV_OK)
+        return VV_INVALID;
+
+    static const int reference_houses[] = {11, 12, 9, 2, 5};
+    static const int kayam_pairs[][2] = {{JU, SU}, {SU, ME}, {JU, SA}, {ME, SA}};
+    static const int isolated_pairs[][2] = {{ME, JU}, {VE, JU}, {SA, SU}};
+    const int kayam = kayam_mask(houses, occupants);
+    int separate = 0, isolated = 0;
+    for (int p = 0; p < 4; ++p) {
+        const int first = kayam_pairs[p][0], second = kayam_pairs[p][1];
+        const int pair = B(first) | B(second);
+        if (houses[first] != houses[second] && (kayam & pair) == pair)
+            separate |= B(p);
+    }
+    for (int p = 0; p < 3; ++p) {
+        const int first = isolated_pairs[p][0], second = isolated_pairs[p][1];
+        if (occupants[houses[first]] == (B(first) | B(second)))
+            isolated |= B(p);
+    }
+    for (int i = 0; i < 5; ++i)
+        out[i] = occupants[reference_houses[i]];
+    out[5] = separate;
+    out[6] = isolated;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, int mercury,
                                           int venus, int mars, int jupiter, int saturn,
                                           int rahu, int ketu, int *flags) {

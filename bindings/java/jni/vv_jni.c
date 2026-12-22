@@ -642,6 +642,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabWealthReferences(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
+    double o_out[7];
+    int r = vv_lal_kitab_wealth_references(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_wealth_references", r); return NULL; }
+    double all[7];
+    int k = 0;
+    for (int i = 0; i < 7; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 7);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMarriageFlags(JNIEnv *env, jclass cls, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
     int o_flags;
     int r = vv_lal_kitab_marriage_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, &o_flags);

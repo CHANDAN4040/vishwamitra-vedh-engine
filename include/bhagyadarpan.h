@@ -640,6 +640,7 @@
 #define bd_lal_kitab_rin_confirmed vv_lal_kitab_rin_confirmed
 #define bd_lal_kitab_analysis vv_lal_kitab_analysis
 #define bd_lal_kitab_phaladesh_page vv_lal_kitab_phaladesh_page
+#define bd_lal_kitab_wealth_references vv_lal_kitab_wealth_references
 #define bd_lal_kitab_marriage_flags vv_lal_kitab_marriage_flags
 #define bd_lal_kitab_rajayoga vv_lal_kitab_rajayoga
 #define bd_lal_kitab_dhokha vv_lal_kitab_dhokha
