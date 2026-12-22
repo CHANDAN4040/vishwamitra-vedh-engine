@@ -381,6 +381,35 @@ def check_subcharts(lib):
     assert subchart(month, 1, *annual, None) == -1
 
 
+def check_planet_references(lib):
+    i = ct.c_int
+    saturn = lib.vv_lal_kitab_saturn_eye_houses
+    mercury = lib.vv_lal_kitab_mercury_reference
+    d = ct.c_double
+    saturn.argtypes = [i, ct.POINTER(i)]
+    mercury.argtypes = [i, ct.POINTER(d)]
+    saturn_targets = {1: (7,), 2: (8, 12), 3: (5, 9, 11),
+                      4: (2, 8, 10, 11), 10: (2, 3, 4, 5)}
+    sun, moon, me, venus, mars, jupiter, sa, rahu, ketu = range(9)
+    mercury_targets = ((sun,), (jupiter,), (mars,), (moon,), (jupiter,),
+                       (ketu,), (me, venus), (mars,), (), (sa,), (jupiter,), (rahu,))
+    out = i()
+    mercury_out = (d * 2)()
+    for house, grahas in enumerate(mercury_targets, 1):
+        assert mercury(house, mercury_out) == 0
+        assert tuple(mercury_out) == (sum(1 << g for g in grahas), {3: 1, 8: -1}.get(house, 0))
+        assert saturn(house, ct.byref(out)) == 0
+        assert out.value == sum(1 << (h - 1) for h in saturn_targets.get(house, ()))
+
+    out.value = 42
+    mercury_out[:] = (42, 42)
+    for house in (0, 13):
+        assert saturn(house, ct.byref(out)) == -1 and out.value == 42
+        assert mercury(house, mercury_out) == -1 and tuple(mercury_out) == (42, 42)
+    assert saturn(1, None) == -1
+    assert mercury(1, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -663,6 +692,7 @@ def main(library):
     check_subcharts(lib)
     check_conditional_rules(lib)
     check_rajayoga(lib)
+    check_planet_references(lib)
     check_phaladesh_pages(lib)
     check_rules(lib)
 

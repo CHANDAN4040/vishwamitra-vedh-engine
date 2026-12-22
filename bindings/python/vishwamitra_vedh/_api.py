@@ -643,6 +643,8 @@ SIGNATURES = {
     'vv_lal_kitab_house_info': (I, [('house', 'in', I, None), ('out', 'out_array', D, 5)]),
     'vv_lal_kitab_drishti': (I, [('house', 'in', I, None), ('out', 'out_array', D, 3)]),
     'vv_lal_kitab_graha_drishti': (I, [('graha', 'in', I, None), ('house', 'in', I, None), ('out', 'out_array', D, 4)]),
+    'vv_lal_kitab_saturn_eye_houses': (I, [('saturn_house', 'in', I, None), ('target_houses', 'out', P(I), None)]),
+    'vv_lal_kitab_mercury_reference': (I, [('mercury_house', 'in', I, None), ('out', 'out_array', D, 2)]),
     'vv_lal_kitab_rin_confirmed': (I, [('placement_rin', 'in', I, None), ('manda_grahas', 'in', I, None), ('confirmed_rin', 'out', P(I), None)]),
     'vv_lal_kitab_analysis': (I, [('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('out', 'out_array', D, 6)]),
     'vv_lal_kitab_phaladesh_page': (I, [('graha', 'in', I, None), ('house', 'in', I, None), ('printed_page', 'out', P(I), None)]),

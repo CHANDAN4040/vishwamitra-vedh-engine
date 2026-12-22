@@ -626,6 +626,8 @@
 #define bd_lal_kitab_house_info vv_lal_kitab_house_info
 #define bd_lal_kitab_drishti vv_lal_kitab_drishti
 #define bd_lal_kitab_graha_drishti vv_lal_kitab_graha_drishti
+#define bd_lal_kitab_saturn_eye_houses vv_lal_kitab_saturn_eye_houses
+#define bd_lal_kitab_mercury_reference vv_lal_kitab_mercury_reference
 #define bd_lal_kitab_rin_confirmed vv_lal_kitab_rin_confirmed
 #define bd_lal_kitab_analysis vv_lal_kitab_analysis
 #define bd_lal_kitab_phaladesh_page vv_lal_kitab_phaladesh_page

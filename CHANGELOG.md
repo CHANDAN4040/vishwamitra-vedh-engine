@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add Saturn’s explicit eye targets and Mercury’s Tote Ki 35 graha
+  references from the 1952 Lal Kitab text.
+
 - Add the children-related annual reference house from the Lal Kitab
   Varshphal chapter, including the fallback to annual Ketu.
 

@@ -1877,6 +1877,40 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_saturn_eye_houses": {
+  "ret": "int",
+  "params": [
+   [
+    "saturn_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "target_houses",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_mercury_reference": {
+  "ret": "int",
+  "params": [
+   [
+    "mercury_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
+   ]
+  ]
+ },
  "vv_lal_kitab_rin_confirmed": {
   "ret": "int",
   "params": [

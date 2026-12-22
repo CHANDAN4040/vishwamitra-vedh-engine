@@ -429,6 +429,29 @@ VV_EXPORT int vv_lal_kitab_graha_drishti(int graha, int house, double out[4]) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_saturn_eye_houses(int saturn_house, int *target_houses) {
+    static const int targets[12] = {
+        [0] = H(7), [1] = H(8) | H(12), [2] = H(5) | H(9) | H(11),
+        [3] = H(2) | H(8) | H(10) | H(11), [9] = H(2) | H(3) | H(4) | H(5),
+    };
+    if (!target_houses || saturn_house < 1 || saturn_house > 12)
+        return VV_INVALID;
+    *target_houses = targets[saturn_house - 1];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_mercury_reference(int mercury_house, double out[2]) {
+    static const int references[12] = {
+        B(SU), B(JU), B(MA), B(MO), B(JU), B(KE),
+        B(ME) | B(VE), B(MA), 0, B(SA), B(JU), B(RA),
+    };
+    if (!out || mercury_house < 1 || mercury_house > 12)
+        return VV_INVALID;
+    out[0] = references[mercury_house - 1];
+    out[1] = mercury_house == 3 ? 1 : mercury_house == 8 ? -1 : 0;
+    return VV_OK;
+}
+
 static int read_houses(const int in[9], int h[9], int occ[13]) {
     for (int i = 0; i <= 12; ++i) occ[i] = 0;
     for (int g = 0; g < 9; ++g) {

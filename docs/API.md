@@ -620,6 +620,18 @@ Graha-specific drishti. The first three values are the house's normal targets an
 int vv_lal_kitab_graha_drishti(int graha, int house, double out[4]);
 ```
 
+Houses explicitly named in Saturn's "eyes" rule (printed p. 597). Returns a house mask with house 1 in bit 0; zero means the passage gives no explicit targets for this placement.
+
+```c
+int vv_lal_kitab_saturn_eye_houses(int saturn_house, int *target_houses);
+```
+
+Grahas associated with Mercury's house in the Tote Ki 35 table (printed pp. 1060–1061). Output is a graha mask in chart order, then the Mars designation: 1 for nek, -1 for bad, 0 otherwise. House 7 has two entries; house 9 is explicitly absent.
+
+```c
+int vv_lal_kitab_mercury_reference(int mercury_house, double out[2]);
+```
+
 Apply the manda condition (pp. 122–124) to the placement rin mask returned by vv_lal_kitab_analysis. manda_grahas is a graha bitmask in chart order from Sun to Ketu. Each confirmed rin retains its VV_LK_RIN_* bit only if its afflicted graha is in manda_grahas.
 
 ```c

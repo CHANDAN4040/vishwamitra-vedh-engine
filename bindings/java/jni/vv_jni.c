@@ -565,6 +565,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 4);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabSaturnEyeHouses(JNIEnv *env, jclass cls, jint saturn_house) {
+    int o_target_houses;
+    int r = vv_lal_kitab_saturn_eye_houses(saturn_house, &o_target_houses);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_saturn_eye_houses", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_target_houses;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMercuryReference(JNIEnv *env, jclass cls, jint mercury_house) {
+    double o_out[2];
+    int r = vv_lal_kitab_mercury_reference(mercury_house, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_mercury_reference", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabRinConfirmed(JNIEnv *env, jclass cls, jint placement_rin, jint manda_grahas) {
     int o_confirmed_rin;
     int r = vv_lal_kitab_rin_confirmed(placement_rin, manda_grahas, &o_confirmed_rin);

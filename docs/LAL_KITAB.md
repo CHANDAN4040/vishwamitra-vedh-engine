@@ -281,6 +281,23 @@ debilitated there.
 `VV_LK_MASNUI_*` are the thirteen pairs of the table on p. 27. A pair
 counts when both grahas share a house.
 
+### Planet-specific reading references
+
+`vv_lal_kitab_saturn_eye_houses` returns the explicit target houses
+in the Saturn passage on printed p. 597. The mask has house 1 in bit
+0. Saturn in house 1 names house 7; in house 2 it names 8 and 12;
+in house 3 it names 5, 9 and 11; in house 4 it names 2, 8, 10 and 11;
+and in house 10 it names 2, 3, 4 and 5. A zero mask means this
+passage gives a description or condition instead of a set of targets.
+The regular house aspects and the Saturn-in-6 exception remain
+available through the drishti APIs.
+
+`vv_lal_kitab_mercury_reference` returns the reference graha mask from
+the Tote Ki 35 table on pp. 1060–1061. House 7 gives both Mercury and
+Venus. House 9 yields an empty mask because the text explicitly
+omits it. Houses 3 and 8 both reference Mars. The second output is
+1 for nek Mars in house 3, -1 for bad Mars in house 8, or 0 otherwise.
+
 ### Phaladesh reading index
 
 `vv_lal_kitab_phaladesh_page` locates all 108 individual graha-and-house
