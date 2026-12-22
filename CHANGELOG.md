@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add Lal Kitab's special Mercury and Saturn drishti targets, and filter the
+  placement rin indications by the afflicted grahas assessed as manda.
+
 - Add monthly, daily, hourly, minute, second, night and daylight subcharts
   from the Lal Kitab Varshphal examples.
 

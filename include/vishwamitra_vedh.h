@@ -408,6 +408,19 @@ VV_API int vv_lal_kitab_house_info(int house, double out[5]);
  * 3>11 and 5>9 are 50, 6>12 and 8>2 are 25. Other houses cast none. */
 VV_API int vv_lal_kitab_drishti(int house, double out[3]);
 
+/* Graha-specific drishti. The first three values are the house's
+ * normal targets and strength, as in vv_lal_kitab_drishti. The fourth
+ * is the exceptional target (0 if absent): Mercury in 12 sees 6
+ * (pp. 104, 106–107); Saturn in 6 sees 2 (pp. 616–617). The text
+ * supplies no percentage for either exception. */
+VV_API int vv_lal_kitab_graha_drishti(int graha, int house, double out[4]);
+
+/* Apply the manda condition (pp. 122–124) to the placement rin mask
+ * returned by vv_lal_kitab_analysis. manda_grahas is a graha bitmask in
+ * chart order from Sun to Ketu. Each confirmed rin retains its
+ * VV_LK_RIN_* bit only if its afflicted graha is in manda_grahas. */
+VV_API int vv_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, int *confirmed_rin);
+
 /* Chart analysis, pp. 27, 43-49, 97-98, 125-127 and 226-227. Output:
  * sleeping grahas, sleeping houses, rin bits, teva flags, kayam grahas
  * and masnui bits. A graha in its pakka ghar is always awake. In 1, 3,

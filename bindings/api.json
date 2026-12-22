@@ -1596,6 +1596,49 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_graha_drishti",
+   "ret": "int",
+   "params": [
+    {
+     "name": "graha",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_rin_confirmed",
+   "ret": "int",
+   "params": [
+    {
+     "name": "placement_rin",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "manda_grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "confirmed_rin",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_analysis",
    "ret": "int",
    "params": [

@@ -1684,6 +1684,52 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_graha_drishti": {
+  "ret": "int",
+  "params": [
+   [
+    "graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    4
+   ]
+  ]
+ },
+ "vv_lal_kitab_rin_confirmed": {
+  "ret": "int",
+  "params": [
+   [
+    "placement_rin",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "confirmed_rin",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
  "vv_lal_kitab_analysis": {
   "ret": "int",
   "params": [

@@ -329,6 +329,18 @@ VV_EXPORT int vv_lal_kitab_drishti(int house, double out[3]) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_graha_drishti(int graha, int house, double out[4]) {
+    const int index = graha_index(graha);
+    if (index < 0 || vv_lal_kitab_drishti(house, out) != VV_OK)
+        return VV_INVALID;
+    static const struct { int from, to; } exceptional[9] = {
+        [ME] = {12, 6},
+        [SA] = {6, 2},
+    };
+    out[3] = exceptional[index].from == house ? exceptional[index].to : 0;
+    return VV_OK;
+}
+
 static int read_houses(const int in[9], int h[9], int occ[13]) {
     for (int i = 0; i <= 12; ++i) occ[i] = 0;
     for (int g = 0; g < 9; ++g) {
@@ -427,6 +439,20 @@ static int rin_mask(const int occ[13]) {
         for (int k = 1; k <= 12; ++k)
             if ((lk_rin[r].houses & H(k)) && (occ[k] & lk_rin[r].enemies)) mask |= 1 << r;
     return mask;
+}
+
+VV_EXPORT int vv_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, int *confirmed_rin) {
+    static const int afflicted[] = {JU, SU, MO, VE, MA, ME, SA, RA, KE};
+    const int all_flags = B(9) - 1;
+    if (!confirmed_rin || (placement_rin & ~all_flags) || (manda_grahas & ~all_flags))
+        return VV_INVALID;
+    int matched = 0;
+    for (int r = 0; r < 9; ++r) {
+        if (manda_grahas & B(afflicted[r]))
+            matched |= B(r);
+    }
+    *confirmed_rin = placement_rin & matched;
+    return VV_OK;
 }
 
 /* p. 226, note 1: enemy pairs that blind house 10. */

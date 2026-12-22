@@ -477,6 +477,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 3);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabGrahaDrishti(JNIEnv *env, jclass cls, jint graha, jint house) {
+    double o_out[4];
+    int r = vv_lal_kitab_graha_drishti(graha, house, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_graha_drishti", r); return NULL; }
+    double all[4];
+    int k = 0;
+    for (int i = 0; i < 4; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 4);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabRinConfirmed(JNIEnv *env, jclass cls, jint placement_rin, jint manda_grahas) {
+    int o_confirmed_rin;
+    int r = vv_lal_kitab_rin_confirmed(placement_rin, manda_grahas, &o_confirmed_rin);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_rin_confirmed", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_confirmed_rin;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabAnalysis(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
     double o_out[6];
     int r = vv_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);

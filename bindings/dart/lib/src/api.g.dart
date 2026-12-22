@@ -692,6 +692,12 @@ external int _vv_lal_kitab_house_info(int house, Pointer<Double> out);
 @Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_drishti', assetId: _asset)
 external int _vv_lal_kitab_drishti(int house, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_graha_drishti', assetId: _asset)
+external int _vv_lal_kitab_graha_drishti(int graha, int house, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_rin_confirmed', assetId: _asset)
+external int _vv_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, Pointer<Int32> confirmed_rin);
+
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_analysis', assetId: _asset)
 external int _vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
@@ -1811,6 +1817,26 @@ List<double>? lalKitabDrishti(int house) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_drishti', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabGrahaDrishti(int graha, int house) {
+  return using((arena) {
+    final o_out = arena<Double>(4);
+    final r = _vv_lal_kitab_graha_drishti(graha, house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_graha_drishti', r);
+    return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabRinConfirmed(int placement_rin, int manda_grahas) {
+  return using((arena) {
+    final o_confirmed_rin = arena<Int32>(1);
+    final r = _vv_lal_kitab_rin_confirmed(placement_rin, manda_grahas, o_confirmed_rin);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_rin_confirmed', r);
+    return <double>[...o_confirmed_rin.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 
