@@ -1321,6 +1321,79 @@ VV_EXPORT int vv_lal_kitab_jupiter_fifth_sixth_flags(int year_of_life, int sun, 
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_jupiter_seventh_eighth_flags(int sun, int moon, int mercury, int venus,
+                                                         int mars, int jupiter, int saturn, int rahu,
+                                                         int ketu, int manda_grahas, int uttam_grahas,
+                                                         int uttam_houses, int context, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    const int context_mask = (VV_LK_JUPITER_7_8_INPUT_MARS_NEK_LINK_SECOND << 1) - 1;
+    if (!flags || ((manda_grahas | uttam_grahas) & ~(B(9) - 1)) ||
+        (uttam_houses & ~(B(12) - 1)) || (context & ~context_mask) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    int enemies = B(ME) | B(VE) | B(RA);
+    if (context & VV_LK_JUPITER_7_8_INPUT_SATURN_PAPI)
+        enemies |= B(SA);
+    const int reference = occupied[2] | occupied[5] | occupied[9] | occupied[12];
+    int result = 0;
+    if (jupiter == 7) {
+        if (saturn == 7 || saturn == 9)
+            result |= VV_LK_JUPITER_SEVENTH_SATURN_7_OR_9;
+        if (uttam_grahas & B(KE))
+            result |= VV_LK_JUPITER_SEVENTH_KETU_UTTAM;
+        if (uttam_grahas & B(ME))
+            result |= VV_LK_JUPITER_SEVENTH_MERCURY_UTTAM;
+        if (uttam_grahas & B(RA))
+            result |= VV_LK_JUPITER_SEVENTH_RAHU_UTTAM;
+        if (sun == 1)
+            result |= VV_LK_JUPITER_SEVENTH_SUN_FIRST;
+        if ((reference | occupied[1]) & lk_friends[JU])
+            result |= VV_LK_JUPITER_SEVENTH_FRIEND_REFERENCE;
+        if (!occupied[2]) {
+            result |= VV_LK_JUPITER_SEVENTH_SECOND_EMPTY;
+            if (!occupied[1])
+                result |= VV_LK_JUPITER_SEVENTH_FIRST_SECOND_EMPTY;
+        }
+        if ((reference | occupied[7]) & enemies)
+            result |= VV_LK_JUPITER_SEVENTH_ENEMY_REFERENCE;
+        if (manda_grahas & B(VE))
+            result |= VV_LK_JUPITER_SEVENTH_VENUS_MANDA;
+        if ((occupied[2] | occupied[6] | occupied[12]) & (B(SA) | B(ME)))
+            result |= VV_LK_JUPITER_SEVENTH_SATURN_OR_MERCURY_2_6_12;
+        if ((occupied[9] | occupied[11]) & (B(SA) | B(ME)) & manda_grahas)
+            result |= VV_LK_JUPITER_SEVENTH_MANDA_SATURN_OR_MERCURY_9_11;
+        if (manda_grahas & B(JU))
+            result |= VV_LK_JUPITER_SEVENTH_JUPITER_MANDA;
+    } else if (jupiter == 8) {
+        const int favorable_pair = H(2) | H(4);
+        const int favorable_group = H(2) | H(5) | H(9) | H(12);
+        if ((uttam_houses & favorable_pair) == favorable_pair)
+            result |= VV_LK_JUPITER_EIGHTH_HOUSES_2_4_UTTAM;
+        if ((uttam_grahas & B(MO)) && (uttam_houses & favorable_group) == favorable_group)
+            result |= VV_LK_JUPITER_EIGHTH_MOON_REF_UTTAM;
+        if (H(venus) & (H(2) | H(6) | H(8)))
+            result |= VV_LK_JUPITER_EIGHTH_VENUS_2_6_8;
+        if (mercury != 9)
+            result |= VV_LK_JUPITER_EIGHTH_MERCURY_OUTSIDE_9;
+        if (context & (VV_LK_JUPITER_7_8_INPUT_MARS_NEK | VV_LK_JUPITER_7_8_INPUT_MARS_NEK_LINK_SECOND))
+            result |= VV_LK_JUPITER_EIGHTH_MARS_NEK_OR_LINK_SECOND;
+        if ((H(saturn) | H(mars)) & (H(4) | H(7)))
+            result |= VV_LK_JUPITER_EIGHTH_SATURN_OR_MARS_4_7;
+        if ((manda_grahas & B(JU)) || (context & VV_LK_JUPITER_7_8_INPUT_JUPITER_SURROUNDED_BY_ENEMIES))
+            result |= VV_LK_JUPITER_EIGHTH_JUPITER_MANDA_OR_SURROUNDED;
+        if ((manda_grahas & B(MA)) || (context & VV_LK_JUPITER_7_8_INPUT_MARS_BAD))
+            result |= VV_LK_JUPITER_EIGHTH_MARS_MANDA_OR_BAD;
+        if (reference & enemies)
+            result |= VV_LK_JUPITER_EIGHTH_ENEMY_REFERENCE;
+        if (manda_grahas & B(ME))
+            result |= VV_LK_JUPITER_EIGHTH_MERCURY_MANDA;
+    }
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year) {
     if (!last_year || sun_house < 1 || sun_house > 12 || jupiter_house < 1 || jupiter_house > 12)
         return VV_INVALID;
