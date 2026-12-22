@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Evaluate the chart-dependent conditions in the Lal Kitab Saturn
+  eye passage, alongside the existing explicit target houses.
+
 - Evaluate nine explicit house-specific Lal Kitab multi-graha criteria
   from the larger conjunction readings.
 

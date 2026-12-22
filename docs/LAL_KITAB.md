@@ -292,6 +292,23 @@ passage gives a description or condition instead of a set of targets.
 The regular house aspects and the Saturn-in-6 exception remain
 available through the drishti APIs.
 
+`vv_lal_kitab_saturn_eye_conditions` adds the remaining chart-dependent
+conditions in the p. 597 eye passage. It returns the existing explicit
+target-house mask plus the following condition flags.
+
+| Saturn's house | Condition |
+| --- | --- |
+| 5 | House 10 is empty, or Jupiter or Ketu is there. The two cases give separate flags. |
+| 6 | House 2 is empty. |
+| 7 | Saturn is kayam or awake. |
+| 8 | House 3 is empty or holds a papi graha. |
+| 9 | A friend of Saturn occupies house 2. |
+| 11 | House 3 holds a pap graha, or house 1 holds a friend of Saturn. |
+| 12 | House 2 holds a friend of Saturn, or Venus and Mars are both kayam. |
+
+The implementation follows the p. 42 distinction between the two terms: pap means Rahu and Ketu, while papi also includes Saturn.
+Kayam, waking and friendship use the existing engine rules.
+
 `vv_lal_kitab_mercury_reference` returns the reference graha mask from
 the Tote Ki 35 table on pp. 1060–1061. House 7 gives both Mercury and
 Venus. House 9 yields an empty mask because the text explicitly

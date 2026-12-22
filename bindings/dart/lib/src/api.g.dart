@@ -151,6 +151,14 @@ const int LK_MASNUI_RAHU_HIGH = 512;
 const int LK_MASNUI_RAHU_LOW = 1024;
 const int LK_MASNUI_KETU_HIGH = 2048;
 const int LK_MASNUI_KETU_LOW = 4096;
+const int LK_SATURN_FIFTH_EMPTY_TENTH = 1;
+const int LK_SATURN_FIFTH_JUPITER_KETU_TENTH = 2;
+const int LK_SATURN_SIXTH_EMPTY_SECOND = 4;
+const int LK_SATURN_SEVENTH_KAYAM_OR_AWAKE = 8;
+const int LK_SATURN_EIGHTH_PAPI_OR_EMPTY_THIRD = 16;
+const int LK_SATURN_NINTH_FRIEND_SECOND = 32;
+const int LK_SATURN_ELEVENTH_PAP_THIRD_OR_FRIEND_FIRST = 64;
+const int LK_SATURN_TWELFTH_FRIEND_OR_KAYAM = 128;
 const int LK_TRIPLE_JU_VE_ME_7 = 1;
 const int LK_TRIPLE_JU_VE_SA_9 = 2;
 const int LK_TRIPLE_JU_MA_SA_2 = 4;
@@ -751,6 +759,9 @@ external int _vv_lal_kitab_graha_drishti(int graha, int house, Pointer<Double> o
 
 @Native<Int32 Function(Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_saturn_eye_houses', assetId: _asset)
 external int _vv_lal_kitab_saturn_eye_houses(int saturn_house, Pointer<Int32> target_houses);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_saturn_eye_conditions', assetId: _asset)
+external int _vv_lal_kitab_saturn_eye_conditions(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_mercury_reference', assetId: _asset)
 external int _vv_lal_kitab_mercury_reference(int mercury_house, Pointer<Double> out);
@@ -2023,6 +2034,16 @@ List<double>? lalKitabSaturnEyeHouses(int saturn_house) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_saturn_eye_houses', r);
     return <double>[...o_target_houses.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabSaturnEyeConditions(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_lal_kitab_saturn_eye_conditions(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_saturn_eye_conditions', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
   });
 }
 

@@ -652,6 +652,29 @@ Houses explicitly named in Saturn's "eyes" rule (printed p. 597). Returns a hous
 int vv_lal_kitab_saturn_eye_houses(int saturn_house, int *target_houses);
 ```
 
+Conditional entries in Saturn's eye passage on printed p. 597.
+
+```c
+enum {
+    VV_LK_SATURN_FIFTH_EMPTY_TENTH = 1,
+    VV_LK_SATURN_FIFTH_JUPITER_KETU_TENTH = 2,
+    VV_LK_SATURN_SIXTH_EMPTY_SECOND = 4,
+    VV_LK_SATURN_SEVENTH_KAYAM_OR_AWAKE = 8,
+    VV_LK_SATURN_EIGHTH_PAPI_OR_EMPTY_THIRD = 16,
+    VV_LK_SATURN_NINTH_FRIEND_SECOND = 32,
+    VV_LK_SATURN_ELEVENTH_PAP_THIRD_OR_FRIEND_FIRST = 64,
+    VV_LK_SATURN_TWELFTH_FRIEND_OR_KAYAM = 128
+};
+```
+
+Chart-order house inputs. Output is the explicit target-house mask followed by the matching VV_LK_SATURN_* condition mask.
+
+```c
+int vv_lal_kitab_saturn_eye_conditions(int sun, int moon, int mercury, int venus,
+                                              int mars, int jupiter, int saturn, int rahu,
+                                              int ketu, double out[2]);
+```
+
 Grahas associated with Mercury's house in the Tote Ki 35 table (printed pp. 1060–1061). Output is a graha mask in chart order, then the Mars designation: 1 for nek, -1 for bad, 0 otherwise. House 7 has two entries; house 9 is explicitly absent.
 
 ```c
