@@ -766,6 +766,24 @@ enum {
 VV_API int vv_lal_kitab_sun_saturn_state(int year_of_life, int sun_house, int saturn_house,
                                         int manda_grahas, int *flags);
 
+/* Pair bits for the savings conditions on printed p. 1113. */
+enum {
+    VV_LK_SAVINGS_JUPITER_SUN = 1,
+    VV_LK_SAVINGS_SUN_MERCURY = 2,
+    VV_LK_SAVINGS_JUPITER_SATURN = 4,
+    VV_LK_SAVINGS_MERCURY_SATURN = 8
+};
+
+/* Detect the four alternatives for those pairs: sharing a house assessed
+ * as nek, being assessed as companions, occupying separate houses while
+ * both kayam, and occupying separate houses with a friend in each.
+ * Supply the house mask for nek houses and a VV_LK_SAVINGS_* mask for
+ * the companion assessment. Return the four pair masks in this order. */
+VV_API int vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, int venus,
+                                             int mars, int jupiter, int saturn, int rahu,
+                                             int ketu, int nek_houses, int companion_pairs,
+                                             double out[4]);
+
 /* Traditional wealth-reading references (printed pp. 1111, 1113–1114).
  * Return occupant masks for houses 11, 12, 9, 2 and 5, then the
  * separate-kayam pair mask (Jupiter/Sun, Sun/Mercury, Jupiter/Saturn,

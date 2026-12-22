@@ -234,6 +234,10 @@ export const CONSTANTS = {
  "VV_LK_SUN_SATURN_SATURN_NEECH": 2,
  "VV_LK_SUN_SATURN_MARS_BAD": 4,
  "VV_LK_SUN_SATURN_RAHU_MANDA": 8,
+ "VV_LK_SAVINGS_JUPITER_SUN": 1,
+ "VV_LK_SAVINGS_SUN_MERCURY": 2,
+ "VV_LK_SAVINGS_JUPITER_SATURN": 4,
+ "VV_LK_SAVINGS_MERCURY_SATURN": 8,
  "VV_LK_MARRIAGE_VENUS4_AGE": 1,
  "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
  "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -3127,6 +3131,83 @@ export const SIGNATURES = {
     "out",
     "int*",
     null
+   ]
+  ]
+ },
+ "vv_lal_kitab_wealth_savings_pairs": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "nek_houses",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "companion_pairs",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    4
    ]
   ]
  },

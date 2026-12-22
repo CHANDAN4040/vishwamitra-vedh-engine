@@ -549,8 +549,16 @@ The sixth output identifies the separately placed kayam pairs named on
 p. 1113, in bit order Jupiter–Sun, Sun–Mercury, Jupiter–Saturn and
 Mercury–Saturn. The seventh marks the named conjunctions of p. 1114
 when the two grahas are alone in their house, in bit order
-Mercury–Jupiter, Venus–Jupiter and Saturn–Sun. Other variants in the
-traditional discussion require their own rules.
+Mercury–Jupiter, Venus–Jupiter and Saturn–Sun.
+
+For the four savings pairs on p. 1113, `vv_lal_kitab_wealth_savings_pairs`
+returns distinct masks for each of the passage’s four alternatives.
+A pair can share a house assessed as nek, be assessed as companions,
+occupy separate houses with both grahas kayam, or occupy separate houses
+with a friend of each graha sharing its house. The API uses the
+directional friendship table and the existing kayam calculation.
+Nek houses and companion relationships are supplied as contextual
+assessments.
 
 ### Marriage passage
 

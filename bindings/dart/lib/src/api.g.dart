@@ -243,6 +243,10 @@ const int LK_SUN_SATURN_SUN_NEECH = 1;
 const int LK_SUN_SATURN_SATURN_NEECH = 2;
 const int LK_SUN_SATURN_MARS_BAD = 4;
 const int LK_SUN_SATURN_RAHU_MANDA = 8;
+const int LK_SAVINGS_JUPITER_SUN = 1;
+const int LK_SAVINGS_SUN_MERCURY = 2;
+const int LK_SAVINGS_JUPITER_SATURN = 4;
+const int LK_SAVINGS_MERCURY_SATURN = 8;
 const int LK_MARRIAGE_VENUS4_AGE = 1;
 const int LK_MARRIAGE_VENUS4_OBSTRUCTION = 2;
 const int LK_MARRIAGE_SATURN6_CAUTION = 4;
@@ -893,6 +897,9 @@ external int _vv_lal_kitab_mars_context_flags(int sun, int moon, int mercury, in
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_sun_saturn_state', assetId: _asset)
 external int _vv_lal_kitab_sun_saturn_state(int year_of_life, int sun_house, int saturn_house, int manda_grahas, Pointer<Int32> flags);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_wealth_savings_pairs', assetId: _asset)
+external int _vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int nek_houses, int companion_pairs, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_wealth_references', assetId: _asset)
 external int _vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
@@ -2332,6 +2339,16 @@ List<double>? lalKitabSunSaturnState(int year_of_life, int sun_house, int saturn
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_sun_saturn_state', r);
     return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabWealthSavingsPairs(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int nek_houses, int companion_pairs) {
+  return using((arena) {
+    final o_out = arena<Double>(4);
+    final r = _vv_lal_kitab_wealth_savings_pairs(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, nek_houses, companion_pairs, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_wealth_savings_pairs', r);
+    return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
   });
 }
 
