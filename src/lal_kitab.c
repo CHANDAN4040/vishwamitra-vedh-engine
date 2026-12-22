@@ -241,6 +241,22 @@ VV_EXPORT int vv_lal_kitab_ordinary_effect_house(int year_of_life, int natal_hou
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_children_effect_house(int year_of_life, int ketu_natal_house,
+                                                 int occupied_houses, double out[2]) {
+    if (!out || ketu_natal_house < 1 || ketu_natal_house > 12 ||
+        (occupied_houses & ~0xfff) || !(occupied_houses & (1 << (ketu_natal_house - 1))))
+        return VV_INVALID;
+    int house;
+    const int annual = !(occupied_houses & (1 << 4));
+    const int status = annual ? vv_lal_kitab_varshphal_house(year_of_life, ketu_natal_house, &house)
+                              : vv_lal_kitab_ordinary_effect_house(year_of_life, 5, occupied_houses, &house);
+    if (status != VV_OK)
+        return status;
+    out[0] = house;
+    out[1] = annual;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occupied,
                                            int annual_sun_house, int *month) {
     if (!month || annual_house < 1 || annual_house > 12 ||

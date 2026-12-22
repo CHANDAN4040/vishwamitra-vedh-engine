@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the children-related annual reference house from the Lal Kitab
+  Varshphal chapter, including the fallback to annual Ketu.
+
 - Add the Lal Kitab palm-sign chart conversion and the twelve traditional
   property-direction references, including wall and courtyard distinctions.
 

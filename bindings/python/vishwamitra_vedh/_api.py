@@ -635,6 +635,7 @@ SIGNATURES = {
     'vv_lal_kitab_varshphal': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('true_node', 'in', I, None), ('year_of_life', 'in', I, None), ('out', 'out_array', D, 9)]),
     'vv_lal_kitab_individual_effect_house': (I, [('year_of_life', 'in', I, None), ('natal_house', 'in', I, None), ('house', 'out', P(I), None)]),
     'vv_lal_kitab_ordinary_effect_house': (I, [('year_of_life', 'in', I, None), ('natal_house', 'in', I, None), ('occupied_houses', 'in', I, None), ('house', 'out', P(I), None)]),
+    'vv_lal_kitab_children_effect_house': (I, [('year_of_life', 'in', I, None), ('ketu_natal_house', 'in', I, None), ('occupied_houses', 'in', I, None), ('out', 'out_array', D, 2)]),
     'vv_lal_kitab_varshphal_month': (I, [('annual_house', 'in', I, None), ('natal_house_occupied', 'in', I, None), ('annual_sun_house', 'in', I, None), ('month', 'out', P(I), None)]),
     'vv_lal_kitab_rotate_house': (I, [('house', 'in', I, None), ('anchor_house', 'in', I, None), ('target_house', 'in', I, None), ('rotated_house', 'out', P(I), None)]),
     'vv_lal_kitab_subchart': (I, [('kind', 'in', I, None), ('ordinal', 'in', I, None), ('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('out', 'out_array', D, 9)]),

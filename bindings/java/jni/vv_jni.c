@@ -477,6 +477,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabChildrenEffectHouse(JNIEnv *env, jclass cls, jint year_of_life, jint ketu_natal_house, jint occupied_houses) {
+    double o_out[2];
+    int r = vv_lal_kitab_children_effect_house(year_of_life, ketu_natal_house, occupied_houses, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_children_effect_house", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabVarshphalMonth(JNIEnv *env, jclass cls, jint annual_house, jint natal_house_occupied, jint annual_sun_house) {
     int o_month;
     int r = vv_lal_kitab_varshphal_month(annual_house, natal_house_occupied, annual_sun_house, &o_month);
