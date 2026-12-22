@@ -383,6 +383,20 @@ house 1 is empty. The engine reproduces both tables printed in the book.
 The second test on p. 149, a natal house-10 graha that returns to house
 10 in the Varshphal, is available through `vv_lal_kitab_varshphal_house`.
 
+### Grahaphal, rashiphal and neech placements
+
+`vv_lal_kitab_effect_classes` matches the nine placements against the
+printed p. 51 table. The four outputs are masks for grahaphal,
+rashiphal, wealth-specific rashiphal and neech. Saturn in 3 or 11
+and Rahu in 12 appear in both primary rows, so both flags are retained.
+Blank cells give no match. The wealth note spanning houses 6 and 7 is
+reported separately: the listed male grahas in house 6 use the
+Sun–Jupiter–Mars grouping on p. 156 and the named Sun in house 7
+is also placed in that mask. The last mask is the table's neech
+dignity. The broader descriptions on printed pp. 38 and 154–155
+can depend on the birth-time or companion graha, so the chart-upay
+API still accepts the caller's full assessment.
+
 ### Traditional helper grahas
 
 `vv_lal_kitab_upay_helper_mask` applies four cases on printed pp. 151–153.

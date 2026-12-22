@@ -738,6 +738,9 @@ external int _vv_lal_kitab_saturn_eye_houses(int saturn_house, Pointer<Int32> ta
 @Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_mercury_reference', assetId: _asset)
 external int _vv_lal_kitab_mercury_reference(int mercury_house, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_effect_classes', assetId: _asset)
+external int _vv_lal_kitab_effect_classes(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_rin_confirmed', assetId: _asset)
 external int _vv_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, Pointer<Int32> confirmed_rin);
 
@@ -1992,6 +1995,16 @@ List<double>? lalKitabMercuryReference(int mercury_house) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_mercury_reference', r);
     return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabEffectClasses(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_out = arena<Double>(4);
+    final r = _vv_lal_kitab_effect_classes(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_effect_classes', r);
+    return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
   });
 }
 

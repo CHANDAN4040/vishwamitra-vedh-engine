@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Match the Lal Kitab grahaphal, rashiphal and neech table against a
+  chart, retaining overlapping entries and the separate wealth note.
+
 - Add the Lal Kitab reference houses for income, expenditure and savings
   and the selected kayam and isolated pairs from the wealth chapter.
 

@@ -491,6 +491,41 @@ static int read_houses(const int in[9], int h[9], int occ[13]) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_effect_classes(int sun, int moon, int mercury, int venus, int mars,
+                                          int jupiter, int saturn, int rahu, int ketu,
+                                          double out[4]) {
+    static const int grahaphal_by_house[] = {
+        B(MA), B(RA) | B(KE), B(SA), B(MO), B(JU) | B(SU), B(ME) | B(KE),
+        B(VE), B(MA), B(JU), B(SA), B(JU) | B(SA), B(RA),
+    };
+    static const int rashiphal_by_house[] = {
+        B(RA), 0, B(SA), B(MA), 0, 0,
+        0, B(VE) | B(KE), B(SA), B(ME) | B(KE), B(SA), B(ME) | B(JU) | B(RA),
+    };
+    static const int wealth_by_house[12] = {
+        [5] = B(JU) | B(SU) | B(MA), [6] = B(SU),
+    };
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!out || read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    int grahaphal = 0, rashiphal = 0, wealth = 0, neech = 0;
+    for (int graha = 0; graha < 9; ++graha) {
+        const int house = houses[graha] - 1;
+        const int bit = B(graha);
+        grahaphal |= grahaphal_by_house[house] & bit;
+        rashiphal |= rashiphal_by_house[house] & bit;
+        wealth |= wealth_by_house[house] & bit;
+        neech |= lk_debilitated[house] & bit;
+    }
+    out[0] = grahaphal;
+    out[1] = rashiphal;
+    out[2] = wealth;
+    out[3] = neech;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus, int mars,
                                       int jupiter, int saturn, int rahu, int ketu,
                                       int manda_grahas, int rashiphal_grahas, double out[5]) {

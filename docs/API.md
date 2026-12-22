@@ -658,6 +658,14 @@ Grahas associated with Mercury's house in the Tote Ki 35 table (printed pp. 1060
 int vv_lal_kitab_mercury_reference(int mercury_house, double out[2]);
 ```
 
+Match the printed p. 51 placement table for the nine grahas. Output in chart-order masks: grahaphal, rashiphal, wealth-specific rashiphal, and neech (debilitation). Printed overlaps are retained. The neech field describes the table dignity rather than a complete contextual manda assessment.
+
+```c
+int vv_lal_kitab_effect_classes(int sun, int moon, int mercury, int venus, int mars,
+                                       int jupiter, int saturn, int rahu, int ketu,
+                                       double out[4]);
+```
+
 Apply the manda condition (pp. 122–124) to the placement rin mask returned by vv_lal_kitab_analysis. manda_grahas is a graha bitmask in chart order from Sun to Ketu. Each confirmed rin retains its VV_LK_RIN_* bit only if its afflicted graha is in manda_grahas.
 
 ```c
