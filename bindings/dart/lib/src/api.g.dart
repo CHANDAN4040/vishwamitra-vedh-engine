@@ -151,6 +151,15 @@ const int LK_MASNUI_RAHU_HIGH = 512;
 const int LK_MASNUI_RAHU_LOW = 1024;
 const int LK_MASNUI_KETU_HIGH = 2048;
 const int LK_MASNUI_KETU_LOW = 4096;
+const int LK_TRIPLE_JU_VE_ME_7 = 1;
+const int LK_TRIPLE_JU_VE_SA_9 = 2;
+const int LK_TRIPLE_JU_MA_SA_2 = 4;
+const int LK_TRIPLE_JU_ME_SA_12 = 8;
+const int LK_TRIPLE_JU_ME_RA_12 = 16;
+const int LK_TRIPLE_JU_ME_KE_2 = 32;
+const int LK_TRIPLE_SU_MA_SA_11 = 64;
+const int LK_TRIPLE_SU_ME_SA_2_5_9_12 = 128;
+const int LK_TRIPLE_SU_ME_SA_8_JU_2 = 256;
 const int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
 const int LK_SUN_JUPITER_ASPECTS_MOON = 2;
 const int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
@@ -766,6 +775,9 @@ external int _vv_lal_kitab_group_page(int grahas, Pointer<Int32> printed_page);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_chart_reading_pages', assetId: _asset)
 external int _vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_triple_flags', assetId: _asset)
+external int _vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_jupiter_reading', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, Pointer<Double> out);
@@ -2091,6 +2103,16 @@ List<double>? lalKitabChartReadingPages(int sun, int moon, int mercury, int venu
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_chart_reading_pages', r);
     return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabTripleFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_triple_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_triple_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

@@ -362,6 +362,27 @@ from a chart's placements. Single occupants use the house-specific
 reading, pairs use their pair entry, and larger groups use their
 exact group entry. Empty and unindexed houses return zero.
 
+`vv_lal_kitab_triple_flags` detects these placement criteria using
+the exact houses named on printed pp. 923–933. The flag names below
+omit the common `VV_LK_TRIPLE_` prefix.
+
+| Flag | Grahas sharing a house | House | Printed page |
+| --- | --- | --- | --- |
+| `JU_VE_ME_7` | Jupiter–Venus–Mercury | 7 | 923 |
+| `JU_VE_SA_9` | Jupiter–Venus–Saturn | 9 | 924 |
+| `JU_MA_SA_2` | Jupiter–Mars–Saturn | 2 | 924–925 |
+| `JU_ME_SA_12` | Jupiter–Mercury–Saturn | 12 | 925–926 |
+| `JU_ME_RA_12` | Jupiter–Mercury–Rahu | 12 | 926 |
+| `JU_ME_KE_2` | Jupiter–Mercury–Ketu | 2 | 926 |
+| `SU_MA_SA_11` | Sun–Mars–Saturn | 11 | 932 |
+| `SU_ME_SA_2_5_9_12` | Sun–Mercury–Saturn | 2, 5, 9, 12 | 932 |
+| `SU_ME_SA_8_JU_2` | Sun–Mercury–Saturn plus Jupiter separately in 2 | 8 | 933 |
+
+Each condition can be checked directly on a natal or derived chart.
+Named placements can match in a house with additional grahas. The
+flags let callers distinguish these specific cases from the general
+reading referenced by the chapter index.
+
 ### Mars placement flags
 
 `vv_lal_kitab_mars_flags` reports the Mars chapter's explicit placement

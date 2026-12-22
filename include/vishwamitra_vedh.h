@@ -548,6 +548,24 @@ VV_API int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int 
                                             int mars, int jupiter, int saturn, int rahu,
                                             int ketu, double out[12]);
 
+/* Explicit multi-graha house criteria in the 1952 text, pp. 923–933. */
+enum {
+    VV_LK_TRIPLE_JU_VE_ME_7 = 1,
+    VV_LK_TRIPLE_JU_VE_SA_9 = 2,
+    VV_LK_TRIPLE_JU_MA_SA_2 = 4,
+    VV_LK_TRIPLE_JU_ME_SA_12 = 8,
+    VV_LK_TRIPLE_JU_ME_RA_12 = 16,
+    VV_LK_TRIPLE_JU_ME_KE_2 = 32,
+    VV_LK_TRIPLE_SU_MA_SA_11 = 64,
+    VV_LK_TRIPLE_SU_ME_SA_2_5_9_12 = 128,
+    VV_LK_TRIPLE_SU_ME_SA_8_JU_2 = 256
+};
+
+/* Report every matching criterion from nine chart-order houses. Other
+ * occupants do not prevent a match. The output is a VV_LK_TRIPLE_* mask. */
+VV_API int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venus, int mars,
+                                     int jupiter, int saturn, int rahu, int ketu, int *flags);
+
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {
     VV_LK_SUN_JUPITER_MERCURY_COMPANION = 1,

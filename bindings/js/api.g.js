@@ -142,6 +142,15 @@ export const CONSTANTS = {
  "VV_LK_MASNUI_RAHU_LOW": 1024,
  "VV_LK_MASNUI_KETU_HIGH": 2048,
  "VV_LK_MASNUI_KETU_LOW": 4096,
+ "VV_LK_TRIPLE_JU_VE_ME_7": 1,
+ "VV_LK_TRIPLE_JU_VE_SA_9": 2,
+ "VV_LK_TRIPLE_JU_MA_SA_2": 4,
+ "VV_LK_TRIPLE_JU_ME_SA_12": 8,
+ "VV_LK_TRIPLE_JU_ME_RA_12": 16,
+ "VV_LK_TRIPLE_JU_ME_KE_2": 32,
+ "VV_LK_TRIPLE_SU_MA_SA_11": 64,
+ "VV_LK_TRIPLE_SU_ME_SA_2_5_9_12": 128,
+ "VV_LK_TRIPLE_SU_ME_SA_8_JU_2": 256,
  "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
  "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
  "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
@@ -2310,6 +2319,71 @@ export const SIGNATURES = {
     "out_array",
     "double",
     12
+   ]
+  ]
+ },
+ "vv_lal_kitab_triple_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
    ]
   ]
  },
