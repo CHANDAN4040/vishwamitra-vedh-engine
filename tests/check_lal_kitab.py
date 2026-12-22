@@ -605,6 +605,38 @@ def check_group_reading_pages(lib):
     assert chart(*([1] * 9), None) == -1
 
 
+def check_triple_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_triple_flags
+    flags.argtypes = [i] * 9 + [ct.POINTER(i)]
+    su, mo, me, ve, ma, ju, sa, ra, ke = range(9)
+    criteria = (
+        ((ju, ve, me), (7,)), ((ju, ve, sa), (9,)), ((ju, ma, sa), (2,)),
+        ((ju, me, sa), (12,)), ((ju, me, ra), (12,)), ((ju, me, ke), (2,)),
+        ((su, ma, sa), (11,)), ((su, me, sa), (2, 5, 9, 12)),
+    )
+    out = i()
+    for bit, (grahas, houses) in enumerate(criteria):
+        for house in range(1, 13):
+            chart = [1 if house != 1 else 3] * 9
+            for body in grahas:
+                chart[body] = house
+            assert flags(*chart, ct.byref(out)) == 0
+            assert bool(out.value & (1 << bit)) == (house in houses)
+            chart[grahas[0]] = 1 if house != 1 else 3
+            assert flags(*chart, ct.byref(out)) == 0
+            assert not out.value & (1 << bit)
+    chart = [8, 1, 8, 1, 1, 2, 8, 1, 1]
+    assert flags(*chart, ct.byref(out)) == 0 and out.value == 256
+    chart[ju] = 3
+    assert flags(*chart, ct.byref(out)) == 0 and out.value == 0
+    chart = [1, 1, 12, 1, 1, 12, 12, 12, 1]
+    assert flags(*chart, ct.byref(out)) == 0 and out.value == 24
+    out.value = 42
+    assert flags(*chart[:-1], 13, ct.byref(out)) == -1 and out.value == 42
+    assert flags(*chart, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1002,6 +1034,7 @@ def main(library):
     check_phaladesh_pages(lib)
     check_pair_readings(lib)
     check_group_reading_pages(lib)
+    check_triple_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 

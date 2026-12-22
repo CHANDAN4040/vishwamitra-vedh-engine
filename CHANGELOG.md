@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Evaluate nine explicit house-specific Lal Kitab multi-graha criteria
+  from the larger conjunction readings.
+
 - Index the 60 dedicated larger graha-group headings and look up
   individual, pair and group reading pages for a chart's twelve houses.
 
