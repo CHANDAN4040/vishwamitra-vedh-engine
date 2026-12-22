@@ -637,6 +637,49 @@ def check_triple_flags(lib):
     assert flags(*chart, None) == -1
 
 
+def check_saturn_eye_conditions(lib):
+    i, d = ct.c_int, ct.c_double
+    evaluate = lib.vv_lal_kitab_saturn_eye_conditions
+    evaluate.argtypes = [i] * 9 + [ct.POINTER(d)]
+    analysis = lib.vv_lal_kitab_analysis
+    analysis.argtypes = [i] * 9 + [ct.POINTER(d)]
+    targets = lib.vv_lal_kitab_saturn_eye_houses
+    targets.argtypes = [i, ct.POINTER(i)]
+    out, summary, target_mask = (d * 2)(), (d * 6)(), i()
+    rng = random.Random(597)
+    seen = set()
+    for h in range(1, 13):
+        for _ in range(500):
+            chart = [rng.randrange(1, 13) for _ in range(9)]
+            chart[6] = h
+            assert analysis(*chart, summary) == 0
+            assert targets(h, ct.byref(target_mask)) == 0
+            friend2 = any(chart[g] == 2 for g in (2, 3, 7))
+            expected = 0
+            if h == 5:
+                expected = 1 if 10 not in chart else 2 if chart[5] == 10 or chart[8] == 10 else 0
+            elif h == 6 and 2 not in chart:
+                expected = 4
+            elif h == 7 and (int(summary[4]) & 64 or not int(summary[0]) & 64):
+                expected = 8
+            elif h == 8 and (3 not in chart or chart[7] == 3 or chart[8] == 3):
+                expected = 16
+            elif h == 9 and friend2:
+                expected = 32
+            elif h == 11 and (chart[7] == 3 or chart[8] == 3 or any(chart[g] == 1 for g in (2, 3, 7))):
+                expected = 64
+            elif h == 12 and (friend2 or int(summary[4]) & 24 == 24):
+                expected = 128
+            assert evaluate(*chart, out) == 0
+            assert tuple(out) == (target_mask.value, expected)
+            seen.add(expected)
+    assert seen == {0, 1, 2, 4, 8, 16, 32, 64, 128}
+    sentinel = (d * 2)(42, 42)
+    assert evaluate(*([1] * 8), 0, sentinel) == -1
+    assert tuple(sentinel) == (42, 42)
+    assert evaluate(*([1] * 9), None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1031,6 +1074,7 @@ def main(library):
     check_marriage_flags(lib)
     check_rajayoga(lib)
     check_planet_references(lib)
+    check_saturn_eye_conditions(lib)
     check_phaladesh_pages(lib)
     check_pair_readings(lib)
     check_group_reading_pages(lib)

@@ -598,6 +598,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabSaturnEyeConditions(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
+    double o_out[2];
+    int r = vv_lal_kitab_saturn_eye_conditions(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_saturn_eye_conditions", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMercuryReference(JNIEnv *env, jclass cls, jint mercury_house) {
     double o_out[2];
     int r = vv_lal_kitab_mercury_reference(mercury_house, o_out);

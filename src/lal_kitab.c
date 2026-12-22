@@ -702,6 +702,63 @@ static int kayam_mask(const int h[9], const int occ[13]) {
     return mask;
 }
 
+VV_EXPORT int vv_lal_kitab_saturn_eye_conditions(int sun, int moon, int mercury, int venus,
+                                                 int mars, int jupiter, int saturn, int rahu,
+                                                 int ketu, double out[2]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!out || read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    const int pap = B(RA) | B(KE);
+    const int papi = pap | B(SA);
+    const int friends = lk_friends[SA];
+    int flags = 0;
+    switch (houses[SA]) {
+    case 5:
+        if (!occupied[10])
+            flags = VV_LK_SATURN_FIFTH_EMPTY_TENTH;
+        else if (occupied[10] & (B(JU) | B(KE)))
+            flags = VV_LK_SATURN_FIFTH_JUPITER_KETU_TENTH;
+        break;
+    case 6:
+        if (!occupied[2])
+            flags = VV_LK_SATURN_SIXTH_EMPTY_SECOND;
+        break;
+    case 7:
+        if ((kayam_mask(houses, occupied) & B(SA)) ||
+            !(sleeping_grahas(houses, occupied) & B(SA)))
+            flags = VV_LK_SATURN_SEVENTH_KAYAM_OR_AWAKE;
+        break;
+    case 8:
+        if (!occupied[3] || (occupied[3] & papi))
+            flags = VV_LK_SATURN_EIGHTH_PAPI_OR_EMPTY_THIRD;
+        break;
+    case 9:
+        if (occupied[2] & friends)
+            flags = VV_LK_SATURN_NINTH_FRIEND_SECOND;
+        break;
+    case 11:
+        if ((occupied[3] & pap) || (occupied[1] & friends))
+            flags = VV_LK_SATURN_ELEVENTH_PAP_THIRD_OR_FRIEND_FIRST;
+        break;
+    case 12: {
+        const int venus_mars = B(VE) | B(MA);
+        if ((occupied[2] & friends) ||
+            (kayam_mask(houses, occupied) & venus_mars) == venus_mars)
+            flags = VV_LK_SATURN_TWELFTH_FRIEND_OR_KAYAM;
+        break;
+    }
+    default:
+        break;
+    }
+    int targets = 0;
+    vv_lal_kitab_saturn_eye_houses(houses[SA], &targets);
+    out[0] = targets;
+    out[1] = flags;
+    return VV_OK;
+}
+
 /* p. 27: pairs sharing a house and the artificial graha they make,
  * in the order of the VV_LK_MASNUI_* constants. */
 static const int lk_masnui[13] = {

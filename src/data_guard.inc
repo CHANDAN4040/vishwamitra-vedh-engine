@@ -63,6 +63,7 @@
 #undef vv_lal_kitab_drishti
 #undef vv_lal_kitab_graha_drishti
 #undef vv_lal_kitab_saturn_eye_houses
+#undef vv_lal_kitab_saturn_eye_conditions
 #undef vv_lal_kitab_mercury_reference
 #undef vv_lal_kitab_effect_classes
 #undef vv_lal_kitab_rin_confirmed
@@ -416,6 +417,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_house_info, (int house, double out[5]), 
 VV_GUARD_RESULT(read, int, vv_lal_kitab_drishti, (int house, double out[3]), vv_impl_lal_kitab_drishti(house, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_graha_drishti, (int graha, int house, double out[4]), vv_impl_lal_kitab_graha_drishti(graha, house, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_saturn_eye_houses, (int saturn_house, int *target_houses), vv_impl_lal_kitab_saturn_eye_houses(saturn_house, target_houses))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_saturn_eye_conditions, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[2]), vv_impl_lal_kitab_saturn_eye_conditions(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_mercury_reference, (int mercury_house, double out[2]), vv_impl_lal_kitab_mercury_reference(mercury_house, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_effect_classes, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[4]), vv_impl_lal_kitab_effect_classes(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rin_confirmed, (int placement_rin, int manda_grahas, int *confirmed_rin), vv_impl_lal_kitab_rin_confirmed(placement_rin, manda_grahas, confirmed_rin))
@@ -757,6 +759,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_drishti vv_impl_lal_kitab_drishti
 #define vv_lal_kitab_graha_drishti vv_impl_lal_kitab_graha_drishti
 #define vv_lal_kitab_saturn_eye_houses vv_impl_lal_kitab_saturn_eye_houses
+#define vv_lal_kitab_saturn_eye_conditions vv_impl_lal_kitab_saturn_eye_conditions
 #define vv_lal_kitab_mercury_reference vv_impl_lal_kitab_mercury_reference
 #define vv_lal_kitab_effect_classes vv_impl_lal_kitab_effect_classes
 #define vv_lal_kitab_rin_confirmed vv_impl_lal_kitab_rin_confirmed

@@ -148,6 +148,14 @@ public final class VishwamitraVedh {
     public static final int LK_MASNUI_RAHU_LOW = 1024;
     public static final int LK_MASNUI_KETU_HIGH = 2048;
     public static final int LK_MASNUI_KETU_LOW = 4096;
+    public static final int LK_SATURN_FIFTH_EMPTY_TENTH = 1;
+    public static final int LK_SATURN_FIFTH_JUPITER_KETU_TENTH = 2;
+    public static final int LK_SATURN_SIXTH_EMPTY_SECOND = 4;
+    public static final int LK_SATURN_SEVENTH_KAYAM_OR_AWAKE = 8;
+    public static final int LK_SATURN_EIGHTH_PAPI_OR_EMPTY_THIRD = 16;
+    public static final int LK_SATURN_NINTH_FRIEND_SECOND = 32;
+    public static final int LK_SATURN_ELEVENTH_PAP_THIRD_OR_FRIEND_FIRST = 64;
+    public static final int LK_SATURN_TWELFTH_FRIEND_OR_KAYAM = 128;
     public static final int LK_TRIPLE_JU_VE_ME_7 = 1;
     public static final int LK_TRIPLE_JU_VE_SA_9 = 2;
     public static final int LK_TRIPLE_JU_MA_SA_2 = 4;
@@ -650,6 +658,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabDrishti(int house);
     public static native double[] lalKitabGrahaDrishti(int graha, int house);
     public static native double[] lalKitabSaturnEyeHouses(int saturn_house);
+    public static native double[] lalKitabSaturnEyeConditions(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabMercuryReference(int mercury_house);
     public static native double[] lalKitabEffectClasses(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabRinConfirmed(int placement_rin, int manda_grahas);
