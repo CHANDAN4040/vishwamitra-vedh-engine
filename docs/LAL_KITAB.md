@@ -725,6 +725,18 @@ excludes its helpers. The caller provides the manda and rashiphal
 assessments and can use the explicit helper API for a Moon–Venus
 interpretation that is based on something other than a conjunction.
 
+### Ninth-house helper references
+
+Printed p. 153 discusses the friends of a graha assessed as manda in
+house 9 and the associated house-color reference. The same passage
+requires checking that a helper graha is eligible for upay.
+`vv_lal_kitab_ninth_house_upay` returns the affected chart-order mask
+followed by a helper mask for each graha, filtered by the caller's
+rashiphal assessment. For example, with manda Venus and Mercury in
+house 9, Venus's candidates are Saturn, Mercury and Ketu, while
+Mercury's are Sun, Venus and Rahu. The API keeps the two sets separate
+and can return an empty set after filtering.
+
 ### Birth weekday helper
 
 `vv_lal_kitab_birth_upay` applies the house-specific rule on pp. 154–155.

@@ -337,6 +337,14 @@ int vv_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus, int mars,
                                    int manda_grahas, int rashiphal_grahas, double out[5]);
 ```
 
+House-nine helper references from printed p. 153. Return the manda occupants of house 9, followed by nine chart-order masks of their respective friends that the caller has assessed as rashiphal. An unafflicted graha has no helper entry. All masks use chart order.
+
+```c
+int vv_lal_kitab_ninth_house_upay(int sun, int moon, int mercury, int venus, int mars,
+                                         int jupiter, int saturn, int rahu, int ketu,
+                                         int manda_grahas, int rashiphal_grahas, double out[10]);
+```
+
 Zodiac signs of houses 1–12 from a caller-identified palm sign mark at a fixed house, Lal Kitab (1952), p. 155. Output starts with the sign of house 1. Houses and signs are numbered 1–12.
 
 ```c
