@@ -1535,6 +1535,41 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_birth_upay": {
+  "ret": "int",
+  "params": [
+   [
+    "weekday",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "time_graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "affected_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "time_effect_manda",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "helper_grahas",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
  "vv_lal_kitab_upay_reference": {
   "ret": "int",
   "params": [

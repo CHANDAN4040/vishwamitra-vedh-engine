@@ -301,6 +301,14 @@ VV_API int vv_lal_kitab_chart(double jd, double lat, double lon, int mode, int t
  * weekday graha's reference house from the p. 42 table. */
 VV_API int vv_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3]);
 
+/* Match the house-specific birth weekday upay (pp. 154–155).
+ * Use the sunrise weekday and time graha as in vv_lal_kitab_birth_rulers.
+ * affected_house is 1–12. Set time_effect_manda to 1 when the time
+ * graha's effect in that house is assessed as manda, otherwise 0.
+ * Return the weekday helper in a chart-order graha mask, or zero. */
+VV_API int vv_lal_kitab_birth_upay(int weekday, int time_graha, int affected_house,
+                                  int time_effect_manda, int *helper_grahas);
+
 /* Historical upay reference, pp. 154–156: row in the printed graha
  * table (1–9), minimum and maximum occurrences (40 and 43), and days
  * between occurrences. Use family=0 for daily or family=1 for weekly. */

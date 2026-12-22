@@ -360,6 +360,19 @@ VV_EXPORT int vv_lal_kitab_birth_rulers(int weekday, int time_graha, double out[
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_birth_upay(int weekday, int time_graha, int affected_house,
+                                      int time_effect_manda, int *helper_grahas) {
+    double rulers[3];
+    if (!helper_grahas || affected_house < 1 || affected_house > 12 ||
+        (time_effect_manda != 0 && time_effect_manda != 1) ||
+        vv_lal_kitab_birth_rulers(weekday, time_graha, rulers) != VV_OK)
+        return VV_INVALID;
+
+    *helper_grahas = time_effect_manda && affected_house == (int)rulers[2]
+                  ? B(graha_index((int)rulers[0])) : 0;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_upay_reference(int graha, int family, double out[4]) {
     static const unsigned char printed_row[] = {2, 3, 6, 4, 5, 1, 7, 8, 9};
     const int index = graha_index(graha);

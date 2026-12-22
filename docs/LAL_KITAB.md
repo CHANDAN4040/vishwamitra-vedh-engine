@@ -652,6 +652,17 @@ excludes its helpers. The caller provides the manda and rashiphal
 assessments and can use the explicit helper API for a Moon–Venus
 interpretation that is based on something other than a conjunction.
 
+### Birth weekday helper
+
+`vv_lal_kitab_birth_upay` applies the house-specific rule on pp. 154–155.
+The caller supplies the affected house and whether the birth-time
+graha's effect there was assessed as manda. When that house equals
+the weekday ruler's reference house, the function returns the weekday
+graha as the helper. A Monday evening birth uses Rahu as the time
+graha and returns the Moon in the worked fourth-house example. The
+second example uses Tuesday morning, with Jupiter as the time graha
+and Mars as the third-house helper.
+
 ### Remedies
 
 `vv_lal_kitab_upay_reference` returns the printed p. 156 table row and

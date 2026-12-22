@@ -1472,6 +1472,37 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_birth_upay",
+   "ret": "int",
+   "params": [
+    {
+     "name": "weekday",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "time_graha",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "affected_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "time_effect_manda",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "helper_grahas",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_upay_reference",
    "ret": "int",
    "params": [

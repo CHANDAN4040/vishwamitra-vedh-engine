@@ -49,6 +49,9 @@ def check_birth_and_upay(lib):
     birth = lib.vv_lal_kitab_birth_rulers
     upay = lib.vv_lal_kitab_upay_reference
     birth.argtypes = upay.argtypes = [i, i, ct.POINTER(d)]
+    birth_upay = lib.vv_lal_kitab_birth_upay
+    birth_upay.argtypes = [i] * 4 + [ct.POINTER(i)]
+    helper = i()
     sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu = (*range(7), 101, 102)
 
     # Printed p. 42, ordered Monday through Sunday to match day_of_week.
@@ -60,6 +63,20 @@ def check_birth_and_upay(lib):
         for time in printed_order:
             assert birth(weekday, time, birth_out) == 0
             assert tuple(birth_out) == (graha, time, house)
+            for affected in range(1, 13):
+                for manda in (0, 1):
+                    assert birth_upay(weekday, time, affected, manda, ct.byref(helper)) == 0
+                    expected = 1 << graha if manda and affected == house else 0
+                    assert helper.value == expected
+
+    # The two examples on pp. 154–155.
+    assert birth_upay(0, rahu, 4, 1, ct.byref(helper)) == 0 and helper.value == 1 << moon
+    assert birth_upay(1, jupiter, 3, 1, ct.byref(helper)) == 0 and helper.value == 1 << mars
+    helper.value = 42
+    for args in ((-1, rahu, 4, 1), (7, rahu, 4, 1), (0, 7, 4, 1),
+                 (0, rahu, 0, 1), (0, rahu, 13, 1), (0, rahu, 4, 2)):
+        assert birth_upay(*args, ct.byref(helper)) == -1 and helper.value == 42
+    assert birth_upay(0, rahu, 4, 1, None) == -1
     for row, graha in enumerate(printed_order, 1):
         assert upay(graha, 0, upay_out) == 0
         assert tuple(upay_out) == (row, 40, 43, 1)
