@@ -406,6 +406,24 @@ uttam house 2, manda Mercury and nek Saturn.
 Friendship uses the p. 31 table. Each criterion retains its own flag
 where more than one condition applies.
 
+### Jupiter in the fourth house
+
+`vv_lal_kitab_jupiter_fourth_flags` evaluates 16 chart criteria on
+printed pp. 266–270. The caller supplies the manda and uttam masks
+and the contextual kayam Moon and papi Saturn assessments.
+
+| Page | Conditions |
+|---|---|
+| 266–268 | Houses 2, 5, 9, 11 and 12 clear of the named enemies; Moon in 1 with Saturn in 10; Sun or Mars uttam; Moon in 2; Jupiter sleeping when house 10 is vacant. |
+| 269 | Moon receives the stated support outside house 2; Moon kayam; Ketu uttam; Mercury uttam or Sun in 10; Saturn in 2, 9 or 10; Rahu uttam. |
+| 269–270 | Natal Mercury in 10 moves to annual house 4; Saturn manda; a named enemy in house 10; Rahu manda; Ketu manda. |
+
+Named enemies here are Mercury, Venus, Rahu and Saturn when assessed as
+papi. The ten ages printed on p. 270 match the annual placement table.
+The age-34 remark in the description gives an emphasis, since the same
+page lists earlier matches at 11 and 23. The return flag follows the
+placement and returns every matching year.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their
