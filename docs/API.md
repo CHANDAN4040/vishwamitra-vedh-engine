@@ -800,6 +800,48 @@ int vv_lal_kitab_jupiter_second_flags(int year_of_life, int sun, int moon, int m
                                              int uttam_grahas, int kayam_grahas, int *flags);
 ```
 
+Contextual inputs for the Jupiter-in-3 reading (pp. 263–265).
+
+```c
+enum {
+    VV_LK_JUPITER_THIRD_INPUT_JUPITER_KAYAM = 1,
+    VV_LK_JUPITER_THIRD_INPUT_MARS_NEK = 2,
+    VV_LK_JUPITER_THIRD_INPUT_HOUSE_TWO_UTTAM = 4,
+    VV_LK_JUPITER_THIRD_INPUT_MERCURY_MANDA = 8,
+    VV_LK_JUPITER_THIRD_INPUT_MARS_BAD = 16,
+    VV_LK_JUPITER_THIRD_INPUT_SATURN_NEK = 32
+};
+```
+
+Returned Jupiter-in-3 conditions.
+
+```c
+enum {
+    VV_LK_JUPITER_THIRD_KAYAM = 1,
+    VV_LK_JUPITER_THIRD_KAYAM_ELEVENTH_OCCUPIED = 2,
+    VV_LK_JUPITER_THIRD_KAYAM_NINTH_OCCUPIED = 4,
+    VV_LK_JUPITER_THIRD_KAYAM_FRIEND_FIFTH = 8,
+    VV_LK_JUPITER_THIRD_MARS_SECOND_OR_SATURN_NINTH = 16,
+    VV_LK_JUPITER_THIRD_SATURN_SECOND = 32,
+    VV_LK_JUPITER_THIRD_MERCURY_SEVENTH = 64,
+    VV_LK_JUPITER_THIRD_MOON_TWELFTH = 128,
+    VV_LK_JUPITER_THIRD_SATURN_FOURTH_MERCURY_MANDA = 256,
+    VV_LK_JUPITER_THIRD_MARS_BAD = 512,
+    VV_LK_JUPITER_THIRD_JUPITER_SLEEPING = 1024,
+    VV_LK_JUPITER_THIRD_JUPITER_ANNUAL_RETURN = 2048,
+    VV_LK_JUPITER_THIRD_SATURN_NEK = 4096,
+    VV_LK_JUPITER_THIRD_SATURN_NINTH = 8192
+};
+```
+
+Evaluate the p. 263–265 chart criteria for Jupiter in natal house 3. Houses are in chart order. Context is a VV_LK_JUPITER_THIRD_INPUT_* mask. Running year is 1–120. Other Jupiter houses return zero.
+
+```c
+int vv_lal_kitab_jupiter_third_flags(int year_of_life, int sun, int moon, int mercury,
+                                            int venus, int mars, int jupiter, int saturn,
+                                            int rahu, int ketu, int context, int *flags);
+```
+
 Selected conditions in the Sun–Jupiter reading (printed pp. 750–754).
 
 ```c

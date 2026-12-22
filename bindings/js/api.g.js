@@ -177,6 +177,26 @@ export const CONSTANTS = {
  "VV_LK_JUPITER_SECOND_MOON_MARS_EIGHTH": 64,
  "VV_LK_JUPITER_SECOND_SATURN_ANNUAL_SECOND": 128,
  "VV_LK_JUPITER_SECOND_MANDA_SECOND_OR_EIGHTH": 256,
+ "VV_LK_JUPITER_THIRD_INPUT_JUPITER_KAYAM": 1,
+ "VV_LK_JUPITER_THIRD_INPUT_MARS_NEK": 2,
+ "VV_LK_JUPITER_THIRD_INPUT_HOUSE_TWO_UTTAM": 4,
+ "VV_LK_JUPITER_THIRD_INPUT_MERCURY_MANDA": 8,
+ "VV_LK_JUPITER_THIRD_INPUT_MARS_BAD": 16,
+ "VV_LK_JUPITER_THIRD_INPUT_SATURN_NEK": 32,
+ "VV_LK_JUPITER_THIRD_KAYAM": 1,
+ "VV_LK_JUPITER_THIRD_KAYAM_ELEVENTH_OCCUPIED": 2,
+ "VV_LK_JUPITER_THIRD_KAYAM_NINTH_OCCUPIED": 4,
+ "VV_LK_JUPITER_THIRD_KAYAM_FRIEND_FIFTH": 8,
+ "VV_LK_JUPITER_THIRD_MARS_SECOND_OR_SATURN_NINTH": 16,
+ "VV_LK_JUPITER_THIRD_SATURN_SECOND": 32,
+ "VV_LK_JUPITER_THIRD_MERCURY_SEVENTH": 64,
+ "VV_LK_JUPITER_THIRD_MOON_TWELFTH": 128,
+ "VV_LK_JUPITER_THIRD_SATURN_FOURTH_MERCURY_MANDA": 256,
+ "VV_LK_JUPITER_THIRD_MARS_BAD": 512,
+ "VV_LK_JUPITER_THIRD_JUPITER_SLEEPING": 1024,
+ "VV_LK_JUPITER_THIRD_JUPITER_ANNUAL_RETURN": 2048,
+ "VV_LK_JUPITER_THIRD_SATURN_NEK": 4096,
+ "VV_LK_JUPITER_THIRD_SATURN_NINTH": 8192,
  "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
  "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
  "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
@@ -2637,6 +2657,83 @@ export const SIGNATURES = {
    ],
    [
     "kayam_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_jupiter_third_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "context",
     "in",
     "int",
     null

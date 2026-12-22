@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Evaluate the selected third-house Jupiter rules, including contextual
+  assessments, conditional placements and the annual return to house 3.
+
 - Evaluate the selected Lal Kitab second-house Jupiter conditions,
   with explicit manda and uttam inputs.
 
