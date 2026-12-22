@@ -159,6 +159,15 @@ export const CONSTANTS = {
  "VV_LK_TRIPLE_SU_MA_SA_11": 64,
  "VV_LK_TRIPLE_SU_ME_SA_2_5_9_12": 128,
  "VV_LK_TRIPLE_SU_ME_SA_8_JU_2": 256,
+ "VV_LK_JUPITER_FIRST_OCCUPIED_SEVENTH": 1,
+ "VV_LK_JUPITER_FIRST_EMPTY_SEVENTH": 2,
+ "VV_LK_JUPITER_FIRST_MARS_SEVENTH": 4,
+ "VV_LK_JUPITER_FIRST_SUN_NINTH": 8,
+ "VV_LK_JUPITER_FIRST_RAHU_8_12": 16,
+ "VV_LK_JUPITER_FIRST_VENUS_13_15": 32,
+ "VV_LK_JUPITER_FIRST_MERCURY_16_19": 64,
+ "VV_LK_JUPITER_FIRST_MERCURY_LIMIT_20_21": 128,
+ "VV_LK_JUPITER_FIRST_MANDA_SATURN_ANNUAL_SEVENTH": 256,
  "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
  "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
  "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
@@ -2453,6 +2462,83 @@ export const SIGNATURES = {
    ],
    [
     "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_jupiter_first_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn_manda",
     "in",
     "int",
     null

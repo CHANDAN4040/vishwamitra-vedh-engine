@@ -680,6 +680,41 @@ def check_saturn_eye_conditions(lib):
     assert evaluate(*([1] * 9), None) == -1
 
 
+def check_jupiter_first_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_jupiter_first_flags
+    flags.argtypes = [i] * 11 + [ct.POINTER(i)]
+    out = i()
+    chart = [9, 4, 2, 5, 7, 1, 3, 12, 6]
+    for year in range(1, 121):
+        expected = 1 | 4 | 8
+        if 8 <= year <= 12:
+            expected |= 16
+        if 13 <= year <= 15:
+            expected |= 32
+        if 16 <= year <= 19:
+            expected |= 64
+        if 20 <= year <= 21:
+            expected |= 128
+        assert flags(year, *chart, 0, ct.byref(out)) == 0 and out.value == expected
+    for h, marked_year in enumerate((19, 20, 24, 22, 23, 26, 25, 27, 0, 0, 21, 18), 1):
+        chart[6] = h
+        for year in range(18, 28):
+            assert flags(year, *chart, 1, ct.byref(out)) == 0
+            assert bool(out.value & 256) == (year == marked_year)
+            assert flags(year, *chart, 0, ct.byref(out)) == 0 and not out.value & 256
+    chart[4], chart[6] = 4, 6
+    assert flags(1, *chart, 0, ct.byref(out)) == 0 and out.value == 10
+    chart[4], chart[3] = 7, 1
+    assert flags(1, *chart, 0, ct.byref(out)) == 0 and out.value == 12
+    chart[5] = 2
+    assert flags(10, *chart, 1, ct.byref(out)) == 0 and out.value == 0
+    out.value = 42
+    assert flags(0, *chart, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(10, *chart, 2, ct.byref(out)) == -1 and out.value == 42
+    assert flags(10, *chart, 0, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1118,6 +1153,7 @@ def main(library):
     check_pair_readings(lib)
     check_group_reading_pages(lib)
     check_triple_flags(lib)
+    check_jupiter_first_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 

@@ -165,6 +165,15 @@ public final class VishwamitraVedh {
     public static final int LK_TRIPLE_SU_MA_SA_11 = 64;
     public static final int LK_TRIPLE_SU_ME_SA_2_5_9_12 = 128;
     public static final int LK_TRIPLE_SU_ME_SA_8_JU_2 = 256;
+    public static final int LK_JUPITER_FIRST_OCCUPIED_SEVENTH = 1;
+    public static final int LK_JUPITER_FIRST_EMPTY_SEVENTH = 2;
+    public static final int LK_JUPITER_FIRST_MARS_SEVENTH = 4;
+    public static final int LK_JUPITER_FIRST_SUN_NINTH = 8;
+    public static final int LK_JUPITER_FIRST_RAHU_8_12 = 16;
+    public static final int LK_JUPITER_FIRST_VENUS_13_15 = 32;
+    public static final int LK_JUPITER_FIRST_MERCURY_16_19 = 64;
+    public static final int LK_JUPITER_FIRST_MERCURY_LIMIT_20_21 = 128;
+    public static final int LK_JUPITER_FIRST_MANDA_SATURN_ANNUAL_SEVENTH = 256;
     public static final int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
     public static final int LK_SUN_JUPITER_ASPECTS_MOON = 2;
     public static final int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
@@ -673,6 +682,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabGroupPage(int grahas);
     public static native double[] lalKitabChartReadingPages(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabTripleFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
+    public static native double[] lalKitabJupiterFirstFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int saturn_manda);
     public static native double[] lalKitabSunJupiterReading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house);
     public static native double[] lalKitabPhaladeshPage(int graha, int house);
     public static native double[] lalKitabMarsFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);

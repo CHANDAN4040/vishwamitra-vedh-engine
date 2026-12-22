@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Evaluate the selected first-house Jupiter placement and age criteria,
+  including the printed Varshphal table example for Saturn.
+
 - Add the explicit Moon/Venus and Mercury/Ketu placement conditions and
   distinguish the two directions of Mars–Saturn aspect in Lal Kitab.
 
