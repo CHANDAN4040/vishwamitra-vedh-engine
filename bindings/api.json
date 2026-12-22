@@ -210,6 +210,10 @@
   "VV_LK_MARS_CONTEXT_LONE_MARS_MERCURY_KETU_348": 4,
   "VV_LK_MARS_CONTEXT_MARS_TO_SATURN": 8,
   "VV_LK_MARS_CONTEXT_SATURN_TO_MARS": 16,
+  "VV_LK_SUN_SATURN_SUN_NEECH": 1,
+  "VV_LK_SUN_SATURN_SATURN_NEECH": 2,
+  "VV_LK_SUN_SATURN_MARS_BAD": 4,
+  "VV_LK_SUN_SATURN_RAHU_MANDA": 8,
   "VV_LK_MARRIAGE_VENUS4_AGE": 1,
   "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
   "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -2709,6 +2713,37 @@
     },
     {
      "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_sun_saturn_state",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "sun_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "manda_grahas",
      "type": "int",
      "kind": "in"
     },

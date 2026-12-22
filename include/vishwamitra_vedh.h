@@ -708,6 +708,19 @@ VV_API int vv_lal_kitab_mars_context_flags(int sun, int moon, int mercury, int v
                                            int mars, int jupiter, int saturn, int rahu,
                                            int ketu, int *flags);
 
+/* State effects of an afflicted Sun–Saturn conjunction (printed p. 43). */
+enum {
+    VV_LK_SUN_SATURN_SUN_NEECH = 1,
+    VV_LK_SUN_SATURN_SATURN_NEECH = 2,
+    VV_LK_SUN_SATURN_MARS_BAD = 4,
+    VV_LK_SUN_SATURN_RAHU_MANDA = 8
+};
+
+/* Supply the running year (1–120), natal houses (1–12), and the chart-order
+ * mask of grahas assessed as manda. Return the effects of this passage. */
+VV_API int vv_lal_kitab_sun_saturn_state(int year_of_life, int sun_house, int saturn_house,
+                                        int manda_grahas, int *flags);
+
 /* Traditional wealth-reading references (printed pp. 1111, 1113–1114).
  * Return occupant masks for houses 11, 12, 9, 2 and 5, then the
  * separate-kayam pair mask (Jupiter/Sun, Sun/Mercury, Jupiter/Saturn,

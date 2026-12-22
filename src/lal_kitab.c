@@ -1205,6 +1205,25 @@ VV_EXPORT int vv_lal_kitab_mars_context_flags(int sun, int moon, int mercury, in
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_sun_saturn_state(int year_of_life, int sun_house, int saturn_house,
+                                            int manda_grahas, int *flags) {
+    if (!flags || year_of_life < 1 || year_of_life > 120 ||
+        sun_house < 1 || sun_house > 12 || saturn_house < 1 || saturn_house > 12 ||
+        (manda_grahas & ~(B(9) - 1)))
+        return VV_INVALID;
+
+    int result = 0;
+    if (sun_house == saturn_house && (manda_grahas & (B(SU) | B(SA)))) {
+        result = VV_LK_SUN_SATURN_MARS_BAD | VV_LK_SUN_SATURN_RAHU_MANDA;
+        if (year_of_life <= 22)
+            result |= VV_LK_SUN_SATURN_SUN_NEECH;
+        if (year_of_life <= 36)
+            result |= VV_LK_SUN_SATURN_SATURN_NEECH;
+    }
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus,
                                              int mars, int jupiter, int saturn, int rahu,
                                              int ketu, double out[7]) {
