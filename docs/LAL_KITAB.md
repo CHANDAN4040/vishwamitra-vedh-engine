@@ -437,6 +437,22 @@ The age-34 remark in the description gives an emphasis, since the same
 page lists earlier matches at 11 and 23. The return flag follows the
 placement and returns every matching year.
 
+### Jupiter in the fifth and sixth houses
+
+`vv_lal_kitab_jupiter_fifth_sixth_flags` matches 19 criteria from printed
+pp. 271–277. The caller supplies the manda and uttam masks, Saturn's
+contextual papi classification and the assessment of the second-house
+drishti described on p. 276.
+
+| Natal Jupiter | Criteria |
+|---|---|
+| 5 (pp. 271–274) | Friends in 2, 9, 11 or 12; a friend specifically in 9; the five reference houses clear of the named enemies; Saturn in natal or annual house 9; Saturn or Mercury assessed as uttam; Ketu in 11, assessed as manda, or outside 5 and 9; Rahu in 9 or assessed as manda. |
+| 6 (pp. 275–277) | The five introductory reference houses clear of the named enemies; houses 2, 5, 9 and 12 clear in the later passage; the latter condition with a friend in those houses, lone Jupiter and clear second-house drishti; Mercury and Ketu assessed as uttam or manda. |
+
+The five reference houses are 2, 5, 9, 11 and 12. The enemies named in
+these passages are Mercury, Venus, Rahu and Saturn when assessed as
+papi. The individual flags preserve independently matching conditions.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their

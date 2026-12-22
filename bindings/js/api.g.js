@@ -227,6 +227,27 @@ export const CONSTANTS = {
  "VV_LK_JUPITER_FOURTH_ENEMY_TENTH": 8192,
  "VV_LK_JUPITER_FOURTH_RAHU_MANDA": 16384,
  "VV_LK_JUPITER_FOURTH_KETU_MANDA": 32768,
+ "VV_LK_JUPITER_MIDDLE_INPUT_SATURN_PAPI": 1,
+ "VV_LK_JUPITER_MIDDLE_INPUT_SECOND_DRISHTI_CLEAR": 2,
+ "VV_LK_JUPITER_FIFTH_FRIEND_REFERENCE": 1,
+ "VV_LK_JUPITER_FIFTH_FRIEND_NINTH": 2,
+ "VV_LK_JUPITER_FIFTH_REFERENCE_CLEAR": 4,
+ "VV_LK_JUPITER_FIFTH_SATURN_NINTH": 8,
+ "VV_LK_JUPITER_FIFTH_SATURN_ANNUAL_NINTH": 16,
+ "VV_LK_JUPITER_FIFTH_SATURN_UTTAM": 32,
+ "VV_LK_JUPITER_FIFTH_MERCURY_UTTAM": 64,
+ "VV_LK_JUPITER_FIFTH_KETU_ELEVENTH": 128,
+ "VV_LK_JUPITER_FIFTH_KETU_MANDA": 256,
+ "VV_LK_JUPITER_FIFTH_KETU_OUTSIDE_FIFTH_NINTH": 512,
+ "VV_LK_JUPITER_FIFTH_RAHU_NINTH": 1024,
+ "VV_LK_JUPITER_FIFTH_RAHU_MANDA": 2048,
+ "VV_LK_JUPITER_SIXTH_REFERENCE_CLEAR": 4096,
+ "VV_LK_JUPITER_SIXTH_NO_ENEMIES_IN_2_5_9_12": 8192,
+ "VV_LK_JUPITER_SIXTH_LONE_JUPITER_CLEAR_DRISHTI": 16384,
+ "VV_LK_JUPITER_SIXTH_MERCURY_UTTAM": 32768,
+ "VV_LK_JUPITER_SIXTH_KETU_UTTAM": 65536,
+ "VV_LK_JUPITER_SIXTH_MERCURY_MANDA": 131072,
+ "VV_LK_JUPITER_SIXTH_KETU_MANDA": 262144,
  "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
  "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
  "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
@@ -2975,6 +2996,95 @@ export const SIGNATURES = {
   ]
  },
  "vv_lal_kitab_jupiter_fourth_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "uttam_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "context",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_jupiter_fifth_sixth_flags": {
   "ret": "int",
   "params": [
    [

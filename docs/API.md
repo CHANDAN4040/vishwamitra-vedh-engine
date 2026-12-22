@@ -931,6 +931,50 @@ int vv_lal_kitab_jupiter_fourth_flags(int year_of_life, int sun, int moon, int m
                                              int uttam_grahas, int context, int *flags);
 ```
 
+Textual context for the Jupiter-in-5 and Jupiter-in-6 readings.
+
+```c
+enum {
+    VV_LK_JUPITER_MIDDLE_INPUT_SATURN_PAPI = 1,
+    VV_LK_JUPITER_MIDDLE_INPUT_SECOND_DRISHTI_CLEAR = 2
+};
+```
+
+Criteria from the fifth and sixth natal house chapters, pp. 271–277.
+
+```c
+enum {
+    VV_LK_JUPITER_FIFTH_FRIEND_REFERENCE = 1,
+    VV_LK_JUPITER_FIFTH_FRIEND_NINTH = 2,
+    VV_LK_JUPITER_FIFTH_REFERENCE_CLEAR = 4,
+    VV_LK_JUPITER_FIFTH_SATURN_NINTH = 8,
+    VV_LK_JUPITER_FIFTH_SATURN_ANNUAL_NINTH = 16,
+    VV_LK_JUPITER_FIFTH_SATURN_UTTAM = 32,
+    VV_LK_JUPITER_FIFTH_MERCURY_UTTAM = 64,
+    VV_LK_JUPITER_FIFTH_KETU_ELEVENTH = 128,
+    VV_LK_JUPITER_FIFTH_KETU_MANDA = 256,
+    VV_LK_JUPITER_FIFTH_KETU_OUTSIDE_FIFTH_NINTH = 512,
+    VV_LK_JUPITER_FIFTH_RAHU_NINTH = 1024,
+    VV_LK_JUPITER_FIFTH_RAHU_MANDA = 2048,
+    VV_LK_JUPITER_SIXTH_REFERENCE_CLEAR = 4096,
+    VV_LK_JUPITER_SIXTH_NO_ENEMIES_IN_2_5_9_12 = 8192,
+    VV_LK_JUPITER_SIXTH_LONE_JUPITER_CLEAR_DRISHTI = 16384,
+    VV_LK_JUPITER_SIXTH_MERCURY_UTTAM = 32768,
+    VV_LK_JUPITER_SIXTH_KETU_UTTAM = 65536,
+    VV_LK_JUPITER_SIXTH_MERCURY_MANDA = 131072,
+    VV_LK_JUPITER_SIXTH_KETU_MANDA = 262144
+};
+```
+
+Evaluate the chart placements at running year 1–120. Pass chart-order manda and uttam masks and optional VV_LK_JUPITER_MIDDLE_INPUT_* bits. The clear-drishti bit is the caller's assessment of the p. 276 second-house condition. Other Jupiter houses return zero.
+
+```c
+int vv_lal_kitab_jupiter_fifth_sixth_flags(int year_of_life, int sun, int moon, int mercury,
+                                                  int venus, int mars, int jupiter, int saturn,
+                                                  int rahu, int ketu, int manda_grahas,
+                                                  int uttam_grahas, int context, int *flags);
+```
+
 Selected conditions in the Sun–Jupiter reading (printed pp. 750–754).
 
 ```c
