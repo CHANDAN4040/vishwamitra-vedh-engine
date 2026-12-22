@@ -433,6 +433,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 5);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabNinthHouseUpay(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu, jint manda_grahas, jint rashiphal_grahas) {
+    double o_out[10];
+    int r = vv_lal_kitab_ninth_house_upay(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, rashiphal_grahas, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_ninth_house_upay", r); return NULL; }
+    double all[10];
+    int k = 0;
+    for (int i = 0; i < 10; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 10);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabPalmSignChart(JNIEnv *env, jclass cls, jint marked_house, jint marked_sign) {
     double o_out[12];
     int r = vv_lal_kitab_palm_sign_chart(marked_house, marked_sign, o_out);

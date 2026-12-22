@@ -221,6 +221,35 @@ def check_chart_upay(lib):
     assert detect(*chart, 0, 0, None) == -1
 
 
+def check_ninth_house_upay(lib):
+    i, d = ct.c_int, ct.c_double
+    lookup = lib.vv_lal_kitab_ninth_house_upay
+    lookup.argtypes = [i] * 11 + [ct.POINTER(d)]
+    out = (d * 10)()
+    friend_masks = (
+        32 | 16 | 2, 1 | 4, 1 | 8 | 128, 64 | 4 | 256, 1 | 2 | 32,
+        1 | 16 | 2, 4 | 8 | 128, 4 | 64 | 256, 8 | 128,
+    )
+    for graha in range(9):
+        chart = [4] * 9
+        chart[graha] = 9
+        for eligible in range(512):
+            assert lookup(*chart, 511, eligible, out) == 0
+            expected = [0] * 10
+            expected[0] = 1 << graha
+            expected[graha + 1] = friend_masks[graha] & eligible
+            assert tuple(out) == tuple(expected)
+    chart = [4, 4, 9, 9, 9, 5, 6, 7, 8]
+    assert lookup(*chart, 4 | 8 | 128, 1 | 64 | 256, out) == 0
+    assert tuple(out) == (12, 0, 0, 1, 64 | 256, 0, 0, 0, 0, 0)
+
+    out[:] = (42,) * 10
+    assert lookup(*chart, 512, 0, out) == -1 and tuple(out) == (42,) * 10
+    assert lookup(*chart, 0, -1, out) == -1 and tuple(out) == (42,) * 10
+    assert lookup(*chart[:-1], 13, 0, 0, out) == -1 and tuple(out) == (42,) * 10
+    assert lookup(*chart, 0, 0, None) == -1
+
+
 def check_cycle(lib):
     d, i, p = ct.c_double, ct.c_int, ct.POINTER
     lib.vv_lal_kitab_cycle.argtypes = [i, i, p(d)]
@@ -1680,6 +1709,7 @@ def main(library):
     check_upay_helpers(lib)
     check_effect_classes(lib)
     check_chart_upay(lib)
+    check_ninth_house_upay(lib)
     check_cycle(lib)
     check_varshphal(lib)
     check_effect_houses(lib)

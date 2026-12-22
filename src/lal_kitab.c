@@ -603,6 +603,22 @@ VV_EXPORT int vv_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus,
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_ninth_house_upay(int sun, int moon, int mercury, int venus, int mars,
+                                             int jupiter, int saturn, int rahu, int ketu,
+                                             int manda_grahas, int rashiphal_grahas, double out[10]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!out || ((manda_grahas | rashiphal_grahas) & ~(B(9) - 1)) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    const int affected = occupied[9] & manda_grahas;
+    out[0] = affected;
+    for (int graha = 0; graha < 9; ++graha)
+        out[graha + 1] = affected & B(graha) ? lk_friends[graha] & rashiphal_grahas : 0;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_subchart(int kind, int ordinal, int sun, int moon, int mercury,
                                     int venus, int mars, int jupiter, int saturn, int rahu,
                                     int ketu, double out[9]) {

@@ -1732,6 +1732,73 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_ninth_house_upay",
+   "ret": "int",
+   "params": [
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "manda_grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rashiphal_grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 10
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_palm_sign_chart",
    "ret": "int",
    "params": [
