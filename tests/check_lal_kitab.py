@@ -986,6 +986,50 @@ def check_jupiter_fourth_flags(lib):
     assert flags(1, *chart, 0, 0, 0, None) == -1
 
 
+def check_jupiter_fifth_sixth_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_jupiter_fifth_sixth_flags
+    flags.argtypes = [i] * 13 + [ct.POINTER(i)]
+    annual = lib.vv_lal_kitab_varshphal_house
+    annual.argtypes = [i, i, ct.POINTER(i)]
+    out, annual_house = i(), i()
+
+    # Printed pp. 271–274 distinguish natal Saturn from its annual return.
+    fifth = [2, 9, 3, 4, 8, 5, 9, 7, 11]
+    base = 1 | 2 | 4 | 8 | 32 | 64 | 128 | 256 | 512 | 2048
+    for year in range(1, 121):
+        assert annual(year, 9, ct.byref(annual_house)) == 0
+        assert flags(year, *fifth, 384, 68, 0, ct.byref(out)) == 0
+        assert out.value == (base | (16 if annual_house.value == 9 else 0))
+    fifth[7] = 9
+    fifth[8] = 5
+    assert flags(1, *fifth, 0, 0, 1, ct.byref(out)) == 0
+    assert out.value == 1 | 2 | 8 | 1024
+
+    # The introductory and later passages use different reference houses.
+    sixth = [2, 3, 4, 7, 8, 6, 11, 10, 1]
+    assert flags(1, *sixth, 260, 260, 2, ct.byref(out)) == 0
+    assert out.value == 4096 | 8192 | 16384 | 32768 | 65536 | 131072 | 262144
+    assert flags(1, *sixth, 0, 0, 3, ct.byref(out)) == 0
+    assert out.value == 8192 | 16384
+    sixth[0] = 1
+    assert flags(1, *sixth, 0, 0, 2, ct.byref(out)) == 0 and out.value == 4096 | 8192
+    sixth[0] = 2
+    sixth[2] = 6
+    assert flags(1, *sixth, 0, 0, 2, ct.byref(out)) == 0 and out.value == 4096 | 8192
+    sixth[2] = 12
+    assert flags(1, *sixth, 0, 0, 2, ct.byref(out)) == 0 and out.value == 0
+    sixth[5] = 7
+    assert flags(1, *sixth, 511, 511, 3, ct.byref(out)) == 0 and out.value == 0
+    out.value = 42
+    for year, manda, uttam, context in ((0, 0, 0, 0), (121, 0, 0, 0), (1, -1, 0, 0),
+                                        (1, 0, 512, 0), (1, 0, 0, 4)):
+        assert flags(year, *sixth, manda, uttam, context, ct.byref(out)) == -1
+        assert out.value == 42
+    assert flags(1, *sixth[:-1], 13, 0, 0, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *sixth, 0, 0, 0, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1585,6 +1629,7 @@ def main(library):
     check_triple_flags(lib)
     check_jupiter_first_flags(lib)
     check_jupiter_second_flags(lib)
+    check_jupiter_fifth_sixth_flags(lib)
     check_jupiter_fourth_flags(lib)
     check_jupiter_third_flags(lib)
     check_sun_jupiter_reading(lib)

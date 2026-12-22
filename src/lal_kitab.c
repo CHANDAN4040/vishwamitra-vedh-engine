@@ -1253,6 +1253,74 @@ VV_EXPORT int vv_lal_kitab_jupiter_fourth_flags(int year_of_life, int sun, int m
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_jupiter_fifth_sixth_flags(int year_of_life, int sun, int moon, int mercury,
+                                                     int venus, int mars, int jupiter, int saturn,
+                                                     int rahu, int ketu, int manda_grahas,
+                                                     int uttam_grahas, int context, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    const int context_mask = VV_LK_JUPITER_MIDDLE_INPUT_SATURN_PAPI |
+                             VV_LK_JUPITER_MIDDLE_INPUT_SECOND_DRISHTI_CLEAR;
+    if (!flags || year_of_life < 1 || year_of_life > 120 ||
+        ((manda_grahas | uttam_grahas) & ~(B(9) - 1)) || (context & ~context_mask) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    int enemies = B(ME) | B(VE) | B(RA);
+    if (context & VV_LK_JUPITER_MIDDLE_INPUT_SATURN_PAPI)
+        enemies |= B(SA);
+
+    const int common_reference = occupied[2] | occupied[5] | occupied[9] | occupied[12];
+    const int reference = common_reference | occupied[11];
+    int result = 0;
+    if (jupiter == 5) {
+        const int friend_reference = occupied[2] | occupied[9] | occupied[11] | occupied[12];
+        if (friend_reference & lk_friends[JU])
+            result |= VV_LK_JUPITER_FIFTH_FRIEND_REFERENCE;
+        if (occupied[9] & lk_friends[JU])
+            result |= VV_LK_JUPITER_FIFTH_FRIEND_NINTH;
+        if (!(reference & enemies))
+            result |= VV_LK_JUPITER_FIFTH_REFERENCE_CLEAR;
+        if (saturn == 9)
+            result |= VV_LK_JUPITER_FIFTH_SATURN_NINTH;
+        if (varshphal_house[year_of_life - 1][saturn - 1] == 9)
+            result |= VV_LK_JUPITER_FIFTH_SATURN_ANNUAL_NINTH;
+        if (uttam_grahas & B(SA))
+            result |= VV_LK_JUPITER_FIFTH_SATURN_UTTAM;
+        if (uttam_grahas & B(ME))
+            result |= VV_LK_JUPITER_FIFTH_MERCURY_UTTAM;
+        if (ketu == 11)
+            result |= VV_LK_JUPITER_FIFTH_KETU_ELEVENTH;
+        if (manda_grahas & B(KE))
+            result |= VV_LK_JUPITER_FIFTH_KETU_MANDA;
+        if (ketu != 5 && ketu != 9)
+            result |= VV_LK_JUPITER_FIFTH_KETU_OUTSIDE_FIFTH_NINTH;
+        if (rahu == 9)
+            result |= VV_LK_JUPITER_FIFTH_RAHU_NINTH;
+        if (manda_grahas & B(RA))
+            result |= VV_LK_JUPITER_FIFTH_RAHU_MANDA;
+    } else if (jupiter == 6) {
+        if (!(reference & enemies))
+            result |= VV_LK_JUPITER_SIXTH_REFERENCE_CLEAR;
+        if (!(common_reference & enemies)) {
+            result |= VV_LK_JUPITER_SIXTH_NO_ENEMIES_IN_2_5_9_12;
+            if ((common_reference & lk_friends[JU]) && occupied[6] == B(JU) &&
+                (context & VV_LK_JUPITER_MIDDLE_INPUT_SECOND_DRISHTI_CLEAR))
+                result |= VV_LK_JUPITER_SIXTH_LONE_JUPITER_CLEAR_DRISHTI;
+        }
+        if (uttam_grahas & B(ME))
+            result |= VV_LK_JUPITER_SIXTH_MERCURY_UTTAM;
+        if (uttam_grahas & B(KE))
+            result |= VV_LK_JUPITER_SIXTH_KETU_UTTAM;
+        if (manda_grahas & B(ME))
+            result |= VV_LK_JUPITER_SIXTH_MERCURY_MANDA;
+        if (manda_grahas & B(KE))
+            result |= VV_LK_JUPITER_SIXTH_KETU_MANDA;
+    }
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year) {
     if (!last_year || sun_house < 1 || sun_house > 12 || jupiter_house < 1 || jupiter_house > 12)
         return VV_INVALID;

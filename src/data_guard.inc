@@ -81,6 +81,7 @@
 #undef vv_lal_kitab_jupiter_second_flags
 #undef vv_lal_kitab_jupiter_third_flags
 #undef vv_lal_kitab_jupiter_fourth_flags
+#undef vv_lal_kitab_jupiter_fifth_sixth_flags
 #undef vv_lal_kitab_sun_jupiter_reading
 #undef vv_lal_kitab_sun_moon_reading
 #undef vv_lal_kitab_phaladesh_page
@@ -448,6 +449,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_jupiter_first_flags, (int year_of_life, 
 VV_GUARD_RESULT(read, int, vv_lal_kitab_jupiter_second_flags, (int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int *flags), vv_impl_lal_kitab_jupiter_second_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, flags))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_jupiter_third_flags, (int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int context, int *flags), vv_impl_lal_kitab_jupiter_third_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, context, flags))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_jupiter_fourth_flags, (int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int context, int *flags), vv_impl_lal_kitab_jupiter_fourth_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, context, flags))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_jupiter_fifth_sixth_flags, (int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int context, int *flags), vv_impl_lal_kitab_jupiter_fifth_sixth_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, context, flags))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_sun_jupiter_reading, (int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, double out[3]), vv_impl_lal_kitab_sun_jupiter_reading(sun_house, jupiter_house, moon_house, mercury_house, saturn_house, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_sun_moon_reading, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[3]), vv_impl_lal_kitab_sun_moon_reading(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_phaladesh_page, (int graha, int house, int *printed_page), vv_impl_lal_kitab_phaladesh_page(graha, house, printed_page))
@@ -803,6 +805,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_jupiter_second_flags vv_impl_lal_kitab_jupiter_second_flags
 #define vv_lal_kitab_jupiter_third_flags vv_impl_lal_kitab_jupiter_third_flags
 #define vv_lal_kitab_jupiter_fourth_flags vv_impl_lal_kitab_jupiter_fourth_flags
+#define vv_lal_kitab_jupiter_fifth_sixth_flags vv_impl_lal_kitab_jupiter_fifth_sixth_flags
 #define vv_lal_kitab_sun_jupiter_reading vv_impl_lal_kitab_sun_jupiter_reading
 #define vv_lal_kitab_sun_moon_reading vv_impl_lal_kitab_sun_moon_reading
 #define vv_lal_kitab_phaladesh_page vv_impl_lal_kitab_phaladesh_page
