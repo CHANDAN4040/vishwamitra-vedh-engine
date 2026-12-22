@@ -347,6 +347,26 @@ house 1 is empty. The engine reproduces both tables printed in the book.
 The second test on p. 149, a natal house-10 graha that returns to house
 10 in the Varshphal, is available through `vv_lal_kitab_varshphal_house`.
 
+### Traditional helper grahas
+
+`vv_lal_kitab_upay_helper_mask` applies four cases on printed pp. 151–153.
+The caller identifies the applicable context and supplies the grahas
+already assessed as rashiphal. If the preferred graha is excluded in
+the papi-pair or Moon–Venus case, the alternate graha is considered.
+The output is a single graha bit, or zero if no listed helper qualifies.
+
+| Context | Selection before the rashiphal filter |
+| --- | --- |
+| `VV_LK_UPAY_MANDA_RAHU` | Ketu |
+| `VV_LK_UPAY_MANDA_KETU` | Rahu |
+| `VV_LK_UPAY_PAPI_PAIR` | Mars, or Mercury if Mars is in house 1, 3 or 8 |
+| `VV_LK_UPAY_MOON_VENUS` | Mercury, or Mars if Mercury is in house 3, 6, 7 or 9 |
+
+The papi pair means any two of Saturn, Rahu and Ketu together. The
+Moon–Venus context follows the wording on p. 153. The function takes
+the context explicitly so it can be used for the intended reading
+without inferring the named case from placements alone.
+
 ### Remedies
 
 `vv_lal_kitab_upay_reference` returns the printed p. 156 table row and

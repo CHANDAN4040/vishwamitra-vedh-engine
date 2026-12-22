@@ -77,6 +77,36 @@ def check_birth_and_upay(lib):
     assert upay(ketu, 0, None) == -1
 
 
+def check_upay_helpers(lib):
+    i = ct.c_int
+    helper = lib.vv_lal_kitab_upay_helper_mask
+    helper.argtypes = [i, i, i, i, ct.POINTER(i)]
+    manda_rahu, manda_ketu, papi_pair, moon_venus = range(4)
+    mercury, mars, rahu, ketu = (1 << bit for bit in (2, 4, 7, 8))
+    out = i()
+    for mars_house in range(1, 13):
+        for mercury_house in range(1, 13):
+            for context, candidate in (
+                (manda_rahu, ketu), (manda_ketu, rahu),
+                (papi_pair, mercury if mars_house in (1, 3, 8) else mars),
+                (moon_venus, mars if mercury_house in (3, 6, 7, 9) else mercury),
+            ):
+                for eligible in (0, 511, mercury, mars, rahu, ketu, mercury | mars):
+                    expected = candidate
+                    if context == papi_pair and not eligible & mars:
+                        expected = mercury
+                    if context == moon_venus and not eligible & mercury:
+                        expected = mars
+                    assert helper(context, mars_house, mercury_house, eligible, ct.byref(out)) == 0
+                    assert out.value == (expected & eligible)
+    out.value = 42
+    for args in ((-1, 1, 1, 511), (4, 1, 1, 511), (2, 0, 1, 511),
+                 (3, 1, 13, 511), (1, 1, 1, -1), (1, 1, 1, 512)):
+        assert helper(*args, ct.byref(out)) == -1
+        assert out.value == 42
+    assert helper(0, 1, 1, 511, None) == -1
+
+
 def check_cycle(lib):
     d, i, p = ct.c_double, ct.c_int, ct.POINTER
     lib.vv_lal_kitab_cycle.argtypes = [i, i, p(d)]
@@ -685,6 +715,7 @@ def main(library):
 
     check_palm_and_property(lib)
     check_birth_and_upay(lib)
+    check_upay_helpers(lib)
     check_cycle(lib)
     check_varshphal(lib)
     check_effect_houses(lib)

@@ -400,6 +400,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 4);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabUpayHelperMask(JNIEnv *env, jclass cls, jint context, jint mars_house, jint mercury_house, jint rashiphal_grahas) {
+    int o_helper_grahas;
+    int r = vv_lal_kitab_upay_helper_mask(context, mars_house, mercury_house, rashiphal_grahas, &o_helper_grahas);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_upay_helper_mask", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_helper_grahas;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabPalmSignChart(JNIEnv *env, jclass cls, jint marked_house, jint marked_sign) {
     double o_out[12];
     int r = vv_lal_kitab_palm_sign_chart(marked_house, marked_sign, o_out);

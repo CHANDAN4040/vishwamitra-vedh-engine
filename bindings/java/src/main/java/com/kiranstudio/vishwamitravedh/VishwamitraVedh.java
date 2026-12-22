@@ -105,6 +105,10 @@ public final class VishwamitraVedh {
     public static final int HOUSE_SYSTEM_COUNT = 22;
     public static final int DELTA_T_ESPENAK_MEEUS = 0;
     public static final int DELTA_T_SMH2016 = 1;
+    public static final int LK_UPAY_MANDA_RAHU = 0;
+    public static final int LK_UPAY_MANDA_KETU = 1;
+    public static final int LK_UPAY_PAPI_PAIR = 2;
+    public static final int LK_UPAY_MOON_VENUS = 3;
     public static final int LK_PROPERTY_DIRECTION = 0;
     public static final int LK_PROPERTY_WALL = 1;
     public static final int LK_PROPERTY_COURTYARD = 2;
@@ -608,6 +612,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabChart(double jd, double lat, double lon, int mode, int true_node);
     public static native double[] lalKitabBirthRulers(int weekday, int time_graha);
     public static native double[] lalKitabUpayReference(int graha, int family);
+    public static native double[] lalKitabUpayHelperMask(int context, int mars_house, int mercury_house, int rashiphal_grahas);
     public static native double[] lalKitabPalmSignChart(int marked_house, int marked_sign);
     public static native double[] lalKitabHouseDirection(int house);
     public static native double[] lalKitabCycle(int first_graha, int elapsed_months);
