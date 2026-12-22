@@ -44,6 +44,36 @@ def check_palm_and_property(lib):
     assert direction(9, None) == -1
 
 
+def check_palm_effect_classes(lib):
+    i, d = ct.c_int, ct.c_double
+    effects = lib.vv_lal_kitab_palm_effect_classes
+    effects.argtypes = [i] * 5 + [ct.POINTER(d)]
+    lord_masks = tuple(1 << g for g in (4, 3, 2, 1, 0, 2, 3, 4, 5, 6, 6, 5))
+    grahas = (*range(7), 101, 102)
+    out = (d * 3)()
+
+    # Printed p. 155 gives Gemini in 12 and a separate Moon mark in 5.
+    assert effects(12, 3, 5, 1, 5, out) == 0
+    assert tuple(out) == (4, 2, 2)
+    assert effects(12, 3, 5, 1, 6, out) == 0
+    assert tuple(out) == (4, 2, 0)
+
+    for house in range(1, 13):
+        for sign in range(1, 13):
+            ascendant = (sign - house) % 12 + 1
+            assert effects(house, sign, 0, -1, 1, out) == 0
+            assert tuple(out) == (ascendant, lord_masks[ascendant - 1], 0)
+        for index, graha in enumerate(grahas):
+            assert effects(12, 3, house, graha, house, out) == 0
+            assert tuple(out) == (4, 2, 1 << index)
+
+    out[:] = (42,) * 3
+    for args in ((0, 3, 5, 1, 5), (12, 13, 5, 1, 5), (12, 3, -1, 1, 5),
+                 (12, 3, 13, 1, 5), (12, 3, 5, 7, 5), (12, 3, 5, 1, 0)):
+        assert effects(*args, out) == -1 and tuple(out) == (42,) * 3
+    assert effects(12, 3, 5, 1, 5, None) == -1
+
+
 def check_birth_and_upay(lib):
     i, d = ct.c_int, ct.c_double
     birth = lib.vv_lal_kitab_birth_rulers
@@ -1442,6 +1472,7 @@ def main(library):
     assert lib.vv_lal_kitab_chart(2451545, 28.6, 77.2, 1, 0, None) == -1
 
     check_palm_and_property(lib)
+    check_palm_effect_classes(lib)
     check_birth_and_upay(lib)
     check_upay_helpers(lib)
     check_effect_classes(lib)

@@ -459,6 +459,23 @@ VV_EXPORT int vv_lal_kitab_relation(int graha, int other, int *relation) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_palm_effect_classes(int sign_mark_house, int marked_sign,
+                                               int graha_mark_house, int marked_graha,
+                                               int subject_house, double out[3]) {
+    const int mark = graha_index(marked_graha);
+    double signs[12];
+    if (!out || subject_house < 1 || subject_house > 12 ||
+        graha_mark_house < 0 || graha_mark_house > 12 ||
+        (graha_mark_house != 0 && mark < 0) ||
+        vv_lal_kitab_palm_sign_chart(sign_mark_house, marked_sign, signs) != VV_OK)
+        return VV_INVALID;
+
+    out[0] = signs[0];
+    out[1] = lk_lord[(int)signs[0] - 1];
+    out[2] = graha_mark_house == subject_house ? B(mark) : 0;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_house_info(int house, double out[5]) {
     if (!out || house < 1 || house > 12) return VV_INVALID;
     out[0] = lk_lord[house - 1];

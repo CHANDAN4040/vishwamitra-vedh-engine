@@ -1728,6 +1728,47 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_palm_effect_classes": {
+  "ret": "int",
+  "params": [
+   [
+    "sign_mark_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "marked_sign",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "graha_mark_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "marked_graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "subject_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
  "vv_lal_kitab_house_direction": {
   "ret": "int",
   "params": [
