@@ -975,6 +975,57 @@ int vv_lal_kitab_jupiter_fifth_sixth_flags(int year_of_life, int sun, int moon, 
                                                   int uttam_grahas, int context, int *flags);
 ```
 
+Context for the Jupiter-in-7 and Jupiter-in-8 chapters.
+
+```c
+enum {
+    VV_LK_JUPITER_7_8_INPUT_SATURN_PAPI = 1,
+    VV_LK_JUPITER_7_8_INPUT_MARS_NEK = 2,
+    VV_LK_JUPITER_7_8_INPUT_MARS_BAD = 4,
+    VV_LK_JUPITER_7_8_INPUT_JUPITER_SURROUNDED_BY_ENEMIES = 8,
+    VV_LK_JUPITER_7_8_INPUT_MARS_NEK_LINK_SECOND = 16
+};
+```
+
+Seventh- and eighth-house criteria, printed pp. 278–285.
+
+```c
+enum {
+    VV_LK_JUPITER_SEVENTH_SATURN_7_OR_9 = 1,
+    VV_LK_JUPITER_SEVENTH_KETU_UTTAM = 2,
+    VV_LK_JUPITER_SEVENTH_MERCURY_UTTAM = 4,
+    VV_LK_JUPITER_SEVENTH_RAHU_UTTAM = 8,
+    VV_LK_JUPITER_SEVENTH_SUN_FIRST = 16,
+    VV_LK_JUPITER_SEVENTH_FRIEND_REFERENCE = 32,
+    VV_LK_JUPITER_SEVENTH_FIRST_SECOND_EMPTY = 64,
+    VV_LK_JUPITER_SEVENTH_SECOND_EMPTY = 128,
+    VV_LK_JUPITER_SEVENTH_ENEMY_REFERENCE = 256,
+    VV_LK_JUPITER_SEVENTH_VENUS_MANDA = 512,
+    VV_LK_JUPITER_SEVENTH_SATURN_OR_MERCURY_2_6_12 = 1024,
+    VV_LK_JUPITER_SEVENTH_MANDA_SATURN_OR_MERCURY_9_11 = 2048,
+    VV_LK_JUPITER_SEVENTH_JUPITER_MANDA = 4096,
+    VV_LK_JUPITER_EIGHTH_HOUSES_2_4_UTTAM = 8192,
+    VV_LK_JUPITER_EIGHTH_MOON_REF_UTTAM = 16384,
+    VV_LK_JUPITER_EIGHTH_VENUS_2_6_8 = 32768,
+    VV_LK_JUPITER_EIGHTH_MERCURY_OUTSIDE_9 = 65536,
+    VV_LK_JUPITER_EIGHTH_MARS_NEK_OR_LINK_SECOND = 131072,
+    VV_LK_JUPITER_EIGHTH_SATURN_OR_MARS_4_7 = 262144,
+    VV_LK_JUPITER_EIGHTH_JUPITER_MANDA_OR_SURROUNDED = 524288,
+    VV_LK_JUPITER_EIGHTH_MARS_MANDA_OR_BAD = 1048576,
+    VV_LK_JUPITER_EIGHTH_ENEMY_REFERENCE = 2097152,
+    VV_LK_JUPITER_EIGHTH_MERCURY_MANDA = 4194304
+};
+```
+
+Pass chart-order graha masks for manda and uttam, a house mask for houses assessed as uttam, and VV_LK_JUPITER_7_8_INPUT_* bits. Return independently matched criteria, or zero outside houses 7–8.
+
+```c
+int vv_lal_kitab_jupiter_seventh_eighth_flags(int sun, int moon, int mercury, int venus,
+                                                      int mars, int jupiter, int saturn, int rahu,
+                                                      int ketu, int manda_grahas, int uttam_grahas,
+                                                      int uttam_houses, int context, int *flags);
+```
+
 Selected conditions in the Sun–Jupiter reading (printed pp. 750–754).
 
 ```c

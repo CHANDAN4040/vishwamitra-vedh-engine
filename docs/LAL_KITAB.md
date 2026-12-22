@@ -453,6 +453,21 @@ The five reference houses are 2, 5, 9, 11 and 12. The enemies named in
 these passages are Mercury, Venus, Rahu and Saturn when assessed as
 papi. The individual flags preserve independently matching conditions.
 
+### Jupiter in the seventh and eighth houses
+
+`vv_lal_kitab_jupiter_seventh_eighth_flags` matches 23 criteria from
+printed pp. 278–285. The caller supplies contextual planetary and house
+assessments, including a favorable Mars link to house 2. For the seventh-house conditions the explicit empty house 2
+criterion is kept separately from the general graha sleep calculation.
+
+| Natal Jupiter | Criteria |
+|---|---|
+| 7 (pp. 278–282) | Saturn in 7 or 9; Ketu, Mercury or Rahu uttam; Sun in 1; a friend in 1, 2, 5, 9 or 12; empty house 2 and the stronger case with 1 also empty; a named enemy in 2, 5, 7, 9 or 12; Venus manda; Saturn or Mercury in 2, 6 or 12; Saturn or Mercury manda in 9 or 11; Jupiter manda. |
+| 8 (pp. 283–285) | Houses 2 and 4 uttam; Moon uttam with houses 2, 5, 9 and 12 uttam; Venus in 2, 6 or 8; Mercury outside 9; Mars nek or with a favorable link to house 2; Saturn or Mars in 4 or 7; Jupiter manda or surrounded by enemies; Mars manda or bad; a named enemy in 2, 5, 9 or 12; Mercury manda. |
+
+These passages name Mercury, Venus, Rahu and Saturn assessed as papi
+as enemies. Each flag retains its own criterion.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their

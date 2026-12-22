@@ -1030,6 +1030,35 @@ def check_jupiter_fifth_sixth_flags(lib):
     assert flags(1, *sixth, 0, 0, 0, None) == -1
 
 
+def check_jupiter_seventh_eighth_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_jupiter_seventh_eighth_flags
+    flags.argtypes = [i] * 13 + [ct.POINTER(i)]
+    out = i()
+    seventh = [1, 3, 11, 5, 4, 7, 9, 8, 10]
+    assert flags(*seventh, 44, 388, 0, 1, ct.byref(out)) == 0
+    assert out.value == 1 | 2 | 4 | 8 | 16 | 32 | 128 | 256 | 512 | 2048 | 4096
+    seventh[:] = [3, 3, 6, 4, 4, 7, 10, 8, 10]
+    assert flags(*seventh, 0, 0, 0, 0, ct.byref(out)) == 0
+    assert out.value == 64 | 128 | 1024
+
+    eighth = [3, 3, 9, 6, 2, 8, 7, 12, 1]
+    uttam_houses = sum(1 << (h - 1) for h in (2, 4, 5, 9, 12))
+    assert flags(*eighth, 20, 2, uttam_houses, 24, ct.byref(out)) == 0
+    assert out.value == 8192 | 16384 | 32768 | 131072 | 262144 | 524288 | 1048576 | 2097152 | 4194304
+    eighth[:] = [3, 3, 10, 11, 3, 8, 10, 11, 1]
+    assert flags(*eighth, 0, 0, 0, 6, ct.byref(out)) == 0
+    assert out.value == 65536 | 131072 | 1048576
+    eighth[5] = 6
+    assert flags(*eighth, 511, 511, 4095, 31, ct.byref(out)) == 0 and out.value == 0
+
+    out.value = 42
+    for rest in ((512, 0, 0, 0), (0, -1, 0, 0), (0, 0, 4096, 0), (0, 0, 0, 32)):
+        assert flags(*eighth, *rest, ct.byref(out)) == -1 and out.value == 42
+    assert flags(*eighth[:-1], 13, 0, 0, 0, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(*eighth, 0, 0, 0, 0, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1630,6 +1659,7 @@ def main(library):
     check_jupiter_first_flags(lib)
     check_jupiter_second_flags(lib)
     check_jupiter_fifth_sixth_flags(lib)
+    check_jupiter_seventh_eighth_flags(lib)
     check_jupiter_fourth_flags(lib)
     check_jupiter_third_flags(lib)
     check_sun_jupiter_reading(lib)
