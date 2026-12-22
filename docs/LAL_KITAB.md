@@ -110,6 +110,36 @@ sun_house = int(annual[0])
 monthly = [vv.lal_kitab_rotate_house(int(h), sun_house, 5) for h in annual]
 ```
 
+### Varshphal subcharts
+
+`vv_lal_kitab_subchart` rotates the nine houses together using the worked
+charts on printed pp. 219–222. Pass the houses in the usual chart order.
+Ordinals are numbered from one and refer to a period in the supplied
+chart; the caller determines dates and times in the chosen calendar.
+
+| Kind (`VV_LK_SUBCHART_*`) | Input chart | Anchor | Ordinal |
+| --- | --- | --- | --- |
+| `MONTH` | Annual | Sun | Month 1–12, numbered from house 1 |
+| `DAY` | Monthly | Mars | Day 1–31, counted from Mars's house |
+| `HOUR` | Daily | Jupiter | Hour 1–24, counted from Jupiter's house |
+| `MINUTE` | Hourly | Saturn | Minute 1–60, numbered from house 1 |
+| `SECOND` | Minute | Mercury | Second 1–60, counted from Mercury's house |
+| `NIGHT` | Annual | Rahu | House 2 |
+| `DAYLIGHT` | Annual | Ketu | House 2 |
+
+Counting from a graha's house starts at one and wraps through the
+twelve houses. The worked example puts Saturn in house 1 for minute 25
+and Mercury in house 6 for second 28. For the daylight chart, the text
+of p. 222 puts Ketu in house 2; the diagram draws it in house 4, although
+its other eight placements match the rotation to house 2. The engine
+uses the text. The week and degree charts are not automated.
+
+```python
+monthly = vv.lal_kitab_subchart(vv.LK_SUBCHART_MONTH, 5, *map(int, annual))
+daily = vv.lal_kitab_subchart(vv.LK_SUBCHART_DAY, 17, *map(int, monthly))
+hourly = vv.lal_kitab_subchart(vv.LK_SUBCHART_HOUR, 23, *map(int, daily))
+```
+
 ## Rules of the 1952 edition
 
 These functions follow the 1952 edition as transcribed by Haresh

@@ -105,6 +105,13 @@ public final class VishwamitraVedh {
     public static final int HOUSE_SYSTEM_COUNT = 22;
     public static final int DELTA_T_ESPENAK_MEEUS = 0;
     public static final int DELTA_T_SMH2016 = 1;
+    public static final int LK_SUBCHART_MONTH = 0;
+    public static final int LK_SUBCHART_DAY = 1;
+    public static final int LK_SUBCHART_HOUR = 2;
+    public static final int LK_SUBCHART_MINUTE = 3;
+    public static final int LK_SUBCHART_SECOND = 4;
+    public static final int LK_SUBCHART_NIGHT = 5;
+    public static final int LK_SUBCHART_DAYLIGHT = 6;
     public static final int LK_RIN_PITRI = 1;
     public static final int LK_RIN_SELF = 2;
     public static final int LK_RIN_MATRI = 4;
@@ -601,6 +608,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabVarshphal(double jd, double lat, double lon, int mode, int true_node, int year_of_life);
     public static native double[] lalKitabVarshphalMonth(int annual_house, int natal_house_occupied, int annual_sun_house);
     public static native double[] lalKitabRotateHouse(int house, int anchor_house, int target_house);
+    public static native double[] lalKitabSubchart(int kind, int ordinal, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabRelation(int graha, int other);
     public static native double[] lalKitabHouseInfo(int house);
     public static native double[] lalKitabDrishti(int house);

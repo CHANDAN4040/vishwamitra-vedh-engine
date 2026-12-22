@@ -251,6 +251,13 @@
 #define BD_LK_RIN_STRI VV_LK_RIN_STRI
 #define BD_LK_RIN_UNBORN VV_LK_RIN_UNBORN
 #define BD_LK_RIN_ZALIMANA VV_LK_RIN_ZALIMANA
+#define BD_LK_SUBCHART_DAY VV_LK_SUBCHART_DAY
+#define BD_LK_SUBCHART_DAYLIGHT VV_LK_SUBCHART_DAYLIGHT
+#define BD_LK_SUBCHART_HOUR VV_LK_SUBCHART_HOUR
+#define BD_LK_SUBCHART_MINUTE VV_LK_SUBCHART_MINUTE
+#define BD_LK_SUBCHART_MONTH VV_LK_SUBCHART_MONTH
+#define BD_LK_SUBCHART_NIGHT VV_LK_SUBCHART_NIGHT
+#define BD_LK_SUBCHART_SECOND VV_LK_SUBCHART_SECOND
 #define BD_LK_TEVA_BLIND VV_LK_TEVA_BLIND
 #define BD_LK_TEVA_DHARMI VV_LK_TEVA_DHARMI
 #define BD_LK_TEVA_DHARMI_PAPA VV_LK_TEVA_DHARMI_PAPA
@@ -604,6 +611,7 @@
 #define bd_lal_kitab_varshphal vv_lal_kitab_varshphal
 #define bd_lal_kitab_varshphal_month vv_lal_kitab_varshphal_month
 #define bd_lal_kitab_rotate_house vv_lal_kitab_rotate_house
+#define bd_lal_kitab_subchart vv_lal_kitab_subchart
 #define bd_lal_kitab_relation vv_lal_kitab_relation
 #define bd_lal_kitab_house_info vv_lal_kitab_house_info
 #define bd_lal_kitab_drishti vv_lal_kitab_drishti

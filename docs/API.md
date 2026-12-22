@@ -325,6 +325,28 @@ int vv_lal_kitab_rotate_house(int house, int anchor_house, int target_house,
                                      int *rotated_house);
 ```
 
+Subcharts in the Varshphal chapter of Lal Kitab (1952), pp. 219–222.
+
+```c
+enum {
+    VV_LK_SUBCHART_MONTH = 0,
+    VV_LK_SUBCHART_DAY = 1,
+    VV_LK_SUBCHART_HOUR = 2,
+    VV_LK_SUBCHART_MINUTE = 3,
+    VV_LK_SUBCHART_SECOND = 4,
+    VV_LK_SUBCHART_NIGHT = 5,
+    VV_LK_SUBCHART_DAYLIGHT = 6
+};
+```
+
+Rotate all nine houses in vv_lal_kitab_chart order. Supply the annual chart for month, night or daylight; the preceding subchart for day, hour, minute or second. Ordinals start at 1: month 1–12, day 1–31, hour 1–24, minute or second 1–60. For night and daylight pass 2, the fixed destination house. Output is written only on success.
+
+```c
+int vv_lal_kitab_subchart(int kind, int ordinal, int sun, int moon, int mercury,
+                                 int venus, int mars, int jupiter, int saturn, int rahu,
+                                 int ketu, double out[9]);
+```
+
 Rin (debt) bits of vv_lal_kitab_analysis out[2], pp. 125-127: an enemy of the graha sits in one of its houses.
 
 ```c

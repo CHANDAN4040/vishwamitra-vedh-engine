@@ -99,6 +99,13 @@ export const CONSTANTS = {
  "VV_HOUSE_SYSTEM_COUNT": 22,
  "VV_DELTA_T_ESPENAK_MEEUS": 0,
  "VV_DELTA_T_SMH2016": 1,
+ "VV_LK_SUBCHART_MONTH": 0,
+ "VV_LK_SUBCHART_DAY": 1,
+ "VV_LK_SUBCHART_HOUR": 2,
+ "VV_LK_SUBCHART_MINUTE": 3,
+ "VV_LK_SUBCHART_SECOND": 4,
+ "VV_LK_SUBCHART_NIGHT": 5,
+ "VV_LK_SUBCHART_DAYLIGHT": 6,
  "VV_LK_RIN_PITRI": 1,
  "VV_LK_RIN_SELF": 2,
  "VV_LK_RIN_MATRI": 4,
@@ -1540,6 +1547,83 @@ export const SIGNATURES = {
     "out",
     "int*",
     null
+   ]
+  ]
+ },
+ "vv_lal_kitab_subchart": {
+  "ret": "int",
+  "params": [
+   [
+    "kind",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ordinal",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    9
    ]
   ]
  },

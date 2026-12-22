@@ -232,12 +232,16 @@ VV_EXPORT int vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occ
     return VV_OK;
 }
 
+static int rotate_house_number(int house, int anchor, int target) {
+    return 1 + (house - anchor + target - 1 + 12) % 12;
+}
+
 VV_EXPORT int vv_lal_kitab_rotate_house(int house, int anchor_house, int target_house,
                                         int *rotated_house) {
     if (!rotated_house || house < 1 || house > 12 || anchor_house < 1 ||
         anchor_house > 12 || target_house < 1 || target_house > 12)
         return VV_INVALID;
-    *rotated_house = 1 + (house - anchor_house + target_house - 1 + 12) % 12;
+    *rotated_house = rotate_house_number(house, anchor_house, target_house);
     return VV_OK;
 }
 
@@ -332,6 +336,37 @@ static int read_houses(const int in[9], int h[9], int occ[13]) {
         h[g] = in[g];
         occ[h[g]] |= B(g);
     }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_subchart(int kind, int ordinal, int sun, int moon, int mercury,
+                                    int venus, int mars, int jupiter, int saturn, int rahu,
+                                    int ketu, double out[9]) {
+    static const struct {
+        int graha, limit, relative;
+    } rules[] = {
+        [VV_LK_SUBCHART_MONTH]    = {SU, 12, 0},
+        [VV_LK_SUBCHART_DAY]      = {MA, 31, 1},
+        [VV_LK_SUBCHART_HOUR]     = {JU, 24, 1},
+        [VV_LK_SUBCHART_MINUTE]   = {SA, 60, 0},
+        [VV_LK_SUBCHART_SECOND]   = {ME, 60, 1},
+        [VV_LK_SUBCHART_NIGHT]    = {RA,  2, 0},
+        [VV_LK_SUBCHART_DAYLIGHT] = {KE,  2, 0},
+    };
+    if (!out || kind < VV_LK_SUBCHART_MONTH || kind > VV_LK_SUBCHART_DAYLIGHT ||
+        ordinal < 1 || ordinal > rules[kind].limit ||
+        (kind >= VV_LK_SUBCHART_NIGHT && ordinal != 2))
+        return VV_INVALID;
+
+    const int houses[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    for (int g = 0; g < 9; ++g) {
+        if (houses[g] < 1 || houses[g] > 12)
+            return VV_INVALID;
+    }
+    const int anchor = houses[rules[kind].graha];
+    const int target = 1 + (ordinal - 1 + rules[kind].relative * (anchor - 1)) % 12;
+    for (int g = 0; g < 9; ++g)
+        out[g] = rotate_house_number(houses[g], anchor, target);
     return VV_OK;
 }
 

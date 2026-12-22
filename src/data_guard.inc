@@ -48,6 +48,7 @@
 #undef vv_lal_kitab_varshphal
 #undef vv_lal_kitab_varshphal_month
 #undef vv_lal_kitab_rotate_house
+#undef vv_lal_kitab_subchart
 #undef vv_lal_kitab_relation
 #undef vv_lal_kitab_house_info
 #undef vv_lal_kitab_drishti
@@ -375,6 +376,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal_house, (int year_of_life, int 
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal, (double jd, double lat, double lon, int mode, int true_node, int year_of_life, double out[9]), vv_impl_lal_kitab_varshphal(jd, lat, lon, mode, true_node, year_of_life, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal_month, (int annual_house, int natal_house_occupied, int annual_sun_house, int *month), vv_impl_lal_kitab_varshphal_month(annual_house, natal_house_occupied, annual_sun_house, month))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rotate_house, (int house, int anchor_house, int target_house, int *rotated_house), vv_impl_lal_kitab_rotate_house(house, anchor_house, target_house, rotated_house))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_subchart, (int kind, int ordinal, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[9]), vv_impl_lal_kitab_subchart(kind, ordinal, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_relation, (int graha, int other, int *relation), vv_impl_lal_kitab_relation(graha, other, relation))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_house_info, (int house, double out[5]), vv_impl_lal_kitab_house_info(house, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_drishti, (int house, double out[3]), vv_impl_lal_kitab_drishti(house, out))
@@ -690,6 +692,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_varshphal vv_impl_lal_kitab_varshphal
 #define vv_lal_kitab_varshphal_month vv_impl_lal_kitab_varshphal_month
 #define vv_lal_kitab_rotate_house vv_impl_lal_kitab_rotate_house
+#define vv_lal_kitab_subchart vv_impl_lal_kitab_subchart
 #define vv_lal_kitab_relation vv_impl_lal_kitab_relation
 #define vv_lal_kitab_house_info vv_impl_lal_kitab_house_info
 #define vv_lal_kitab_drishti vv_impl_lal_kitab_drishti
