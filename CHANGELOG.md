@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Index all 108 individual Lal Kitab Phaladesh readings by graha and
+  house using the printed page numbers of the 1952 Pancholi transcription.
+
 - Add Lal Kitab sunrise-weekday and birth-time graha references and
   the traditional upay table and recurrence metadata.
 

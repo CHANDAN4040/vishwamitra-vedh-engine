@@ -1787,6 +1787,27 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_phaladesh_page",
+   "ret": "int",
+   "params": [
+    {
+     "name": "graha",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "printed_page",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_rajayoga",
    "ret": "int",
    "params": [
