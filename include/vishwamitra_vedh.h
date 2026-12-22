@@ -354,6 +354,13 @@ VV_API int vv_lal_kitab_house_direction(int house, double out[2]);
  * elapsed and total intermediary months. Output is written on success. */
 VV_API int vv_lal_kitab_cycle(int first_graha, int elapsed_months, double out[6]);
 
+/* Anchor a 35-year cycle to a known event (printed pp. 214–215).
+ * Ages are whole months since birth. Set ends_period to 0 for an event
+ * at the start of the named graha's period, or to 1 for its end.
+ * Return the same six values as vv_lal_kitab_cycle at age_months. */
+VV_API int vv_lal_kitab_cycle_from_event(int event_graha, int event_age_months,
+                                         int ends_period, int age_months, double out[6]);
+
 /* Lal Kitab annual house from the 1952 table. Year of life is 1 for
  * the birth-to-first-birthday interval and ranges from 1 to 120.
  * Natal and annual houses are numbered 1–12. */

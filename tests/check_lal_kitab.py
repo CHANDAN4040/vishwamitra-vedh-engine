@@ -205,7 +205,37 @@ def check_cycle(lib):
             assert lib.vv_lal_kitab_cycle(first, elapsed, out) == 0
             assert tuple(out) == timeline[(start + elapsed) % 420]
 
+    anchored = lib.vv_lal_kitab_cycle_from_event
+    anchored.argtypes = [i, i, i, i, p(d)]
+    # Printed pp. 214–215: Venus starts in running year 17. The
+    # regular periods in the worked example resolve on either side.
+    periods = ((8, 13, jupiter), (14, 15, sun), (16, 16, moon),
+               (17, 19, venus), (20, 25, mars), (26, 27, mercury),
+               (28, 33, saturn), (34, 39, rahu), (40, 42, ketu),
+               (43, 48, jupiter), (52, 54, venus))
+    for first_year, last_year, graha in periods:
+        for age in range((first_year - 1) * 12, last_year * 12):
+            assert anchored(venus, 192, 0, age, out) == 0
+            assert out[0] == graha
+            assert anchored(venus, 228, 1, age, out) == 0
+            assert out[0] == graha
+
+    for graha, start, length in zip(expected_order, starts, expected_lengths):
+        for age in (*range(841), 2**31 - 1):
+            assert anchored(graha, 420, 0, age, out) == 0
+            assert tuple(out) == timeline[(start + age - 420) % 420]
+            assert anchored(graha, 420 + length, 1, age, out) == 0
+            assert tuple(out) == timeline[(start + age - 420) % 420]
+        assert anchored(graha, 2**31 - 1, 0, 0, out) == 0
+        assert tuple(out) == timeline[(start - (2**31 - 1)) % 420]
+
     out = (d * 6)(*([42] * 6))
+    for args in ((-1, 192, 0, 0), (venus, -1, 0, 0), (venus, 0, 2, 0),
+                 (venus, 0, 0, -1)):
+        assert anchored(*args, out) == -1
+        assert tuple(out) == (42,) * 6
+    assert anchored(venus, 0, 0, 0, None) == -1
+
     for graha, elapsed in ((-1, 0), (7, 0), (sun, -1)):
         assert lib.vv_lal_kitab_cycle(graha, elapsed, out) == -1
         assert tuple(out) == (42,) * 6

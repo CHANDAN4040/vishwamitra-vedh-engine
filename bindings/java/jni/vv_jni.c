@@ -455,6 +455,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 6);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabCycleFromEvent(JNIEnv *env, jclass cls, jint event_graha, jint event_age_months, jint ends_period, jint age_months) {
+    double o_out[6];
+    int r = vv_lal_kitab_cycle_from_event(event_graha, event_age_months, ends_period, age_months, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_cycle_from_event", r); return NULL; }
+    double all[6];
+    int k = 0;
+    for (int i = 0; i < 6; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 6);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabVarshphalHouse(JNIEnv *env, jclass cls, jint year_of_life, jint natal_house) {
     int o_house;
     int r = vv_lal_kitab_varshphal_house(year_of_life, natal_house, &o_house);
