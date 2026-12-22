@@ -790,6 +790,23 @@ VV_API int vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, int 
                                        int venus, int mars, int jupiter, int saturn,
                                        int rahu, int ketu, int *flags);
 
+/* Additional annual marriage criteria on printed pp. 1079–1080. */
+enum {
+    VV_LK_MARRIAGE_ANNUAL_VENUS_RETURN = 1,
+    VV_LK_MARRIAGE_ANNUAL_MERCURY_RETURN = 2,
+    VV_LK_MARRIAGE_ANNUAL_FIRST_SEVENTH = 4,
+    VV_LK_MARRIAGE_ANNUAL_MERCURY_CAUTION = 8,
+    VV_LK_MARRIAGE_ANNUAL_NODE_CAUTION = 16,
+    VV_LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION = 32,
+    VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION = 64
+};
+
+/* Evaluate the additional criteria for the supplied natal houses and
+ * running year 1–120. Report every matched condition independently. */
+VV_API int vv_lal_kitab_marriage_annual_flags(int year_of_life, int sun, int moon, int mercury,
+                                              int venus, int mars, int jupiter, int saturn,
+                                              int rahu, int ketu, int *flags);
+
 /* Lal Kitab rajayoga placement patterns, printed p. 983. out[0] and
  * out[1] are row masks for the upper and lower tables, respectively
  * (row 1 is bit 0). Includes the 17 rows with unambiguous placements;

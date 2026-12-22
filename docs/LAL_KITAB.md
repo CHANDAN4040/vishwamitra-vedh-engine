@@ -567,6 +567,17 @@ computes the annual placements from the same 1952 Varshphal table.
 The flags identify matches to these specific traditional criteria and
 can be shown alongside the natal and annual house placements.
 
+`vv_lal_kitab_marriage_annual_flags` adds the placement criteria below
+from pp. 1079–1080. The returns of Venus and Mercury are separate
+observations, so they can be considered alongside the other flags.
+
+| Criteria | Annual placement |
+| --- | --- |
+| Venus return, Mercury return | The named graha returns to its natal house. |
+| First/seventh | Venus and Mercury each occupy house 1 or 7, natal Venus is in 7–12, and the annual Sun, Moon and Rahu stay out of 3 and 11. |
+| Mercury caution, node caution | Mercury occupies 9, 10 or 12; the second flag also requires Rahu or Ketu in 1 or 7. |
+| Moon first caution, Rahu seventh caution | Moon in 1 in year 24 or 27, or Rahu in 7 in year 21, respectively. |
+
 ### Rajayoga placement patterns
 
 `vv_lal_kitab_rajayoga` reports matching rows from the two printed tables

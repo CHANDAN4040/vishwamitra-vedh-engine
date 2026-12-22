@@ -237,6 +237,13 @@ export const CONSTANTS = {
  "VV_LK_MARRIAGE_VENUS4_AGE": 1,
  "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
  "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
+ "VV_LK_MARRIAGE_ANNUAL_VENUS_RETURN": 1,
+ "VV_LK_MARRIAGE_ANNUAL_MERCURY_RETURN": 2,
+ "VV_LK_MARRIAGE_ANNUAL_FIRST_SEVENTH": 4,
+ "VV_LK_MARRIAGE_ANNUAL_MERCURY_CAUTION": 8,
+ "VV_LK_MARRIAGE_ANNUAL_NODE_CAUTION": 16,
+ "VV_LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION": 32,
+ "VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION": 64,
  "VV_IO": 0,
  "VV_EUROPA": 1,
  "VV_GANYMEDE": 2,
@@ -3189,6 +3196,77 @@ export const SIGNATURES = {
   ]
  },
  "vv_lal_kitab_marriage_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_marriage_annual_flags": {
   "ret": "int",
   "params": [
    [
