@@ -659,6 +659,23 @@ observations, so they can be considered alongside the other flags.
 | Mercury caution, node caution | Mercury occupies 9, 10 or 12; the second flag also requires Rahu or Ketu in 1 or 7. |
 | Moon first caution, Rahu seventh caution | Moon in 1 in year 24 or 27, or Rahu in 7 in year 21, respectively. |
 
+`vv_lal_kitab_marriage_table_flags` evaluates the first two tables on
+p. 1080 for a chart's annual placements. Each table is evaluated
+separately for the annual Venus and Mercury houses.
+
+| Annual Venus or Mercury | Additional Saturn alternatives | Annual Mercury exclusion |
+| --- | --- | --- |
+| 1 | 5 or 9 | 7 |
+| 2 | 6 or 10 | 8 |
+| 10 | 2 or 6 | 4 |
+| 11 | 3 or 7 | 5 |
+| 12 | 4 or 8 | 6 |
+
+Saturn in 1, 2, 7, 10 or 12 meets the common Saturn row. The second
+table uses Mars for 3, 6, 8 and 9, the Moon for 4, and Jupiter for 5.
+The named graha must occupy 2, 10, 11 or 12, or its own pakka house.
+The Moon entry in column 4 also returns the caution printed there.
+
 ### Rajayoga placement patterns
 
 `vv_lal_kitab_rajayoga` reports matching rows from the two printed tables

@@ -950,6 +950,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMarriageTableFlags(JNIEnv *env, jclass cls, jint moon_house, jint mercury_house, jint venus_house, jint mars_house, jint jupiter_house, jint saturn_house) {
+    int o_flags;
+    int r = vv_lal_kitab_marriage_table_flags(moon_house, mercury_house, venus_house, mars_house, jupiter_house, saturn_house, &o_flags);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_marriage_table_flags", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabRajayoga(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
     double o_out[2];
     int r = vv_lal_kitab_rajayoga(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
