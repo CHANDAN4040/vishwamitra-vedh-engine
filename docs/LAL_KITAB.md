@@ -339,6 +339,24 @@ of years 38–49, respectively. The function returns zero if the two
 grahas occupy different houses. This reproduces the first table on
 that page. The second table discusses a different comparison.
 
+### Mars placement flags
+
+`vv_lal_kitab_mars_flags` reports the Mars chapter's explicit placement
+conditions from printed pp. 483–486:
+
+| Flag | Placement |
+| --- | --- |
+| `VV_LK_MARS_NEK_PAIR` | Sun and Mercury share a house |
+| `VV_LK_MARS_BAD_PAIR` | Sun and Saturn share a house |
+| `VV_LK_MARS_NAMED_COMPANIONS` | Mars shares a house with Saturn–Rahu, Saturn–Ketu, Mercury–Ketu or Sun–Venus |
+| `VV_LK_MARS_TENTH` | Mars occupies house 10 alone or with Saturn alone |
+
+The function reports simultaneous matches, including a Sun–Mercury–Saturn
+conjunction that satisfies both base pair flags. The companion flag
+implements shared-house matches for the named examples. The text also
+discusses other forms of assistance and influence, which can change
+the contextual reading of Mars.
+
 ### Wealth-reading references
 
 `vv_lal_kitab_wealth_references` returns five graha masks for the

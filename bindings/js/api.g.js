@@ -142,6 +142,10 @@ export const CONSTANTS = {
  "VV_LK_MASNUI_RAHU_LOW": 1024,
  "VV_LK_MASNUI_KETU_HIGH": 2048,
  "VV_LK_MASNUI_KETU_LOW": 4096,
+ "VV_LK_MARS_NEK_PAIR": 1,
+ "VV_LK_MARS_BAD_PAIR": 2,
+ "VV_LK_MARS_NAMED_COMPANIONS": 4,
+ "VV_LK_MARS_TENTH": 8,
  "VV_LK_MARRIAGE_VENUS4_AGE": 1,
  "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
  "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -2240,6 +2244,71 @@ export const SIGNATURES = {
    ],
    [
     "printed_page",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_mars_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
     "out",
     "int*",
     null

@@ -697,6 +697,24 @@ Printed starting page for a single graha's house-specific Phaladesh reading in t
 int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_page);
 ```
 
+Placement flags from the Mars chapter, printed pp. 483–486.
+
+```c
+enum {
+    VV_LK_MARS_NEK_PAIR = 1,
+    VV_LK_MARS_BAD_PAIR = 2,
+    VV_LK_MARS_NAMED_COMPANIONS = 4,
+    VV_LK_MARS_TENTH = 8
+};
+```
+
+Detect the Sun–Mercury and Sun–Saturn pairs, the printed companion combinations in Mars's house, and the Mars-in-10 condition. Return every matched flag even when the chart supplies conflicting signs.
+
+```c
+int vv_lal_kitab_mars_flags(int sun, int moon, int mercury, int venus, int mars,
+                                   int jupiter, int saturn, int rahu, int ketu, int *flags);
+```
+
 Traditional wealth-reading references (printed pp. 1111, 1113–1114). Return occupant masks for houses 11, 12, 9, 2 and 5, then the separate-kayam pair mask (Jupiter/Sun, Sun/Mercury, Jupiter/Saturn, Mercury/Saturn) and isolated-conjunction mask (Mercury/Jupiter, Venus/Jupiter, Saturn/Sun). First pair in each mask is bit 0.
 
 ```c

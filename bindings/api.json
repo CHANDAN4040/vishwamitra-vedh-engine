@@ -142,6 +142,10 @@
   "VV_LK_MASNUI_RAHU_LOW": 1024,
   "VV_LK_MASNUI_KETU_HIGH": 2048,
   "VV_LK_MASNUI_KETU_LOW": 4096,
+  "VV_LK_MARS_NEK_PAIR": 1,
+  "VV_LK_MARS_BAD_PAIR": 2,
+  "VV_LK_MARS_NAMED_COMPANIONS": 4,
+  "VV_LK_MARS_TENTH": 8,
   "VV_LK_MARRIAGE_VENUS4_AGE": 1,
   "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
   "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -2103,6 +2107,62 @@
     },
     {
      "name": "printed_page",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_mars_flags",
+   "ret": "int",
+   "params": [
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
      "type": "int*",
      "kind": "out"
     }
