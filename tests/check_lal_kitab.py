@@ -507,6 +507,41 @@ def check_planet_references(lib):
     assert mercury(1, None) == -1
 
 
+def check_pair_readings(lib):
+    i = ct.c_int
+    page = lib.vv_lal_kitab_pair_page
+    endpoint = lib.vv_lal_kitab_sun_jupiter_year
+    page.argtypes = [i, ct.POINTER(i)]
+    endpoint.argtypes = [i, i, ct.POINTER(i)]
+    sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu = range(9)
+    sources = {
+        jupiter: {sun: 750, moon: 755, venus: 763, mars: 769, mercury: 775, saturn: 780, rahu: 790, ketu: 797},
+        sun: {moon: 801, venus: 804, mars: 808, mercury: 811, saturn: 820, rahu: 827, ketu: 831},
+        moon: {venus: 833, mars: 837, mercury: 842, saturn: 846, rahu: 853, ketu: 856},
+        venus: {mars: 858, mercury: 863, saturn: 869, rahu: 875, ketu: 877},
+        mars: {mercury: 879, saturn: 885, rahu: 893, ketu: 894},
+        mercury: {saturn: 897, rahu: 899, ketu: 902},
+        saturn: {rahu: 903, ketu: 907},
+        rahu: {ketu: 909},
+    }
+    pages = {(1 << a) | (1 << b): p for a, other in sources.items() for b, p in other.items()}
+    assert len(pages) == 36
+    for mask in range(512):
+        out = i(42)
+        assert page(mask, ct.byref(out)) == (0 if mask in pages else -1)
+        assert out.value == pages.get(mask, 42)
+    out = i(42)
+    assert page(512 | 3, ct.byref(out)) == -1 and out.value == 42
+    assert page(3, None) == -1
+    for a, year in enumerate(range(38, 50), 1):
+        for b in range(1, 13):
+            assert endpoint(a, b, ct.byref(out)) == 0
+            assert out.value == (year if a == b else 0)
+    out.value = 42
+    assert endpoint(1, 13, ct.byref(out)) == -1 and out.value == 42
+    assert endpoint(1, 1, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -873,6 +908,7 @@ def main(library):
     check_rajayoga(lib)
     check_planet_references(lib)
     check_phaladesh_pages(lib)
+    check_pair_readings(lib)
     check_rules(lib)
 
     print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes, 1952 rules and Varshphal subcharts')

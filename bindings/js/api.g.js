@@ -2183,6 +2183,46 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_pair_page": {
+  "ret": "int",
+  "params": [
+   [
+    "grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "printed_page",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_sun_jupiter_year": {
+  "ret": "int",
+  "params": [
+   [
+    "sun_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "last_year",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
  "vv_lal_kitab_phaladesh_page": {
   "ret": "int",
   "params": [

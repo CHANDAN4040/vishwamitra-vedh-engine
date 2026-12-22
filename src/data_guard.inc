@@ -67,6 +67,8 @@
 #undef vv_lal_kitab_effect_classes
 #undef vv_lal_kitab_rin_confirmed
 #undef vv_lal_kitab_analysis
+#undef vv_lal_kitab_pair_page
+#undef vv_lal_kitab_sun_jupiter_year
 #undef vv_lal_kitab_phaladesh_page
 #undef vv_lal_kitab_wealth_references
 #undef vv_lal_kitab_marriage_flags
@@ -413,6 +415,8 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_mercury_reference, (int mercury_house, d
 VV_GUARD_RESULT(read, int, vv_lal_kitab_effect_classes, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[4]), vv_impl_lal_kitab_effect_classes(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_rin_confirmed, (int placement_rin, int manda_grahas, int *confirmed_rin), vv_impl_lal_kitab_rin_confirmed(placement_rin, manda_grahas, confirmed_rin))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_analysis, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]), vv_impl_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_pair_page, (int grahas, int *printed_page), vv_impl_lal_kitab_pair_page(grahas, printed_page))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_sun_jupiter_year, (int sun_house, int jupiter_house, int *last_year), vv_impl_lal_kitab_sun_jupiter_year(sun_house, jupiter_house, last_year))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_phaladesh_page, (int graha, int house, int *printed_page), vv_impl_lal_kitab_phaladesh_page(graha, house, printed_page))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_wealth_references, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[7]), vv_impl_lal_kitab_wealth_references(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_marriage_flags, (int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int *flags), vv_impl_lal_kitab_marriage_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, flags))
@@ -747,6 +751,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_effect_classes vv_impl_lal_kitab_effect_classes
 #define vv_lal_kitab_rin_confirmed vv_impl_lal_kitab_rin_confirmed
 #define vv_lal_kitab_analysis vv_impl_lal_kitab_analysis
+#define vv_lal_kitab_pair_page vv_impl_lal_kitab_pair_page
+#define vv_lal_kitab_sun_jupiter_year vv_impl_lal_kitab_sun_jupiter_year
 #define vv_lal_kitab_phaladesh_page vv_impl_lal_kitab_phaladesh_page
 #define vv_lal_kitab_wealth_references vv_impl_lal_kitab_wealth_references
 #define vv_lal_kitab_marriage_flags vv_impl_lal_kitab_marriage_flags

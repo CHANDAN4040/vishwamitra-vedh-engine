@@ -732,6 +732,43 @@ VV_EXPORT int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, i
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_pair_page(int grahas, int *printed_page) {
+    static const unsigned short pages[9][9] = {
+        [SU] = {[MO]=801, [ME]=811, [VE]=804, [MA]=808, [JU]=750, [SA]=820, [RA]=827, [KE]=831},
+        [MO] = {[ME]=842, [VE]=833, [MA]=837, [JU]=755, [SA]=846, [RA]=853, [KE]=856},
+        [ME] = {[VE]=863, [MA]=879, [JU]=775, [SA]=897, [RA]=899, [KE]=902},
+        [VE] = {[MA]=858, [JU]=763, [SA]=869, [RA]=875, [KE]=877},
+        [MA] = {[JU]=769, [SA]=885, [RA]=893, [KE]=894},
+        [JU] = {[SA]=780, [RA]=790, [KE]=797},
+        [SA] = {[RA]=903, [KE]=907},
+        [RA] = {[KE]=909},
+    };
+    if (!printed_page || (grahas & ~(B(9) - 1)))
+        return VV_INVALID;
+    int first = -1, second = -1;
+    for (int g = 0; g < 9; ++g) {
+        if (!(grahas & B(g)))
+            continue;
+        if (second >= 0)
+            return VV_INVALID;
+        if (first < 0)
+            first = g;
+        else
+            second = g;
+    }
+    if (second < 0)
+        return VV_INVALID;
+    *printed_page = pages[first][second];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year) {
+    if (!last_year || sun_house < 1 || sun_house > 12 || jupiter_house < 1 || jupiter_house > 12)
+        return VV_INVALID;
+    *last_year = sun_house == jupiter_house ? 37 + sun_house : 0;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_page) {
     /* Individual readings, printed pp. 246–744. */
     static const unsigned short pages[9][12] = {
