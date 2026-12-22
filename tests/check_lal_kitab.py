@@ -835,6 +835,47 @@ def check_jupiter_third_flags(lib):
     assert flags(26, *chart, 0, None) == -1
 
 
+def check_jupiter_fourth_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_jupiter_fourth_flags
+    flags.argtypes = [i] * 13 + [ct.POINTER(i)]
+    out = i()
+
+    # The p. 270 list agrees with the Varshphal table at all 120 ages.
+    chart = [3, 1, 10, 8, 6, 4, 10, 7, 1]
+    return_years = {11, 23, 34, 48, 55, 71, 75, 85, 97, 119}
+    baseline = 1 | 2 | 32 | 512 | 8192
+    for year in range(1, 121):
+        assert flags(year, *chart, 0, 0, 0, ct.byref(out)) == 0
+        assert out.value == baseline | (2048 if year in return_years else 0)
+
+    chart = [10, 2, 3, 8, 6, 4, 9, 7, 1]
+    assert flags(1, *chart, 64 | 128 | 256, 16 | 128 | 256, 1, ct.byref(out)) == 0
+    assert out.value == 1 | 4 | 8 | 64 | 128 | 256 | 512 | 1024 | 4096 | 16384 | 32768
+    assert flags(1, *chart, 0, 0, 2, ct.byref(out)) == 0
+    assert out.value == 8 | 256 | 512
+    chart[0] = 1
+    assert flags(1, *chart, 0, 4, 0, ct.byref(out)) == 0
+    assert out.value == 1 | 8 | 16 | 256 | 512
+    chart[7] = 12
+    assert flags(1, *chart, 0, 0, 0, ct.byref(out)) == 0
+    assert out.value == 8 | 16 | 512
+    chart[6] = 10
+    chart[7] = 7
+    assert flags(1, *chart, 0, 0, 2, ct.byref(out)) == 0
+    assert out.value == 1 | 8 | 512 | 8192
+
+    chart[5] = 5
+    assert flags(1, *chart, 511, 511, 3, ct.byref(out)) == 0 and out.value == 0
+    out.value = 42
+    for year, manda, uttam, context in ((0, 0, 0, 0), (121, 0, 0, 0), (1, 512, 0, 0),
+                                        (1, 0, -1, 0), (1, 0, 0, 4)):
+        assert flags(year, *chart, manda, uttam, context, ct.byref(out)) == -1
+        assert out.value == 42
+    assert flags(1, *chart[:-1], 13, 0, 0, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *chart, 0, 0, 0, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1307,6 +1348,7 @@ def main(library):
     check_triple_flags(lib)
     check_jupiter_first_flags(lib)
     check_jupiter_second_flags(lib)
+    check_jupiter_fourth_flags(lib)
     check_jupiter_third_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)

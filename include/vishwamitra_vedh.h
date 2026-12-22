@@ -668,6 +668,40 @@ VV_API int vv_lal_kitab_jupiter_third_flags(int year_of_life, int sun, int moon,
                                             int venus, int mars, int jupiter, int saturn,
                                             int rahu, int ketu, int context, int *flags);
 
+/* Additional contextual inputs for the Jupiter-in-4 reading. */
+enum {
+    VV_LK_JUPITER_FOURTH_INPUT_MOON_KAYAM = 1,
+    VV_LK_JUPITER_FOURTH_INPUT_SATURN_PAPI = 2
+};
+
+/* Returned Jupiter-in-4 conditions from printed pp. 266–270. */
+enum {
+    VV_LK_JUPITER_FOURTH_REFERENCE_HOUSES_CLEAR = 1,
+    VV_LK_JUPITER_FOURTH_MOON_FIRST_SATURN_TENTH = 2,
+    VV_LK_JUPITER_FOURTH_SUN_OR_MARS_UTTAM = 4,
+    VV_LK_JUPITER_FOURTH_MOON_SECOND = 8,
+    VV_LK_JUPITER_FOURTH_JUPITER_SLEEPING = 16,
+    VV_LK_JUPITER_FOURTH_MOON_SUPPORT = 32,
+    VV_LK_JUPITER_FOURTH_MOON_KAYAM = 64,
+    VV_LK_JUPITER_FOURTH_KETU_UTTAM = 128,
+    VV_LK_JUPITER_FOURTH_MERCURY_UTTAM_OR_SUN_TENTH = 256,
+    VV_LK_JUPITER_FOURTH_SATURN_SECOND_NINTH_TENTH = 512,
+    VV_LK_JUPITER_FOURTH_RAHU_UTTAM = 1024,
+    VV_LK_JUPITER_FOURTH_MERCURY_RETURN = 2048,
+    VV_LK_JUPITER_FOURTH_SATURN_MANDA = 4096,
+    VV_LK_JUPITER_FOURTH_ENEMY_TENTH = 8192,
+    VV_LK_JUPITER_FOURTH_RAHU_MANDA = 16384,
+    VV_LK_JUPITER_FOURTH_KETU_MANDA = 32768
+};
+
+/* Evaluate the chart criteria at running year 1–120. Supply chart-order
+ * manda and uttam masks and the VV_LK_JUPITER_FOURTH_INPUT_* context
+ * mask. Other Jupiter houses return zero. */
+VV_API int vv_lal_kitab_jupiter_fourth_flags(int year_of_life, int sun, int moon, int mercury,
+                                             int venus, int mars, int jupiter, int saturn,
+                                             int rahu, int ketu, int manda_grahas,
+                                             int uttam_grahas, int context, int *flags);
+
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {
     VV_LK_SUN_JUPITER_MERCURY_COMPANION = 1,

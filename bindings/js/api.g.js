@@ -197,6 +197,24 @@ export const CONSTANTS = {
  "VV_LK_JUPITER_THIRD_JUPITER_ANNUAL_RETURN": 2048,
  "VV_LK_JUPITER_THIRD_SATURN_NEK": 4096,
  "VV_LK_JUPITER_THIRD_SATURN_NINTH": 8192,
+ "VV_LK_JUPITER_FOURTH_INPUT_MOON_KAYAM": 1,
+ "VV_LK_JUPITER_FOURTH_INPUT_SATURN_PAPI": 2,
+ "VV_LK_JUPITER_FOURTH_REFERENCE_HOUSES_CLEAR": 1,
+ "VV_LK_JUPITER_FOURTH_MOON_FIRST_SATURN_TENTH": 2,
+ "VV_LK_JUPITER_FOURTH_SUN_OR_MARS_UTTAM": 4,
+ "VV_LK_JUPITER_FOURTH_MOON_SECOND": 8,
+ "VV_LK_JUPITER_FOURTH_JUPITER_SLEEPING": 16,
+ "VV_LK_JUPITER_FOURTH_MOON_SUPPORT": 32,
+ "VV_LK_JUPITER_FOURTH_MOON_KAYAM": 64,
+ "VV_LK_JUPITER_FOURTH_KETU_UTTAM": 128,
+ "VV_LK_JUPITER_FOURTH_MERCURY_UTTAM_OR_SUN_TENTH": 256,
+ "VV_LK_JUPITER_FOURTH_SATURN_SECOND_NINTH_TENTH": 512,
+ "VV_LK_JUPITER_FOURTH_RAHU_UTTAM": 1024,
+ "VV_LK_JUPITER_FOURTH_MERCURY_RETURN": 2048,
+ "VV_LK_JUPITER_FOURTH_SATURN_MANDA": 4096,
+ "VV_LK_JUPITER_FOURTH_ENEMY_TENTH": 8192,
+ "VV_LK_JUPITER_FOURTH_RAHU_MANDA": 16384,
+ "VV_LK_JUPITER_FOURTH_KETU_MANDA": 32768,
  "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
  "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
  "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
@@ -2767,6 +2785,95 @@ export const SIGNATURES = {
    ],
    [
     "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "context",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_jupiter_fourth_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "uttam_grahas",
     "in",
     "int",
     null
