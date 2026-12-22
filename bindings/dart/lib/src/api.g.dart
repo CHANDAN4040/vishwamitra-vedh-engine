@@ -230,6 +230,13 @@ const int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
 const int LK_SUN_JUPITER_ASPECTS_MOON = 2;
 const int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
 const int LK_SUN_JUPITER_SATURN_CONDITION = 8;
+const int LK_SUN_MOON_FIRST_SIX = 1;
+const int LK_SUN_MOON_FOURTH_TENTH_VACANT = 2;
+const int LK_SUN_MOON_FOURTH_SATURN_TENTH = 4;
+const int LK_SUN_MOON_SIXTH_NO_PAPI = 8;
+const int LK_SUN_MOON_SIXTH_SECOND_VACANT = 16;
+const int LK_SUN_MOON_SIXTH_SECOND_PAP = 32;
+const int LK_SUN_MOON_HOSTILE_ROOTS = 64;
 const int LK_MARS_NEK_PAIR = 1;
 const int LK_MARS_BAD_PAIR = 2;
 const int LK_MARS_NAMED_COMPANIONS = 4;
@@ -891,6 +898,9 @@ external int _vv_lal_kitab_jupiter_fourth_flags(int year_of_life, int sun, int m
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_jupiter_reading', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_moon_reading', assetId: _asset)
+external int _vv_lal_kitab_sun_moon_reading(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_phaladesh_page', assetId: _asset)
 external int _vv_lal_kitab_phaladesh_page(int graha, int house, Pointer<Int32> printed_page);
@@ -2324,6 +2334,16 @@ List<double>? lalKitabSunJupiterReading(int sun_house, int jupiter_house, int mo
     final r = _vv_lal_kitab_sun_jupiter_reading(sun_house, jupiter_house, moon_house, mercury_house, saturn_house, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_sun_jupiter_reading', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabSunMoonReading(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_lal_kitab_sun_moon_reading(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_sun_moon_reading', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
   });
 }

@@ -1259,6 +1259,40 @@ VV_EXPORT int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_pag
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_sun_moon_reading(int sun, int moon, int mercury, int venus, int mars,
+                                            int jupiter, int saturn, int rahu, int ketu, double out[3]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!out || read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    const int pap = B(RA) | B(KE);
+    const int papi = pap | B(SA);
+    int count_until = 0, shared_house = 0, result = 0;
+    if (sun == moon) {
+        shared_house = sun;
+        count_until = 40;
+        if (sun <= 6)
+            result |= VV_LK_SUN_MOON_FIRST_SIX;
+        if (sun == 4 && !occupied[10])
+            result |= VV_LK_SUN_MOON_FOURTH_TENTH_VACANT;
+        if (sun == 4 && saturn == 10)
+            result |= VV_LK_SUN_MOON_FOURTH_SATURN_TENTH;
+        if (sun == 6 && !(occupied[6] & papi))
+            result |= VV_LK_SUN_MOON_SIXTH_NO_PAPI;
+        if (sun == 6 && !occupied[2])
+            result |= VV_LK_SUN_MOON_SIXTH_SECOND_VACANT;
+        if (sun == 6 && (occupied[2] & pap))
+            result |= VV_LK_SUN_MOON_SIXTH_SECOND_PAP;
+        if ((occupied[4] | occupied[5]) & (B(VE) | papi))
+            result |= VV_LK_SUN_MOON_HOSTILE_ROOTS;
+    }
+    out[0] = shared_house;
+    out[1] = count_until;
+    out[2] = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_mars_flags(int sun, int moon, int mercury, int venus, int mars,
                                       int jupiter, int saturn, int rahu, int ketu, int *flags) {
     const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};

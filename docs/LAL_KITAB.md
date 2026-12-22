@@ -460,6 +460,15 @@ in 10 while the pair is in 4. The aspect checks use the engine's
 Lal Kitab targets, including Saturn's special reverse aspect from
 6 to 2. Opposing or simultaneous conditions can be reported together.
 
+`vv_lal_kitab_sun_moon_reading` returns the shared house and the
+40-year endpoint described on p. 801. It distinguishes the first six
+houses, and reports the p. 802 conditions for an empty house 10 when
+the pair is in 4, and for the absence of papi in house 6 or an empty
+house 2 when the pair is in 6. The remaining flags describe Saturn in 10 for a pair
+in 4, an occupant from Venus and the papi group in either house 4 or 5,
+and Rahu or Ketu in 2 for a pair in 6 (pp. 803–804). The last condition
+uses the narrower pap group.
+
 ### Readings for three or more grahas
 
 `vv_lal_kitab_group_page` locates 59 three-graha headings and the

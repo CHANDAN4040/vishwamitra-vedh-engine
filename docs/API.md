@@ -925,6 +925,27 @@ int vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_
                                             int mercury_house, int saturn_house, double out[3]);
 ```
 
+Sun–Moon conjunction criteria from printed pp. 801–804.
+
+```c
+enum {
+    VV_LK_SUN_MOON_FIRST_SIX = 1,
+    VV_LK_SUN_MOON_FOURTH_TENTH_VACANT = 2,
+    VV_LK_SUN_MOON_FOURTH_SATURN_TENTH = 4,
+    VV_LK_SUN_MOON_SIXTH_NO_PAPI = 8,
+    VV_LK_SUN_MOON_SIXTH_SECOND_VACANT = 16,
+    VV_LK_SUN_MOON_SIXTH_SECOND_PAP = 32,
+    VV_LK_SUN_MOON_HOSTILE_ROOTS = 64
+};
+```
+
+Return the conjunction house, the printed 40-year endpoint, and the matched flags. All inputs are chart-order houses (1–12). A separated pair returns three zeros.
+
+```c
+int vv_lal_kitab_sun_moon_reading(int sun, int moon, int mercury, int venus, int mars,
+                                         int jupiter, int saturn, int rahu, int ketu, double out[3]);
+```
+
 Printed starting page for a single graha's house-specific Phaladesh reading in the 1952 Pancholi transcription. House 1–12. Add seven to obtain the PDF viewer's one-based page number.
 
 ```c

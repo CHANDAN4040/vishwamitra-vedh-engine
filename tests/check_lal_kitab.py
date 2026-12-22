@@ -959,6 +959,34 @@ def check_phaladesh_pages(lib):
     assert lookup(0, 1, None) == -1
 
 
+def check_sun_moon_reading(lib):
+    i, d = ct.c_int, ct.c_double
+    reading = lib.vv_lal_kitab_sun_moon_reading
+    reading.argtypes = [i] * 9 + [ct.POINTER(d)]
+    out = (d * 3)()
+
+    # Printed p. 801: house group and shared endpoint.
+    for sun in range(1, 13):
+        for moon in range(1, 13):
+            assert reading(sun, moon, 8, 8, 8, 8, 8, 9, 3, out) == 0
+            expected = (0, 0, 0)
+            if sun == moon:
+                flags = (1 if sun <= 6 else 0) | {4: 2, 6: 8 | 16}.get(sun, 0)
+                expected = (sun, 40, flags)
+            assert tuple(out) == expected
+
+    assert reading(4, 4, 8, 8, 8, 8, 10, 9, 3, out) == 0
+    assert tuple(out) == (4, 40, 1 | 4)
+    assert reading(6, 6, 8, 5, 8, 8, 2, 9, 3, out) == 0
+    assert tuple(out) == (6, 40, 1 | 8 | 64)
+    for rahu, ketu in ((2, 8), (8, 2)):
+        assert reading(6, 6, 8, 5, 8, 8, 6, rahu, ketu, out) == 0
+        assert tuple(out) == (6, 40, 1 | 32 | 64)
+    out[:] = (42,) * 3
+    assert reading(*([1] * 8), 13, out) == -1 and tuple(out) == (42,) * 3
+    assert reading(*([1] * 9), None) == -1
+
+
 def check_mars_flags(lib):
     i = ct.c_int
     flags = lib.vv_lal_kitab_mars_flags
@@ -1483,6 +1511,7 @@ def main(library):
     check_children_effect_house(lib)
     check_subcharts(lib)
     check_conditional_rules(lib)
+    check_sun_moon_reading(lib)
     check_mars_flags(lib)
     check_sun_saturn_state(lib)
     check_mars_context_flags(lib)

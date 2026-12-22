@@ -227,6 +227,13 @@ public final class VishwamitraVedh {
     public static final int LK_SUN_JUPITER_ASPECTS_MOON = 2;
     public static final int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
     public static final int LK_SUN_JUPITER_SATURN_CONDITION = 8;
+    public static final int LK_SUN_MOON_FIRST_SIX = 1;
+    public static final int LK_SUN_MOON_FOURTH_TENTH_VACANT = 2;
+    public static final int LK_SUN_MOON_FOURTH_SATURN_TENTH = 4;
+    public static final int LK_SUN_MOON_SIXTH_NO_PAPI = 8;
+    public static final int LK_SUN_MOON_SIXTH_SECOND_VACANT = 16;
+    public static final int LK_SUN_MOON_SIXTH_SECOND_PAP = 32;
+    public static final int LK_SUN_MOON_HOSTILE_ROOTS = 64;
     public static final int LK_MARS_NEK_PAIR = 1;
     public static final int LK_MARS_BAD_PAIR = 2;
     public static final int LK_MARS_NAMED_COMPANIONS = 4;
@@ -754,6 +761,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabJupiterThirdFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int context);
     public static native double[] lalKitabJupiterFourthFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int context);
     public static native double[] lalKitabSunJupiterReading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house);
+    public static native double[] lalKitabSunMoonReading(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabPhaladeshPage(int graha, int house);
     public static native double[] lalKitabMarsFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabMarsContextFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
