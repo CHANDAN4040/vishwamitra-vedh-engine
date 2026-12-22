@@ -293,6 +293,19 @@ VV_API int vv_lal_kitab_house(int ascendant_sign, int planet_sign, int *house);
 VV_API int vv_lal_kitab_chart(double jd, double lat, double lon, int mode, int true_node,
                               double out[9]);
 
+/* Birth weekday and time grahas from Lal Kitab (1952), pp. 41–42.
+ * weekday is 0 Monday through 6 Sunday as in vv_day_of_week, using
+ * the weekday that began at the last local sunrise. The caller
+ * classifies the birth period and passes its graha (e.g. VV_RAHU for
+ * established evening). Output: weekday graha, time graha, and the
+ * weekday graha's reference house from the p. 42 table. */
+VV_API int vv_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3]);
+
+/* Historical upay reference, pp. 154–156: row in the printed graha
+ * table (1–9), minimum and maximum occurrences (40 and 43), and days
+ * between occurrences. Use family=0 for daily or family=1 for weekly. */
+VV_API int vv_lal_kitab_upay_reference(int graha, int family, double out[4]);
+
 /* Lal Kitab 35-year graha cycle, including its three intermediary
  * periods. Supply the first graha (VV_SUN through VV_SATURN, VV_RAHU or
  * VV_KETU) and whole months elapsed since that graha's period began.

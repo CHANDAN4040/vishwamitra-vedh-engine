@@ -6,6 +6,39 @@ import sys
 import zlib
 
 
+def check_birth_and_upay(lib):
+    i, d = ct.c_int, ct.c_double
+    birth = lib.vv_lal_kitab_birth_rulers
+    upay = lib.vv_lal_kitab_upay_reference
+    birth.argtypes = upay.argtypes = [i, i, ct.POINTER(d)]
+    sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu = (*range(7), 101, 102)
+
+    # Printed p. 42, ordered Monday through Sunday to match day_of_week.
+    weekday_refs = ((moon, 4), (mars, 3), (mercury, 7), (jupiter, 9),
+                    (venus, 7), (saturn, 10), (sun, 1))
+    printed_order = (jupiter, sun, moon, venus, mars, mercury, saturn, rahu, ketu)
+    birth_out, upay_out = (d * 3)(), (d * 4)()
+    for weekday, (graha, house) in enumerate(weekday_refs):
+        for time in printed_order:
+            assert birth(weekday, time, birth_out) == 0
+            assert tuple(birth_out) == (graha, time, house)
+    for row, graha in enumerate(printed_order, 1):
+        assert upay(graha, 0, upay_out) == 0
+        assert tuple(upay_out) == (row, 40, 43, 1)
+        assert upay(graha, 1, upay_out) == 0
+        assert tuple(upay_out) == (row, 40, 43, 7)
+
+    for fn, args, size in (
+        (birth, (-1, rahu), 3), (birth, (7, rahu), 3), (birth, (0, 7), 3),
+        (upay, (7, 0), 4), (upay, (ketu, 2), 4), (upay, (ketu, -1), 4),
+    ):
+        sentinel = (d * size)(*([42] * size))
+        assert fn(*args, sentinel) == -1
+        assert tuple(sentinel) == (42,) * size
+    assert birth(0, rahu, None) == -1
+    assert upay(ketu, 0, None) == -1
+
+
 def check_cycle(lib):
     d, i, p = ct.c_double, ct.c_int, ct.POINTER
     lib.vv_lal_kitab_cycle.argtypes = [i, i, p(d)]
@@ -520,6 +553,7 @@ def main(library):
         assert list(sentinel) == [42] * 9
     assert lib.vv_lal_kitab_chart(2451545, 28.6, 77.2, 1, 0, None) == -1
 
+    check_birth_and_upay(lib)
     check_cycle(lib)
     check_varshphal(lib)
     check_effect_houses(lib)

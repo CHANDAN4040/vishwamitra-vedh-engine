@@ -1399,6 +1399,52 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_birth_rulers": {
+  "ret": "int",
+  "params": [
+   [
+    "weekday",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "time_graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_lal_kitab_upay_reference": {
+  "ret": "int",
+  "params": [
+   [
+    "graha",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "family",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    4
+   ]
+  ]
+ },
  "vv_lal_kitab_cycle": {
   "ret": "int",
   "params": [

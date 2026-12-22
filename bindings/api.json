@@ -1337,6 +1337,50 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_birth_rulers",
+   "ret": "int",
+   "params": [
+    {
+     "name": "weekday",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "time_graha",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_upay_reference",
+   "ret": "int",
+   "params": [
+    {
+     "name": "graha",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "family",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_cycle",
    "ret": "int",
    "params": [

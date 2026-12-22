@@ -43,6 +43,8 @@
 #undef vv_houses
 #undef vv_lal_kitab_house
 #undef vv_lal_kitab_chart
+#undef vv_lal_kitab_birth_rulers
+#undef vv_lal_kitab_upay_reference
 #undef vv_lal_kitab_cycle
 #undef vv_lal_kitab_varshphal_house
 #undef vv_lal_kitab_varshphal
@@ -376,6 +378,8 @@ VV_GUARD_RESULT(read, int, vv_chart_ex, (double jd, double lat, double lon, int 
 VV_GUARD_RESULT(read, int, vv_houses, (double jd, double lat, double lon, int system, int mode, double out[12]), vv_impl_houses(jd, lat, lon, system, mode, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_house, (int ascendant_sign, int planet_sign, int *house), vv_impl_lal_kitab_house(ascendant_sign, planet_sign, house))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_chart, (double jd, double lat, double lon, int mode, int true_node, double out[9]), vv_impl_lal_kitab_chart(jd, lat, lon, mode, true_node, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_birth_rulers, (int weekday, int time_graha, double out[3]), vv_impl_lal_kitab_birth_rulers(weekday, time_graha, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_upay_reference, (int graha, int family, double out[4]), vv_impl_lal_kitab_upay_reference(graha, family, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_cycle, (int first_graha, int elapsed_months, double out[6]), vv_impl_lal_kitab_cycle(first_graha, elapsed_months, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal_house, (int year_of_life, int natal_house, int *house), vv_impl_lal_kitab_varshphal_house(year_of_life, natal_house, house))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_varshphal, (double jd, double lat, double lon, int mode, int true_node, int year_of_life, double out[9]), vv_impl_lal_kitab_varshphal(jd, lat, lon, mode, true_node, year_of_life, out))
@@ -697,6 +701,8 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_houses vv_impl_houses
 #define vv_lal_kitab_house vv_impl_lal_kitab_house
 #define vv_lal_kitab_chart vv_impl_lal_kitab_chart
+#define vv_lal_kitab_birth_rulers vv_impl_lal_kitab_birth_rulers
+#define vv_lal_kitab_upay_reference vv_impl_lal_kitab_upay_reference
 #define vv_lal_kitab_cycle vv_impl_lal_kitab_cycle
 #define vv_lal_kitab_varshphal_house vv_impl_lal_kitab_varshphal_house
 #define vv_lal_kitab_varshphal vv_impl_lal_kitab_varshphal

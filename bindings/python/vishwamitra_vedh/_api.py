@@ -623,6 +623,8 @@ SIGNATURES = {
     'vv_houses': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('system', 'in', I, None), ('mode', 'in', I, None), ('out', 'out_array', D, 12)]),
     'vv_lal_kitab_house': (I, [('ascendant_sign', 'in', I, None), ('planet_sign', 'in', I, None), ('house', 'out', P(I), None)]),
     'vv_lal_kitab_chart': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('true_node', 'in', I, None), ('out', 'out_array', D, 9)]),
+    'vv_lal_kitab_birth_rulers': (I, [('weekday', 'in', I, None), ('time_graha', 'in', I, None), ('out', 'out_array', D, 3)]),
+    'vv_lal_kitab_upay_reference': (I, [('graha', 'in', I, None), ('family', 'in', I, None), ('out', 'out_array', D, 4)]),
     'vv_lal_kitab_cycle': (I, [('first_graha', 'in', I, None), ('elapsed_months', 'in', I, None), ('out', 'out_array', D, 6)]),
     'vv_lal_kitab_varshphal_house': (I, [('year_of_life', 'in', I, None), ('natal_house', 'in', I, None), ('house', 'out', P(I), None)]),
     'vv_lal_kitab_varshphal': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('true_node', 'in', I, None), ('year_of_life', 'in', I, None), ('out', 'out_array', D, 9)]),
