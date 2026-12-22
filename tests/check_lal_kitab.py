@@ -568,6 +568,43 @@ def check_sun_jupiter_reading(lib):
     assert reading(1, 1, 1, 1, 1, None) == -1
 
 
+def check_group_reading_pages(lib):
+    import struct
+    import zlib
+
+    i, d = ct.c_int, ct.c_double
+    lookup = lib.vv_lal_kitab_group_page
+    lookup.argtypes = [i, ct.POINTER(i)]
+    chart = lib.vv_lal_kitab_chart_reading_pages
+    chart.argtypes = [i] * 9 + [ct.POINTER(d)]
+    value = i()
+    pages = []
+    for mask in range(512):
+        value.value = 42
+        if bin(mask).count("1") < 3:
+            assert lookup(mask, ct.byref(value)) == -1 and value.value == 42
+            pages.append(0)
+        else:
+            assert lookup(mask, ct.byref(value)) == 0
+            pages.append(value.value)
+    assert sum(bool(page) for page in pages) == 60
+    assert zlib.crc32(b''.join(struct.pack('<H', page) for page in pages)) == 0x646a3cb5
+    assert lookup(512 | 7, ct.byref(value)) == -1
+    assert lookup(7, None) == -1
+
+    out = (d * 12)()
+    # House 1 Sun/Jupiter/Moon, house 2 Mars/Mercury, house 3 Venus,
+    # and house 4 Saturn/Rahu/Ketu.
+    assert chart(1, 1, 2, 3, 2, 1, 4, 4, 4, out) == 0
+    assert tuple(out) == (917, 879, 442, 942, 0, 0, 0, 0, 0, 0, 0, 0)
+    assert chart(5, 5, 2, 3, 5, 5, 4, 6, 7, out) == 0 and out[4] == 944
+    assert chart(*([1] * 9), out) == 0 and tuple(out) == (0,) * 12
+    sentinel = (d * 12)(*([42] * 12))
+    assert chart(*([1] * 8), 13, sentinel) == -1
+    assert tuple(sentinel) == (42,) * 12
+    assert chart(*([1] * 9), None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -964,6 +1001,7 @@ def main(library):
     check_planet_references(lib)
     check_phaladesh_pages(lib)
     check_pair_readings(lib)
+    check_group_reading_pages(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 

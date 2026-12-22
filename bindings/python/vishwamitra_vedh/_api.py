@@ -667,6 +667,8 @@ SIGNATURES = {
     'vv_lal_kitab_analysis': (I, [('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('out', 'out_array', D, 6)]),
     'vv_lal_kitab_pair_page': (I, [('grahas', 'in', I, None), ('printed_page', 'out', P(I), None)]),
     'vv_lal_kitab_sun_jupiter_year': (I, [('sun_house', 'in', I, None), ('jupiter_house', 'in', I, None), ('last_year', 'out', P(I), None)]),
+    'vv_lal_kitab_group_page': (I, [('grahas', 'in', I, None), ('printed_page', 'out', P(I), None)]),
+    'vv_lal_kitab_chart_reading_pages': (I, [('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('out', 'out_array', D, 12)]),
     'vv_lal_kitab_sun_jupiter_reading': (I, [('sun_house', 'in', I, None), ('jupiter_house', 'in', I, None), ('moon_house', 'in', I, None), ('mercury_house', 'in', I, None), ('saturn_house', 'in', I, None), ('out', 'out_array', D, 3)]),
     'vv_lal_kitab_phaladesh_page': (I, [('graha', 'in', I, None), ('house', 'in', I, None), ('printed_page', 'out', P(I), None)]),
     'vv_lal_kitab_mars_flags': (I, [('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('flags', 'out', P(I), None)]),

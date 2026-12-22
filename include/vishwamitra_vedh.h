@@ -536,6 +536,18 @@ VV_API int vv_lal_kitab_pair_page(int grahas, int *printed_page);
  * houses and the table does not apply. */
 VV_API int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year);
 
+/* Page of a dedicated heading for three or more grahas (pp. 917–944).
+ * Supply a chart-order graha mask. A valid group with no indexed
+ * heading returns page 0. Masks with fewer than three bits are invalid. */
+VV_API int vv_lal_kitab_group_page(int grahas, int *printed_page);
+
+/* Exact reading reference for occupants of each house. Output contains
+ * the printed pages for houses 1–12, zero for empty or unindexed houses.
+ * Uses the individual, pair or group index according to occupancy. */
+VV_API int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus,
+                                            int mars, int jupiter, int saturn, int rahu,
+                                            int ketu, double out[12]);
+
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {
     VV_LK_SUN_JUPITER_MERCURY_COMPANION = 1,

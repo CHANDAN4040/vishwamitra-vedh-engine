@@ -68,6 +68,8 @@ VV_EXPORT int bd_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, in
 VV_EXPORT int bd_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]) { return vv_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out); }
 VV_EXPORT int bd_lal_kitab_pair_page(int grahas, int *printed_page) { return vv_lal_kitab_pair_page(grahas, printed_page); }
 VV_EXPORT int bd_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year) { return vv_lal_kitab_sun_jupiter_year(sun_house, jupiter_house, last_year); }
+VV_EXPORT int bd_lal_kitab_group_page(int grahas, int *printed_page) { return vv_lal_kitab_group_page(grahas, printed_page); }
+VV_EXPORT int bd_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[12]) { return vv_lal_kitab_chart_reading_pages(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out); }
 VV_EXPORT int bd_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, double out[3]) { return vv_lal_kitab_sun_jupiter_reading(sun_house, jupiter_house, moon_house, mercury_house, saturn_house, out); }
 VV_EXPORT int bd_lal_kitab_phaladesh_page(int graha, int house, int *printed_page) { return vv_lal_kitab_phaladesh_page(graha, house, printed_page); }
 VV_EXPORT int bd_lal_kitab_mars_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int *flags) { return vv_lal_kitab_mars_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, flags); }
