@@ -671,8 +671,8 @@ def check_group_reading_pages(lib):
         else:
             assert lookup(mask, ct.byref(value)) == 0
             pages.append(value.value)
-    assert sum(bool(page) for page in pages) == 60
-    assert zlib.crc32(b''.join(struct.pack('<H', page) for page in pages)) == 0x646a3cb5
+    assert sum(bool(page) for page in pages) == 77
+    assert zlib.crc32(b''.join(struct.pack('<H', page) for page in pages)) == 0xb7eaeb8d
     assert lookup(512 | 7, ct.byref(value)) == -1
     assert lookup(7, None) == -1
 
@@ -687,6 +687,62 @@ def check_group_reading_pages(lib):
     assert chart(*([1] * 8), 13, sentinel) == -1
     assert tuple(sentinel) == (42,) * 12
     assert chart(*([1] * 9), None) == -1
+
+
+def check_large_group_readings(lib):
+    from itertools import permutations
+    i, d = ct.c_int, ct.c_double
+    lookup = lib.vv_lal_kitab_group_page
+    lookup.argtypes = [i, ct.POINTER(i)]
+    chart_lookup = lib.vv_lal_kitab_chart_reading_pages
+    chart_lookup.argtypes = [i] * 9 + [ct.POINTER(d)]
+    flags = lib.vv_lal_kitab_large_group_flags
+    flags.argtypes = [i] * 9 + [ct.POINTER(i)]
+    su, mo, me, ve, ma, ju, sa, ra, ke = range(9)
+    out, chart_out = i(), (d * 12)()
+
+    for page, groups in (
+        (944, ((ju, su, mo, ma),)),
+        (945, ((ju, su, ve, ma), (ju, su, ve, me), (ju, mo, me, sa), (ju, mo, me, ra))),
+        (946, ((ju, me, sa, ra), (su, mo, ve, me), (su, mo, ma, sa), (su, mo, me, ke))),
+        (947, ((su, ve, me, sa), (su, ma, me, sa), (mo, ve, ma, me), (mo, ve, ma, sa))),
+        (948, ((mo, ve, me, sa), (ve, ma, me, ra), (ve, ma, me, ke), (ma, me, sa, ra))),
+        (949, ((ju, su, ve, me, sa),)),
+    ):
+        for group in groups:
+            assert lookup(sum(1 << g for g in group), ct.byref(out)) == 0
+            assert out.value == page
+            chart = [6] * 9
+            for g in group:
+                chart[g] = 7
+            assert chart_lookup(*chart, chart_out) == 0 and chart_out[6] == page
+
+    for group, house, expected in (
+        ((ju, su, ve, me), 3, 1), ((ju, mo, me, sa), 2, 2),
+        ((ju, mo, me, sa), 6, 4), ((ju, me, sa, ra), 12, 8),
+        ((su, ve, me, sa), 4, 32), ((mo, ve, ma, sa), 2, 64),
+        ((ve, ma, me, ra), 7, 128), ((ve, ma, me, ke), 7, 128),
+        ((ju, su, ve, me, sa), 6, 256), ((ju, su, ve, me, sa), 7, 512),
+    ):
+        chart = [1] * 9
+        for g in group:
+            chart[g] = house
+        assert flags(*chart, ct.byref(out)) == 0 and out.value & expected
+        if expected == 1:
+            chart[ra] = 11
+            assert flags(*chart, ct.byref(out)) == 0 and not out.value & expected
+        extra = next(g for g in range(9) if g not in group)
+        chart[extra] = house
+        assert flags(*chart, ct.byref(out)) == 0 and not out.value & expected
+
+    for sun_house, moon_house, mars_house, saturn_house in permutations((2, 6, 8, 12)):
+        chart = [sun_house, moon_house, 1, 1, mars_house, 1, saturn_house, 1, 1]
+        assert flags(*chart, ct.byref(out)) == 0 and out.value == 16
+        chart[0] = moon_house
+        assert flags(*chart, ct.byref(out)) == 0 and out.value == 0
+    out.value = 42
+    assert flags(*([1] * 8), 13, ct.byref(out)) == -1 and out.value == 42
+    assert flags(*([1] * 9), None) == -1
 
 
 def check_triple_flags(lib):
@@ -1525,6 +1581,7 @@ def main(library):
     check_phaladesh_pages(lib)
     check_pair_readings(lib)
     check_group_reading_pages(lib)
+    check_large_group_readings(lib)
     check_triple_flags(lib)
     check_jupiter_first_flags(lib)
     check_jupiter_second_flags(lib)

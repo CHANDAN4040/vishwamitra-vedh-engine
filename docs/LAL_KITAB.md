@@ -471,9 +471,11 @@ uses the narrower pap group.
 
 ### Readings for three or more grahas
 
-`vv_lal_kitab_group_page` locates 59 three-graha headings and the
-Jupiter–Sun–Moon–Mars heading on printed pp. 917–944. The result is
-the printed page number for that exact combination. The Jupiter–
+`vv_lal_kitab_group_page` locates 59 three-graha combinations,
+17 four-graha combinations and one named five-graha combination on
+printed pp. 917–949. The Venus–Mars–Mercury entry accepts either Rahu
+or Ketu as the fourth graha. The result is the printed starting page
+for the exact combination. The Jupiter–
 Moon–Saturn entry follows the p. 922 heading's spelling variant
 for Saturn. A zero result means there is no dedicated indexed
 heading for the requested group.
@@ -482,6 +484,13 @@ heading for the requested group.
 from a chart's placements. Single occupants use the house-specific
 reading, pairs use their pair entry, and larger groups use their
 exact group entry. Empty and unindexed houses return zero.
+
+`vv_lal_kitab_large_group_flags` matches the explicit placements
+on pp. 945–949. It reports the fourth-graha groups in their named
+houses, including the empty house 11 condition for Jupiter, Sun, Venus
+and Mercury in 3. On p. 946, the Sun, Moon, Mars and Saturn occupy
+houses 2, 6, 8 and 12 in any order. For the named five-graha group on
+p. 949 the API reports whether its shared house is in 1–6 or 7–12.
 
 `vv_lal_kitab_triple_flags` detects these placement criteria using
 the exact houses named on printed pp. 923–933. The flag names below
