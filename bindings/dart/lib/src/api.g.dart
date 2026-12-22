@@ -681,6 +681,9 @@ external int _vv_lal_kitab_upay_reference(int graha, int family, Pointer<Double>
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_upay_helper_mask', assetId: _asset)
 external int _vv_lal_kitab_upay_helper_mask(int context, int mars_house, int mercury_house, int rashiphal_grahas, Pointer<Int32> helper_grahas);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_chart_upay', assetId: _asset)
+external int _vv_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int rashiphal_grahas, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_palm_sign_chart', assetId: _asset)
 external int _vv_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, Pointer<Double> out);
 
@@ -1800,6 +1803,16 @@ List<double>? lalKitabUpayHelperMask(int context, int mars_house, int mercury_ho
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_upay_helper_mask', r);
     return <double>[...o_helper_grahas.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabChartUpay(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int rashiphal_grahas) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_lal_kitab_chart_upay(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, rashiphal_grahas, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_chart_upay', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
   });
 }
 

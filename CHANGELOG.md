@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Detect Lal Kitab upay contexts from chart placements and the supplied
+  manda assessment, and report helper grahas for every active case.
+
 - Add the traditional helper-graha selection rules for manda Rahu or
   Ketu, the papi pair, and the Moon–Venus case, with rashiphal filtering.
 

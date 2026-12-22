@@ -322,6 +322,14 @@ enum {
 VV_API int vv_lal_kitab_upay_helper_mask(int context, int mars_house, int mercury_house,
                                          int rashiphal_grahas, int *helper_grahas);
 
+/* Detect upay contexts from nine chart houses and caller-supplied
+ * manda and rashiphal masks in chart order. Output: active context
+ * bitmask (1 << VV_LK_UPAY_*), then the four helper masks in context
+ * order. The Moon–Venus case is detected when the two share a house. */
+VV_API int vv_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus, int mars,
+                                   int jupiter, int saturn, int rahu, int ketu,
+                                   int manda_grahas, int rashiphal_grahas, double out[5]);
+
 /* Zodiac signs of houses 1–12 from a caller-identified palm sign
  * mark at a fixed house, Lal Kitab (1952), p. 155. Output starts with
  * the sign of house 1. Houses and signs are numbered 1–12. */

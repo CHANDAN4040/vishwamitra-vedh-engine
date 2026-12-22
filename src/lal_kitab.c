@@ -491,6 +491,35 @@ static int read_houses(const int in[9], int h[9], int occ[13]) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus, int mars,
+                                      int jupiter, int saturn, int rahu, int ketu,
+                                      int manda_grahas, int rashiphal_grahas, double out[5]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    const int valid_grahas = B(9) - 1;
+    if (!out || ((manda_grahas | rashiphal_grahas) & ~valid_grahas) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    const int active[] = {
+        [VV_LK_UPAY_MANDA_RAHU] = !!(manda_grahas & B(RA)),
+        [VV_LK_UPAY_MANDA_KETU] = !!(manda_grahas & B(KE)),
+        [VV_LK_UPAY_PAPI_PAIR] = saturn == rahu || saturn == ketu || rahu == ketu,
+        [VV_LK_UPAY_MOON_VENUS] = moon == venus,
+    };
+    int contexts = 0;
+    for (int context = 0; context < 4; ++context) {
+        int helpers = 0;
+        if (active[context]) {
+            contexts |= B(context);
+            vv_lal_kitab_upay_helper_mask(context, mars, mercury, rashiphal_grahas, &helpers);
+        }
+        out[context + 1] = helpers;
+    }
+    out[0] = contexts;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_subchart(int kind, int ordinal, int sun, int moon, int mercury,
                                     int venus, int mars, int jupiter, int saturn, int rahu,
                                     int ketu, double out[9]) {

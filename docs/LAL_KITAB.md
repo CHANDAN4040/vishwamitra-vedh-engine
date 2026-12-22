@@ -367,6 +367,16 @@ Moon–Venus context follows the wording on p. 153. The function takes
 the context explicitly so it can be used for the intended reading
 without inferring the named case from placements alone.
 
+`vv_lal_kitab_chart_upay` detects the papi pair directly from house
+placements and handles the Moon–Venus case when they share a house.
+The low two context bits report Rahu and Ketu when the supplied manda
+mask marks them. The first return value identifies applicable cases,
+and the next four values are helper masks in context order. An active
+case can have an empty result when the supplied rashiphal mask
+excludes its helpers. The caller provides the manda and rashiphal
+assessments and can use the explicit helper API for a Moon–Venus
+interpretation that is based on something other than a conjunction.
+
 ### Remedies
 
 `vv_lal_kitab_upay_reference` returns the printed p. 156 table row and

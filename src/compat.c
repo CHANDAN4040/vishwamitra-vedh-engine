@@ -45,6 +45,7 @@ VV_EXPORT int bd_lal_kitab_chart(double jd, double lat, double lon, int mode, in
 VV_EXPORT int bd_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3]) { return vv_lal_kitab_birth_rulers(weekday, time_graha, out); }
 VV_EXPORT int bd_lal_kitab_upay_reference(int graha, int family, double out[4]) { return vv_lal_kitab_upay_reference(graha, family, out); }
 VV_EXPORT int bd_lal_kitab_upay_helper_mask(int context, int mars_house, int mercury_house, int rashiphal_grahas, int *helper_grahas) { return vv_lal_kitab_upay_helper_mask(context, mars_house, mercury_house, rashiphal_grahas, helper_grahas); }
+VV_EXPORT int bd_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int rashiphal_grahas, double out[5]) { return vv_lal_kitab_chart_upay(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, rashiphal_grahas, out); }
 VV_EXPORT int bd_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, double out[12]) { return vv_lal_kitab_palm_sign_chart(marked_house, marked_sign, out); }
 VV_EXPORT int bd_lal_kitab_house_direction(int house, double out[2]) { return vv_lal_kitab_house_direction(house, out); }
 VV_EXPORT int bd_lal_kitab_cycle(int first_graha, int elapsed_months, double out[6]) { return vv_lal_kitab_cycle(first_graha, elapsed_months, out); }

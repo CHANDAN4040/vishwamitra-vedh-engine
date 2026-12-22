@@ -107,6 +107,41 @@ def check_upay_helpers(lib):
     assert helper(0, 1, 1, 511, None) == -1
 
 
+def check_chart_upay(lib):
+    i, d = ct.c_int, ct.c_double
+    detect = lib.vv_lal_kitab_chart_upay
+    detect.argtypes = [i] * 11 + [ct.POINTER(d)]
+    helper = lib.vv_lal_kitab_upay_helper_mask
+    helper.argtypes = [i] * 4 + [ct.POINTER(i)]
+    out = (d * 5)()
+    candidate = i()
+    rng = random.Random(151153)
+    observed = set()
+    for _ in range(3000):
+        chart = [rng.randrange(1, 13) for _ in range(9)]
+        manda, eligible = rng.randrange(512), rng.randrange(512)
+        active = (bool(manda & 128), bool(manda & 256),
+                  len(set(chart[6:])) < 3, chart[1] == chart[3])
+        context_mask = sum(1 << index for index, present in enumerate(active) if present)
+        observed.add(context_mask)
+        masks = []
+        for index, present in enumerate(active):
+            assert helper(index, chart[4], chart[2], eligible, ct.byref(candidate)) == 0
+            masks.append(candidate.value if present else 0)
+        assert detect(*chart, manda, eligible, out) == 0
+        assert tuple(out) == (context_mask, *masks)
+    assert observed == set(range(16))
+
+    chart = [1, 2, 3, 2, 1, 6, 7, 7, 12]
+    assert detect(*chart, 384, 0, out) == 0
+    assert tuple(out) == (15, 0, 0, 0, 0)
+    sentinel = (d * 5)(*([42] * 5))
+    for args in ((*chart, 512, 0), (*chart, 0, -1), (*chart[:-1], 13, 0, 0)):
+        assert detect(*args, sentinel) == -1
+        assert tuple(sentinel) == (42,) * 5
+    assert detect(*chart, 0, 0, None) == -1
+
+
 def check_cycle(lib):
     d, i, p = ct.c_double, ct.c_int, ct.POINTER
     lib.vv_lal_kitab_cycle.argtypes = [i, i, p(d)]
@@ -716,6 +751,7 @@ def main(library):
     check_palm_and_property(lib)
     check_birth_and_upay(lib)
     check_upay_helpers(lib)
+    check_chart_upay(lib)
     check_cycle(lib)
     check_varshphal(lib)
     check_effect_houses(lib)
