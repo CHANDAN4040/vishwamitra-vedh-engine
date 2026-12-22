@@ -632,6 +632,8 @@ SIGNATURES = {
     'vv_lal_kitab_relation': (I, [('graha', 'in', I, None), ('other', 'in', I, None), ('relation', 'out', P(I), None)]),
     'vv_lal_kitab_house_info': (I, [('house', 'in', I, None), ('out', 'out_array', D, 5)]),
     'vv_lal_kitab_drishti': (I, [('house', 'in', I, None), ('out', 'out_array', D, 3)]),
+    'vv_lal_kitab_graha_drishti': (I, [('graha', 'in', I, None), ('house', 'in', I, None), ('out', 'out_array', D, 4)]),
+    'vv_lal_kitab_rin_confirmed': (I, [('placement_rin', 'in', I, None), ('manda_grahas', 'in', I, None), ('confirmed_rin', 'out', P(I), None)]),
     'vv_lal_kitab_analysis': (I, [('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('out', 'out_array', D, 6)]),
     'vv_lal_kitab_dhokha': (I, [('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('year_of_life', 'in', I, None), ('out', 'out_array', D, 1)]),
     'vv_lal_kitab_minor_house': (I, [('year_of_life', 'in', I, None), ('house', 'out', P(I), None)]),

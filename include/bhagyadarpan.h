@@ -615,6 +615,8 @@
 #define bd_lal_kitab_relation vv_lal_kitab_relation
 #define bd_lal_kitab_house_info vv_lal_kitab_house_info
 #define bd_lal_kitab_drishti vv_lal_kitab_drishti
+#define bd_lal_kitab_graha_drishti vv_lal_kitab_graha_drishti
+#define bd_lal_kitab_rin_confirmed vv_lal_kitab_rin_confirmed
 #define bd_lal_kitab_analysis vv_lal_kitab_analysis
 #define bd_lal_kitab_dhokha vv_lal_kitab_dhokha
 #define bd_lal_kitab_minor_house vv_lal_kitab_minor_house

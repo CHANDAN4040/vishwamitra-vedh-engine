@@ -560,6 +560,18 @@ Aspect (drishti) cast by a house, p. 102: up to two target houses (0 when absent
 int vv_lal_kitab_drishti(int house, double out[3]);
 ```
 
+Graha-specific drishti. The first three values are the house's normal targets and strength, as in vv_lal_kitab_drishti. The fourth is the exceptional target (0 if absent): Mercury in 12 sees 6 (pp. 104, 106–107); Saturn in 6 sees 2 (pp. 616–617). The text supplies no percentage for either exception.
+
+```c
+int vv_lal_kitab_graha_drishti(int graha, int house, double out[4]);
+```
+
+Apply the manda condition (pp. 122–124) to the placement rin mask returned by vv_lal_kitab_analysis. manda_grahas is a graha bitmask in chart order from Sun to Ketu. Each confirmed rin retains its VV_LK_RIN_* bit only if its afflicted graha is in manda_grahas.
+
+```c
+int vv_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, int *confirmed_rin);
+```
+
 Chart analysis, pp. 27, 43-49, 97-98, 125-127 and 226-227. Output: sleeping grahas, sleeping houses, rin bits, teva flags, kayam grahas and masnui bits. A graha in its pakka ghar is always awake. In 1, 3, 4, 5, 6 or 8 it sleeps when every house it aspects is empty; in 7, 11 or 12 when 1, 3 or 6 is empty; in 2 when 10 is empty; in 10 when 2 is empty; in 9 when 2, 3 and 5 are empty. A house sleeps when it is empty and no graha aspects it. A graha is kayam when no enemy shares, owns, holds as pakka ghar or aspects its house and it is not debilitated there.
 
 ```c

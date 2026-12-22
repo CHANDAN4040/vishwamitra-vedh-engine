@@ -162,9 +162,11 @@ houses, so it works for a natal chart and for a Varshphal chart alike.
 
 The arrow chart on p. 102 has seven arrows: 1→7 and 4→10 at 100%,
 3→9, 3→11 and 5→9 at 50%, 6→12 and 8→2 at 25%. The book has no 2→6
-arrow, which some later writers add. The special aspects of Mercury in 12
-and Saturn in 6 (p. 104) are described in the planet chapters and are not
-part of the table.
+arrow, which some later writers add. `vv_lal_kitab_graha_drishti`
+also reports the explicit special targets: Mercury in 12 looks at 6
+(pp. 104 and 106–107), and Saturn in 6 looks back at 2 (pp. 616–617).
+The fourth value carries the special target, or zero when absent.
+The house percentages apply only to the ordinary targets.
 
 ### Sleeping grahas and houses
 
@@ -179,8 +181,12 @@ sleeps when the house that wakes it is empty: 7 needs 1 (p. 73), 11 needs
 
 `VV_LK_RIN_*` follow the table on pp. 125–127: a rin is indicated when
 one of the listed enemy grahas sits in one of the listed houses. The book
-also asks that the afflicted graha itself be manda (p. 122); that is a
-judgment the engine leaves to the reader.
+also asks that the afflicted graha itself be manda (pp. 122–124).
+After assessing which grahas are manda, pass their graha bitmask and
+the placement rin mask to `vv_lal_kitab_rin_confirmed`. For example,
+Pitri rin passes this filter when the placement indicates it and the
+manda mask marks Jupiter. The caller supplies the full manda assessment
+because the planet chapters also give context-dependent exceptions.
 
 ### Teva
 

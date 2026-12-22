@@ -241,6 +241,43 @@ def check_subcharts(lib):
     assert subchart(month, 1, *annual, None) == -1
 
 
+def check_conditional_rules(lib):
+    i, d = ct.c_int, ct.c_double
+    general = lib.vv_lal_kitab_drishti
+    general.argtypes = [i, ct.POINTER(d)]
+    specific = lib.vv_lal_kitab_graha_drishti
+    specific.argtypes = [i, i, ct.POINTER(d)]
+    for graha in (*range(7), 101, 102):
+        for house in range(1, 13):
+            ordinary, detailed = (d * 3)(), (d * 4)()
+            assert general(house, ordinary) == 0
+            assert specific(graha, house, detailed) == 0
+            assert list(detailed[:3]) == list(ordinary)
+            assert detailed[3] == {(2, 12): 6, (6, 6): 2}.get((graha, house), 0)
+    sentinel = (d * 4)(42, 42, 42, 42)
+    assert specific(7, 1, sentinel) == -1
+    assert specific(2, 0, sentinel) == -1
+    assert tuple(sentinel) == (42,) * 4
+    assert specific(2, 12, None) == -1
+
+    confirmed = lib.vv_lal_kitab_rin_confirmed
+    confirmed.argtypes = [i, i, ct.POINTER(i)]
+    afflicted = (5, 0, 1, 3, 4, 2, 6, 7, 8)
+    out = i()
+    for placement in range(512):
+        for r, graha in enumerate(afflicted):
+            assert confirmed(placement, 1 << graha, ct.byref(out)) == 0
+            assert out.value == (placement & (1 << r))
+        assert confirmed(placement, 511, ct.byref(out)) == 0
+        assert out.value == placement
+    assert confirmed(511, 0, ct.byref(out)) == 0 and out.value == 0
+    out.value = 42
+    for placement, manda in ((-1, 0), (512, 0), (0, -1), (0, 512)):
+        assert confirmed(placement, manda, ct.byref(out)) == -1
+        assert out.value == 42
+    assert confirmed(1, 1 << 5, None) == -1
+
+
 def check_rules(lib):
     d, i, p = ct.c_double, ct.c_int, ct.POINTER
     lib.vv_lal_kitab_relation.argtypes = [i, i, p(i)]
@@ -396,6 +433,7 @@ def main(library):
     check_cycle(lib)
     check_varshphal(lib)
     check_subcharts(lib)
+    check_conditional_rules(lib)
     check_rules(lib)
 
     print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes, 1952 rules and Varshphal subcharts')

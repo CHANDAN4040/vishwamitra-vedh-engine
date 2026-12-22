@@ -51,6 +51,8 @@ VV_EXPORT int bd_lal_kitab_subchart(int kind, int ordinal, int sun, int moon, in
 VV_EXPORT int bd_lal_kitab_relation(int graha, int other, int *relation) { return vv_lal_kitab_relation(graha, other, relation); }
 VV_EXPORT int bd_lal_kitab_house_info(int house, double out[5]) { return vv_lal_kitab_house_info(house, out); }
 VV_EXPORT int bd_lal_kitab_drishti(int house, double out[3]) { return vv_lal_kitab_drishti(house, out); }
+VV_EXPORT int bd_lal_kitab_graha_drishti(int graha, int house, double out[4]) { return vv_lal_kitab_graha_drishti(graha, house, out); }
+VV_EXPORT int bd_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, int *confirmed_rin) { return vv_lal_kitab_rin_confirmed(placement_rin, manda_grahas, confirmed_rin); }
 VV_EXPORT int bd_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]) { return vv_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out); }
 VV_EXPORT int bd_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life, double out[1]) { return vv_lal_kitab_dhokha(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, year_of_life, out); }
 VV_EXPORT int bd_lal_kitab_minor_house(int year_of_life, int *house) { return vv_lal_kitab_minor_house(year_of_life, house); }
