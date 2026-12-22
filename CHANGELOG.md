@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the 1952 Lal Kitab marriage flags for the Venus-in-4 year list,
+  its Varshphal obstruction, and the lone Saturn-in-6 caution.
+
 - Detect Lal Kitab upay contexts from chart placements and the supplied
   manda assessment, and report helper grahas for every active case.
 

@@ -325,6 +325,21 @@ The index covers the individual readings. The multi-graha narratives
 and the detailed conditions described on these pages require separate
 rule data.
 
+### Marriage passage
+
+`vv_lal_kitab_marriage_flags` evaluates the following printed criteria
+on p. 1079 from the supplied natal placements and running year. It
+computes the annual placements from the same 1952 Varshphal table.
+
+| Flag | Printed criterion |
+| --- | --- |
+| `VV_LK_MARRIAGE_VENUS4_AGE` | Natal Venus in 4 and year 22, 24, 29, 32, 39, 47, 51 or 60 |
+| `VV_LK_MARRIAGE_VENUS4_OBSTRUCTION` | In that Venus-4 case, annual Sun, Moon or Rahu in house 2 or 7 |
+| `VV_LK_MARRIAGE_SATURN6_CAUTION` | In year 18 or 19, annual Saturn alone in 6 and annual Venus in 2 or 12 |
+
+The flags identify matches to these specific traditional criteria and
+can be shown alongside the natal and annual house placements.
+
 ### Rajayoga placement patterns
 
 `vv_lal_kitab_rajayoga` reports matching rows from the two printed tables

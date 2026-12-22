@@ -717,6 +717,43 @@ VV_EXPORT int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_pag
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, int mercury,
+                                          int venus, int mars, int jupiter, int saturn,
+                                          int rahu, int ketu, int *flags) {
+    const int natal[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!flags || year_of_life < 1 || year_of_life > 120 ||
+        read_houses(natal, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    int annual[9];
+    for (int graha = 0; graha < 9; ++graha)
+        annual[graha] = varshphal_house[year_of_life - 1][houses[graha] - 1];
+
+    static const unsigned char venus4_ages[121] = {
+        [22] = 1, [24] = 1, [29] = 1, [32] = 1,
+        [39] = 1, [47] = 1, [51] = 1, [60] = 1,
+    };
+    int result = 0;
+    if (venus == 4 && venus4_ages[year_of_life]) {
+        result |= VV_LK_MARRIAGE_VENUS4_AGE;
+        const int malefic_houses = H(annual[SU]) | H(annual[MO]) | H(annual[RA]);
+        if (malefic_houses & (H(2) | H(7)))
+            result |= VV_LK_MARRIAGE_VENUS4_OBSTRUCTION;
+    }
+
+    if ((year_of_life == 18 || year_of_life == 19) && annual[SA] == 6 &&
+        (annual[VE] == 2 || annual[VE] == 12)) {
+        int occupants = 0;
+        for (int graha = 0; graha < 9; ++graha)
+            occupants += annual[graha] == 6;
+        if (occupants == 1)
+            result |= VV_LK_MARRIAGE_SATURN6_CAUTION;
+    }
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,
                                     int jupiter, int saturn, int rahu, int ketu, double out[2]) {
     /* Printed p. 983. Zero is an unspecified graha; the row number

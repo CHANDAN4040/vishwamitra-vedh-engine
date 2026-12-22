@@ -504,6 +504,47 @@ def check_phaladesh_pages(lib):
     assert lookup(0, 1, None) == -1
 
 
+def check_marriage_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_marriage_flags
+    flags.argtypes = [i] * 10 + [ct.POINTER(i)]
+    annual_house = lib.vv_lal_kitab_varshphal_house
+    annual_house.argtypes = [i, i, ct.POINTER(i)]
+    out, annual = i(), i()
+    candidate_years = {22, 24, 29, 32, 39, 47, 51, 60}
+    seen = set()
+    for year in range(1, 121):
+        mapping = {}
+        for house in range(1, 13):
+            assert annual_house(year, house, ct.byref(annual)) == 0
+            mapping[house] = annual.value
+        for target in (2, 7, 10):
+            natal = [next(h for h in mapping if mapping[h] == target), 1, 3, 4, 5, 6, 7, 8, 9]
+            expected = 0
+            if year in candidate_years:
+                expected = 1
+                if any(mapping[natal[g]] in (2, 7) for g in (0, 1, 7)):
+                    expected |= 2
+            assert flags(year, *natal, ct.byref(out)) == 0
+            assert out.value == expected
+            seen.add(expected)
+        if year in (18, 19):
+            inverse = {placed: natal for natal, placed in mapping.items()}
+            for venus in (2, 12, 7):
+                natal = [inverse[h] for h in (1, 3, 4, venus, 5, 8, 6, 9, 10)]
+                assert flags(year, *natal, ct.byref(out)) == 0
+                assert out.value == (4 if venus in (2, 12) else 0)
+                natal[2] = natal[6]
+                assert flags(year, *natal, ct.byref(out)) == 0
+                assert out.value == 0
+    assert seen == {0, 1, 3}
+    out.value = 42
+    for year, natal in ((0, [1] * 9), (121, [1] * 9), (22, [1] * 8 + [13])):
+        assert flags(year, *natal, ct.byref(out)) == -1
+        assert out.value == 42
+    assert flags(22, *([1] * 9), None) == -1
+
+
 def check_rajayoga(lib):
     # Printed p. 983. Transcribed by house, in contrast to the C table's
     # graha order. Names below index the nine Lal Kitab chart positions.
@@ -758,6 +799,7 @@ def main(library):
     check_children_effect_house(lib)
     check_subcharts(lib)
     check_conditional_rules(lib)
+    check_marriage_flags(lib)
     check_rajayoga(lib)
     check_planet_references(lib)
     check_phaladesh_pages(lib)

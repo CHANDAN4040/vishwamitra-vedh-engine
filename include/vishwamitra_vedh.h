@@ -523,6 +523,21 @@ VV_API int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int 
  * to obtain the PDF viewer's one-based page number. */
 VV_API int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_page);
 
+/* Marriage passage flags from Lal Kitab (1952), printed p. 1079. */
+enum {
+    VV_LK_MARRIAGE_VENUS4_AGE = 1,
+    VV_LK_MARRIAGE_VENUS4_OBSTRUCTION = 2,
+    VV_LK_MARRIAGE_SATURN6_CAUTION = 4
+};
+
+/* Evaluate the listed Venus-4 years, the Sun/Moon/Rahu obstruction,
+ * and the lone Saturn-6 caution in years 18–19. Supply the running
+ * year (1–120) and natal houses in vv_lal_kitab_chart order. The
+ * output identifies matches to the printed criteria. */
+VV_API int vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, int mercury,
+                                       int venus, int mars, int jupiter, int saturn,
+                                       int rahu, int ketu, int *flags);
+
 /* Lal Kitab rajayoga placement patterns, printed p. 983. out[0] and
  * out[1] are row masks for the upper and lower tables, respectively
  * (row 1 is bit 0). Includes the 17 rows with unambiguous placements;
