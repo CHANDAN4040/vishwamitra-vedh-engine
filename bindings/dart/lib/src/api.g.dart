@@ -108,6 +108,13 @@ const int SUNSHINE = 21;
 const int HOUSE_SYSTEM_COUNT = 22;
 const int DELTA_T_ESPENAK_MEEUS = 0;
 const int DELTA_T_SMH2016 = 1;
+const int LK_SUBCHART_MONTH = 0;
+const int LK_SUBCHART_DAY = 1;
+const int LK_SUBCHART_HOUR = 2;
+const int LK_SUBCHART_MINUTE = 3;
+const int LK_SUBCHART_SECOND = 4;
+const int LK_SUBCHART_NIGHT = 5;
+const int LK_SUBCHART_DAYLIGHT = 6;
 const int LK_RIN_PITRI = 1;
 const int LK_RIN_SELF = 2;
 const int LK_RIN_MATRI = 4;
@@ -672,6 +679,9 @@ external int _vv_lal_kitab_varshphal_month(int annual_house, int natal_house_occ
 
 @Native<Int32 Function(Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_rotate_house', assetId: _asset)
 external int _vv_lal_kitab_rotate_house(int house, int anchor_house, int target_house, Pointer<Int32> rotated_house);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_subchart', assetId: _asset)
+external int _vv_lal_kitab_subchart(int kind, int ordinal, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_relation', assetId: _asset)
 external int _vv_lal_kitab_relation(int graha, int other, Pointer<Int32> relation);
@@ -1761,6 +1771,16 @@ List<double>? lalKitabRotateHouse(int house, int anchor_house, int target_house)
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_rotate_house', r);
     return <double>[...o_rotated_house.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabSubchart(int kind, int ordinal, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_out = arena<Double>(9);
+    final r = _vv_lal_kitab_subchart(kind, ordinal, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_subchart', r);
+    return <double>[...o_out.asTypedList(9).map((v) => v.toDouble())];
   });
 }
 

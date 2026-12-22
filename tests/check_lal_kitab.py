@@ -192,6 +192,55 @@ def expected_dhokha(h, year):
     return mask(slots[(column - start) % 12])
 
 
+def check_subcharts(lib):
+    subchart = lib.vv_lal_kitab_subchart
+    subchart.argtypes = [ct.c_int] * 11 + [ct.POINTER(ct.c_double)]
+    month, day, hour, minute, second, night, daylight = range(7)
+    annual = (12, 5, 12, 8, 9, 11, 10, 5, 1)
+
+    # Printed p. 221, all nine placements at each step of the worked chart.
+    chart = annual
+    for kind, ordinal, expected in (
+        (month, 5, (5, 10, 5, 1, 2, 4, 3, 10, 6)),
+        (day, 17, (9, 2, 9, 5, 6, 8, 7, 2, 10)),
+        (hour, 23, (7, 12, 7, 3, 4, 6, 5, 12, 8)),
+        (minute, 25, (3, 8, 3, 11, 12, 2, 1, 8, 4)),
+        (second, 28, (6, 11, 6, 2, 3, 5, 4, 11, 7)),
+    ):
+        out = (ct.c_double * 9)()
+        assert subchart(kind, ordinal, *chart, out) == 0
+        assert tuple(out) == expected
+        chart = tuple(map(int, out))
+
+    assert subchart(night, 2, *annual, out) == 0
+    assert tuple(out) == (9, 2, 9, 5, 6, 8, 7, 2, 10)
+    # Printed p. 222 says Ketu goes to house 2, consistent with the
+    # other eight placements. The diagram draws Ketu in house 4.
+    assert subchart(daylight, 2, *annual, out) == 0
+    assert tuple(out) == (1, 6, 1, 9, 10, 12, 11, 6, 2)
+
+    for kind, anchor, limit, relative in (
+        (month, 0, 12, False), (day, 4, 31, True), (hour, 5, 24, True),
+        (minute, 6, 60, False), (second, 2, 60, True),
+    ):
+        for ordinal in range(1, limit + 1):
+            assert subchart(kind, ordinal, *annual, out) == 0
+            start = annual[anchor] - 1 if relative else 0
+            assert out[anchor] == (start + ordinal - 1) % 12 + 1
+            assert (out[0] - out[7]) % 12 == (annual[0] - annual[7]) % 12
+
+    sentinel = (ct.c_double * 9)(*([42] * 9))
+    for kind, ordinal, houses in (
+        (-1, 1, annual), (7, 1, annual), (month, 0, annual),
+        (month, 13, annual), (day, 32, annual), (hour, 25, annual),
+        (minute, 61, annual), (second, 61, annual), (night, 1, annual),
+        (daylight, 3, annual), (month, 1, (*annual[:-1], 13)),
+    ):
+        assert subchart(kind, ordinal, *houses, sentinel) == -1
+        assert tuple(sentinel) == (42,) * 9
+    assert subchart(month, 1, *annual, None) == -1
+
+
 def check_rules(lib):
     d, i, p = ct.c_double, ct.c_int, ct.POINTER
     lib.vv_lal_kitab_relation.argtypes = [i, i, p(i)]
@@ -346,9 +395,10 @@ def main(library):
 
     check_cycle(lib)
     check_varshphal(lib)
+    check_subcharts(lib)
     check_rules(lib)
 
-    print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes, 1952 rules')
+    print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes, 1952 rules and Varshphal subcharts')
 
 
 if __name__ == '__main__':

@@ -99,6 +99,13 @@
   "VV_HOUSE_SYSTEM_COUNT": 22,
   "VV_DELTA_T_ESPENAK_MEEUS": 0,
   "VV_DELTA_T_SMH2016": 1,
+  "VV_LK_SUBCHART_MONTH": 0,
+  "VV_LK_SUBCHART_DAY": 1,
+  "VV_LK_SUBCHART_HOUR": 2,
+  "VV_LK_SUBCHART_MINUTE": 3,
+  "VV_LK_SUBCHART_SECOND": 4,
+  "VV_LK_SUBCHART_NIGHT": 5,
+  "VV_LK_SUBCHART_DAYLIGHT": 6,
   "VV_LK_RIN_PITRI": 1,
   "VV_LK_RIN_SELF": 2,
   "VV_LK_RIN_MATRI": 4,
@@ -1463,6 +1470,73 @@
      "name": "rotated_house",
      "type": "int*",
      "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_subchart",
+   "ret": "int",
+   "params": [
+    {
+     "name": "kind",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ordinal",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 9
     }
    ]
   },

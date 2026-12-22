@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add monthly, daily, hourly, minute, second, night and daylight subcharts
+  from the Lal Kitab Varshphal examples.
+
 - Add the Lal Kitab rules of the 1952 edition: graha relations, house
   attributes and pakka ghar, drishti, sleeping grahas and houses, rin,
   teva types, kayam and masnui grahas, deceptive (dhokha) grahas and the
