@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the Lal Kitab reference houses for income, expenditure and savings
+  and the selected kayam and isolated pairs from the wealth chapter.
+
 - Add the 1952 Lal Kitab marriage flags for the Venus-in-4 year list,
   its Varshphal obstruction, and the lone Saturn-in-6 caution.
 

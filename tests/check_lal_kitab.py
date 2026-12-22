@@ -504,6 +504,42 @@ def check_phaladesh_pages(lib):
     assert lookup(0, 1, None) == -1
 
 
+def check_wealth_references(lib):
+    i, d = ct.c_int, ct.c_double
+    lookup = lib.vv_lal_kitab_wealth_references
+    lookup.argtypes = [i] * 9 + [ct.POINTER(d)]
+    analysis = lib.vv_lal_kitab_analysis
+    analysis.argtypes = [i] * 9 + [ct.POINTER(d)]
+    out, chart_analysis = (d * 7)(), (d * 6)()
+    sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu = range(9)
+    kayam_pairs = ((jupiter, sun), (sun, mercury), (jupiter, saturn), (mercury, saturn))
+    isolated_pairs = ((mercury, jupiter), (venus, jupiter), (saturn, sun))
+    rng = random.Random(11111114)
+    seen_kayam, seen_isolated = 0, 0
+    for _ in range(2750):
+        houses = [rng.randrange(1, 13) for _ in range(9)]
+        assert analysis(*houses, chart_analysis) == 0
+        assert lookup(*houses, out) == 0
+        assert list(out[:5]) == [
+            sum(1 << g for g, placed in enumerate(houses) if placed == house)
+            for house in (11, 12, 9, 2, 5)
+        ]
+        kayam = int(chart_analysis[4])
+        separate = sum(1 << p for p, (a, b) in enumerate(kayam_pairs)
+                       if houses[a] != houses[b] and kayam & (1 << a) and kayam & (1 << b))
+        isolated = sum(1 << p for p, (a, b) in enumerate(isolated_pairs)
+                       if houses[a] == houses[b] and houses.count(houses[a]) == 2)
+        assert tuple(out[5:]) == (separate, isolated)
+        seen_kayam |= separate
+        seen_isolated |= isolated
+    assert seen_kayam == 15 and seen_isolated == 7
+
+    sentinel = (d * 7)(*([42] * 7))
+    assert lookup(*([1] * 8), 13, sentinel) == -1
+    assert tuple(sentinel) == (42,) * 7
+    assert lookup(*([1] * 9), None) == -1
+
+
 def check_marriage_flags(lib):
     i = ct.c_int
     flags = lib.vv_lal_kitab_marriage_flags
@@ -799,6 +835,7 @@ def main(library):
     check_children_effect_house(lib)
     check_subcharts(lib)
     check_conditional_rules(lib)
+    check_wealth_references(lib)
     check_marriage_flags(lib)
     check_rajayoga(lib)
     check_planet_references(lib)

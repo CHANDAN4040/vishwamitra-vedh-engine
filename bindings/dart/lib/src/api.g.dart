@@ -747,6 +747,9 @@ external int _vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, i
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_phaladesh_page', assetId: _asset)
 external int _vv_lal_kitab_phaladesh_page(int graha, int house, Pointer<Int32> printed_page);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_wealth_references', assetId: _asset)
+external int _vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_marriage_flags', assetId: _asset)
 external int _vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
 
@@ -2019,6 +2022,16 @@ List<double>? lalKitabPhaladeshPage(int graha, int house) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_phaladesh_page', r);
     return <double>[...o_printed_page.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabWealthReferences(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_out = arena<Double>(7);
+    final r = _vv_lal_kitab_wealth_references(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_wealth_references', r);
+    return <double>[...o_out.asTypedList(7).map((v) => v.toDouble())];
   });
 }
 

@@ -523,6 +523,15 @@ VV_API int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int 
  * to obtain the PDF viewer's one-based page number. */
 VV_API int vv_lal_kitab_phaladesh_page(int graha, int house, int *printed_page);
 
+/* Traditional wealth-reading references (printed pp. 1111, 1113–1114).
+ * Return occupant masks for houses 11, 12, 9, 2 and 5, then the
+ * separate-kayam pair mask (Jupiter/Sun, Sun/Mercury, Jupiter/Saturn,
+ * Mercury/Saturn) and isolated-conjunction mask (Mercury/Jupiter,
+ * Venus/Jupiter, Saturn/Sun). First pair in each mask is bit 0. */
+VV_API int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus,
+                                          int mars, int jupiter, int saturn, int rahu,
+                                          int ketu, double out[7]);
+
 /* Marriage passage flags from Lal Kitab (1952), printed p. 1079. */
 enum {
     VV_LK_MARRIAGE_VENUS4_AGE = 1,
