@@ -1778,6 +1778,39 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_saturn_eye_houses",
+   "ret": "int",
+   "params": [
+    {
+     "name": "saturn_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "target_houses",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_mercury_reference",
+   "ret": "int",
+   "params": [
+    {
+     "name": "mercury_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 2
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_rin_confirmed",
    "ret": "int",
    "params": [

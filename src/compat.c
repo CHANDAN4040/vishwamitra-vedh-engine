@@ -59,6 +59,8 @@ VV_EXPORT int bd_lal_kitab_relation(int graha, int other, int *relation) { retur
 VV_EXPORT int bd_lal_kitab_house_info(int house, double out[5]) { return vv_lal_kitab_house_info(house, out); }
 VV_EXPORT int bd_lal_kitab_drishti(int house, double out[3]) { return vv_lal_kitab_drishti(house, out); }
 VV_EXPORT int bd_lal_kitab_graha_drishti(int graha, int house, double out[4]) { return vv_lal_kitab_graha_drishti(graha, house, out); }
+VV_EXPORT int bd_lal_kitab_saturn_eye_houses(int saturn_house, int *target_houses) { return vv_lal_kitab_saturn_eye_houses(saturn_house, target_houses); }
+VV_EXPORT int bd_lal_kitab_mercury_reference(int mercury_house, double out[2]) { return vv_lal_kitab_mercury_reference(mercury_house, out); }
 VV_EXPORT int bd_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, int *confirmed_rin) { return vv_lal_kitab_rin_confirmed(placement_rin, manda_grahas, confirmed_rin); }
 VV_EXPORT int bd_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]) { return vv_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out); }
 VV_EXPORT int bd_lal_kitab_phaladesh_page(int graha, int house, int *printed_page) { return vv_lal_kitab_phaladesh_page(graha, house, printed_page); }
