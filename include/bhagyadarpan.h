@@ -268,6 +268,10 @@
 #define BD_LK_TEVA_GURU_SHUKRA VV_LK_TEVA_GURU_SHUKRA
 #define BD_LK_TEVA_HALF_BLIND VV_LK_TEVA_HALF_BLIND
 #define BD_LK_TEVA_MINOR VV_LK_TEVA_MINOR
+#define BD_LK_UPAY_MANDA_KETU VV_LK_UPAY_MANDA_KETU
+#define BD_LK_UPAY_MANDA_RAHU VV_LK_UPAY_MANDA_RAHU
+#define BD_LK_UPAY_MOON_VENUS VV_LK_UPAY_MOON_VENUS
+#define BD_LK_UPAY_PAPI_PAIR VV_LK_UPAY_PAPI_PAIR
 #define BD_LOWER_TRANSIT VV_LOWER_TRANSIT
 #define BD_LUNAR_ECLIPSE VV_LUNAR_ECLIPSE
 #define BD_MAHISHA VV_MAHISHA
@@ -611,6 +615,7 @@
 #define bd_lal_kitab_chart vv_lal_kitab_chart
 #define bd_lal_kitab_birth_rulers vv_lal_kitab_birth_rulers
 #define bd_lal_kitab_upay_reference vv_lal_kitab_upay_reference
+#define bd_lal_kitab_upay_helper_mask vv_lal_kitab_upay_helper_mask
 #define bd_lal_kitab_palm_sign_chart vv_lal_kitab_palm_sign_chart
 #define bd_lal_kitab_house_direction vv_lal_kitab_house_direction
 #define bd_lal_kitab_cycle vv_lal_kitab_cycle

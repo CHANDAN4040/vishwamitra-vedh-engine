@@ -99,6 +99,10 @@
   "VV_HOUSE_SYSTEM_COUNT": 22,
   "VV_DELTA_T_ESPENAK_MEEUS": 0,
   "VV_DELTA_T_SMH2016": 1,
+  "VV_LK_UPAY_MANDA_RAHU": 0,
+  "VV_LK_UPAY_MANDA_KETU": 1,
+  "VV_LK_UPAY_PAPI_PAIR": 2,
+  "VV_LK_UPAY_MOON_VENUS": 3,
   "VV_LK_PROPERTY_DIRECTION": 0,
   "VV_LK_PROPERTY_WALL": 1,
   "VV_LK_PROPERTY_COURTYARD": 2,
@@ -1380,6 +1384,37 @@
      "type": "double",
      "kind": "out_array",
      "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_upay_helper_mask",
+   "ret": "int",
+   "params": [
+    {
+     "name": "context",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rashiphal_grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "helper_grahas",
+     "type": "int*",
+     "kind": "out"
     }
    ]
   },

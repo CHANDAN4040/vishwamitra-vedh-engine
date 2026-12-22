@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add the traditional helper-graha selection rules for manda Rahu or
+  Ketu, the papi pair, and the Moon–Venus case, with rashiphal filtering.
+
 - Add Saturn’s explicit eye targets and Mercury’s Tote Ki 35 graha
   references from the 1952 Lal Kitab text.
 

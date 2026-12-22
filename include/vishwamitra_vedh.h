@@ -306,6 +306,22 @@ VV_API int vv_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3])
  * between occurrences. Use family=0 for daily or family=1 for weekly. */
 VV_API int vv_lal_kitab_upay_reference(int graha, int family, double out[4]);
 
+/* Traditional helper-graha cases from Lal Kitab (1952), pp. 151–153. */
+enum {
+    VV_LK_UPAY_MANDA_RAHU = 0,
+    VV_LK_UPAY_MANDA_KETU = 1,
+    VV_LK_UPAY_PAPI_PAIR = 2,
+    VV_LK_UPAY_MOON_VENUS = 3
+};
+
+/* Select the helper for the caller's applicable context. For PAPI_PAIR
+ * supply Mars's house (1–12); for MOON_VENUS supply Mercury's house
+ * (1–12). Both houses are validated in every context. rashiphal_grahas
+ * limits the result to grahas the caller has classified as rashiphal.
+ * Both masks use vv_lal_kitab_chart graha order. */
+VV_API int vv_lal_kitab_upay_helper_mask(int context, int mars_house, int mercury_house,
+                                         int rashiphal_grahas, int *helper_grahas);
+
 /* Zodiac signs of houses 1–12 from a caller-identified palm sign
  * mark at a fixed house, Lal Kitab (1952), p. 155. Output starts with
  * the sign of house 1. Houses and signs are numbered 1–12. */

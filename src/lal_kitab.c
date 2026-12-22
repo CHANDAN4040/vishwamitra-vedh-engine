@@ -354,6 +354,35 @@ VV_EXPORT int vv_lal_kitab_upay_reference(int graha, int family, double out[4]) 
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_upay_helper_mask(int context, int mars_house, int mercury_house,
+                                            int rashiphal_grahas, int *helper_grahas) {
+    if (!helper_grahas || mars_house < 1 || mars_house > 12 ||
+        mercury_house < 1 || mercury_house > 12 || (rashiphal_grahas & ~(B(9) - 1)))
+        return VV_INVALID;
+
+    int candidate;
+    switch (context) {
+    case VV_LK_UPAY_MANDA_RAHU:
+        candidate = B(KE);
+        break;
+    case VV_LK_UPAY_MANDA_KETU:
+        candidate = B(RA);
+        break;
+    case VV_LK_UPAY_PAPI_PAIR:
+        candidate = (rashiphal_grahas & B(MA)) && !((H(1) | H(3) | H(8)) & H(mars_house))
+                    ? B(MA) : B(ME);
+        break;
+    case VV_LK_UPAY_MOON_VENUS:
+        candidate = (rashiphal_grahas & B(ME)) && !((H(3) | H(6) | H(7) | H(9)) & H(mercury_house))
+                    ? B(ME) : B(MA);
+        break;
+    default:
+        return VV_INVALID;
+    }
+    *helper_grahas = candidate & rashiphal_grahas;
+    return VV_OK;
+}
+
 /* p. 31: friends and enemies; every other pair is equal (barabar). */
 static const int lk_friends[9] = {
     [SU] = B(JU) | B(MA) | B(MO),  [MO] = B(SU) | B(ME),

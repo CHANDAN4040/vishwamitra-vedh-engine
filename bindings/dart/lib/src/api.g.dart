@@ -108,6 +108,10 @@ const int SUNSHINE = 21;
 const int HOUSE_SYSTEM_COUNT = 22;
 const int DELTA_T_ESPENAK_MEEUS = 0;
 const int DELTA_T_SMH2016 = 1;
+const int LK_UPAY_MANDA_RAHU = 0;
+const int LK_UPAY_MANDA_KETU = 1;
+const int LK_UPAY_PAPI_PAIR = 2;
+const int LK_UPAY_MOON_VENUS = 3;
 const int LK_PROPERTY_DIRECTION = 0;
 const int LK_PROPERTY_WALL = 1;
 const int LK_PROPERTY_COURTYARD = 2;
@@ -673,6 +677,9 @@ external int _vv_lal_kitab_birth_rulers(int weekday, int time_graha, Pointer<Dou
 
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_upay_reference', assetId: _asset)
 external int _vv_lal_kitab_upay_reference(int graha, int family, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_upay_helper_mask', assetId: _asset)
+external int _vv_lal_kitab_upay_helper_mask(int context, int mars_house, int mercury_house, int rashiphal_grahas, Pointer<Int32> helper_grahas);
 
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_palm_sign_chart', assetId: _asset)
 external int _vv_lal_kitab_palm_sign_chart(int marked_house, int marked_sign, Pointer<Double> out);
@@ -1783,6 +1790,16 @@ List<double>? lalKitabUpayReference(int graha, int family) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_upay_reference', r);
     return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabUpayHelperMask(int context, int mars_house, int mercury_house, int rashiphal_grahas) {
+  return using((arena) {
+    final o_helper_grahas = arena<Int32>(1);
+    final r = _vv_lal_kitab_upay_helper_mask(context, mars_house, mercury_house, rashiphal_grahas, o_helper_grahas);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_upay_helper_mask', r);
+    return <double>[...o_helper_grahas.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

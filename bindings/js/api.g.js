@@ -99,6 +99,10 @@ export const CONSTANTS = {
  "VV_HOUSE_SYSTEM_COUNT": 22,
  "VV_DELTA_T_ESPENAK_MEEUS": 0,
  "VV_DELTA_T_SMH2016": 1,
+ "VV_LK_UPAY_MANDA_RAHU": 0,
+ "VV_LK_UPAY_MANDA_KETU": 1,
+ "VV_LK_UPAY_PAPI_PAIR": 2,
+ "VV_LK_UPAY_MOON_VENUS": 3,
  "VV_LK_PROPERTY_DIRECTION": 0,
  "VV_LK_PROPERTY_WALL": 1,
  "VV_LK_PROPERTY_COURTYARD": 2,
@@ -1445,6 +1449,41 @@ export const SIGNATURES = {
     "out_array",
     "double",
     4
+   ]
+  ]
+ },
+ "vv_lal_kitab_upay_helper_mask": {
+  "ret": "int",
+  "params": [
+   [
+    "context",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rashiphal_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "helper_grahas",
+    "out",
+    "int*",
+    null
    ]
   ]
  },
