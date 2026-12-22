@@ -223,6 +223,16 @@ debilitated there.
 `VV_LK_MASNUI_*` are the thirteen pairs of the table on p. 27. A pair
 counts when both grahas share a house.
 
+### Rajayoga placement patterns
+
+`vv_lal_kitab_rajayoga` reports matching rows from the two printed tables
+on p. 983. It returns two masks, one per table, with the first row at bit
+zero. A row matches when every listed graha occupies its printed house.
+The covered rows are upper 1–6, 8, 11, 14–16 and lower 1–4, 7 and 9.
+Other rows repeat a graha across different houses or use the ambiguous
+A notation, so their bits are left clear. The masks identify the
+traditional chart patterns for use with a natal or derived chart.
+
 ### Dhokha
 
 Twelve slots in the order Sun, Moon, Ketu, Mars, Mercury, Saturn, Rahu,
