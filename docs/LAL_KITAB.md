@@ -356,6 +356,24 @@ printed pp. 248–253. It returns zero if natal Jupiter is outside house 1.
 Multiple conditions may be returned together. The function takes
 Saturn's contextual manda assessment from the caller.
 
+### Jupiter in the second house
+
+`vv_lal_kitab_jupiter_second_flags` matches nine checks on pp. 255–260
+when natal Jupiter is in house 2. The caller supplies the relevant
+manda, uttam and contextual kayam graha masks. The general kayam rule
+excludes Jupiter in Venus's house 2 because Venus is an enemy.
+The p. 258 condition explicitly permits kayam Jupiter in that house,
+so its assessment is supplied separately.
+
+| Printed page | Covered criteria |
+| --- | --- |
+| 255, 257 | House 8 empty, year 27, and the interval from year 16 through 32. |
+| 258 | Jupiter alone in 2, kayam and uttam, with no manda occupant or named enemy (Mercury, Venus or Rahu) in 9. |
+| 259 | Houses 8, 9, 10 and 12 all occupied; separately, house 8 empty while Sun, Moon, Saturn, Rahu or Mercury occupies 6. |
+| 260 | Moon and Mars together in 8, Saturn in annual house 2, and a graha marked manda in natal house 2 or 8. |
+
+The flags describe the chart and age premises of the selected entries.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their

@@ -999,6 +999,49 @@ VV_EXPORT int vv_lal_kitab_jupiter_first_flags(int year_of_life, int sun, int mo
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_jupiter_second_flags(int year_of_life, int sun, int moon, int mercury,
+                                                int venus, int mars, int jupiter, int saturn,
+                                                int rahu, int ketu, int manda_grahas,
+                                                int uttam_grahas, int kayam_grahas, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!flags || year_of_life < 1 || year_of_life > 120 ||
+        ((manda_grahas | uttam_grahas | kayam_grahas) & ~(B(9) - 1)) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+    if (jupiter != 2) {
+        *flags = 0;
+        return VV_OK;
+    }
+
+    const int sixth_grahas = B(SU) | B(MO) | B(SA) | B(RA) | B(ME);
+    const int ninth_exclusions = B(ME) | B(VE) | B(RA) | manda_grahas;
+    const int moon_mars = B(MO) | B(MA);
+    int result = 0;
+    if (!occupied[8]) {
+        result |= VV_LK_JUPITER_SECOND_EMPTY_EIGHTH;
+        if (occupied[6] & sixth_grahas)
+            result |= VV_LK_JUPITER_SECOND_EMPTY_EIGHTH_WITH_SIXTH;
+    }
+    if (year_of_life == 27)
+        result |= VV_LK_JUPITER_SECOND_YEAR_27;
+    if (year_of_life >= 16 && year_of_life <= 32)
+        result |= VV_LK_JUPITER_SECOND_YEARS_16_32;
+    if (occupied[2] == B(JU) && (uttam_grahas & B(JU)) &&
+        !(occupied[9] & ninth_exclusions) && (kayam_grahas & B(JU)))
+        result |= VV_LK_JUPITER_SECOND_LONE_KAYAM_CLEAR_NINTH;
+    if (occupied[8] && occupied[9] && occupied[10] && occupied[12])
+        result |= VV_LK_JUPITER_SECOND_FOUR_HOUSES_OCCUPIED;
+    if ((occupied[8] & moon_mars) == moon_mars)
+        result |= VV_LK_JUPITER_SECOND_MOON_MARS_EIGHTH;
+    if (varshphal_house[year_of_life - 1][saturn - 1] == 2)
+        result |= VV_LK_JUPITER_SECOND_SATURN_ANNUAL_SECOND;
+    if ((occupied[2] | occupied[8]) & manda_grahas)
+        result |= VV_LK_JUPITER_SECOND_MANDA_SECOND_OR_EIGHTH;
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year) {
     if (!last_year || sun_house < 1 || sun_house > 12 || jupiter_house < 1 || jupiter_house > 12)
         return VV_INVALID;

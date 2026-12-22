@@ -775,6 +775,31 @@ int vv_lal_kitab_jupiter_first_flags(int year_of_life, int sun, int moon, int me
                                             int rahu, int ketu, int saturn_manda, int *flags);
 ```
 
+Selected conditions for natal Jupiter in house 2 (pp. 255–260).
+
+```c
+enum {
+    VV_LK_JUPITER_SECOND_EMPTY_EIGHTH = 1,
+    VV_LK_JUPITER_SECOND_YEAR_27 = 2,
+    VV_LK_JUPITER_SECOND_YEARS_16_32 = 4,
+    VV_LK_JUPITER_SECOND_LONE_KAYAM_CLEAR_NINTH = 8,
+    VV_LK_JUPITER_SECOND_FOUR_HOUSES_OCCUPIED = 16,
+    VV_LK_JUPITER_SECOND_EMPTY_EIGHTH_WITH_SIXTH = 32,
+    VV_LK_JUPITER_SECOND_MOON_MARS_EIGHTH = 64,
+    VV_LK_JUPITER_SECOND_SATURN_ANNUAL_SECOND = 128,
+    VV_LK_JUPITER_SECOND_MANDA_SECOND_OR_EIGHTH = 256
+};
+```
+
+Return matching second-house Jupiter criteria for a running year and natal chart-order houses. Supply the caller's manda, uttam and contextual kayam classifications as chart-order masks.
+
+```c
+int vv_lal_kitab_jupiter_second_flags(int year_of_life, int sun, int moon, int mercury,
+                                             int venus, int mars, int jupiter, int saturn,
+                                             int rahu, int ketu, int manda_grahas,
+                                             int uttam_grahas, int kayam_grahas, int *flags);
+```
+
 Selected conditions in the Sun–Jupiter reading (printed pp. 750–754).
 
 ```c
