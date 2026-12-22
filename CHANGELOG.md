@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Evaluate the selected Lal Kitab second-house Jupiter conditions,
+  with explicit manda and uttam inputs.
+
 - Evaluate the selected first-house Jupiter placement and age criteria,
   including the printed Varshphal table example for Saturn.
 

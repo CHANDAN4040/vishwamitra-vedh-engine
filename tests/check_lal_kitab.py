@@ -715,6 +715,45 @@ def check_jupiter_first_flags(lib):
     assert flags(10, *chart, 0, None) == -1
 
 
+def check_jupiter_second_flags(lib):
+    i = ct.c_int
+    flags = lib.vv_lal_kitab_jupiter_second_flags
+    flags.argtypes = [i] * 13 + [ct.POINTER(i)]
+    annual = lib.vv_lal_kitab_varshphal_house
+    annual.argtypes = [i, i, ct.POINTER(i)]
+    out, saturn_annual = i(), i()
+    chart = [6, 3, 4, 5, 7, 2, 11, 1, 12]
+    for year in range(1, 121):
+        assert annual(year, chart[6], ct.byref(saturn_annual)) == 0
+        expected = 1 | 32
+        if year == 27:
+            expected |= 2
+        if 16 <= year <= 32:
+            expected |= 4
+        if saturn_annual.value == 2:
+            expected |= 128
+        assert flags(year, *chart, 0, 0, 0, ct.byref(out)) == 0
+        assert out.value == expected
+
+    beneficial = [4, 3, 6, 7, 5, 2, 11, 1, 12]
+    assert flags(1, *beneficial, 0, 32, 32, ct.byref(out)) == 0 and out.value & 8
+    assert flags(1, *beneficial, 0, 0, 32, ct.byref(out)) == 0 and not out.value & 8
+    assert flags(1, *beneficial, 0, 32, 0, ct.byref(out)) == 0 and not out.value & 8
+    beneficial[1] = 9
+    assert flags(1, *beneficial, 2, 32, 32, ct.byref(out)) == 0 and not out.value & 8
+
+    chart = [9, 8, 4, 5, 8, 2, 10, 1, 12]
+    assert flags(20, *chart, 16, 0, 0, ct.byref(out)) == 0
+    assert out.value & (4 | 16 | 64 | 256) == (4 | 16 | 64 | 256)
+    chart[5] = 3
+    assert flags(27, *chart, 16, 0, 0, ct.byref(out)) == 0 and out.value == 0
+    out.value = 42
+    assert flags(0, *chart, 0, 0, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *chart, 512, 0, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *chart, 0, -1, 0, ct.byref(out)) == -1 and out.value == 42
+    assert flags(1, *chart, 0, 0, 0, None) == -1
+
+
 def check_phaladesh_pages(lib):
     i = ct.c_int
     lookup = lib.vv_lal_kitab_phaladesh_page
@@ -1154,6 +1193,7 @@ def main(library):
     check_group_reading_pages(lib)
     check_triple_flags(lib)
     check_jupiter_first_flags(lib)
+    check_jupiter_second_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 
