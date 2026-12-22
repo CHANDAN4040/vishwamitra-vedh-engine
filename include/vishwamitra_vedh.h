@@ -583,7 +583,7 @@ VV_API int vv_lal_kitab_pair_page(int grahas, int *printed_page);
  * houses and the table does not apply. */
 VV_API int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year);
 
-/* Page of a dedicated heading for three or more grahas (pp. 917–944).
+/* Page of a dedicated heading for three or more grahas (pp. 917–949).
  * Supply a chart-order graha mask. A valid group with no indexed
  * heading returns page 0. Masks with fewer than three bits are invalid. */
 VV_API int vv_lal_kitab_group_page(int grahas, int *printed_page);
@@ -612,6 +612,25 @@ enum {
  * occupants do not prevent a match. The output is a VV_LK_TRIPLE_* mask. */
 VV_API int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venus, int mars,
                                      int jupiter, int saturn, int rahu, int ketu, int *flags);
+
+/* Placement criteria for four- and five-graha readings, pp. 945–949. */
+enum {
+    VV_LK_GROUP_JU_SU_VE_ME_3_EMPTY_11 = 1,
+    VV_LK_GROUP_JU_MO_ME_SA_2 = 2,
+    VV_LK_GROUP_JU_MO_ME_SA_6 = 4,
+    VV_LK_GROUP_JU_ME_SA_RA_12 = 8,
+    VV_LK_GROUP_SU_MO_MA_SA_SPLIT = 16,
+    VV_LK_GROUP_SU_VE_ME_SA_4 = 32,
+    VV_LK_GROUP_MO_VE_MA_SA_2 = 64,
+    VV_LK_GROUP_VE_MA_ME_NODE_7 = 128,
+    VV_LK_GROUP_PANCHAYAT_FIRST_SIX = 256,
+    VV_LK_GROUP_PANCHAYAT_LAST_SIX = 512
+};
+
+/* Match the named exact groups in chart-order houses. The split
+ * criterion is independent of the conjunctions. */
+VV_API int vv_lal_kitab_large_group_flags(int sun, int moon, int mercury, int venus, int mars,
+                                          int jupiter, int saturn, int rahu, int ketu, int *flags);
 
 /* Named first-house Jupiter criteria (printed pp. 248–253). */
 enum {

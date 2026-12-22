@@ -741,6 +741,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabLargeGroupFlags(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
+    int o_flags;
+    int r = vv_lal_kitab_large_group_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, &o_flags);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_large_group_flags", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabJupiterFirstFlags(JNIEnv *env, jclass cls, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu, jint saturn_manda) {
     int o_flags;
     int r = vv_lal_kitab_jupiter_first_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, saturn_manda, &o_flags);

@@ -930,6 +930,23 @@ static const unsigned short lk_group_pages[1 << 9] = {
     [B(ME) | B(RA) | B(KE)] = 942,
     [B(SA) | B(RA) | B(KE)] = 942,
     [B(JU) | B(SU) | B(MO) | B(MA)] = 944,
+    [B(JU) | B(SU) | B(VE) | B(MA)] = 945,
+    [B(JU) | B(SU) | B(VE) | B(ME)] = 945,
+    [B(JU) | B(MO) | B(ME) | B(SA)] = 945,
+    [B(JU) | B(MO) | B(ME) | B(RA)] = 945,
+    [B(JU) | B(ME) | B(SA) | B(RA)] = 946,
+    [B(SU) | B(MO) | B(VE) | B(ME)] = 946,
+    [B(SU) | B(MO) | B(MA) | B(SA)] = 946,
+    [B(SU) | B(MO) | B(ME) | B(KE)] = 946,
+    [B(SU) | B(VE) | B(ME) | B(SA)] = 947,
+    [B(SU) | B(MA) | B(ME) | B(SA)] = 947,
+    [B(MO) | B(VE) | B(MA) | B(ME)] = 947,
+    [B(MO) | B(VE) | B(MA) | B(SA)] = 947,
+    [B(MO) | B(VE) | B(ME) | B(SA)] = 948,
+    [B(VE) | B(MA) | B(ME) | B(RA)] = 948,
+    [B(VE) | B(MA) | B(ME) | B(KE)] = 948,
+    [B(MA) | B(ME) | B(SA) | B(RA)] = 948,
+    [B(JU) | B(SU) | B(VE) | B(ME) | B(SA)] = 949,
 };
 
 VV_EXPORT int vv_lal_kitab_group_page(int grahas, int *printed_page) {
@@ -1000,6 +1017,39 @@ VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venu
     const int sun_mercury_saturn = B(SU) | B(ME) | B(SA);
     if (houses[JU] == 2 && (occupants[8] & sun_mercury_saturn) == sun_mercury_saturn)
         result |= VV_LK_TRIPLE_SU_ME_SA_8_JU_2;
+    *flags = result;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_large_group_flags(int sun, int moon, int mercury, int venus, int mars,
+                                             int jupiter, int saturn, int rahu, int ketu, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!flags || read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+
+    static const struct {
+        int grahas, house, flag;
+    } conditions[] = {
+        {B(JU) | B(MO) | B(ME) | B(SA), 2, VV_LK_GROUP_JU_MO_ME_SA_2},
+        {B(JU) | B(MO) | B(ME) | B(SA), 6, VV_LK_GROUP_JU_MO_ME_SA_6},
+        {B(JU) | B(ME) | B(SA) | B(RA), 12, VV_LK_GROUP_JU_ME_SA_RA_12},
+        {B(SU) | B(VE) | B(ME) | B(SA), 4, VV_LK_GROUP_SU_VE_ME_SA_4},
+        {B(MO) | B(VE) | B(MA) | B(SA), 2, VV_LK_GROUP_MO_VE_MA_SA_2},
+        {B(VE) | B(MA) | B(ME) | B(RA), 7, VV_LK_GROUP_VE_MA_ME_NODE_7},
+        {B(VE) | B(MA) | B(ME) | B(KE), 7, VV_LK_GROUP_VE_MA_ME_NODE_7},
+    };
+    int result = 0;
+    for (size_t i = 0; i < sizeof conditions / sizeof conditions[0]; ++i) {
+        if (occupied[conditions[i].house] == conditions[i].grahas)
+            result |= conditions[i].flag;
+    }
+    if (occupied[3] == (B(JU) | B(SU) | B(VE) | B(ME)) && !occupied[11])
+        result |= VV_LK_GROUP_JU_SU_VE_ME_3_EMPTY_11;
+    if ((H(sun) | H(moon) | H(mars) | H(saturn)) == (H(2) | H(6) | H(8) | H(12)))
+        result |= VV_LK_GROUP_SU_MO_MA_SA_SPLIT;
+    if (occupied[jupiter] == (B(JU) | B(SU) | B(VE) | B(ME) | B(SA)))
+        result |= jupiter <= 6 ? VV_LK_GROUP_PANCHAYAT_FIRST_SIX : VV_LK_GROUP_PANCHAYAT_LAST_SIX;
     *flags = result;
     return VV_OK;
 }

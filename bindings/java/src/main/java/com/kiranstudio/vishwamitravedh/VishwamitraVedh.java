@@ -167,6 +167,16 @@ public final class VishwamitraVedh {
     public static final int LK_TRIPLE_SU_MA_SA_11 = 64;
     public static final int LK_TRIPLE_SU_ME_SA_2_5_9_12 = 128;
     public static final int LK_TRIPLE_SU_ME_SA_8_JU_2 = 256;
+    public static final int LK_GROUP_JU_SU_VE_ME_3_EMPTY_11 = 1;
+    public static final int LK_GROUP_JU_MO_ME_SA_2 = 2;
+    public static final int LK_GROUP_JU_MO_ME_SA_6 = 4;
+    public static final int LK_GROUP_JU_ME_SA_RA_12 = 8;
+    public static final int LK_GROUP_SU_MO_MA_SA_SPLIT = 16;
+    public static final int LK_GROUP_SU_VE_ME_SA_4 = 32;
+    public static final int LK_GROUP_MO_VE_MA_SA_2 = 64;
+    public static final int LK_GROUP_VE_MA_ME_NODE_7 = 128;
+    public static final int LK_GROUP_PANCHAYAT_FIRST_SIX = 256;
+    public static final int LK_GROUP_PANCHAYAT_LAST_SIX = 512;
     public static final int LK_JUPITER_FIRST_OCCUPIED_SEVENTH = 1;
     public static final int LK_JUPITER_FIRST_EMPTY_SEVENTH = 2;
     public static final int LK_JUPITER_FIRST_MARS_SEVENTH = 4;
@@ -756,6 +766,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabGroupPage(int grahas);
     public static native double[] lalKitabChartReadingPages(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabTripleFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
+    public static native double[] lalKitabLargeGroupFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabJupiterFirstFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int saturn_manda);
     public static native double[] lalKitabJupiterSecondFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas);
     public static native double[] lalKitabJupiterThirdFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int context);
