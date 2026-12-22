@@ -447,6 +447,13 @@ VV_API int vv_lal_kitab_rin_confirmed(int placement_rin, int manda_grahas, int *
 VV_API int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int mars,
                                  int jupiter, int saturn, int rahu, int ketu, double out[6]);
 
+/* Lal Kitab rajayoga placement patterns, printed p. 983. out[0] and
+ * out[1] are row masks for the upper and lower tables, respectively
+ * (row 1 is bit 0). Includes the 17 rows with unambiguous placements;
+ * repeated grahas and the A notation are not interpreted. */
+VV_API int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,
+                                 int jupiter, int saturn, int rahu, int ketu, double out[2]);
+
 /* Deceptive (dhokha) grahas of a year of life (1-120), pp. 148-149, as a
  * graha bitmask. Uses the natal chart. */
 VV_API int vv_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int mars,

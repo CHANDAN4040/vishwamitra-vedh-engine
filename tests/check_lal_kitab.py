@@ -276,6 +276,61 @@ def check_subcharts(lib):
     assert subchart(month, 1, *annual, None) == -1
 
 
+def check_rajayoga(lib):
+    # Printed p. 983. Transcribed by house, in contrast to the C table's
+    # graha order. Names below index the nine Lal Kitab chart positions.
+    sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu = range(9)
+    upper = {
+        1: {1: (mercury, venus), 2: (sun,), 10: (moon, jupiter), 11: (mars,)},
+        2: {1: (mercury, venus), 4: (moon, jupiter), 5: (mars,), 12: (sun,)},
+        3: {1: (mercury,), 4: (moon, jupiter), 5: (mars, saturn)},
+        4: {1: (sun,), 4: (jupiter,), 7: (saturn,), 10: (mars,)},
+        5: {1: (jupiter,), 4: (saturn,), 7: (mars,), 10: (sun,)},
+        6: {1: (saturn,), 4: (mars,), 7: (sun,), 10: (jupiter,)},
+        8: {1: (sun,), 2: (jupiter,), 7: (venus,), 11: (saturn,)},
+        11: {1: (moon, saturn, mars), 9: (jupiter,)},
+        14: {1: (saturn,), 4: (jupiter,), 5: (sun,), 6: (mercury,), 12: (moon,)},
+        15: {1: (moon,), 11: (mars,)},
+        16: {1: (mars,), 11: (saturn,)},
+    }
+    lower = {
+        1: {1: (jupiter,), 10: (sun,), 11: (mercury, moon, venus)},
+        2: {1: (saturn,), 4: (mars,), 6: (mercury,), 7: (moon,), 8: (sun,), 10: (venus,)},
+        3: {1: (mercury,), 5: (mars, saturn), 7: (moon, jupiter), 10: (venus,), 12: (sun,)},
+        4: {1: (moon, sun), 9: (jupiter,), 10: (mars,), 11: (saturn,)},
+        7: {1: (saturn,), 4: (jupiter,), 10: (moon, sun), 11: (mercury,)},
+        9: {1: (jupiter,), 2: (mercury, mars), 4: (venus, sun), 10: (moon,)},
+    }
+    rajayoga = lib.vv_lal_kitab_rajayoga
+    rajayoga.argtypes = [ct.c_int] * 9 + [ct.POINTER(ct.c_double)]
+    out = (ct.c_double * 2)()
+
+    def expected(chart, table):
+        return sum(1 << (row - 1) for row, rules in table.items()
+                   if all(chart[g] == h for h, grahas in rules.items() for g in grahas))
+
+    for rows in (upper, lower):
+        for rules in rows.values():
+            chart = [8] * 9
+            chart[rahu], chart[ketu] = 3, 9
+            for house, grahas in rules.items():
+                for graha in grahas:
+                    chart[graha] = house
+            assert rajayoga(*chart, out) == 0
+            assert tuple(out) == (expected(chart, upper), expected(chart, lower))
+            for house, grahas in rules.items():
+                for graha in grahas:
+                    changed = chart.copy()
+                    changed[graha] = house % 12 + 1
+                    assert rajayoga(*changed, out) == 0
+                    assert tuple(out) == (expected(changed, upper), expected(changed, lower))
+
+    sentinel = (ct.c_double * 2)(42, 42)
+    assert rajayoga(*([1] * 8), 13, sentinel) == -1
+    assert tuple(sentinel) == (42, 42)
+    assert rajayoga(*([1] * 9), None) == -1
+
+
 def check_conditional_rules(lib):
     i, d = ct.c_int, ct.c_double
     general = lib.vv_lal_kitab_drishti
@@ -470,6 +525,7 @@ def main(library):
     check_effect_houses(lib)
     check_subcharts(lib)
     check_conditional_rules(lib)
+    check_rajayoga(lib)
     check_rules(lib)
 
     print('Lal Kitab: published Aquarius example, all sign pairs, 144 natal charts with both node modes, 1952 rules and Varshphal subcharts')

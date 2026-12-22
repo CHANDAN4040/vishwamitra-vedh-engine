@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Identify the 17 unambiguous rajayoga placement rows in the 1952 Lal
+  Kitab tables, preserving the tables' row numbers in the returned masks.
+
 - Add the two Lal Kitab remainder-based rules for annual graha effect houses,
   including the ordinary rule's fallback for vacant natal houses.
 
