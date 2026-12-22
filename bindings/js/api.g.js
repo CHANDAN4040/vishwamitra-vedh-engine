@@ -210,6 +210,10 @@ export const CONSTANTS = {
  "VV_LK_MARS_CONTEXT_LONE_MARS_MERCURY_KETU_348": 4,
  "VV_LK_MARS_CONTEXT_MARS_TO_SATURN": 8,
  "VV_LK_MARS_CONTEXT_SATURN_TO_MARS": 16,
+ "VV_LK_SUN_SATURN_SUN_NEECH": 1,
+ "VV_LK_SUN_SATURN_SATURN_NEECH": 2,
+ "VV_LK_SUN_SATURN_MARS_BAD": 4,
+ "VV_LK_SUN_SATURN_RAHU_MANDA": 8,
  "VV_LK_MARRIAGE_VENUS4_AGE": 1,
  "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
  "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -2928,6 +2932,41 @@ export const SIGNATURES = {
    ],
    [
     "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_sun_saturn_state": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_grahas",
     "in",
     "int",
     null

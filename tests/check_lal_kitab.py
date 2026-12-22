@@ -862,6 +862,37 @@ def check_mars_flags(lib):
     assert flags(*base, None) == -1
 
 
+def check_sun_saturn_state(lib):
+    state = lib.vv_lal_kitab_sun_saturn_state
+    i = ct.c_int
+    state.argtypes = [i] * 4 + [ct.POINTER(i)]
+    out = i()
+
+    # Printed p. 43 gives separate age limits for the Sun and Saturn.
+    for year in range(1, 121):
+        expected = 4 | 8
+        if year <= 22:
+            expected |= 1
+        if year <= 36:
+            expected |= 2
+        for manda in (1, 64, 65):
+            assert state(year, 5, 5, manda, ct.byref(out)) == 0
+            assert out.value == expected
+
+    for sun in range(1, 13):
+        for saturn in range(1, 13):
+            assert state(22, sun, saturn, 65, ct.byref(out)) == 0
+            assert out.value == (15 if sun == saturn else 0)
+    assert state(1, 5, 5, 0, ct.byref(out)) == 0 and out.value == 0
+    assert state(1, 5, 5, 4 | 16 | 128, ct.byref(out)) == 0 and out.value == 0
+
+    out.value = 42
+    for invalid in ((0, 5, 5, 1), (121, 5, 5, 1), (1, 0, 5, 1),
+                    (1, 5, 13, 1), (1, 5, 5, -1), (1, 5, 5, 512)):
+        assert state(*invalid, ct.byref(out)) == -1 and out.value == 42
+    assert state(1, 5, 5, 1, None) == -1
+
+
 def check_mars_context_flags(lib):
     i = ct.c_int
     flags = lib.vv_lal_kitab_mars_context_flags
@@ -1233,6 +1264,7 @@ def main(library):
     check_subcharts(lib)
     check_conditional_rules(lib)
     check_mars_flags(lib)
+    check_sun_saturn_state(lib)
     check_mars_context_flags(lib)
     check_wealth_references(lib)
     check_marriage_flags(lib)

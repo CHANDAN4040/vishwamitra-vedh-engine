@@ -479,6 +479,16 @@ These flags can coexist with one another and with the earlier Mars
 flags. Other contextual assistance described on pp. 499–502 is still
 read separately.
 
+### Sun–Saturn conjunction and graha states
+
+Printed p. 43 describes an exception when the Sun and Saturn share a
+house and either is assessed as manda. The passage applies neech to
+the Sun until age 22 and to Saturn until age 36, and describes Mars as
+bad and Rahu as manda regardless of their placements.
+`vv_lal_kitab_sun_saturn_state` reports these effects independently.
+Years 22 and 36 are the final running years before the corresponding
+birthdays. The API takes the contextual manda assessment as input.
+
 ### Wealth-reading references
 
 `vv_lal_kitab_wealth_references` returns five graha masks for the
