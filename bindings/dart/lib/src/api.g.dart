@@ -1054,6 +1054,9 @@ external int _vv_lal_kitab_marriage_table_flags(int moon_house, int mercury_hous
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_rajayoga', assetId: _asset)
 external int _vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_rajayoga_status', assetId: _asset)
+external int _vv_lal_kitab_rajayoga_status(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_dhokha', assetId: _asset)
 external int _vv_lal_kitab_dhokha(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life, Pointer<Double> out);
 
@@ -2620,6 +2623,16 @@ List<double>? lalKitabRajayoga(int sun, int moon, int mercury, int venus, int ma
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_rajayoga', r);
     return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabRajayogaStatus(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_out = arena<Double>(4);
+    final r = _vv_lal_kitab_rajayoga_status(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_rajayoga_status', r);
+    return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
   });
 }
 

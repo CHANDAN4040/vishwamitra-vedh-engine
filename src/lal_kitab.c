@@ -1894,46 +1894,61 @@ VV_EXPORT int vv_lal_kitab_marriage_table_flags(int moon_house, int mercury_hous
     return VV_OK;
 }
 
+/* Printed p. 983. Zero is an unspecified graha; the row number
+ * remains fixed even where a printed row is ambiguous. */
+static const struct {
+    int section, row;
+    unsigned char houses[7];
+} lk_rajayoga_rows[] = {
+    {0,  1, {2, 10, 1, 1, 11, 10, 0}},
+    {0,  2, {12, 4, 1, 1, 5, 4, 0}},
+    {0,  3, {0, 4, 1, 0, 5, 4, 5}},
+    {0,  4, {1, 0, 0, 0, 10, 4, 7}},
+    {0,  5, {10, 0, 0, 0, 7, 1, 4}},
+    {0,  6, {7, 0, 0, 0, 4, 10, 1}},
+    {0,  8, {1, 0, 0, 7, 0, 2, 11}},
+    {0, 11, {0, 1, 0, 0, 1, 9, 1}},
+    {0, 14, {5, 12, 6, 0, 0, 4, 1}},
+    {0, 15, {0, 1, 0, 0, 11, 0, 0}},
+    {0, 16, {0, 0, 0, 0, 1, 0, 11}},
+    {1,  1, {10, 11, 11, 11, 0, 1, 0}},
+    {1,  2, {8, 7, 6, 10, 4, 0, 1}},
+    {1,  3, {12, 7, 1, 10, 5, 7, 5}},
+    {1,  4, {1, 1, 0, 0, 10, 9, 11}},
+    {1,  7, {10, 10, 11, 0, 0, 4, 1}},
+    {1,  9, {4, 10, 2, 4, 2, 1, 0}},
+};
+
 VV_EXPORT int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,
                                     int jupiter, int saturn, int rahu, int ketu, double out[2]) {
-    /* Printed p. 983. Zero is an unspecified graha; the row number
-     * remains fixed even where a printed row is ambiguous. */
-    static const struct {
-        int section, row;
-        unsigned char houses[7];
-    } patterns[] = {
-        {0,  1, {2, 10, 1, 1, 11, 10, 0}},
-        {0,  2, {12, 4, 1, 1, 5, 4, 0}},
-        {0,  3, {0, 4, 1, 0, 5, 4, 5}},
-        {0,  4, {1, 0, 0, 0, 10, 4, 7}},
-        {0,  5, {10, 0, 0, 0, 7, 1, 4}},
-        {0,  6, {7, 0, 0, 0, 4, 10, 1}},
-        {0,  8, {1, 0, 0, 7, 0, 2, 11}},
-        {0, 11, {0, 1, 0, 0, 1, 9, 1}},
-        {0, 14, {5, 12, 6, 0, 0, 4, 1}},
-        {0, 15, {0, 1, 0, 0, 11, 0, 0}},
-        {0, 16, {0, 0, 0, 0, 1, 0, 11}},
-        {1,  1, {10, 11, 11, 11, 0, 1, 0}},
-        {1,  2, {8, 7, 6, 10, 4, 0, 1}},
-        {1,  3, {12, 7, 1, 10, 5, 7, 5}},
-        {1,  4, {1, 1, 0, 0, 10, 9, 11}},
-        {1,  7, {10, 10, 11, 0, 0, 4, 1}},
-        {1,  9, {4, 10, 2, 4, 2, 1, 0}},
-    };
     const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
     int houses[9], occupied[13];
     if (!out || read_houses(in, houses, occupied))
         return VV_INVALID;
     int rows[2] = {0, 0};
-    for (size_t i = 0; i < sizeof patterns / sizeof patterns[0]; ++i) {
+    for (size_t i = 0; i < sizeof lk_rajayoga_rows / sizeof lk_rajayoga_rows[0]; ++i) {
         int g = 0;
-        while (g < 7 && (!patterns[i].houses[g] || patterns[i].houses[g] == houses[g]))
+        while (g < 7 && (!lk_rajayoga_rows[i].houses[g] || lk_rajayoga_rows[i].houses[g] == houses[g]))
             ++g;
         if (g == 7)
-            rows[patterns[i].section] |= B(patterns[i].row - 1);
+            rows[lk_rajayoga_rows[i].section] |= B(lk_rajayoga_rows[i].row - 1);
     }
     out[0] = rows[0];
     out[1] = rows[1];
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_rajayoga_status(int sun, int moon, int mercury, int venus, int mars,
+                                           int jupiter, int saturn, int rahu, int ketu, double out[4]) {
+    if (!out || vv_lal_kitab_rajayoga(sun, moon, mercury, venus, mars, jupiter, saturn,
+                                       rahu, ketu, out) != VV_OK)
+        return VV_INVALID;
+    int resolved[2] = {0, 0};
+    for (size_t i = 0; i < sizeof lk_rajayoga_rows / sizeof lk_rajayoga_rows[0]; ++i)
+        resolved[lk_rajayoga_rows[i].section] |= B(lk_rajayoga_rows[i].row - 1);
+
+    out[2] = (B(16) - 1) & ~resolved[0];
+    out[3] = (B(10) - 1) & ~resolved[1];
     return VV_OK;
 }
 

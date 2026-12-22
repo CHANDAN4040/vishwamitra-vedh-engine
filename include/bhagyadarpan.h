@@ -887,6 +887,7 @@
 #define bd_lal_kitab_marriage_annual_flags vv_lal_kitab_marriage_annual_flags
 #define bd_lal_kitab_marriage_table_flags vv_lal_kitab_marriage_table_flags
 #define bd_lal_kitab_rajayoga vv_lal_kitab_rajayoga
+#define bd_lal_kitab_rajayoga_status vv_lal_kitab_rajayoga_status
 #define bd_lal_kitab_dhokha vv_lal_kitab_dhokha
 #define bd_lal_kitab_minor_house vv_lal_kitab_minor_house
 #define bd_gauquelin_sectors vv_gauquelin_sectors
