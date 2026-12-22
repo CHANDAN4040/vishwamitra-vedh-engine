@@ -389,6 +389,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 3);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabBirthUpay(JNIEnv *env, jclass cls, jint weekday, jint time_graha, jint affected_house, jint time_effect_manda) {
+    int o_helper_grahas;
+    int r = vv_lal_kitab_birth_upay(weekday, time_graha, affected_house, time_effect_manda, &o_helper_grahas);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_birth_upay", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_helper_grahas;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabUpayReference(JNIEnv *env, jclass cls, jint graha, jint family) {
     double o_out[4];
     int r = vv_lal_kitab_upay_reference(graha, family, o_out);

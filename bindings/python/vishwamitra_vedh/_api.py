@@ -737,6 +737,7 @@ SIGNATURES = {
     'vv_lal_kitab_house': (I, [('ascendant_sign', 'in', I, None), ('planet_sign', 'in', I, None), ('house', 'out', P(I), None)]),
     'vv_lal_kitab_chart': (I, [('jd', 'in', D, None), ('lat', 'in', D, None), ('lon', 'in', D, None), ('mode', 'in', I, None), ('true_node', 'in', I, None), ('out', 'out_array', D, 9)]),
     'vv_lal_kitab_birth_rulers': (I, [('weekday', 'in', I, None), ('time_graha', 'in', I, None), ('out', 'out_array', D, 3)]),
+    'vv_lal_kitab_birth_upay': (I, [('weekday', 'in', I, None), ('time_graha', 'in', I, None), ('affected_house', 'in', I, None), ('time_effect_manda', 'in', I, None), ('helper_grahas', 'out', P(I), None)]),
     'vv_lal_kitab_upay_reference': (I, [('graha', 'in', I, None), ('family', 'in', I, None), ('out', 'out_array', D, 4)]),
     'vv_lal_kitab_upay_helper_mask': (I, [('context', 'in', I, None), ('mars_house', 'in', I, None), ('mercury_house', 'in', I, None), ('rashiphal_grahas', 'in', I, None), ('helper_grahas', 'out', P(I), None)]),
     'vv_lal_kitab_chart_upay': (I, [('sun', 'in', I, None), ('moon', 'in', I, None), ('mercury', 'in', I, None), ('venus', 'in', I, None), ('mars', 'in', I, None), ('jupiter', 'in', I, None), ('saturn', 'in', I, None), ('rahu', 'in', I, None), ('ketu', 'in', I, None), ('manda_grahas', 'in', I, None), ('rashiphal_grahas', 'in', I, None), ('out', 'out_array', D, 5)]),

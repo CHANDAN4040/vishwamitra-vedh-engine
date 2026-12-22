@@ -43,6 +43,7 @@ VV_EXPORT int bd_houses(double jd, double lat, double lon, int system, int mode,
 VV_EXPORT int bd_lal_kitab_house(int ascendant_sign, int planet_sign, int *house) { return vv_lal_kitab_house(ascendant_sign, planet_sign, house); }
 VV_EXPORT int bd_lal_kitab_chart(double jd, double lat, double lon, int mode, int true_node, double out[9]) { return vv_lal_kitab_chart(jd, lat, lon, mode, true_node, out); }
 VV_EXPORT int bd_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3]) { return vv_lal_kitab_birth_rulers(weekday, time_graha, out); }
+VV_EXPORT int bd_lal_kitab_birth_upay(int weekday, int time_graha, int affected_house, int time_effect_manda, int *helper_grahas) { return vv_lal_kitab_birth_upay(weekday, time_graha, affected_house, time_effect_manda, helper_grahas); }
 VV_EXPORT int bd_lal_kitab_upay_reference(int graha, int family, double out[4]) { return vv_lal_kitab_upay_reference(graha, family, out); }
 VV_EXPORT int bd_lal_kitab_upay_helper_mask(int context, int mars_house, int mercury_house, int rashiphal_grahas, int *helper_grahas) { return vv_lal_kitab_upay_helper_mask(context, mars_house, mercury_house, rashiphal_grahas, helper_grahas); }
 VV_EXPORT int bd_lal_kitab_chart_upay(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int rashiphal_grahas, double out[5]) { return vv_lal_kitab_chart_upay(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, rashiphal_grahas, out); }

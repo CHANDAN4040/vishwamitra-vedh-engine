@@ -781,6 +781,9 @@ external int _vv_lal_kitab_chart(double jd, double lat, double lon, int mode, in
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_birth_rulers', assetId: _asset)
 external int _vv_lal_kitab_birth_rulers(int weekday, int time_graha, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_birth_upay', assetId: _asset)
+external int _vv_lal_kitab_birth_upay(int weekday, int time_graha, int affected_house, int time_effect_manda, Pointer<Int32> helper_grahas);
+
 @Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_upay_reference', assetId: _asset)
 external int _vv_lal_kitab_upay_reference(int graha, int family, Pointer<Double> out);
 
@@ -1949,6 +1952,16 @@ List<double>? lalKitabBirthRulers(int weekday, int time_graha) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_birth_rulers', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabBirthUpay(int weekday, int time_graha, int affected_house, int time_effect_manda) {
+  return using((arena) {
+    final o_helper_grahas = arena<Int32>(1);
+    final r = _vv_lal_kitab_birth_upay(weekday, time_graha, affected_house, time_effect_manda, o_helper_grahas);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_birth_upay', r);
+    return <double>[...o_helper_grahas.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

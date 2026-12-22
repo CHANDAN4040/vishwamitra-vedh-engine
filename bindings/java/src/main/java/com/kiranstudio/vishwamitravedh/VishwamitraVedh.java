@@ -717,6 +717,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabHouse(int ascendant_sign, int planet_sign);
     public static native double[] lalKitabChart(double jd, double lat, double lon, int mode, int true_node);
     public static native double[] lalKitabBirthRulers(int weekday, int time_graha);
+    public static native double[] lalKitabBirthUpay(int weekday, int time_graha, int affected_house, int time_effect_manda);
     public static native double[] lalKitabUpayReference(int graha, int family);
     public static native double[] lalKitabUpayHelperMask(int context, int mars_house, int mercury_house, int rashiphal_grahas);
     public static native double[] lalKitabChartUpay(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int rashiphal_grahas);

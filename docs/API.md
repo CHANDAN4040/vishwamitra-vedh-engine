@@ -298,6 +298,13 @@ Birth weekday and time grahas from Lal Kitab (1952), pp. 41–42. weekday is 0 M
 int vv_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3]);
 ```
 
+Match the house-specific birth weekday upay (pp. 154–155). Use the sunrise weekday and time graha as in vv_lal_kitab_birth_rulers. affected_house is 1–12. Set time_effect_manda to 1 when the time graha's effect in that house is assessed as manda, otherwise 0. Return the weekday helper in a chart-order graha mask, or zero.
+
+```c
+int vv_lal_kitab_birth_upay(int weekday, int time_graha, int affected_house,
+                                  int time_effect_manda, int *helper_grahas);
+```
+
 Historical upay reference, pp. 154–156: row in the printed graha table (1–9), minimum and maximum occurrences (40 and 43), and days between occurrences. Use family=0 for daily or family=1 for weekly.
 
 ```c
