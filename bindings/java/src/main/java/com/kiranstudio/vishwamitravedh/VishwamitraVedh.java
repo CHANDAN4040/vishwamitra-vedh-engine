@@ -886,6 +886,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabRajayoga(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabRajayogaStatus(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabDhokha(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life);
+    public static native double[] lalKitabDhokhaDetail(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int year_of_life);
     public static native double[] lalKitabMinorHouse(int year_of_life);
     public static native double[] gauquelinSectors(double jd, double lat, double lon, int mode);
     public static native double[] angles(double jd, double lat, double lon, int mode);

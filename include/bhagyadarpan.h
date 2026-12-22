@@ -889,6 +889,7 @@
 #define bd_lal_kitab_rajayoga vv_lal_kitab_rajayoga
 #define bd_lal_kitab_rajayoga_status vv_lal_kitab_rajayoga_status
 #define bd_lal_kitab_dhokha vv_lal_kitab_dhokha
+#define bd_lal_kitab_dhokha_detail vv_lal_kitab_dhokha_detail
 #define bd_lal_kitab_minor_house vv_lal_kitab_minor_house
 #define bd_gauquelin_sectors vv_gauquelin_sectors
 #define bd_angles vv_angles
