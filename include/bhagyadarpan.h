@@ -606,6 +606,8 @@
 #define bd_houses vv_houses
 #define bd_lal_kitab_house vv_lal_kitab_house
 #define bd_lal_kitab_chart vv_lal_kitab_chart
+#define bd_lal_kitab_birth_rulers vv_lal_kitab_birth_rulers
+#define bd_lal_kitab_upay_reference vv_lal_kitab_upay_reference
 #define bd_lal_kitab_cycle vv_lal_kitab_cycle
 #define bd_lal_kitab_varshphal_house vv_lal_kitab_varshphal_house
 #define bd_lal_kitab_varshphal vv_lal_kitab_varshphal

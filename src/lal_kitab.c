@@ -285,6 +285,33 @@ static int graha_index(int body) {
     return -1;
 }
 
+VV_EXPORT int vv_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3]) {
+    static const struct {
+        int graha, house;
+    } weekdays[] = {
+        {VV_MOON, 4}, {VV_MARS, 3}, {VV_MERCURY, 7}, {VV_JUPITER, 9},
+        {VV_VENUS, 7}, {VV_SATURN, 10}, {VV_SUN, 1},
+    };
+    if (!out || weekday < 0 || weekday > 6 || graha_index(time_graha) < 0)
+        return VV_INVALID;
+    out[0] = weekdays[weekday].graha;
+    out[1] = time_graha;
+    out[2] = weekdays[weekday].house;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_upay_reference(int graha, int family, double out[4]) {
+    static const unsigned char printed_row[] = {2, 3, 6, 4, 5, 1, 7, 8, 9};
+    const int index = graha_index(graha);
+    if (!out || index < 0 || (family != 0 && family != 1))
+        return VV_INVALID;
+    out[0] = printed_row[index];
+    out[1] = 40;
+    out[2] = 43;
+    out[3] = family ? 7 : 1;
+    return VV_OK;
+}
+
 /* p. 31: friends and enemies; every other pair is equal (barabar). */
 static const int lk_friends[9] = {
     [SU] = B(JU) | B(MA) | B(MO),  [MO] = B(SU) | B(ME),

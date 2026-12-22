@@ -603,6 +603,8 @@ public final class VishwamitraVedh {
     public static native double[] houses(double jd, double lat, double lon, int system, int mode);
     public static native double[] lalKitabHouse(int ascendant_sign, int planet_sign);
     public static native double[] lalKitabChart(double jd, double lat, double lon, int mode, int true_node);
+    public static native double[] lalKitabBirthRulers(int weekday, int time_graha);
+    public static native double[] lalKitabUpayReference(int graha, int family);
     public static native double[] lalKitabCycle(int first_graha, int elapsed_months);
     public static native double[] lalKitabVarshphalHouse(int year_of_life, int natal_house);
     public static native double[] lalKitabVarshphal(double jd, double lat, double lon, int mode, int true_node, int year_of_life);

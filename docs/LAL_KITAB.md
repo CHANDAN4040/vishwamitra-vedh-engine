@@ -32,6 +32,30 @@ houses = vv.lal_kitab_chart(jd_ut, 28.6139, 77.2090, vv.LAHIRI, 0)
 The native regression checks the published Aquarius example, all 144
 sign pairs and 144 natal charts using both node options.
 
+## Birth weekday and time grahas
+
+On pp. 41–42 the day starts at local sunrise. Supply the weekday of
+that sunrise, numbered as in `vv_day_of_week` (Monday 0 to Sunday 6).
+The text describes the birth time qualitatively, so the caller selects
+the applicable description.
+
+| Birth period in the text | Time graha |
+| --- | --- |
+| First part after sunrise | Jupiter |
+| After the first part of the day, before midday | Sun |
+| Moonlit night | Moon |
+| New-moon night | Venus |
+| Midday | Mars |
+| Afternoon before evening | Mercury |
+| Dark night or a day under very dark clouds | Saturn |
+| Established evening before night | Rahu |
+| Dawn before sunrise | Ketu |
+
+`vv_lal_kitab_birth_rulers` returns the weekday graha, the supplied
+time graha and the weekday graha's reference house from p. 42.
+The Monday evening example gives Moon, Rahu and house 4. The Tuesday
+early-day example on pp. 154–155 gives Mars, Jupiter and house 3.
+
 ## 35-year graha cycle
 
 `vv_lal_kitab_cycle` implements the sequence and intermediary grahas in
@@ -247,6 +271,25 @@ The second test on p. 149, a natal house-10 graha that returns to house
 
 ### Remedies
 
-The engine does not carry remedy text. The rin, teva and masnui
-constants are stable codes: an app can map them to remedies written in
-its own words.
+`vv_lal_kitab_upay_reference` returns the printed p. 156 table row and
+the recurrence described on pp. 154–156. The historical rule describes
+40–43 daily occurrences for an individual and 40–43 weekly occurrences
+for a family, within daylight hours. Page 156 describes starting the
+sequence again after a missed occurrence. The API returns that recurrence
+as structured data. It does not determine eligibility or choose a
+remedy from a chart.
+
+| Row | Graha | Traditional entry on p. 156 |
+| --- | --- | --- |
+| 1 | Jupiter | Worship of Hari |
+| 2 | Sun | Recitation of the Harivamsha |
+| 3 | Moon | Worship of one's chosen deity |
+| 4 | Venus | Care for other people |
+| 5 | Mars | Recitation of the Gayatri |
+| 6 | Mercury | Recitation dedicated to Durga |
+| 7 | Saturn | Veneration of the ruler |
+| 8 | Rahu | Kanyadaan ceremony |
+| 9 | Ketu | Donation of a Kapila cow |
+
+The rin, teva and masnui constants remain available as stable codes for
+additional source-linked interpretations.

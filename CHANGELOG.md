@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add Lal Kitab sunrise-weekday and birth-time graha references and
+  the traditional upay table and recurrence metadata.
+
 - Identify the 17 unambiguous rajayoga placement rows in the 1952 Lal
   Kitab tables, preserving the tables' row numbers in the returned masks.
 

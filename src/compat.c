@@ -42,6 +42,8 @@ VV_EXPORT int bd_chart_ex(double jd, double lat, double lon, int mode, int true_
 VV_EXPORT int bd_houses(double jd, double lat, double lon, int system, int mode, double out[12]) { return vv_houses(jd, lat, lon, system, mode, out); }
 VV_EXPORT int bd_lal_kitab_house(int ascendant_sign, int planet_sign, int *house) { return vv_lal_kitab_house(ascendant_sign, planet_sign, house); }
 VV_EXPORT int bd_lal_kitab_chart(double jd, double lat, double lon, int mode, int true_node, double out[9]) { return vv_lal_kitab_chart(jd, lat, lon, mode, true_node, out); }
+VV_EXPORT int bd_lal_kitab_birth_rulers(int weekday, int time_graha, double out[3]) { return vv_lal_kitab_birth_rulers(weekday, time_graha, out); }
+VV_EXPORT int bd_lal_kitab_upay_reference(int graha, int family, double out[4]) { return vv_lal_kitab_upay_reference(graha, family, out); }
 VV_EXPORT int bd_lal_kitab_cycle(int first_graha, int elapsed_months, double out[6]) { return vv_lal_kitab_cycle(first_graha, elapsed_months, out); }
 VV_EXPORT int bd_lal_kitab_varshphal_house(int year_of_life, int natal_house, int *house) { return vv_lal_kitab_varshphal_house(year_of_life, natal_house, house); }
 VV_EXPORT int bd_lal_kitab_varshphal(double jd, double lat, double lon, int mode, int true_node, int year_of_life, double out[9]) { return vv_lal_kitab_varshphal(jd, lat, lon, mode, true_node, year_of_life, out); }
