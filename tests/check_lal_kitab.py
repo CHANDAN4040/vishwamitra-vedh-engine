@@ -655,6 +655,83 @@ def check_pair_readings(lib):
     assert endpoint(1, 1, None) == -1
 
 
+def check_sun_house_flags(lib):
+    i = ct.c_int
+    fn = lib.vv_lal_kitab_sun_house_flags
+    fn.argtypes = [i] * 14 + [ct.POINTER(i)]
+    annual_fn = lib.vv_lal_kitab_varshphal_house
+    annual_fn.argtypes = [i, i, ct.POINTER(i)]
+    rng = random.Random(1952317)
+    expected_counts = (5, 14, 6, 8, 5, 10, 6, 6, 2, 6, 2, 6)
+    # Independent placement, context and age oracle; every bit must occur.
+    for sun, count in enumerate(expected_counts, 1):
+        covered = 0
+        for n in range(12000):
+            chart = [sun] + [rng.randint(1, 12) for _ in range(8)]
+            _, mo, me, ve, ma, ju, sa, ra, ke = chart
+            year = n % 120 + 1
+            bad, good, fixed = [rng.randrange(512) for _ in range(3)]
+            bad_houses = rng.randrange(4096)
+            papi = (sa, ra, ke)
+            friends = (mo, ma, ju)
+            alone = chart.count(sun) == 1
+            ann = i()
+            assert annual_fn(year, ke if sun == 6 else 8, ct.byref(ann)) == 0
+            if sun == 1:
+                rules = [me == 7, ve == 7, ma == 5, sa == 8, 7 not in chart]
+            elif sun == 2:
+                rules = [8 not in chart, mo == 6, me == 8, ra == 8, ke == 8,
+                         me in (9, 10), ra == 9, ke == 9, ma == 9,
+                         sa in (10, 11), alone, mo == 8, (ma, mo) == (1, 12), ma == 8]
+            elif sun == 3:
+                rules = [good & 2, me == 3, bad & 2, bad_houses & 256,
+                         bad_houses & 1024, bad & 452]
+            elif sun == 4:
+                rules = [ju == 10, ve == mo == 4, me == 4, bad & 448, sa == 7,
+                         bad & 128 and (sa, ju) == (1, 10), ma == 10,
+                         mo in (1, 2) and (ve, sa) == (5, 7)]
+            elif sun == 5:
+                rules = [ve in (2, 7), sa == 11, mo == 4, good & 32,
+                         ju in (9, 12) and mo == 4 and fixed & 1]
+            elif sun == 6:
+                rules = [1 in (ra, sa), ke in (1, 7), ma == 4, alone,
+                         2 not in chart and year == 22, ma == 10, me == 12,
+                         (ra, sa) == (2, 8), (mo, ra) == (12, 1), ann.value in (1, 7)]
+            elif sun == 7:
+                rules = [1 not in chart, alone, 2 in (ve, *papi), me == 9,
+                         8 in chart and ann.value == 2, sa == 1]
+            elif sun == 8:
+                rules = [1 in friends, 8 in friends, alone, ve in (1, 5, 10),
+                         bad & 32, me == 2]
+            elif sun == 9:
+                rules = [me in (3, 5), ra in (1, 3, 5)]
+            elif sun == 10:
+                rules = [alone, mo == 4, ve == 4 and bad & 64,
+                         year <= 34 and any(h in (6, 7) for h in papi),
+                         bad & 64, 4 not in chart]
+            elif sun == 11:
+                rules = [alone, (mo, me) == (8, 3) and bad & 64]
+            else:
+                rules = [ve == me, sa == 6, ke == 2 and year > 24, alone,
+                         1 in papi, mo == 6]
+            expected = sum(1 << b for b, v in enumerate(rules) if v)
+            out = i(-1)
+            assert fn(year, *chart, bad, good, fixed, bad_houses, ct.byref(out)) == 0
+            assert out.value == expected, (sun, year, chart, out.value, expected)
+            covered |= out.value
+        assert covered == (1 << count) - 1, (sun, covered)
+    # Validation must leave the output untouched.
+    valid = [1] * 10 + [0] * 4
+    for index, value in [(0, 0), (0, 121)] + [
+        (n, v) for n in range(1, 10) for v in (0, 13)
+    ] + [(n, v) for n in range(10, 14) for v in (-1, 4096 if n == 13 else 512)]:
+        args = valid.copy()
+        args[index] = value
+        out = i(42)
+        assert fn(*args, ct.byref(out)) == -1 and out.value == 42
+    assert fn(*valid, None) == -1
+
+
 def check_sun_jupiter_reading(lib):
     i, d = ct.c_int, ct.c_double
     reading = lib.vv_lal_kitab_sun_jupiter_reading
@@ -1847,6 +1924,7 @@ def main(library):
     check_jupiter_ninth_twelfth_flags(lib)
     check_jupiter_fourth_flags(lib)
     check_jupiter_third_flags(lib)
+    check_sun_house_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 
