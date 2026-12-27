@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Resolve Lal Kitab lower Rajayoga row 6 from the original Urdu table,
+  including the six remaining grahas in A-marked houses.
+
 - Evaluate the selected third-house Jupiter rules, including contextual
   assessments, conditional placements and the annual return to house 3.
 

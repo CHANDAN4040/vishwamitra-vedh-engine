@@ -1899,24 +1899,27 @@ VV_EXPORT int vv_lal_kitab_marriage_table_flags(int moon_house, int mercury_hous
 static const struct {
     int section, row;
     unsigned char houses[7];
+    unsigned int remaining_houses;
 } lk_rajayoga_rows[] = {
-    {0,  1, {2, 10, 1, 1, 11, 10, 0}},
-    {0,  2, {12, 4, 1, 1, 5, 4, 0}},
-    {0,  3, {0, 4, 1, 0, 5, 4, 5}},
-    {0,  4, {1, 0, 0, 0, 10, 4, 7}},
-    {0,  5, {10, 0, 0, 0, 7, 1, 4}},
-    {0,  6, {7, 0, 0, 0, 4, 10, 1}},
-    {0,  8, {1, 0, 0, 7, 0, 2, 11}},
-    {0, 11, {0, 1, 0, 0, 1, 9, 1}},
-    {0, 14, {5, 12, 6, 0, 0, 4, 1}},
-    {0, 15, {0, 1, 0, 0, 11, 0, 0}},
-    {0, 16, {0, 0, 0, 0, 1, 0, 11}},
-    {1,  1, {10, 11, 11, 11, 0, 1, 0}},
-    {1,  2, {8, 7, 6, 10, 4, 0, 1}},
-    {1,  3, {12, 7, 1, 10, 5, 7, 5}},
-    {1,  4, {1, 1, 0, 0, 10, 9, 11}},
-    {1,  7, {10, 10, 11, 0, 0, 4, 1}},
-    {1,  9, {4, 10, 2, 4, 2, 1, 0}},
+    {0,  1, {2, 10, 1, 1, 11, 10, 0}, 0},
+    {0,  2, {12, 4, 1, 1, 5, 4, 0}, 0},
+    {0,  3, {0, 4, 1, 0, 5, 4, 5}, 0},
+    {0,  4, {1, 0, 0, 0, 10, 4, 7}, 0},
+    {0,  5, {10, 0, 0, 0, 7, 1, 4}, 0},
+    {0,  6, {7, 0, 0, 0, 4, 10, 1}, 0},
+    {0,  8, {1, 0, 0, 7, 0, 2, 11}, 0},
+    {0, 11, {0, 1, 0, 0, 1, 9, 1}, 0},
+    {0, 14, {5, 12, 6, 0, 0, 4, 1}, 0},
+    {0, 15, {0, 1, 0, 0, 11, 0, 0}, 0},
+    {0, 16, {0, 0, 0, 0, 1, 0, 11}, 0},
+    {1,  1, {10, 11, 11, 11, 0, 1, 0}, 0},
+    {1,  2, {8, 7, 6, 10, 4, 0, 1}, 0},
+    {1,  3, {12, 7, 1, 10, 5, 7, 5}, 0},
+    {1,  4, {1, 1, 0, 0, 10, 9, 11}, 0},
+    /* Original Urdu p. 976: the other six grahas occupy A houses. */
+    {1,  6, {0, 0, 1, 9, 0, 9, 0}, B(2) | B(3) | B(6) | B(10) | B(11)},
+    {1,  7, {10, 10, 11, 0, 0, 4, 1}, 0},
+    {1,  9, {4, 10, 2, 4, 2, 1, 0}, 0},
 };
 
 VV_EXPORT int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,
@@ -1928,9 +1931,16 @@ VV_EXPORT int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, i
     int rows[2] = {0, 0};
     for (size_t i = 0; i < sizeof lk_rajayoga_rows / sizeof lk_rajayoga_rows[0]; ++i) {
         int g = 0;
-        while (g < 7 && (!lk_rajayoga_rows[i].houses[g] || lk_rajayoga_rows[i].houses[g] == houses[g]))
-            ++g;
-        if (g == 7)
+        for (; g < 9; ++g) {
+            const int required = g < 7 ? lk_rajayoga_rows[i].houses[g] : 0;
+            if (required) {
+                if (houses[g] != required) break;
+            } else if (lk_rajayoga_rows[i].remaining_houses &&
+                       !(lk_rajayoga_rows[i].remaining_houses & B(houses[g]))) {
+                break;
+            }
+        }
+        if (g == 9)
             rows[lk_rajayoga_rows[i].section] |= B(lk_rajayoga_rows[i].row - 1);
     }
     out[0] = rows[0];

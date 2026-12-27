@@ -1291,7 +1291,7 @@ int vv_lal_kitab_marriage_table_flags(int moon_house, int mercury_house, int ven
                                              int *flags);
 ```
 
-Lal Kitab rajayoga placement patterns, printed p. 983. out[0] and out[1] are row masks for the upper and lower tables, respectively (row 1 is bit 0). Includes the 17 rows with unambiguous placements; repeated grahas and the A notation are not interpreted.
+Lal Kitab rajayoga placement patterns, printed p. 983. out[0] and out[1] are row masks for the upper and lower tables, respectively (row 1 is bit 0). Includes 18 rows, including lower row 6 from original Urdu p. 976; the remaining ambiguous rows are not interpreted.
 
 ```c
 int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,
