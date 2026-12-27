@@ -822,7 +822,7 @@ def check_mars_house_flags(lib):
     fn = lib.vv_lal_kitab_mars_house_flags
     fn.argtypes = [i] * 11 + [ct.POINTER(i)]
     rnd = random.Random(1952489)
-    counts = (3, 1, 2, 1, 1, 1, 1, 2, 1, 3, 1, 2)
+    counts = (4, 1, 6, 8, 2, 5, 1, 2, 1, 3, 1, 2)
     for h, count in enumerate(counts, 1):
         seen = 0
         for _ in range(12000):
@@ -831,17 +831,34 @@ def check_mars_house_flags(lib):
             su, mo, me, ve, ma, ju, sa, ra, ke = chart
             bad, fixed = [rnd.randrange(512) for _ in range(2)]
             if h == 1:
-                rules = [me == 3 and 2 not in chart, me == 3 and all(h not in chart for h in (7,9,11)), {su, mo} == {2, 12}]
+                rules = [me == 3 and 2 not in chart, me == 3 and all(h not in chart for h in (7,9,11)), {su, mo} == {2, 12},
+                         me == 7 and 7 in (su, mo, ju)]
             elif h == 2:
                 rules = [fixed & 16]
             elif h == 3:
-                rules = [ju == 9, sa == 9]
+                rules = [ju == 9, sa == 9,
+                         me == 3 and ju == 11,
+                         ju == 11,
+                         any(p in (3, 9, 11) for p in (me, sa)),
+                         sa == 11]
             elif h == 4:
-                rules = [su == 6]
+                rules = [su == 6,
+                         su in (7, 10, 12) and chart.count(su) == 1,
+                         su == ke and su in (5, 9),
+                         su == ra and su in (6, 12),
+                         su == ve == 7,
+                         su == sa == 10,
+                         su == me == 12,
+                         all(p not in (3, 4, 8) for p in (su, mo, ju))]
             elif h == 5:
-                rules = [10 not in chart]
+                rules = [10 not in chart,
+                         1 in chart and 10 not in chart and not bad & 16]
             elif h == 6:
-                rules = [me == 12]
+                rules = [me == 12,
+                         bad & (32 | 1 | 4),
+                         bad & 256,
+                         me == 8,
+                         me == 4]
             elif h == 7:
                 rules = [bad & 4]
             elif h == 8:

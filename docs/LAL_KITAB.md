@@ -687,7 +687,7 @@ read separately.
 
 ### Initial Mars house premises
 
-`vv_lal_kitab_mars_house_flags` reports 19 selected structural and
+`vv_lal_kitab_mars_house_flags` reports 36 selected structural and
 caller-assessed premises across the twelve Mars house readings in the
 1952 Pancholi transcription. These are individually matched premises,
 not a complete condition set or predictions. The remaining chapter
@@ -698,12 +698,29 @@ requires source review before the full Mars work item can be closed.
 | 1 | `FIRST_MERCURY_3_SECOND_EMPTY` | 491 |
 | 1 | `FIRST_MERCURY_3_7_9_11_EMPTY` | 491 |
 | 1 | `FIRST_SUN_MOON_2_12` | 492 |
+| 1 | `FIRST_MERCURY_7_SUN_MOON_JUPITER_COMPANION` | 492 |
 | 2 | `SECOND_MARS_KAYAM` | 493 |
 | 3 | `THIRD_JUPITER_NINTH` | 496 |
 | 3 | `THIRD_SATURN_NINTH` | 496 |
+| 3 | `THIRD_MERCURY_3_JUPITER_11` | 495 |
+| 3 | `THIRD_JUPITER_ELEVENTH` | 497 |
+| 3 | `THIRD_MERCURY_OR_SATURN_3_9_11` | 497 |
+| 3 | `THIRD_SATURN_ELEVENTH` | 497 |
 | 4 | `FOURTH_SUN_SIXTH` | 499 |
+| 4 | `FOURTH_SUN_ALONE_7_10_12` | 500 |
+| 4 | `FOURTH_SUN_KETU_5_9` | 500 |
+| 4 | `FOURTH_SUN_RAHU_6_12` | 500 |
+| 4 | `FOURTH_SUN_VENUS_SEVENTH` | 500 |
+| 4 | `FOURTH_SUN_SATURN_TENTH` | 500 |
+| 4 | `FOURTH_SUN_MERCURY_TWELFTH` | 500 |
+| 4 | `FOURTH_NO_SUN_MOON_JUPITER_3_4_8` | 502 |
 | 5 | `FIFTH_TENTH_EMPTY` | 506 |
+| 5 | `FIFTH_FIRST_OCCUPIED_TENTH_EMPTY_MARS_NOT_MANDA` | 508 |
 | 6 | `SIXTH_MERCURY_TWELFTH` | 512 |
+| 6 | `SIXTH_JUPITER_SUN_OR_MERCURY_MANDA` | 511 |
+| 6 | `SIXTH_KETU_MANDA` | 511 |
+| 6 | `SIXTH_MERCURY_EIGHTH` | 512 |
+| 6 | `SIXTH_MERCURY_FOURTH` | 512 |
 | 7 | `SEVENTH_MERCURY_MANDA` | 513 |
 | 8 | `EIGHTH_SECOND_EMPTY` | 517 |
 | 8 | `EIGHTH_MERCURY_KETU_SECOND` | 518 |
@@ -714,6 +731,12 @@ requires source review before the full Mars work item can be closed.
 | 11 | `ELEVENTH_JUPITER_TWELFTH` | 526 |
 | 12 | `TWELFTH_JUPITER_SECOND` | 529 |
 | 12 | `TWELFTH_KETU_THIRD` | 529 |
+
+In particular, the first-house Mercury companion flag does not assess whether
+Mercury is papi, the fourth-house Sun flags do not assess the full support
+condition, and the sixth-house Mercury eighth flag does not assess Sun/Moon
+support. The fifth-house flag does not assess whether Mars is awake.
+These contextual qualifications must be evaluated separately.
 
 Each output is a house-specific bitmask. Manda and kayam are caller inputs;
 invalid arguments leave the output unchanged.
