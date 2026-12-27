@@ -687,7 +687,7 @@ read separately.
 
 ### Initial Mars house premises
 
-`vv_lal_kitab_mars_house_flags` reports 36 selected structural and
+`vv_lal_kitab_mars_house_flags` reports 61 selected structural and
 caller-assessed premises across the twelve Mars house readings in the
 1952 Pancholi transcription. These are individually matched premises,
 not a complete condition set or predictions. The remaining chapter
@@ -722,21 +722,51 @@ requires source review before the full Mars work item can be closed.
 | 6 | `SIXTH_MERCURY_EIGHTH` | 512 |
 | 6 | `SIXTH_MERCURY_FOURTH` | 512 |
 | 7 | `SEVENTH_MERCURY_MANDA` | 513 |
+| 7 | `SEVENTH_MERCURY_1_7_8` | 515 |
+| 7 | `SEVENTH_JUPITER_OR_VENUS_FIRST` | 514 |
+| 7 | `SEVENTH_MERCURY_6_SATURN_7` | 516 |
 | 8 | `EIGHTH_SECOND_EMPTY` | 517 |
 | 8 | `EIGHTH_MERCURY_KETU_SECOND` | 518 |
+| 8 | `EIGHTH_MOON_OR_JUPITER_SECOND` | 517 |
+| 8 | `EIGHTH_MOON_1_3_4_8` | 517 |
+| 8 | `EIGHTH_MERCURY_MANDA` | 517 |
+| 8 | `EIGHTH_LONE_MARS_SECOND_OCCUPIED` | 518 |
+| 8 | `EIGHTH_MERCURY_SIXTH` | 519 |
+| 8 | `EIGHTH_NO_SUN_MOON_JUPITER_1_3_4_8` | 519 |
+| 8 | `EIGHTH_MERCURY_OUTSIDE_6_8` | 519 |
 | 9 | `NINTH_MOON_OR_VENUS_COMPANION` | 520 |
+| 9 | `NINTH_LONE_MARS` | 521 |
+| 9 | `NINTH_MERCURY_MANDA` | 522 |
 | 10 | `TENTH_MOON_FOURTH` | 523 |
 | 10 | `TENTH_SATURN_THIRD` | 524 |
 | 10 | `TENTH_FIFTH_EMPTY` | 524 |
+| 10 | `TENTH_SATURN_COMPANION` | 524 |
+| 10 | `TENTH_VENUS_MOON_OR_PAPI_SECOND` | 524 |
+| 10 | `TENTH_SUN_4_OR_MOON_6` | 524 |
+| 10 | `TENTH_SATURN_FOURTH` | 524 |
+| 10 | `TENTH_FIFTH_OCCUPIED` | 524 |
+| 10 | `TENTH_SUN_SIXTH` | 524 |
 | 11 | `ELEVENTH_JUPITER_TWELFTH` | 526 |
+| 11 | `ELEVENTH_JUPITER_1_TO_10` | 526 |
+| 11 | `ELEVENTH_JUPITER_ELEVENTH` | 526 |
+| 11 | `ELEVENTH_THIRD_EMPTY` | 527 |
 | 12 | `TWELFTH_JUPITER_SECOND` | 529 |
 | 12 | `TWELFTH_KETU_THIRD` | 529 |
+| 12 | `TWELFTH_JUPITER_COMPANION` | 529 |
+| 12 | `TWELFTH_MERCURY_3_8_9_12` | 529 |
+| 12 | `TWELFTH_SUN_3_11` | 529 |
+| 12 | `TWELFTH_MERCURY_4_8` | 528 |
 
 In particular, the first-house Mercury companion flag does not assess whether
 Mercury is papi, the fourth-house Sun flags do not assess the full support
 condition, and the sixth-house Mercury eighth flag does not assess Sun/Moon
 support. The fifth-house flag does not assess whether Mars is awake.
-These contextual qualifications must be evaluated separately.
+The seventh-house Mercury/Saturn flag represents the ordered 6/7
+placement only. Ninth-house Moon/Venus aspect support is not included in
+the companion flag, and the tenth-house second-house papi flag uses the
+Saturn, Rahu and Ketu category. Twelfth-house Sun 3/11 does not assess
+additional house-enmity conditions. These contextual qualifications must
+be evaluated separately.
 
 Each output is a house-specific bitmask. Manda and kayam are caller inputs;
 invalid arguments leave the output unchanged.

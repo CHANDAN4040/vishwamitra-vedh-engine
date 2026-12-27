@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Add an initial 36 Mars house structural premises, caller-assessed masks,
+- Add an initial 61 Mars house structural premises, caller-assessed masks,
   and regression coverage; full source review remains in progress.
 
 - Add 83 selected source-linked Venus Phaladesh premises covering all

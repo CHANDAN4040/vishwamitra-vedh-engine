@@ -2327,16 +2327,40 @@ VV_EXPORT int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int 
     case 7:
         if (manda_grahas & B(ME)) /* p. 513 */
             result |= VV_LK_MARS_SEVENTH_MERCURY_MANDA;
+        if (mercury == 1 || mercury == 7 || mercury == 8) /* p. 515 */
+            result |= VV_LK_MARS_SEVENTH_MERCURY_1_7_8;
+        if (jupiter == 1 || venus == 1) /* p. 514 */
+            result |= VV_LK_MARS_SEVENTH_JUPITER_OR_VENUS_FIRST;
+        if (mercury == 6 && saturn == 7) /* p. 516 */
+            result |= VV_LK_MARS_SEVENTH_MERCURY_6_SATURN_7;
         break;
     case 8:
         if (!occupied[2]) /* p. 517 */
             result |= VV_LK_MARS_EIGHTH_SECOND_EMPTY;
         if (mercury == 2 && ketu == 2) /* p. 518 */
             result |= VV_LK_MARS_EIGHTH_MERCURY_KETU_SECOND;
+        if (moon == 2 || jupiter == 2) /* p. 517 */
+            result |= VV_LK_MARS_EIGHTH_MOON_OR_JUPITER_SECOND;
+        if (moon == 1 || moon == 3 || moon == 4 || moon == 8) /* p. 517 */
+            result |= VV_LK_MARS_EIGHTH_MOON_1_3_4_8;
+        if (manda_grahas & B(ME)) /* p. 517 */
+            result |= VV_LK_MARS_EIGHTH_MERCURY_MANDA;
+        if (occupied[8] == B(MA) && occupied[2]) /* p. 518 */
+            result |= VV_LK_MARS_EIGHTH_LONE_MARS_SECOND_OCCUPIED;
+        if (mercury == 6) /* p. 519 */
+            result |= VV_LK_MARS_EIGHTH_MERCURY_SIXTH;
+        if (!((occupied[1] | occupied[3] | occupied[4] | occupied[8]) & (B(SU) | B(MO) | B(JU)))) /* p. 519 */
+            result |= VV_LK_MARS_EIGHTH_NO_SUN_MOON_JUPITER_1_3_4_8;
+        if (mercury != 6 && mercury != 8) /* p. 519 */
+            result |= VV_LK_MARS_EIGHTH_MERCURY_OUTSIDE_6_8;
         break;
     case 9:
         if (moon == mars || venus == mars) /* p. 520 */
             result |= VV_LK_MARS_NINTH_MOON_OR_VENUS_COMPANION;
+        if (occupied[9] == B(MA)) /* p. 521 */
+            result |= VV_LK_MARS_NINTH_LONE_MARS;
+        if (manda_grahas & B(ME)) /* p. 522 */
+            result |= VV_LK_MARS_NINTH_MERCURY_MANDA;
         break;
     case 10:
         if (moon == 4) /* p. 523 */
@@ -2345,16 +2369,42 @@ VV_EXPORT int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int 
             result |= VV_LK_MARS_TENTH_SATURN_THIRD;
         if (!occupied[5]) /* p. 524 */
             result |= VV_LK_MARS_TENTH_FIFTH_EMPTY;
+        if (saturn == 10) /* p. 524 */
+            result |= VV_LK_MARS_TENTH_SATURN_COMPANION;
+        if (occupied[2] & (B(VE) | B(MO) | B(SA) | B(RA) | B(KE))) /* p. 524 */
+            result |= VV_LK_MARS_TENTH_VENUS_MOON_OR_PAPI_SECOND;
+        if (sun == 4 || moon == 6) /* p. 524 */
+            result |= VV_LK_MARS_TENTH_SUN_4_OR_MOON_6;
+        if (saturn == 4) /* p. 524 */
+            result |= VV_LK_MARS_TENTH_SATURN_FOURTH;
+        if (occupied[5]) /* p. 524 */
+            result |= VV_LK_MARS_TENTH_FIFTH_OCCUPIED;
+        if (sun == 6) /* p. 524 */
+            result |= VV_LK_MARS_TENTH_SUN_SIXTH;
         break;
     case 11:
         if (jupiter == 12) /* p. 526 */
             result |= VV_LK_MARS_ELEVENTH_JUPITER_TWELFTH;
+        if (jupiter <= 10) /* p. 526 */
+            result |= VV_LK_MARS_ELEVENTH_JUPITER_1_TO_10;
+        if (jupiter == 11) /* p. 526 */
+            result |= VV_LK_MARS_ELEVENTH_JUPITER_ELEVENTH;
+        if (!occupied[3]) /* p. 527 */
+            result |= VV_LK_MARS_ELEVENTH_THIRD_EMPTY;
         break;
     case 12:
         if (jupiter == 2) /* p. 529 */
             result |= VV_LK_MARS_TWELFTH_JUPITER_SECOND;
         if (ketu == 3) /* p. 529 */
             result |= VV_LK_MARS_TWELFTH_KETU_THIRD;
+        if (jupiter == 12) /* p. 529 */
+            result |= VV_LK_MARS_TWELFTH_JUPITER_COMPANION;
+        if (mercury == 3 || mercury == 8 || mercury == 9 || mercury == 12) /* p. 529 */
+            result |= VV_LK_MARS_TWELFTH_MERCURY_3_8_9_12;
+        if (sun == 3 || sun == 11) /* p. 529 */
+            result |= VV_LK_MARS_TWELFTH_SUN_3_11;
+        if (mercury == 4 || mercury == 8) /* p. 528 */
+            result |= VV_LK_MARS_TWELFTH_MERCURY_4_8;
         break;
     }
     *flags = result;

@@ -822,7 +822,7 @@ def check_mars_house_flags(lib):
     fn = lib.vv_lal_kitab_mars_house_flags
     fn.argtypes = [i] * 11 + [ct.POINTER(i)]
     rnd = random.Random(1952489)
-    counts = (4, 1, 6, 8, 2, 5, 1, 2, 1, 3, 1, 2)
+    counts = (4, 1, 6, 8, 2, 5, 4, 9, 3, 9, 4, 6)
     for h, count in enumerate(counts, 1):
         seen = 0
         for _ in range(12000):
@@ -860,17 +860,42 @@ def check_mars_house_flags(lib):
                          me == 8,
                          me == 4]
             elif h == 7:
-                rules = [bad & 4]
+                rules = [bad & 4,
+                         me in (1, 7, 8),
+                         1 in (ju, ve),
+                         me == 6 and sa == 7]
             elif h == 8:
-                rules = [2 not in chart, me == 2 and ke == 2]
+                rules = [2 not in chart, me == 2 and ke == 2,
+                         2 in (mo, ju),
+                         mo in (1, 3, 4, 8),
+                         bad & 4,
+                         chart.count(8) == 1 and 2 in chart,
+                         me == 6,
+                         all(p not in (1, 3, 4, 8) for p in (su, mo, ju)),
+                         me not in (6, 8)]
             elif h == 9:
-                rules = [mo == ma or ve == ma]
+                rules = [mo == ma or ve == ma,
+                         chart.count(9) == 1,
+                         bad & 4]
             elif h == 10:
-                rules = [mo == 4, sa == 3, 5 not in chart]
+                rules = [mo == 4, sa == 3, 5 not in chart,
+                         sa == 10,
+                         2 in (ve, mo, sa, ra, ke),
+                         su == 4 or mo == 6,
+                         sa == 4,
+                         5 in chart,
+                         su == 6]
             elif h == 11:
-                rules = [ju == 12]
+                rules = [ju == 12,
+                         ju <= 10,
+                         ju == 11,
+                         3 not in chart]
             elif h == 12:
-                rules = [ju == 2, ke == 3]
+                rules = [ju == 2, ke == 3,
+                         ju == 12,
+                         me in (3, 8, 9, 12),
+                         su in (3, 11),
+                         me in (4, 8)]
             expected = sum(1 << b for b, yes in enumerate(rules) if yes)
             out = i(-1)
             assert fn(*chart, bad, fixed, ct.byref(out)) == 0
