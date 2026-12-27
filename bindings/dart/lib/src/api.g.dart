@@ -488,6 +488,89 @@ const int LK_MOON_TWELFTH_MARS_FOURTH = 2;
 const int LK_MOON_TWELFTH_MERCURY_FOURTH = 4;
 const int LK_MOON_TWELFTH_SUN_MERCURY_THIRD = 8;
 const int LK_MOON_TWELFTH_JUPITER_UTTAM = 16;
+const int LK_VENUS_FIRST_SATURN_MANDA = 1;
+const int LK_VENUS_FIRST_SATURN_UTTAM = 2;
+const int LK_VENUS_FIRST_SEVEN_TEN_CLEAR_OF_OTHERS = 4;
+const int LK_VENUS_FIRST_MARS_6_7_12 = 8;
+const int LK_VENUS_FIRST_MERCURY_3_OR_6 = 16;
+const int LK_VENUS_FIRST_RAHU_SEVENTH = 32;
+const int LK_VENUS_FIRST_ENEMY_1_OR_7_MERCURY_MANDA_OUTSIDE_3 = 64;
+const int LK_VENUS_SECOND_SATURN_2_OR_9 = 1;
+const int LK_VENUS_SECOND_SATURN_NINTH = 2;
+const int LK_VENUS_SECOND_JUPITER_6_OR_12 = 4;
+const int LK_VENUS_SECOND_PAPI_COMPANION = 8;
+const int LK_VENUS_THIRD_KETU_UTTAM = 1;
+const int LK_VENUS_THIRD_SATURN_NINTH = 2;
+const int LK_VENUS_THIRD_FRIEND_OR_MARS_2_OR_7_MERCURY_UTTAM = 4;
+const int LK_VENUS_THIRD_MOON_UTTAM_EIGHTH_NOT_MARKED_MANDA = 8;
+const int LK_VENUS_THIRD_JUPITER_NINTH = 16;
+const int LK_VENUS_THIRD_MERCURY_ELEVENTH = 32;
+const int LK_VENUS_THIRD_ENEMY_9_OR_11 = 64;
+const int LK_VENUS_THIRD_MARS_MERCURY_MANDA = 128;
+const int LK_VENUS_FOURTH_ALONE_EMPTY_2_7 = 1;
+const int LK_VENUS_FOURTH_SATURN_COMPANION = 2;
+const int LK_VENUS_FOURTH_MOON_COMPANION = 4;
+const int LK_VENUS_FOURTH_SATURN_MANDA = 8;
+const int LK_VENUS_FOURTH_VENUS_MOON_MANDA = 16;
+const int LK_VENUS_FOURTH_JUPITER_FIRST = 32;
+const int LK_VENUS_FOURTH_MERCURY_6_OR_MANDA_OR_MOON_MANDA = 64;
+const int LK_VENUS_FIFTH_SUN_1_MARS_3 = 1;
+const int LK_VENUS_FIFTH_VENUS_MANDA = 2;
+const int LK_VENUS_FIFTH_ENEMY_1_OR_7 = 4;
+const int LK_VENUS_FIFTH_MOON_MANDA = 8;
+const int LK_VENUS_SIXTH_ENEMY_2_OR_8 = 1;
+const int LK_VENUS_SIXTH_HOUSE_2_OR_8_MANDA = 2;
+const int LK_VENUS_SIXTH_MOON_KAYAM_OR_UTTAM = 4;
+const int LK_VENUS_SIXTH_MARS_COMPANION = 8;
+const int LK_VENUS_SIXTH_SUN_OR_JUPITER_2_OR_6_OCCUPIED_12 = 16;
+const int LK_VENUS_SIXTH_SECOND_EMPTY = 32;
+const int LK_VENUS_SIXTH_KETU_COMPANION_JUPITER_12 = 64;
+const int LK_VENUS_SIXTH_RAHU_SECOND = 128;
+const int LK_VENUS_SIXTH_MERCURY_EIGHTH = 256;
+const int LK_VENUS_SIXTH_SATURN_MANDA = 512;
+const int LK_VENUS_SIXTH_KETU_COMPANION_OR_MANDA = 1024;
+const int LK_VENUS_SEVENTH_VENUS_ALONE = 1;
+const int LK_VENUS_SEVENTH_ANNUAL_FIRST = 2;
+const int LK_VENUS_SEVENTH_SATURN_ELEVENTH = 4;
+const int LK_VENUS_SEVENTH_MERCURY_2_4_6 = 8;
+const int LK_VENUS_SEVENTH_ALONE_MOON_ALONE_4 = 16;
+const int LK_VENUS_SEVENTH_JUPITER_COMPANION_OR_MANDA = 32;
+const int LK_VENUS_SEVENTH_MOON_FIRST = 64;
+const int LK_VENUS_SEVENTH_SUN_4_MOON_1_SATURN_7 = 128;
+const int LK_VENUS_SEVENTH_SUN_OR_MERCURY_EIGHTH = 256;
+const int LK_VENUS_SEVENTH_RAHU_COMPANION_OR_MANDA = 512;
+const int LK_VENUS_SEVENTH_FIRST_EMPTY = 1024;
+const int LK_VENUS_SEVENTH_EIGHTH_EMPTY = 2048;
+const int LK_VENUS_EIGHTH_SECOND_OCCUPIED = 1;
+const int LK_VENUS_EIGHTH_ANNUAL_TWELFTH = 2;
+const int LK_VENUS_EIGHTH_MOON_OR_MARS_OR_MERCURY_KAYAM = 4;
+const int LK_VENUS_EIGHTH_SECOND_EMPTY = 8;
+const int LK_VENUS_EIGHTH_ENEMY_COMPANION = 16;
+const int LK_VENUS_EIGHTH_VENUS_MANDA = 32;
+const int LK_VENUS_NINTH_MOON_OR_JUPITER_MANDA = 1;
+const int LK_VENUS_NINTH_ENEMY_FOURTH = 2;
+const int LK_VENUS_NINTH_FOURTH_ANNUAL_FIRST_ENEMY_OR_MANDA = 4;
+const int LK_VENUS_NINTH_MOON_SEVENTH_OR_MANDA = 8;
+const int LK_VENUS_NINTH_FIRST_EMPTY = 16;
+const int LK_VENUS_NINTH_JUPITER_COMPANION_OR_MANDA = 32;
+const int LK_VENUS_TENTH_SATURN_COMPANION_OR_FIRST = 1;
+const int LK_VENUS_TENTH_FOURTH_EMPTY = 2;
+const int LK_VENUS_TENTH_SATURN_UTTAM = 4;
+const int LK_VENUS_TENTH_SATURN_9_OR_11_WITHOUT_ENEMY = 8;
+const int LK_VENUS_TENTH_FIRST_OR_FIFTH_OCCUPIED = 16;
+const int LK_VENUS_TENTH_MOON_ALONE_2_4_7 = 32;
+const int LK_VENUS_TENTH_ANNUAL_FIRST_OR_SEVENTH = 64;
+const int LK_VENUS_TENTH_SATURN_ANNUAL_RETURN = 128;
+const int LK_VENUS_ELEVENTH_MERCURY_OR_MOON_KAYAM = 1;
+const int LK_VENUS_ELEVENTH_RAHU_TWELFTH = 2;
+const int LK_VENUS_ELEVENTH_MERCURY_3_OR_COMPANION = 4;
+const int LK_VENUS_ELEVENTH_THIRD_EMPTY = 8;
+const int LK_VENUS_TWELFTH_JUPITER_SATURN_COMPANIONS = 1;
+const int LK_VENUS_TWELFTH_MERCURY_2_OR_6_KAYAM = 2;
+const int LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_EMPTY = 4;
+const int LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_MANDA = 8;
+const int LK_VENUS_TWELFTH_MERCURY_MANDA = 16;
+const int LK_VENUS_TWELFTH_RAHU_2_6_7_12 = 32;
 const int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
 const int LK_SUN_JUPITER_ASPECTS_MOON = 2;
 const int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
@@ -1183,6 +1266,9 @@ external int _vv_lal_kitab_sun_house_flags(int year_of_life, int sun, int moon, 
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_moon_house_flags', assetId: _asset)
 external int _vv_lal_kitab_moon_house_flags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses, Pointer<Int32> flags);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_venus_house_flags', assetId: _asset)
+external int _vv_lal_kitab_venus_house_flags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses, Pointer<Int32> flags);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_jupiter_reading', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, Pointer<Double> out);
@@ -2691,6 +2777,16 @@ List<double>? lalKitabMoonHouseFlags(int year_of_life, int sun, int moon, int me
     final r = _vv_lal_kitab_moon_house_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, manda_houses, o_flags);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_moon_house_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabVenusHouseFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_venus_house_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, manda_houses, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_venus_house_flags', r);
     return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }

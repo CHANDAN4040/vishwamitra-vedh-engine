@@ -431,6 +431,37 @@ assuming that every printed age list is exhaustive. Palm signs, remedies,
 subjective verdicts such as nek, and narrative life outcomes remain
 outside these flags.
 
+### Venus in all twelve houses
+
+`vv_lal_kitab_venus_house_flags` matches 83 selected placement, contextual
+and annual premises from the 1952 Pancholi transcription. The enum
+`VV_LK_VENUS_<HOUSE>_*` depends on natal Venus's house. As with the Sun
+and Moon APIs, the caller supplies contextual manda, uttam and kayam
+masks. An unset bit means the assessment was not supplied; the output
+identifies chart premises, not an interpreted verdict.
+
+| Natal Venus | Printed pages | Selected premises |
+|---|---|---|
+| 1 | 433–437 | Saturn assessments, houses 7/10 empty or occupied only by Mercury and papi, named Mars/Mercury/Rahu positions, enemy and Mercury condition. |
+| 2 | 441 | Saturn in 2 or 9, a separate Saturn-9 flag, Jupiter in 6/12, papi companion. |
+| 3 | 443–445 | Ketu uttam, Saturn 9, named friends or Mars in 2/7 with Mercury uttam, Moon uttam with no supplied manda mark for house 8, Jupiter 9, Mercury 11, named enemies 9/11, combined Mars/Mercury manda. |
+| 4 | 448–449 | Lone Venus with houses 2/7 vacant, Saturn/Moon companions and contextual conditions, Jupiter 1, Mercury 6 or Mercury/Moon manda. |
+| 5 | 451–452 | Sun 1/Mars 3, Venus or Moon manda, enemy in 1/7. |
+| 6 | 456–459 | Enemy or manda houses 2/8, Moon kayam or uttam, Mars companion, Sun/Jupiter 2/6 and occupied 12, vacant 2, Ketu/Jupiter placements, Rahu 2, Mercury 8 and Saturn/Ketu conditions. |
+| 7 | 461–466 | Lone Venus, annual Venus 1, Mercury 2/4/6, Saturn 11, two lone-graha conditions, Jupiter/Rahu companions or manda, Moon 1, Sun 4/Moon 1/Saturn 7, Sun/Mercury 8, vacant 1 or 8. |
+| 8 | 467–469 | Occupied or vacant 2, annual Venus 12, named kayam grahas, enemy companion, Venus manda. |
+| 9 | 470–472 | Moon/Jupiter manda, enemy in 4, occupied 4 moving to annual 1 with an enemy or manda occupant, Moon 7 or manda, vacant 1, Jupiter companion or manda. |
+| 10 | 474–475 | Saturn 1/10, vacant 4, Saturn uttam or 9/11 without an enemy companion, occupied 1/5, lone Moon 2/4/7, Venus annual 1/7, Saturn annual return. |
+| 11 | 477–478 | Mercury or Moon kayam, Rahu 12, Mercury 3/11, vacant 3. |
+| 12 | 480–481 | Jupiter–Saturn conjunction, Mercury 2/6 and kayam, vacant or caller-marked manda houses 2/7, Mercury manda, Rahu 2/6/7/12. |
+
+The annual flags use the existing Varshphal table rather than assuming
+the printed age enumerations are exhaustive. House-12 vacancy and manda
+flags deliberately report separate observable premises rather than fixing
+an ambiguous combined interpretation. Non-placement, palm and life
+circumstance conditions remain outside the API; these are historical
+astrological rule references and not scientifically validated predictions.
+
 ### Jupiter in the first house
 
 `vv_lal_kitab_jupiter_first_flags` evaluates nine named conditions from

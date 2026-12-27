@@ -817,6 +817,96 @@ def check_moon_house_flags(lib):
     assert fn(*valid, None) == -1
 
 
+def check_venus_house_flags(lib):
+    i = ct.c_int
+    fn = lib.vv_lal_kitab_venus_house_flags
+    fn.argtypes = [i] * 14 + [ct.POINTER(i)]
+    annual_fn = lib.vv_lal_kitab_varshphal_house
+    annual_fn.argtypes = [i, i, ct.POINTER(i)]
+    rnd = random.Random(1952433)
+    counts = (7, 4, 8, 7, 4, 11, 12, 6, 6, 8, 4, 6)
+    for ve, count in enumerate(counts, 1):
+        seen = 0
+        for n in range(12000):
+            chart = [rnd.randint(1, 12) for _ in range(9)]
+            chart[3] = ve
+            su, mo, me, _, ma, ju, sa, ra, ke = chart
+            year = n % 120 + 1
+            bad, good, fixed = [rnd.randrange(512) for _ in range(3)]
+            bad_houses = rnd.randrange(4096)
+            enemy = (su, mo, ra)
+            papi = (sa, ra, ke)
+            def annual(h):
+                out = i()
+                assert annual_fn(year, h, ct.byref(out)) == 0
+                return out.value
+            if ve == 1:
+                rules = [bad & 64, good & 64,
+                         all(h not in (7, 10) for h in (su, mo, ve, ma, ju)),
+                         ma in (6, 7, 12), me in (3, 6), ra == 7,
+                         any(h in (1, 7) for h in enemy) and bad & 4 and me != 3]
+            elif ve == 2:
+                rules = [sa in (2, 9), sa == 9, ju in (6, 12), 2 in papi]
+            elif ve == 3:
+                rules = [good & 256, sa == 9,
+                         good & 4 and any(h in (2, 7) for h in (sa, me, ke, ma)),
+                         good & 2 and not bad_houses & 128, ju == 9, me == 11,
+                         any(h in (9, 11) for h in enemy), bad & 20 == 20]
+            elif ve == 4:
+                rules = [chart.count(4) == 1 and 2 not in chart and 7 not in chart,
+                         sa == 4, mo == 4, bad & 64, bad & 10 == 10, ju == 1,
+                         me == 6 or bad & 6]
+            elif ve == 5:
+                rules = [(su, ma) == (1, 3), bad & 8, any(h in (1, 7) for h in enemy),
+                         bad & 2]
+            elif ve == 6:
+                rules = [any(h in (2, 8) for h in enemy), bad_houses & 130,
+                         (fixed | good) & 2, ma == 6,
+                         (su in (2, 6) or ju in (2, 6)) and 12 in chart,
+                         2 not in chart, (ke, ju) == (6, 12), ra == 2,
+                         me == 8, bad & 64, ke == 6 or bad & 256]
+            elif ve == 7:
+                rules = [chart.count(7) == 1, annual(7) == 1, sa == 11, me in (2, 4, 6),
+                         chart.count(7) == 1 and mo == 4 and chart.count(4) == 1,
+                         ju == 7 or bad & 32, mo == 1, (su, mo, sa) == (4, 1, 7),
+                         8 in (su, me), ra == 7 or bad & 128, 1 not in chart,
+                         8 not in chart]
+            elif ve == 8:
+                rules = [2 in chart, annual(8) == 12, fixed & 22, 2 not in chart,
+                         8 in enemy, bad & 8]
+            elif ve == 9:
+                rules = [bad & 34, 4 in enemy,
+                         annual(4) == 1 and (4 in enemy or any(
+                             h == 4 and bad & (1 << g) for g, h in enumerate(chart))),
+                         mo == 7 or bad & 2, 1 not in chart, ju == 9 or bad & 32]
+            elif ve == 10:
+                rules = [sa in (1, 10), 4 not in chart, good & 64,
+                         sa in (9, 11) and sa not in (su, mo, ma),
+                         1 in chart or 5 in chart, mo in (2, 4, 7) and chart.count(mo) == 1,
+                         annual(10) in (1, 7), annual(sa) == sa]
+            elif ve == 11:
+                rules = [fixed & 6, ra == 12, me in (3, 11), 3 not in chart]
+            else:
+                rules = [ju == sa, me in (2, 6) and fixed & 4,
+                         2 not in chart or 7 not in chart, bad_houses & 66, bad & 4,
+                         ra in (2, 6, 7, 12)]
+            expected = sum(1 << b for b, yes in enumerate(rules) if yes)
+            out = i(-1)
+            assert fn(year, *chart, bad, good, fixed, bad_houses, ct.byref(out)) == 0
+            assert out.value == expected, (ve, year, chart, out.value, expected)
+            seen |= out.value
+        assert seen == (1 << count) - 1, (ve, seen)
+    valid = [1] * 10 + [0] * 4
+    for index, value in [(0, 0), (0, 121)] + [
+            (n, v) for n in range(1, 10) for v in (0, 13)] + [
+            (n, v) for n in range(10, 14) for v in (-1, 4096 if n == 13 else 512)]:
+        args = valid.copy()
+        args[index] = value
+        out = i(42)
+        assert fn(*args, ct.byref(out)) == -1 and out.value == 42
+    assert fn(*valid, None) == -1
+
+
 def check_sun_jupiter_reading(lib):
     i, d = ct.c_int, ct.c_double
     reading = lib.vv_lal_kitab_sun_jupiter_reading
@@ -2011,6 +2101,7 @@ def main(library):
     check_jupiter_third_flags(lib)
     check_sun_house_flags(lib)
     check_moon_house_flags(lib)
+    check_venus_house_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 
