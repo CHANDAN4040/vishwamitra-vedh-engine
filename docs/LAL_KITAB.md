@@ -681,17 +681,21 @@ The Moon entry in column 4 also returns the caution printed there.
 `vv_lal_kitab_rajayoga` reports matching rows from the two printed tables
 on p. 983. It returns two masks, one per table, with the first row at bit
 zero. A row matches when every listed graha occupies its printed house.
-The covered rows are upper 1–6, 8, 11, 14–16 and lower 1–4, 7 and 9.
-Other rows repeat a graha across different houses or use the ambiguous
-A notation, so their bits are left clear. The masks identify the
+The covered rows are upper 1–6, 8, 11, 14–16 and lower 1–4, 6, 7 and 9.
+Lower row 6 follows the [original Urdu scan, p. 976](https://astrostudents.ueuo.com/1952/1952/images/foto986.html):
+Mercury is in house 1 and Venus and Jupiter in 9. All six other grahas
+must occupy houses marked A (2, 3, 6, 10 or 11). The Urdu table places
+A in house 11 of this row; the Hindi transcription has a graha list
+there instead. The remaining unresolved rows repeat a graha across
+houses or need further source clarification, so their bits are clear. The masks identify the
 traditional chart patterns for use with a natal or derived chart.
 
 `vv_lal_kitab_rajayoga_status` retains the match masks and returns two
 additional masks for the rows that need source clarification. The upper
 table's unresolved rows are 7, 9, 10, 12 and 13. The lower table's are
-5, 6, 8 and 10. For example, the upper table's seventh row places both
-Jupiter and Mars in multiple houses, and the lower table's fifth and
-sixth rows use the printed A notation. Callers can report these rows
+5, 8 and 10. For example, the upper table's seventh row places both
+Jupiter and Mars in multiple houses, and the lower table's fifth row
+needs further source clarification. Callers can report these rows
 as unresolved instead of interpreting an unset match bit as a definite
 nonmatch.
 

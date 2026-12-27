@@ -1559,12 +1559,16 @@ def check_rajayoga(lib):
     detail = (ct.c_double * 4)()
     unresolved = (
         sum(1 << (row - 1) for row in (7, 9, 10, 12, 13)),
-        sum(1 << (row - 1) for row in (5, 6, 8, 10)),
+        sum(1 << (row - 1) for row in (5, 8, 10)),
     )
 
     def expected(chart, table):
-        return sum(1 << (row - 1) for row, rules in table.items()
+        mask = sum(1 << (row - 1) for row, rules in table.items()
                    if all(chart[g] == h for h, grahas in rules.items() for g in grahas))
+        if table is lower and chart[mercury] == 1 and chart[venus] == chart[jupiter] == 9:
+            if all(chart[g] in (2, 3, 6, 10, 11) for g in (sun, moon, mars, saturn, rahu, ketu)):
+                mask |= 1 << 5
+        return mask
 
     for rows in (upper, lower):
         for rules in rows.values():
@@ -1585,6 +1589,17 @@ def check_rajayoga(lib):
                     changed[graha] = house % 12 + 1
                     assert rajayoga(*changed, out) == 0
                     assert tuple(out) == (expected(changed, upper), expected(changed, lower))
+
+    # Original Urdu p. 976, lower row 6. Each A-marked house is allowed
+    # for any remaining graha, including Rahu and Ketu.
+    chart = [2, 3, 1, 9, 6, 9, 10, 11, 2]
+    for graha in range(9):
+        for house in range(1, 13):
+            changed = chart.copy()
+            changed[graha] = house
+            assert status(*changed, detail) == 0
+            assert tuple(detail) == (expected(changed, upper), expected(changed, lower), *unresolved)
+    assert status(*chart, detail) == 0 and int(detail[1]) & (1 << 5)
 
     sentinel = (ct.c_double * 2)(42, 42)
     assert rajayoga(*([1] * 8), 13, sentinel) == -1
