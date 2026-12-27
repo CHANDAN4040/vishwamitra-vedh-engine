@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add 83 selected source-linked Venus Phaladesh premises covering all
+  twelve houses, with explicit contextual masks and annual placement checks.
+
 - Complete all 26 Lal Kitab Rajayoga placement rows from the original
   Urdu edition and correct displaced entries in the Hindi transcription.
 
