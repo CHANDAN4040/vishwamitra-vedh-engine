@@ -571,6 +571,25 @@ const int LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_EMPTY = 4;
 const int LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_MANDA = 8;
 const int LK_VENUS_TWELFTH_MERCURY_MANDA = 16;
 const int LK_VENUS_TWELFTH_RAHU_2_6_7_12 = 32;
+const int LK_MARS_FIRST_MERCURY_3_SECOND_EMPTY = 1;
+const int LK_MARS_FIRST_MERCURY_3_7_9_11_EMPTY = 2;
+const int LK_MARS_FIRST_SUN_MOON_2_12 = 4;
+const int LK_MARS_SECOND_MARS_KAYAM = 1;
+const int LK_MARS_THIRD_JUPITER_NINTH = 1;
+const int LK_MARS_THIRD_SATURN_NINTH = 2;
+const int LK_MARS_FOURTH_SUN_SIXTH = 1;
+const int LK_MARS_FIFTH_TENTH_EMPTY = 1;
+const int LK_MARS_SIXTH_MERCURY_TWELFTH = 1;
+const int LK_MARS_SEVENTH_MERCURY_MANDA = 1;
+const int LK_MARS_EIGHTH_SECOND_EMPTY = 1;
+const int LK_MARS_EIGHTH_MERCURY_KETU_SECOND = 2;
+const int LK_MARS_NINTH_MOON_OR_VENUS_COMPANION = 1;
+const int LK_MARS_TENTH_MOON_FOURTH = 1;
+const int LK_MARS_TENTH_SATURN_THIRD = 2;
+const int LK_MARS_TENTH_FIFTH_EMPTY = 4;
+const int LK_MARS_ELEVENTH_JUPITER_TWELFTH = 1;
+const int LK_MARS_TWELFTH_JUPITER_SECOND = 1;
+const int LK_MARS_TWELFTH_KETU_THIRD = 2;
 const int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
 const int LK_SUN_JUPITER_ASPECTS_MOON = 2;
 const int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
@@ -1269,6 +1288,9 @@ external int _vv_lal_kitab_moon_house_flags(int year_of_life, int sun, int moon,
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_venus_house_flags', assetId: _asset)
 external int _vv_lal_kitab_venus_house_flags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses, Pointer<Int32> flags);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_mars_house_flags', assetId: _asset)
+external int _vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, Pointer<Int32> flags);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_jupiter_reading', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, Pointer<Double> out);
@@ -2787,6 +2809,16 @@ List<double>? lalKitabVenusHouseFlags(int year_of_life, int sun, int moon, int m
     final r = _vv_lal_kitab_venus_house_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, manda_houses, o_flags);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_venus_house_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabMarsHouseFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_mars_house_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, kayam_grahas, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_mars_house_flags', r);
     return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }

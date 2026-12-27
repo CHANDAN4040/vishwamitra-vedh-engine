@@ -817,6 +817,59 @@ def check_moon_house_flags(lib):
     assert fn(*valid, None) == -1
 
 
+def check_mars_house_flags(lib):
+    i = ct.c_int
+    fn = lib.vv_lal_kitab_mars_house_flags
+    fn.argtypes = [i] * 11 + [ct.POINTER(i)]
+    rnd = random.Random(1952489)
+    counts = (3, 1, 2, 1, 1, 1, 1, 2, 1, 3, 1, 2)
+    for h, count in enumerate(counts, 1):
+        seen = 0
+        for _ in range(12000):
+            chart = [rnd.randint(1, 12) for _ in range(9)]
+            chart[4] = h
+            su, mo, me, ve, ma, ju, sa, ra, ke = chart
+            bad, fixed = [rnd.randrange(512) for _ in range(2)]
+            if h == 1:
+                rules = [me == 3 and 2 not in chart, me == 3 and all(h not in chart for h in (7,9,11)), {su, mo} == {2, 12}]
+            elif h == 2:
+                rules = [fixed & 16]
+            elif h == 3:
+                rules = [ju == 9, sa == 9]
+            elif h == 4:
+                rules = [su == 6]
+            elif h == 5:
+                rules = [10 not in chart]
+            elif h == 6:
+                rules = [me == 12]
+            elif h == 7:
+                rules = [bad & 4]
+            elif h == 8:
+                rules = [2 not in chart, me == 2 and ke == 2]
+            elif h == 9:
+                rules = [mo == ma or ve == ma]
+            elif h == 10:
+                rules = [mo == 4, sa == 3, 5 not in chart]
+            elif h == 11:
+                rules = [ju == 12]
+            elif h == 12:
+                rules = [ju == 2, ke == 3]
+            expected = sum(1 << b for b, yes in enumerate(rules) if yes)
+            out = i(-1)
+            assert fn(*chart, bad, fixed, ct.byref(out)) == 0
+            assert out.value == expected, (h, chart, out.value, expected)
+            seen |= out.value
+        assert seen == (1 << count) - 1, (h, seen)
+    valid = [1] * 9 + [0, 0]
+    for index, value in [(n, v) for n in range(9) for v in (0, 13)] + [
+            (n, v) for n in range(9, 11) for v in (-1, 512)]:
+        args = valid.copy()
+        args[index] = value
+        out = i(42)
+        assert fn(*args, ct.byref(out)) == -1 and out.value == 42
+    assert fn(*valid, None) == -1
+
+
 def check_venus_house_flags(lib):
     i = ct.c_int
     fn = lib.vv_lal_kitab_venus_house_flags
@@ -2102,6 +2155,7 @@ def main(library):
     check_sun_house_flags(lib)
     check_moon_house_flags(lib)
     check_venus_house_flags(lib)
+    check_mars_house_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 

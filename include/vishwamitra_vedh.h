@@ -1319,6 +1319,66 @@ VV_API int vv_lal_kitab_venus_house_flags(int year_of_life, int sun, int moon, i
                                         int rahu, int ketu, int manda_grahas, int uttam_grahas,
                                         int kayam_grahas, int manda_houses, int *flags);
 
+/* Initial selected printed Mars house premises, pp. 491–529. Flags are
+ * specific to Mars’s house; they do not constitute a complete reading. */
+enum {
+    VV_LK_MARS_FIRST_MERCURY_3_SECOND_EMPTY = 1,
+    VV_LK_MARS_FIRST_MERCURY_3_7_9_11_EMPTY = 2,
+    VV_LK_MARS_FIRST_SUN_MOON_2_12 = 4
+};
+
+enum {
+    VV_LK_MARS_SECOND_MARS_KAYAM = 1
+};
+
+enum {
+    VV_LK_MARS_THIRD_JUPITER_NINTH = 1,
+    VV_LK_MARS_THIRD_SATURN_NINTH = 2
+};
+
+enum {
+    VV_LK_MARS_FOURTH_SUN_SIXTH = 1
+};
+
+enum {
+    VV_LK_MARS_FIFTH_TENTH_EMPTY = 1
+};
+
+enum {
+    VV_LK_MARS_SIXTH_MERCURY_TWELFTH = 1
+};
+
+enum {
+    VV_LK_MARS_SEVENTH_MERCURY_MANDA = 1
+};
+
+enum {
+    VV_LK_MARS_EIGHTH_SECOND_EMPTY = 1,
+    VV_LK_MARS_EIGHTH_MERCURY_KETU_SECOND = 2
+};
+
+enum {
+    VV_LK_MARS_NINTH_MOON_OR_VENUS_COMPANION = 1
+};
+
+enum {
+    VV_LK_MARS_TENTH_MOON_FOURTH = 1,
+    VV_LK_MARS_TENTH_SATURN_THIRD = 2,
+    VV_LK_MARS_TENTH_FIFTH_EMPTY = 4
+};
+
+enum {
+    VV_LK_MARS_ELEVENTH_JUPITER_TWELFTH = 1
+};
+
+enum {
+    VV_LK_MARS_TWELFTH_JUPITER_SECOND = 1,
+    VV_LK_MARS_TWELFTH_KETU_THIRD = 2
+};
+
+/* Chart-order houses 1–12; caller-assessed graha masks bits 0–8. */
+VV_API int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, int *flags);
+
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {
     VV_LK_SUN_JUPITER_MERCURY_COMPANION = 1,

@@ -685,6 +685,39 @@ These flags can coexist with one another and with the earlier Mars
 flags. Other contextual assistance described on pp. 499–502 is still
 read separately.
 
+### Initial Mars house premises
+
+`vv_lal_kitab_mars_house_flags` reports 19 selected structural and
+caller-assessed premises across the twelve Mars house readings in the
+1952 Pancholi transcription. These are individually matched premises,
+not a complete condition set or predictions. The remaining chapter
+requires source review before the full Mars work item can be closed.
+
+| Mars house | Flag suffix (prefix `VV_LK_MARS_`) | Printed page |
+| --- | --- | --- |
+| 1 | `FIRST_MERCURY_3_SECOND_EMPTY` | 491 |
+| 1 | `FIRST_MERCURY_3_7_9_11_EMPTY` | 491 |
+| 1 | `FIRST_SUN_MOON_2_12` | 492 |
+| 2 | `SECOND_MARS_KAYAM` | 493 |
+| 3 | `THIRD_JUPITER_NINTH` | 496 |
+| 3 | `THIRD_SATURN_NINTH` | 496 |
+| 4 | `FOURTH_SUN_SIXTH` | 499 |
+| 5 | `FIFTH_TENTH_EMPTY` | 506 |
+| 6 | `SIXTH_MERCURY_TWELFTH` | 512 |
+| 7 | `SEVENTH_MERCURY_MANDA` | 513 |
+| 8 | `EIGHTH_SECOND_EMPTY` | 517 |
+| 8 | `EIGHTH_MERCURY_KETU_SECOND` | 518 |
+| 9 | `NINTH_MOON_OR_VENUS_COMPANION` | 520 |
+| 10 | `TENTH_MOON_FOURTH` | 523 |
+| 10 | `TENTH_SATURN_THIRD` | 524 |
+| 10 | `TENTH_FIFTH_EMPTY` | 524 |
+| 11 | `ELEVENTH_JUPITER_TWELFTH` | 526 |
+| 12 | `TWELFTH_JUPITER_SECOND` | 529 |
+| 12 | `TWELFTH_KETU_THIRD` | 529 |
+
+Each output is a house-specific bitmask. Manda and kayam are caller inputs;
+invalid arguments leave the output unchanged.
+
 ### Sun–Saturn conjunction and graha states
 
 Printed p. 43 describes an exception when the Sun and Saturn share a
