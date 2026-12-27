@@ -687,7 +687,7 @@ def check_sun_house_flags(lib):
                 rules = [good & 2, me == 3, bad & 2, bad_houses & 256,
                          bad_houses & 1024, bad & 452]
             elif sun == 4:
-                rules = [ju == 10, ve == mo, me == 4, bad & 448, sa == 7,
+                rules = [ju == 10, ve == mo == 4, me == 4, bad & 448, sa == 7,
                          bad & 128 and (sa, ju) == (1, 10), ma == 10,
                          mo in (1, 2) and (ve, sa) == (5, 7)]
             elif sun == 5:

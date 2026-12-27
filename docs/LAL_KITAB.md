@@ -386,7 +386,7 @@ unset bit.
 | 1 | 318–319 | Mercury or Venus in 7, Mars in 5, Saturn in 8, vacant 7. |
 | 2 | 320–322 | Vacant 8, Moon in 6 or 8, Mercury/Rahu/Ketu in 8 or 9, Mercury in 10, Mars in 8 or 9, Saturn in 10 or 11, lone Sun, Mars in 1 with Moon in 12. |
 | 3 | 324–325 | Moon uttam or manda, Mercury with Sun, manda houses 9 and 11, Mercury or a papi graha manda. |
-| 4 | 328–329 | Jupiter or Mars in 10, Venus and Moon together, Mercury with Sun, papi manda, Saturn in 7, and named Rahu/Saturn/Jupiter or Moon/Venus/Saturn patterns. |
+| 4 | 328–329 | Jupiter or Mars in 10, Venus and Moon both with Sun, Mercury with Sun, papi manda, Saturn in 7, and named Rahu/Saturn/Jupiter or Moon/Venus/Saturn patterns. |
 | 5 | 332 | Venus in 2 or 7, Saturn in 11, Moon in 4, Jupiter uttam, Jupiter in 9 or 12 with Moon in 4 and Sun kayam. |
 | 6 | 333–337 | Rahu or Saturn in 1, Ketu in 1 or 7 (natal or annual), Mars in 4 or 10, lone Sun, vacant 2 in year 22, Mercury in 12, and named Rahu/Saturn or Moon/Rahu combinations. |
 | 7 | 338–343 | Vacant 1, lone Sun, Venus or papi in 2, Mercury in 9, occupied natal 8 moving to annual 2, Saturn in 1. |

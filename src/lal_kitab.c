@@ -1619,7 +1619,7 @@ VV_EXPORT int vv_lal_kitab_sun_house_flags(int year_of_life, int sun, int moon, 
     case 4: /* pp. 328–329 */
         if (jupiter == 10)
             result |= VV_LK_SUN_FOURTH_JUPITER_TENTH;
-        if (venus == moon)
+        if (venus == sun && moon == sun)
             result |= VV_LK_SUN_FOURTH_VENUS_MOON_COMPANIONS;
         if (mercury == sun)
             result |= VV_LK_SUN_FOURTH_MERCURY_COMPANION;
