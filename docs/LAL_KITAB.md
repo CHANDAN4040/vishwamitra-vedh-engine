@@ -403,6 +403,34 @@ the narrative applies in every matching year. These flags do not
 automate palm markings, life circumstances, interpretive conclusions
 or remedies from the printed text.
 
+### Moon in all twelve houses
+
+`vv_lal_kitab_moon_house_flags` evaluates 84 selected structural and
+caller-assessed premises from the Moon chapters (printed pp. 372–422).
+Use the matching `VV_LK_MOON_<HOUSE>_*` enum for natal Moon. The masks
+and validation follow the Sun API. A placement premise can be part of a
+larger narrative condition, and is not itself a prediction.
+
+| Natal Moon house | Printed pages | Selected premises |
+| --- | --- | --- |
+| 1 | 372–377 | Jupiter 4/Saturn 10, Venus or Mercury 7, vacant 7 before year 24, manda 8, annual Moon 1. |
+| 2 | 378–382 | Mercury 6, Sun 1 with Saturn 10 or 11, contextual Jupiter/Venus uttam, Ketu 12, Jupiter 11, papi and named enemy placements, Mercury 3/Jupiter 9, annual Moon 1. |
+| 3 | 383–387 | Mercury uttam or Moon kayam; manda Mercury with annual Moon 1 or Mercury 11; Sun/Saturn/Mercury/Jupiter pattern, Mars 4, Mercury or Ketu 11, manda occupant of 8 in year 8. |
+| 4 | 388–391 | Lone Moon, exactly two natal companions, Jupiter 6 or 10, Saturn 9/11, Sun/Jupiter named patterns, Rahu 10. |
+| 5 | 392–395 | Sun 10 or 11, Mercury 7 or 11, vacant 9, Moon manda. |
+| 6 | 397–398 | Jupiter 2, Mercury 2 or 12, Sun 12, named Mars/Mercury patterns. |
+| 7 | 401–402 | Mercury uttam, vacant 8, Saturn 3, Jupiter 7, Moon manda, Venus and Mercury 1. |
+| 8 | 403–406 | Sun/Venus uttam, Mercury and Saturn manda, Jupiter 4, Jupiter/Saturn 2, Mercury uttam, Mercury 2 and Jupiter 9/12, vacant or manda 2, Mercury 4/12, Rahu 12, Jupiter or Sun manda. |
+| 9 | 407–409 | Friend 5, papi 3 or with Moon, occupied 4, Mercury 5, Venus 3. |
+| 10 | 410–414 | Sun outside 1/7/10 or in 7; Saturn 1/3/4; manda or enemy 3, papi and named placements, Saturn 4 or Venus 1, five-graha placement pattern on p. 414. |
+| 11 | 415–417 | Sun and Mercury 4, Mercury 5, annual Moon 2, Saturn 3. |
+| 12 | 418–422 | Papi, Mercury or Venus in 2/12; Mars or Mercury 4, Sun and Mercury 3, Jupiter uttam. |
+
+Annual placements use the engine's existing Varshphal table rather than
+assuming that every printed age list is exhaustive. Palm signs, remedies,
+subjective verdicts such as nek, and narrative life outcomes remain
+outside these flags.
+
 ### Jupiter in the first house
 
 `vv_lal_kitab_jupiter_first_flags` evaluates nine named conditions from
