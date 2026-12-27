@@ -319,6 +319,82 @@
   "VV_LK_JUPITER_TWELFTH_JUPITER_MANDA": 128,
   "VV_LK_JUPITER_TWELFTH_RAHU_NEECH": 256,
   "VV_LK_JUPITER_TWELFTH_PAPI_REFERENCE": 512,
+  "VV_LK_SUN_FIRST_MERCURY_SEVENTH": 1,
+  "VV_LK_SUN_FIRST_VENUS_SEVENTH": 2,
+  "VV_LK_SUN_FIRST_MARS_FIFTH": 4,
+  "VV_LK_SUN_FIRST_SATURN_EIGHTH": 8,
+  "VV_LK_SUN_FIRST_SEVENTH_EMPTY": 16,
+  "VV_LK_SUN_SECOND_EIGHTH_EMPTY": 1,
+  "VV_LK_SUN_SECOND_MOON_SIXTH": 2,
+  "VV_LK_SUN_SECOND_MERCURY_EIGHTH": 4,
+  "VV_LK_SUN_SECOND_RAHU_EIGHTH": 8,
+  "VV_LK_SUN_SECOND_KETU_EIGHTH": 16,
+  "VV_LK_SUN_SECOND_MERCURY_9_OR_10": 32,
+  "VV_LK_SUN_SECOND_RAHU_NINTH": 64,
+  "VV_LK_SUN_SECOND_KETU_NINTH": 128,
+  "VV_LK_SUN_SECOND_MARS_NINTH": 256,
+  "VV_LK_SUN_SECOND_SATURN_10_OR_11": 512,
+  "VV_LK_SUN_SECOND_SUN_ALONE": 1024,
+  "VV_LK_SUN_SECOND_MOON_EIGHTH": 2048,
+  "VV_LK_SUN_SECOND_MARS_1_MOON_12": 4096,
+  "VV_LK_SUN_SECOND_MARS_EIGHTH": 8192,
+  "VV_LK_SUN_THIRD_MOON_UTTAM": 1,
+  "VV_LK_SUN_THIRD_MERCURY_COMPANION": 2,
+  "VV_LK_SUN_THIRD_MOON_MANDA": 4,
+  "VV_LK_SUN_THIRD_NINTH_MANDA": 8,
+  "VV_LK_SUN_THIRD_ELEVENTH_MANDA": 16,
+  "VV_LK_SUN_THIRD_MERCURY_OR_PAPI_MANDA": 32,
+  "VV_LK_SUN_FOURTH_JUPITER_TENTH": 1,
+  "VV_LK_SUN_FOURTH_VENUS_MOON_COMPANIONS": 2,
+  "VV_LK_SUN_FOURTH_MERCURY_COMPANION": 4,
+  "VV_LK_SUN_FOURTH_PAPI_MANDA": 8,
+  "VV_LK_SUN_FOURTH_SATURN_SEVENTH": 16,
+  "VV_LK_SUN_FOURTH_RAHU_MANDA_SATURN_1_JUPITER_10": 32,
+  "VV_LK_SUN_FOURTH_MARS_TENTH": 64,
+  "VV_LK_SUN_FOURTH_MOON_1_OR_2_VENUS_5_SATURN_7": 128,
+  "VV_LK_SUN_FIFTH_VENUS_2_OR_7": 1,
+  "VV_LK_SUN_FIFTH_SATURN_ELEVENTH": 2,
+  "VV_LK_SUN_FIFTH_MOON_FOURTH": 4,
+  "VV_LK_SUN_FIFTH_JUPITER_UTTAM": 8,
+  "VV_LK_SUN_FIFTH_JUPITER_9_OR_12_MOON_4_SUN_KAYAM": 16,
+  "VV_LK_SUN_SIXTH_RAHU_OR_SATURN_FIRST": 1,
+  "VV_LK_SUN_SIXTH_KETU_1_OR_7": 2,
+  "VV_LK_SUN_SIXTH_MARS_FOURTH": 4,
+  "VV_LK_SUN_SIXTH_SUN_ALONE": 8,
+  "VV_LK_SUN_SIXTH_SECOND_EMPTY_YEAR_22": 16,
+  "VV_LK_SUN_SIXTH_MARS_TENTH": 32,
+  "VV_LK_SUN_SIXTH_MERCURY_TWELFTH": 64,
+  "VV_LK_SUN_SIXTH_RAHU_2_SATURN_8": 128,
+  "VV_LK_SUN_SIXTH_MOON_12_RAHU_1": 256,
+  "VV_LK_SUN_SIXTH_ANNUAL_KETU_1_OR_7": 512,
+  "VV_LK_SUN_SEVENTH_FIRST_EMPTY": 1,
+  "VV_LK_SUN_SEVENTH_SUN_ALONE": 2,
+  "VV_LK_SUN_SEVENTH_VENUS_OR_PAPI_SECOND": 4,
+  "VV_LK_SUN_SEVENTH_MERCURY_NINTH": 8,
+  "VV_LK_SUN_SEVENTH_EIGHTH_OCCUPIED_ANNUAL_SECOND": 16,
+  "VV_LK_SUN_SEVENTH_SATURN_FIRST": 32,
+  "VV_LK_SUN_EIGHTH_FRIEND_FIRST": 1,
+  "VV_LK_SUN_EIGHTH_FRIEND_COMPANION": 2,
+  "VV_LK_SUN_EIGHTH_SUN_ALONE": 4,
+  "VV_LK_SUN_EIGHTH_VENUS_1_5_10": 8,
+  "VV_LK_SUN_EIGHTH_JUPITER_MANDA": 16,
+  "VV_LK_SUN_EIGHTH_MERCURY_SECOND": 32,
+  "VV_LK_SUN_NINTH_MERCURY_3_OR_5": 1,
+  "VV_LK_SUN_NINTH_RAHU_1_3_5": 2,
+  "VV_LK_SUN_TENTH_SUN_ALONE": 1,
+  "VV_LK_SUN_TENTH_MOON_FOURTH": 2,
+  "VV_LK_SUN_TENTH_VENUS_4_SATURN_MANDA": 4,
+  "VV_LK_SUN_TENTH_PAPI_6_OR_7_THROUGH_34": 8,
+  "VV_LK_SUN_TENTH_SATURN_MANDA": 16,
+  "VV_LK_SUN_TENTH_FOURTH_EMPTY": 32,
+  "VV_LK_SUN_ELEVENTH_SUN_ALONE": 1,
+  "VV_LK_SUN_ELEVENTH_MOON_8_SATURN_MANDA_MERCURY_3": 2,
+  "VV_LK_SUN_TWELFTH_VENUS_MERCURY_COMPANIONS": 1,
+  "VV_LK_SUN_TWELFTH_SATURN_SIXTH": 2,
+  "VV_LK_SUN_TWELFTH_KETU_SECOND_AFTER_24": 4,
+  "VV_LK_SUN_TWELFTH_SUN_ALONE": 8,
+  "VV_LK_SUN_TWELFTH_PAPI_FIRST": 16,
+  "VV_LK_SUN_TWELFTH_MOON_SIXTH": 32,
   "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
   "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
   "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
@@ -3215,6 +3291,87 @@
     },
     {
      "name": "kayam_grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_sun_house_flags",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "manda_grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "uttam_grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "kayam_grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "manda_houses",
      "type": "int",
      "kind": "in"
     },
