@@ -678,26 +678,25 @@ The Moon entry in column 4 also returns the caution printed there.
 
 ### Rajayoga placement patterns
 
-`vv_lal_kitab_rajayoga` reports matching rows from the two printed tables
-on p. 983. It returns two masks, one per table, with the first row at bit
-zero. A row matches when every listed graha occupies its printed house.
-The covered rows are upper 1–6, 8, 11, 14–16 and lower 1–4, 6, 7 and 9.
-Lower row 6 follows the [original Urdu scan, p. 976](https://astrostudents.ueuo.com/1952/1952/images/foto986.html):
-Mercury is in house 1 and Venus and Jupiter in 9. All six other grahas
-must occupy houses marked A (2, 3, 6, 10 or 11). The Urdu table places
-A in house 11 of this row; the Hindi transcription has a graha list
-there instead. The remaining unresolved rows repeat a graha across
-houses or need further source clarification, so their bits are clear. The masks identify the
-traditional chart patterns for use with a natal or derived chart.
+`vv_lal_kitab_rajayoga` reports matching rows from both tables in the
+[original Urdu edition, p. 976](https://astrostudents.ueuo.com/1952/1952/images/foto986.html)
+(Hindi transcription p. 983). It returns two masks, one per table, with
+row 1 at bit zero. All 16 upper and 10 lower rows are evaluated. A row
+matches when every listed graha occupies its required house. Lower row 6
+also restricts the six remaining grahas to houses 2, 3, 6, 10 or 11.
 
-`vv_lal_kitab_rajayoga_status` retains the match masks and returns two
-additional masks for the rows that need source clarification. The upper
-table's unresolved rows are 7, 9, 10, 12 and 13. The lower table's are
-5, 8 and 10. For example, the upper table's seventh row places both
-Jupiter and Mars in multiple houses, and the lower table's fifth row
-needs further source clarification. Callers can report these rows
-as unresolved instead of interpreting an unset match bit as a definite
-nonmatch.
+The Urdu page preserves the alignment of entries which were displaced
+between rows in the Hindi table. Consequently the previously ambiguous
+upper rows 7, 9, 10, 12 and 13 and lower rows 5, 8 and 10 are now
+resolved, and several previously supported rows have corrected placements.
+For example, upper row 7 has Mars in 1, Sun in 4, Jupiter in 7 and Saturn
+in 10. Lower row 5 includes Jupiter in 11. The original Urdu page is the
+reference for both match masks.
+
+`vv_lal_kitab_rajayoga_status` continues to return the two match masks
+and two masks for unresolved rows. The unresolved masks are both zero
+for the current complete table. These masks report traditional placement
+criteria for natal or derived charts.
 
 ### Dhokha
 

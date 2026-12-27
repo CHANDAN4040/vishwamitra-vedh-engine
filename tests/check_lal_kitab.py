@@ -1527,7 +1527,7 @@ def check_dhokha_detail(lib):
 
 
 def check_rajayoga(lib):
-    # Printed p. 983. Transcribed by house, in contrast to the C table's
+    # Original Urdu p. 976. Transcribed by house, in contrast to the C table's
     # graha order. Names below index the nine Lal Kitab chart positions.
     sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu = range(9)
     upper = {
@@ -1537,19 +1537,27 @@ def check_rajayoga(lib):
         4: {1: (sun,), 4: (jupiter,), 7: (saturn,), 10: (mars,)},
         5: {1: (jupiter,), 4: (saturn,), 7: (mars,), 10: (sun,)},
         6: {1: (saturn,), 4: (mars,), 7: (sun,), 10: (jupiter,)},
-        8: {1: (sun,), 2: (jupiter,), 7: (venus,), 11: (saturn,)},
-        11: {1: (moon, saturn, mars), 9: (jupiter,)},
-        14: {1: (saturn,), 4: (jupiter,), 5: (sun,), 6: (mercury,), 12: (moon,)},
-        15: {1: (moon,), 11: (mars,)},
-        16: {1: (mars,), 11: (saturn,)},
+        7: {1: (mars,), 4: (sun,), 7: (jupiter,), 10: (saturn,)},
+        8: {1: (sun,), 2: (moon,), 3: (mercury,), 5: (jupiter,), 7: (venus,), 8: (mars,), 11: (saturn,)},
+        9: {1: (moon,), 2: (jupiter,), 11: (mercury, sun, venus)},
+        10: {1: (mars, saturn), 12: (sun, moon)},
+        11: {1: (moon, saturn, mars), 12: (sun,)},
+        12: {1: (sun,), 7: (moon, saturn), 9: (jupiter,)},
+        13: {1: (moon,), 4: (sun,), 7: (jupiter,), 10: (saturn,)},
+        14: {1: (saturn,), 3: (moon,), 6: (mars,), 9: (mercury,), 12: (jupiter,)},
+        15: {1: (moon,), 6: (sun,), 11: (mars,), 12: (saturn,)},
+        16: {1: (mars,), 4: (jupiter,), 5: (sun,), 6: (mercury,), 11: (saturn,), 12: (moon,)},
     }
     lower = {
         1: {1: (jupiter,), 10: (sun,), 11: (mercury, moon, venus)},
         2: {1: (saturn,), 4: (mars,), 6: (mercury,), 7: (moon,), 8: (sun,), 10: (venus,)},
         3: {1: (mercury,), 5: (mars, saturn), 7: (moon, jupiter), 10: (venus,), 12: (sun,)},
         4: {1: (moon, sun), 9: (jupiter,), 10: (mars,), 11: (saturn,)},
-        7: {1: (saturn,), 4: (jupiter,), 10: (moon, sun), 11: (mercury,)},
-        9: {1: (jupiter,), 2: (mercury, mars), 4: (venus, sun), 10: (moon,)},
+        5: {1: (saturn,), 3: (sun,), 4: (venus,), 9: (moon,), 11: (jupiter,)},
+        7: {1: (saturn,), 4: (jupiter,), 10: (moon, sun), 11: (mercury, mars, venus)},
+        8: {1: (mars, saturn), 4: (moon,), 7: (jupiter,), 9: (venus,), 10: (sun,), 11: (mercury,)},
+        9: {1: (jupiter,), 2: (mercury, mars), 4: (venus, sun), 10: (moon,), 11: (saturn,)},
+        10: {1: (venus, mercury, jupiter), 7: (saturn,), 10: (sun,)},
     }
     rajayoga = lib.vv_lal_kitab_rajayoga
     rajayoga.argtypes = [ct.c_int] * 9 + [ct.POINTER(ct.c_double)]
@@ -1557,10 +1565,9 @@ def check_rajayoga(lib):
     status = lib.vv_lal_kitab_rajayoga_status
     status.argtypes = rajayoga.argtypes
     detail = (ct.c_double * 4)()
-    unresolved = (
-        sum(1 << (row - 1) for row in (7, 9, 10, 12, 13)),
-        sum(1 << (row - 1) for row in (5, 8, 10)),
-    )
+    unresolved = (0, 0)
+    assert set(upper) == set(range(1, 17))
+    assert set(lower) == set(range(1, 11)) - {6}
 
     def expected(chart, table):
         mask = sum(1 << (row - 1) for row, rules in table.items()
@@ -1571,7 +1578,7 @@ def check_rajayoga(lib):
         return mask
 
     for rows in (upper, lower):
-        for rules in rows.values():
+        for row, rules in rows.items():
             chart = [8] * 9
             chart[rahu], chart[ketu] = 3, 9
             for house, grahas in rules.items():
@@ -1579,6 +1586,8 @@ def check_rajayoga(lib):
                     chart[graha] = house
             assert rajayoga(*chart, out) == 0
             assert tuple(out) == (expected(chart, upper), expected(chart, lower))
+            section = 0 if rows is upper else 1
+            assert int(out[section]) & (1 << (row - 1))
             assert status(*chart, detail) == 0
             assert tuple(detail) == (*out, *unresolved)
             assert not int(detail[0]) & unresolved[0]
@@ -1589,6 +1598,7 @@ def check_rajayoga(lib):
                     changed[graha] = house % 12 + 1
                     assert rajayoga(*changed, out) == 0
                     assert tuple(out) == (expected(changed, upper), expected(changed, lower))
+                    assert not int(out[section]) & (1 << (row - 1))
 
     # Original Urdu p. 976, lower row 6. Each A-marked house is allowed
     # for any remaining graha, including Rahu and Ketu.
