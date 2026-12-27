@@ -1894,8 +1894,8 @@ VV_EXPORT int vv_lal_kitab_marriage_table_flags(int moon_house, int mercury_hous
     return VV_OK;
 }
 
-/* Printed p. 983. Zero is an unspecified graha; the row number
- * remains fixed even where a printed row is ambiguous. */
+/* Original Urdu p. 976 (Hindi transcription p. 983), with row numbers
+ * preserved. Zero means an unspecified graha. */
 static const struct {
     int section, row;
     unsigned char houses[7];
@@ -1907,19 +1907,27 @@ static const struct {
     {0,  4, {1, 0, 0, 0, 10, 4, 7}, 0},
     {0,  5, {10, 0, 0, 0, 7, 1, 4}, 0},
     {0,  6, {7, 0, 0, 0, 4, 10, 1}, 0},
-    {0,  8, {1, 0, 0, 7, 0, 2, 11}, 0},
-    {0, 11, {0, 1, 0, 0, 1, 9, 1}, 0},
-    {0, 14, {5, 12, 6, 0, 0, 4, 1}, 0},
-    {0, 15, {0, 1, 0, 0, 11, 0, 0}, 0},
-    {0, 16, {0, 0, 0, 0, 1, 0, 11}, 0},
+    {0,  7, {4, 0, 0, 0, 1, 7, 10}, 0},
+    {0,  8, {1, 2, 3, 7, 8, 5, 11}, 0},
+    {0,  9, {11, 1, 11, 11, 0, 2, 0}, 0},
+    {0, 10, {12, 12, 0, 0, 1, 0, 1}, 0},
+    {0, 11, {12, 1, 0, 0, 1, 0, 1}, 0},
+    {0, 12, {1, 7, 0, 0, 0, 9, 7}, 0},
+    {0, 13, {4, 1, 0, 0, 0, 7, 10}, 0},
+    {0, 14, {0, 3, 9, 0, 6, 12, 1}, 0},
+    {0, 15, {6, 1, 0, 0, 11, 0, 12}, 0},
+    {0, 16, {5, 12, 6, 0, 1, 4, 11}, 0},
     {1,  1, {10, 11, 11, 11, 0, 1, 0}, 0},
     {1,  2, {8, 7, 6, 10, 4, 0, 1}, 0},
     {1,  3, {12, 7, 1, 10, 5, 7, 5}, 0},
     {1,  4, {1, 1, 0, 0, 10, 9, 11}, 0},
+    {1,  5, {3, 9, 0, 4, 0, 11, 1}, 0},
     /* Original Urdu p. 976: the other six grahas occupy A houses. */
     {1,  6, {0, 0, 1, 9, 0, 9, 0}, B(2) | B(3) | B(6) | B(10) | B(11)},
-    {1,  7, {10, 10, 11, 0, 0, 4, 1}, 0},
-    {1,  9, {4, 10, 2, 4, 2, 1, 0}, 0},
+    {1,  7, {10, 10, 11, 11, 11, 4, 1}, 0},
+    {1,  8, {10, 4, 11, 9, 1, 7, 1}, 0},
+    {1,  9, {4, 10, 2, 4, 2, 1, 11}, 0},
+    {1, 10, {10, 0, 1, 1, 0, 1, 7}, 0},
 };
 
 VV_EXPORT int vv_lal_kitab_rajayoga(int sun, int moon, int mercury, int venus, int mars,

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Complete all 26 Lal Kitab Rajayoga placement rows from the original
+  Urdu edition and correct displaced entries in the Hindi transcription.
+
 - Resolve Lal Kitab lower Rajayoga row 6 from the original Urdu table,
   including the six remaining grahas in A-marked houses.
 
