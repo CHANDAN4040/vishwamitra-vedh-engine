@@ -687,7 +687,7 @@ read separately.
 
 ### Initial Mars house premises
 
-`vv_lal_kitab_mars_house_flags` reports 72 selected structural and
+`vv_lal_kitab_mars_house_flags` reports 78 selected structural and
 caller-assessed premises across the twelve Mars house readings in the
 1952 Pancholi transcription. These are individually matched premises,
 not a complete condition set or predictions. The house passages from printed pp. 489–529 have been reviewed against
@@ -704,6 +704,7 @@ full Mars work item.
 | 2 | `SECOND_MARS_KAYAM` | 493 |
 | 2 | `SECOND_MERCURY_COMPANION` | 494 |
 | 2 | `SECOND_KETU_COMPANION` | 494 |
+| 2 | `SECOND_SUN_JUPITER_SATURN_OR_MERCURY_8_9_10_12` | 493–494 |
 | 3 | `THIRD_JUPITER_NINTH` | 496 |
 | 3 | `THIRD_SATURN_NINTH` | 496 |
 | 3 | `THIRD_MERCURY_3_JUPITER_11` | 495 |
@@ -712,6 +713,7 @@ full Mars work item.
 | 3 | `THIRD_SATURN_ELEVENTH` | 497 |
 | 3 | `THIRD_JUPITER_9_SUN_7_MOON_11` | 496 |
 | 3 | `THIRD_MERCURY_7_SATURN_3` | 497 |
+| 3 | `THIRD_SUN_MOON_OR_JUPITER_7_9_11` | 497 |
 | 4 | `FOURTH_SUN_SIXTH` | 499 |
 | 4 | `FOURTH_SUN_ALONE_7_10_12` | 500 |
 | 4 | `FOURTH_SUN_KETU_5_9` | 500 |
@@ -720,6 +722,7 @@ full Mars work item.
 | 4 | `FOURTH_SUN_SATURN_TENTH` | 500 |
 | 4 | `FOURTH_SUN_MERCURY_TWELFTH` | 500 |
 | 4 | `FOURTH_NO_SUN_MOON_JUPITER_3_4_8` | 502 |
+| 4 | `FOURTH_SUN_MOON_OR_JUPITER_3_4_8_9` | 499–500 |
 | 5 | `FIFTH_TENTH_EMPTY` | 506 |
 | 5 | `FIFTH_NINTH_OCCUPIED_TENTH_EMPTY_MARS_NOT_MANDA` | 508 |
 | 5 | `FIFTH_MERCURY_KETU_9_10` | 508 |
@@ -730,6 +733,7 @@ full Mars work item.
 | 6 | `SIXTH_MERCURY_FOURTH` | 512 |
 | 6 | `SIXTH_KETU_8_SATURN_5` | 511 |
 | 6 | `SIXTH_AWAKE_AND_KAYAM` | 509–510 |
+| 6 | `SIXTH_SATURN_MERCURY_KETU_SEVENTH` | 510 |
 | 7 | `SEVENTH_MERCURY_MANDA` | 513 |
 | 7 | `SEVENTH_MERCURY_1_7_8` | 515 |
 | 7 | `SEVENTH_JUPITER_OR_VENUS_FIRST` | 514 |
@@ -758,6 +762,7 @@ full Mars work item.
 | 10 | `TENTH_SUN_SIXTH` | 524 |
 | 10 | `TENTH_LONE_MARS` | 524 |
 | 10 | `TENTH_LONE_NO_ORDINARY_ASPECT` | 524 |
+| 10 | `TENTH_SUN_MOON_JUPITER_3_6` | 524 |
 | 11 | `ELEVENTH_JUPITER_TWELFTH` | 526 |
 | 11 | `ELEVENTH_JUPITER_1_TO_10` | 526 |
 | 11 | `ELEVENTH_JUPITER_ELEVENTH` | 526 |
@@ -769,6 +774,7 @@ full Mars work item.
 | 12 | `TWELFTH_SUN_3_11` | 529 |
 | 12 | `TWELFTH_MERCURY_4_8` | 528 |
 | 12 | `TWELFTH_JUPITER_VENUS_KETU_1_3_8_11` | 529 |
+| 12 | `TWELFTH_KETU_FIRST` | 528 |
 
 In particular, the first-house Mercury companion flag does not assess whether
 Mercury is papi, the fourth-house Sun flags do not assess the full support
@@ -792,6 +798,31 @@ be evaluated separately.
 Each output is a house-specific bitmask. Manda and kayam are caller inputs;
 invalid arguments leave the output unchanged.
 
+The placement-only flags do not assert support merely because a named graha
+is in a referenced house. In particular, the second-house 8/9/10/12 rule,
+the third-house 7/9/11 rule and fourth-house 3/4/8/9 rule expose the
+placement component; the sixth-house seventh triple and tenth-house 3/6
+triple are literal joint-placement subsets. The latter does not infer Mars
+bad from those placements.
+
+### Additional caller-assessed Mars conditions
+
+`vv_lal_kitab_mars_assessed_house_flags` accepts graha uttam bits 0–8
+and house manda bits 0–11 (houses 1–12). It returns independent
+predicates under the following traditional criteria, not predictions:
+
+| Mars house | Flag suffix (prefix `VV_LK_MARS_ASSESSED_`) | Printed page |
+| --- | --- | --- |
+| 6 | `SIXTH_VENUS_UTTAM` | 510 |
+| 6 | `SIXTH_JUPITER_SUN_OR_MERCURY_UTTAM` | 511 |
+| 6 | `SIXTH_JUPITER_SUN_MERCURY_UTTAM` | 511 |
+| 11 | `ELEVENTH_MERCURY_SATURN_UTTAM` | 526 |
+| 11 | `ELEVENTH_THIRD_MANDA` | 527 |
+
+These are separate from the original API to preserve its signature and
+flag numbers. All three assessment inputs must be valid even when no
+flag applies. No uttam or manda assessment is inferred automatically.
+
 The remaining source-dependent contexts are not silently inferred:
 
 - pp. 489–494: individual papi/nek/bad classifications, household conditions
@@ -802,11 +833,11 @@ The remaining source-dependent contexts are not silently inferred:
   age, relational, palm and household contexts; they are not stand-alone
   house-specific predicates.
 - pp. 506–512: alternate drishti applicability, elder-brother status,
-  uttam assessments (not passed to this API) and contextual Sun/Moon help.
+  other contextual Sun/Moon help; the explicit uttam premises are available above.
 - pp. 513–524: qualitative interpretations, the text's sleeping-Mars
   exception for house 8 (in tension with the general pakka-house rule),
   and non-ordinary or otherwise unspecified support.
-- pp. 525–529: uttam/manda assessments, household context and the
+- pp. 525–529: remaining household context and the
   distinction between a house's condition and a graha's condition.
   Multi-occupant house enmity is not specified precisely in the passage.
 
