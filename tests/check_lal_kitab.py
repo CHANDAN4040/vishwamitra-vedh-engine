@@ -817,6 +817,123 @@ def check_moon_house_flags(lib):
     assert fn(*valid, None) == -1
 
 
+def check_mars_house_flags(lib):
+    i = ct.c_int
+    fn = lib.vv_lal_kitab_mars_house_flags
+    fn.argtypes = [i] * 11 + [ct.POINTER(i)]
+    rnd = random.Random(1952489)
+    counts = (4, 3, 8, 8, 3, 7, 4, 9, 4, 11, 4, 7)
+    for h, count in enumerate(counts, 1):
+        seen = 0
+        for _ in range(12000):
+            chart = [rnd.randint(1, 12) for _ in range(9)]
+            chart[4] = h
+            su, mo, me, ve, ma, ju, sa, ra, ke = chart
+            bad, fixed = [rnd.randrange(512) for _ in range(2)]
+            if h == 1:
+                rules = [me == 3 and 2 not in chart, me == 3 and all(h not in chart for h in (7,9,11)), {su, mo} == {2, 12},
+                         me == 7 and 7 in (su, mo, ju)]
+            elif h == 2:
+                rules = [fixed & 16, me == 2, ke == 2]
+            elif h == 3:
+                rules = [ju == 9, sa == 9,
+                         me == 3 and ju == 11,
+                         ju == 11,
+                         any(p in (3, 9, 11) for p in (me, sa)),
+                         sa == 11, (ju, su, mo) == (9, 7, 11), (me, sa) == (7, 3)]
+            elif h == 4:
+                rules = [su == 6,
+                         su in (7, 10, 12) and chart.count(su) == 1,
+                         su == ke and su in (5, 9),
+                         su == ra and su in (6, 12),
+                         su == ve == 7,
+                         su == sa == 10,
+                         su == me == 12,
+                         all(p not in (3, 4, 8) for p in (su, mo, ju))]
+            elif h == 5:
+                rules = [10 not in chart,
+                         9 in chart and 10 not in chart and not bad & 16, {me, ke} == {9, 10}]
+            elif h == 6:
+                rules = [me == 12,
+                         bad & (32 | 1 | 4),
+                         bad & 256,
+                         me == 8,
+                         me == 4, (ke, sa) == (8, 5), bool(fixed & 16) and 12 in chart]
+            elif h == 7:
+                rules = [bad & 4,
+                         me in (1, 7, 8),
+                         1 in (ju, ve),
+                         me == 6 and sa == 7]
+            elif h == 8:
+                rules = [2 not in chart, me == 2 and ke == 2,
+                         2 in (mo, ju),
+                         mo in (1, 3, 4, 8),
+                         bad & 4,
+                         chart.count(8) == 1 and 2 in chart,
+                         me == 6,
+                         all(p not in (1, 3, 4, 8) for p in (su, mo, ju)),
+                         me not in (6, 8)]
+            elif h == 9:
+                rules = [mo == ma or ve == ma,
+                         chart.count(9) == 1,
+                         bad & 4, bool({mo, ve} & {3, 5})]
+            elif h == 10:
+                rules = [mo == 4, sa == 3, 5 not in chart,
+                         sa == 10,
+                         2 in (ve, mo, sa, ra, ke),
+                         su == 4 or mo == 6,
+                         sa == 4,
+                         5 in chart,
+                         su == 6, chart.count(10) == 1, chart.count(10) == 1 and 4 not in chart]
+            elif h == 11:
+                rules = [ju == 12,
+                         ju <= 10,
+                         ju == 11,
+                         3 not in chart]
+            elif h == 12:
+                rules = [ju == 2, ke == 3,
+                         ju == 12,
+                         me in (3, 8, 9, 12),
+                         su in (3, 11),
+                         me in (4, 8), all(p in (1, 3, 8, 11) for p in (ju, ve, ke))]
+            expected = sum(1 << b for b, yes in enumerate(rules) if yes)
+            out = i(-1)
+            assert fn(*chart, bad, fixed, ct.byref(out)) == 0
+            assert out.value == expected, (h, chart, out.value, expected)
+            seen |= out.value
+        assert seen == (1 << count) - 1, (h, seen)
+    # Printed p. 508 requires an occupied ninth, not merely an occupied first.
+    for chart, expected in (([1, 2, 3, 4, 5, 6, 7, 8, 12], 1),
+                            ([9, 2, 3, 4, 5, 6, 7, 8, 12], 3),
+                            ([9, 2, 3, 4, 5, 6, 7, 10, 12], 0)):
+        out = i(-1)
+        assert fn(*chart, 0, 0, ct.byref(out)) == 0 and out.value == expected
+    valid = [1] * 9 + [0, 0]
+    for index, value in [(n, v) for n in range(9) for v in (0, 13)] + [
+            (n, v) for n in range(9, 11) for v in (-1, 512)]:
+        args = valid.copy()
+        args[index] = value
+        out = i(42)
+        assert fn(*args, ct.byref(out)) == -1 and out.value == 42
+    assert fn(*valid, None) == -1
+
+
+def check_mars5_drishti_reference(lib):
+    fn = lib.vv_lal_kitab_mars5_drishti_reference
+    fn.argtypes = [ct.c_int, ct.POINTER(ct.c_double)]
+    # p. 506 table, transcribed independently in source-house order.
+    expected = {1: (1, 12), 2: (0, 0), 3: (2, 0), 4: (1, 3),
+                5: (1, 4), 6: (1, 7), 7: (1, 10), 8: (1, 9),
+                9: (2, 0), 10: (1, 11), 11: (0, 0), 12: (0, 0)}
+    for house, pair in expected.items():
+        out = (ct.c_double * 2)(42, 42)
+        assert fn(house, out) == 0 and tuple(out) == pair
+    for house in (-1, 0, 13, 100):
+        out = (ct.c_double * 2)(42, 42)
+        assert fn(house, out) == -1 and tuple(out) == (42, 42)
+    assert fn(1, None) == -1
+
+
 def check_venus_house_flags(lib):
     i = ct.c_int
     fn = lib.vv_lal_kitab_venus_house_flags
@@ -2102,6 +2219,8 @@ def main(library):
     check_sun_house_flags(lib)
     check_moon_house_flags(lib)
     check_venus_house_flags(lib)
+    check_mars_house_flags(lib)
+    check_mars5_drishti_reference(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 

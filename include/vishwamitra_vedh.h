@@ -1319,6 +1319,129 @@ VV_API int vv_lal_kitab_venus_house_flags(int year_of_life, int sun, int moon, i
                                         int rahu, int ketu, int manda_grahas, int uttam_grahas,
                                         int kayam_grahas, int manda_houses, int *flags);
 
+/* Initial selected printed Mars house premises, pp. 491–529. Flags are
+ * specific to Mars’s house; they do not constitute a complete reading. */
+enum {
+    VV_LK_MARS_FIRST_MERCURY_3_SECOND_EMPTY = 1,
+    VV_LK_MARS_FIRST_MERCURY_3_7_9_11_EMPTY = 2,
+    VV_LK_MARS_FIRST_SUN_MOON_2_12 = 4,
+    VV_LK_MARS_FIRST_MERCURY_7_SUN_MOON_JUPITER_COMPANION = 8
+};
+
+enum {
+    VV_LK_MARS_SECOND_MARS_KAYAM = 1,
+    VV_LK_MARS_SECOND_MERCURY_COMPANION = 2,
+    VV_LK_MARS_SECOND_KETU_COMPANION = 4
+};
+
+enum {
+    VV_LK_MARS_THIRD_JUPITER_NINTH = 1,
+    VV_LK_MARS_THIRD_SATURN_NINTH = 2,
+    VV_LK_MARS_THIRD_MERCURY_3_JUPITER_11 = 4,
+    VV_LK_MARS_THIRD_JUPITER_ELEVENTH = 8,
+    VV_LK_MARS_THIRD_MERCURY_OR_SATURN_3_9_11 = 16,
+    VV_LK_MARS_THIRD_SATURN_ELEVENTH = 32,
+    VV_LK_MARS_THIRD_JUPITER_9_SUN_7_MOON_11 = 64,
+    VV_LK_MARS_THIRD_MERCURY_7_SATURN_3 = 128
+};
+
+enum {
+    VV_LK_MARS_FOURTH_SUN_SIXTH = 1,
+    VV_LK_MARS_FOURTH_SUN_ALONE_7_10_12 = 2,
+    VV_LK_MARS_FOURTH_SUN_KETU_5_9 = 4,
+    VV_LK_MARS_FOURTH_SUN_RAHU_6_12 = 8,
+    VV_LK_MARS_FOURTH_SUN_VENUS_SEVENTH = 16,
+    VV_LK_MARS_FOURTH_SUN_SATURN_TENTH = 32,
+    VV_LK_MARS_FOURTH_SUN_MERCURY_TWELFTH = 64,
+    VV_LK_MARS_FOURTH_NO_SUN_MOON_JUPITER_3_4_8 = 128
+};
+
+enum {
+    VV_LK_MARS_FIFTH_TENTH_EMPTY = 1,
+    VV_LK_MARS_FIFTH_NINTH_OCCUPIED_TENTH_EMPTY_MARS_NOT_MANDA = 2,
+    VV_LK_MARS_FIFTH_MERCURY_KETU_9_10 = 4
+};
+
+enum {
+    VV_LK_MARS_SIXTH_MERCURY_TWELFTH = 1,
+    VV_LK_MARS_SIXTH_JUPITER_SUN_OR_MERCURY_MANDA = 2,
+    VV_LK_MARS_SIXTH_KETU_MANDA = 4,
+    VV_LK_MARS_SIXTH_MERCURY_EIGHTH = 8,
+    VV_LK_MARS_SIXTH_MERCURY_FOURTH = 16,
+    VV_LK_MARS_SIXTH_KETU_8_SATURN_5 = 32,
+    VV_LK_MARS_SIXTH_AWAKE_AND_KAYAM = 64
+};
+
+enum {
+    VV_LK_MARS_SEVENTH_MERCURY_MANDA = 1,
+    VV_LK_MARS_SEVENTH_MERCURY_1_7_8 = 2,
+    VV_LK_MARS_SEVENTH_JUPITER_OR_VENUS_FIRST = 4,
+    VV_LK_MARS_SEVENTH_MERCURY_6_SATURN_7 = 8
+};
+
+enum {
+    VV_LK_MARS_EIGHTH_SECOND_EMPTY = 1,
+    VV_LK_MARS_EIGHTH_MERCURY_KETU_SECOND = 2,
+    VV_LK_MARS_EIGHTH_MOON_OR_JUPITER_SECOND = 4,
+    VV_LK_MARS_EIGHTH_MOON_1_3_4_8 = 8,
+    VV_LK_MARS_EIGHTH_MERCURY_MANDA = 16,
+    VV_LK_MARS_EIGHTH_LONE_MARS_SECOND_OCCUPIED = 32,
+    VV_LK_MARS_EIGHTH_MERCURY_SIXTH = 64,
+    VV_LK_MARS_EIGHTH_NO_SUN_MOON_JUPITER_1_3_4_8 = 128,
+    VV_LK_MARS_EIGHTH_MERCURY_OUTSIDE_6_8 = 256
+};
+
+enum {
+    VV_LK_MARS_NINTH_MOON_OR_VENUS_COMPANION = 1,
+    VV_LK_MARS_NINTH_LONE_MARS = 2,
+    VV_LK_MARS_NINTH_MERCURY_MANDA = 4,
+    VV_LK_MARS_NINTH_MOON_OR_VENUS_ASPECT = 8
+};
+
+enum {
+    VV_LK_MARS_TENTH_MOON_FOURTH = 1,
+    VV_LK_MARS_TENTH_SATURN_THIRD = 2,
+    VV_LK_MARS_TENTH_FIFTH_EMPTY = 4,
+    VV_LK_MARS_TENTH_SATURN_COMPANION = 8,
+    VV_LK_MARS_TENTH_VENUS_MOON_OR_PAPI_SECOND = 16,
+    VV_LK_MARS_TENTH_SUN_4_OR_MOON_6 = 32,
+    VV_LK_MARS_TENTH_SATURN_FOURTH = 64,
+    VV_LK_MARS_TENTH_FIFTH_OCCUPIED = 128,
+    VV_LK_MARS_TENTH_SUN_SIXTH = 256,
+    VV_LK_MARS_TENTH_LONE_MARS = 512,
+    VV_LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT = 1024
+};
+
+enum {
+    VV_LK_MARS_ELEVENTH_JUPITER_TWELFTH = 1,
+    VV_LK_MARS_ELEVENTH_JUPITER_1_TO_10 = 2,
+    VV_LK_MARS_ELEVENTH_JUPITER_ELEVENTH = 4,
+    VV_LK_MARS_ELEVENTH_THIRD_EMPTY = 8
+};
+
+enum {
+    VV_LK_MARS_TWELFTH_JUPITER_SECOND = 1,
+    VV_LK_MARS_TWELFTH_KETU_THIRD = 2,
+    VV_LK_MARS_TWELFTH_JUPITER_COMPANION = 4,
+    VV_LK_MARS_TWELFTH_MERCURY_3_8_9_12 = 8,
+    VV_LK_MARS_TWELFTH_SUN_3_11 = 16,
+    VV_LK_MARS_TWELFTH_MERCURY_4_8 = 32,
+    VV_LK_MARS_TWELFTH_JUPITER_VENUS_KETU_1_3_8_11 = 64
+};
+
+/* Chart-order houses 1–12; caller-assessed graha masks bits 0–8. */
+VV_API int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, int *flags);
+
+/* Fifth-house Mars alternative drishti table (Lal Kitab 1952, pp. 506–507).
+ * Returns [mode, target house or zero]. This is a reference lookup, not a
+ * determination that the adverse-effect condition applies. */
+enum {
+    VV_LK_MARS5_DRISHTI_UNCHANGED = 0,
+    VV_LK_MARS5_DRISHTI_REDIRECT = 1,
+    VV_LK_MARS5_DRISHTI_BENEFIC = 2
+};
+VV_API int vv_lal_kitab_mars5_drishti_reference(int from_house, double out[2]);
+
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {
     VV_LK_SUN_JUPITER_MERCURY_COMPANION = 1,

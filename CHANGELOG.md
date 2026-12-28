@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add an initial 72 Mars house structural premises, caller-assessed masks,
+  and regression coverage; full source review remains in progress. Correct
+  fifth-house occupancy to the ninth house as printed on p. 508. Add ninth-house
+  Moon/Venus drishti, sixth-house awake/kayam and tenth-house no-ordinary-aspect checks.
+  Index the full 12-row alternative fifth-house Mars drishti table (p. 506).
+
 - Add 83 selected source-linked Venus Phaladesh premises covering all
   twelve houses, with explicit contextual masks and annual placement checks.
 

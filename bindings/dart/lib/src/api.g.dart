@@ -571,6 +571,81 @@ const int LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_EMPTY = 4;
 const int LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_MANDA = 8;
 const int LK_VENUS_TWELFTH_MERCURY_MANDA = 16;
 const int LK_VENUS_TWELFTH_RAHU_2_6_7_12 = 32;
+const int LK_MARS_FIRST_MERCURY_3_SECOND_EMPTY = 1;
+const int LK_MARS_FIRST_MERCURY_3_7_9_11_EMPTY = 2;
+const int LK_MARS_FIRST_SUN_MOON_2_12 = 4;
+const int LK_MARS_FIRST_MERCURY_7_SUN_MOON_JUPITER_COMPANION = 8;
+const int LK_MARS_SECOND_MARS_KAYAM = 1;
+const int LK_MARS_SECOND_MERCURY_COMPANION = 2;
+const int LK_MARS_SECOND_KETU_COMPANION = 4;
+const int LK_MARS_THIRD_JUPITER_NINTH = 1;
+const int LK_MARS_THIRD_SATURN_NINTH = 2;
+const int LK_MARS_THIRD_MERCURY_3_JUPITER_11 = 4;
+const int LK_MARS_THIRD_JUPITER_ELEVENTH = 8;
+const int LK_MARS_THIRD_MERCURY_OR_SATURN_3_9_11 = 16;
+const int LK_MARS_THIRD_SATURN_ELEVENTH = 32;
+const int LK_MARS_THIRD_JUPITER_9_SUN_7_MOON_11 = 64;
+const int LK_MARS_THIRD_MERCURY_7_SATURN_3 = 128;
+const int LK_MARS_FOURTH_SUN_SIXTH = 1;
+const int LK_MARS_FOURTH_SUN_ALONE_7_10_12 = 2;
+const int LK_MARS_FOURTH_SUN_KETU_5_9 = 4;
+const int LK_MARS_FOURTH_SUN_RAHU_6_12 = 8;
+const int LK_MARS_FOURTH_SUN_VENUS_SEVENTH = 16;
+const int LK_MARS_FOURTH_SUN_SATURN_TENTH = 32;
+const int LK_MARS_FOURTH_SUN_MERCURY_TWELFTH = 64;
+const int LK_MARS_FOURTH_NO_SUN_MOON_JUPITER_3_4_8 = 128;
+const int LK_MARS_FIFTH_TENTH_EMPTY = 1;
+const int LK_MARS_FIFTH_NINTH_OCCUPIED_TENTH_EMPTY_MARS_NOT_MANDA = 2;
+const int LK_MARS_FIFTH_MERCURY_KETU_9_10 = 4;
+const int LK_MARS_SIXTH_MERCURY_TWELFTH = 1;
+const int LK_MARS_SIXTH_JUPITER_SUN_OR_MERCURY_MANDA = 2;
+const int LK_MARS_SIXTH_KETU_MANDA = 4;
+const int LK_MARS_SIXTH_MERCURY_EIGHTH = 8;
+const int LK_MARS_SIXTH_MERCURY_FOURTH = 16;
+const int LK_MARS_SIXTH_KETU_8_SATURN_5 = 32;
+const int LK_MARS_SIXTH_AWAKE_AND_KAYAM = 64;
+const int LK_MARS_SEVENTH_MERCURY_MANDA = 1;
+const int LK_MARS_SEVENTH_MERCURY_1_7_8 = 2;
+const int LK_MARS_SEVENTH_JUPITER_OR_VENUS_FIRST = 4;
+const int LK_MARS_SEVENTH_MERCURY_6_SATURN_7 = 8;
+const int LK_MARS_EIGHTH_SECOND_EMPTY = 1;
+const int LK_MARS_EIGHTH_MERCURY_KETU_SECOND = 2;
+const int LK_MARS_EIGHTH_MOON_OR_JUPITER_SECOND = 4;
+const int LK_MARS_EIGHTH_MOON_1_3_4_8 = 8;
+const int LK_MARS_EIGHTH_MERCURY_MANDA = 16;
+const int LK_MARS_EIGHTH_LONE_MARS_SECOND_OCCUPIED = 32;
+const int LK_MARS_EIGHTH_MERCURY_SIXTH = 64;
+const int LK_MARS_EIGHTH_NO_SUN_MOON_JUPITER_1_3_4_8 = 128;
+const int LK_MARS_EIGHTH_MERCURY_OUTSIDE_6_8 = 256;
+const int LK_MARS_NINTH_MOON_OR_VENUS_COMPANION = 1;
+const int LK_MARS_NINTH_LONE_MARS = 2;
+const int LK_MARS_NINTH_MERCURY_MANDA = 4;
+const int LK_MARS_NINTH_MOON_OR_VENUS_ASPECT = 8;
+const int LK_MARS_TENTH_MOON_FOURTH = 1;
+const int LK_MARS_TENTH_SATURN_THIRD = 2;
+const int LK_MARS_TENTH_FIFTH_EMPTY = 4;
+const int LK_MARS_TENTH_SATURN_COMPANION = 8;
+const int LK_MARS_TENTH_VENUS_MOON_OR_PAPI_SECOND = 16;
+const int LK_MARS_TENTH_SUN_4_OR_MOON_6 = 32;
+const int LK_MARS_TENTH_SATURN_FOURTH = 64;
+const int LK_MARS_TENTH_FIFTH_OCCUPIED = 128;
+const int LK_MARS_TENTH_SUN_SIXTH = 256;
+const int LK_MARS_TENTH_LONE_MARS = 512;
+const int LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT = 1024;
+const int LK_MARS_ELEVENTH_JUPITER_TWELFTH = 1;
+const int LK_MARS_ELEVENTH_JUPITER_1_TO_10 = 2;
+const int LK_MARS_ELEVENTH_JUPITER_ELEVENTH = 4;
+const int LK_MARS_ELEVENTH_THIRD_EMPTY = 8;
+const int LK_MARS_TWELFTH_JUPITER_SECOND = 1;
+const int LK_MARS_TWELFTH_KETU_THIRD = 2;
+const int LK_MARS_TWELFTH_JUPITER_COMPANION = 4;
+const int LK_MARS_TWELFTH_MERCURY_3_8_9_12 = 8;
+const int LK_MARS_TWELFTH_SUN_3_11 = 16;
+const int LK_MARS_TWELFTH_MERCURY_4_8 = 32;
+const int LK_MARS_TWELFTH_JUPITER_VENUS_KETU_1_3_8_11 = 64;
+const int LK_MARS5_DRISHTI_UNCHANGED = 0;
+const int LK_MARS5_DRISHTI_REDIRECT = 1;
+const int LK_MARS5_DRISHTI_BENEFIC = 2;
 const int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
 const int LK_SUN_JUPITER_ASPECTS_MOON = 2;
 const int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
@@ -1269,6 +1344,12 @@ external int _vv_lal_kitab_moon_house_flags(int year_of_life, int sun, int moon,
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_venus_house_flags', assetId: _asset)
 external int _vv_lal_kitab_venus_house_flags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses, Pointer<Int32> flags);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_mars_house_flags', assetId: _asset)
+external int _vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, Pointer<Int32> flags);
+
+@Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_mars5_drishti_reference', assetId: _asset)
+external int _vv_lal_kitab_mars5_drishti_reference(int from_house, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_jupiter_reading', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, Pointer<Double> out);
@@ -2788,6 +2869,26 @@ List<double>? lalKitabVenusHouseFlags(int year_of_life, int sun, int moon, int m
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_venus_house_flags', r);
     return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabMarsHouseFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_mars_house_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, kayam_grahas, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_mars_house_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabMars5DrishtiReference(int from_house) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_lal_kitab_mars5_drishti_reference(from_house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_mars5_drishti_reference', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
   });
 }
 
