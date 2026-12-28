@@ -654,6 +654,33 @@ Named placements can match in a house with additional grahas. The
 flags let callers distinguish these specific cases from the general
 reading referenced by the chapter index.
 
+### Saturn in all twelve houses
+
+`vv_lal_kitab_saturn_house_flags` identifies 107 selected structural
+placement or caller-assessed premises from printed pp. 599–644.
+The earlier eye-conditions API remains unchanged. Use the 1–120 running
+year, nine natal houses, caller-supplied manda/uttam/kayam graha masks and
+manda-house mask. Annual placements use the existing Varshphal table;
+only house-based or explicit assessments are flagged. Palm marks,
+physical observations, subjective outcomes, remedies, and other narrative
+conditions are not inferred. Several flags denote only a component of
+a longer source condition and should not be interpreted as a full reading.
+
+| House | Printed pages | Premises |
+|---|---|---:|
+| 1 | 599–602 | 8 |
+| 2 | 602–606 | 21 |
+| 3 | 606–608 | 5 |
+| 4 | 609–611 | 3 |
+| 5 | 612–615 | 14 |
+| 6 | 616–620 | 7 |
+| 7 | 620–624 | 16 |
+| 8 | 625–627 | 4 |
+| 9 | 628–632 | 9 |
+| 10 | 633–636 | 6 |
+| 11 | 637–640 | 8 |
+| 12 | 641–644 | 6 |
+
 ### Mars placement flags
 
 `vv_lal_kitab_mars_flags` reports the Mars chapter's explicit placement
