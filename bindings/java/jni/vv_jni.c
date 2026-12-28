@@ -895,6 +895,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 2);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabJupiterPairFlags(JNIEnv *env, jclass cls, jint companion, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu, jint manda_grahas, jint uttam_grahas, jint kayam_grahas, jint manda_houses) {
+    double o_out[2];
+    int r = vv_lal_kitab_jupiter_pair_flags(companion, year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, manda_houses, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_jupiter_pair_flags", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabSunJupiterReading(JNIEnv *env, jclass cls, jint sun_house, jint jupiter_house, jint moon_house, jint mercury_house, jint saturn_house) {
     double o_out[3];
     int r = vv_lal_kitab_sun_jupiter_reading(sun_house, jupiter_house, moon_house, mercury_house, saturn_house, o_out);

@@ -646,6 +646,41 @@ const int LK_MARS_TWELFTH_JUPITER_VENUS_KETU_1_3_8_11 = 64;
 const int LK_MARS5_DRISHTI_UNCHANGED = 0;
 const int LK_MARS5_DRISHTI_REDIRECT = 1;
 const int LK_MARS5_DRISHTI_BENEFIC = 2;
+const int LK_JUPITER_MOON_MOON_UTTAM = 1;
+const int LK_JUPITER_MOON_BEFORE_MERCURY = 2;
+const int LK_JUPITER_MOON_LATE_EARLY_FRIEND = 4;
+const int LK_JUPITER_MOON_EARLY_LATE_FRIEND = 8;
+const int LK_JUPITER_MOON_SATURN_UTTAM = 16;
+const int LK_JUPITER_MOON_ELEVENTH_THIRD_EMPTY = 32;
+const int LK_JUPITER_MOON_AFTER_MERCURY = 64;
+const int LK_JUPITER_MOON_SATURN_MANDA = 128;
+const int LK_JUPITER_MOON_ELEVENTH_THIRD_MERCURY_VENUS_RAHU = 256;
+const int LK_JUPITER_VENUS_SEVENTH_MARS_FOURTH = 1;
+const int LK_JUPITER_VENUS_ELEVENTH_THIRD_EMPTY = 2;
+const int LK_JUPITER_MARS_MARS_UTTAM = 1;
+const int LK_JUPITER_MARS_SECOND_TO_FIFTH = 2;
+const int LK_JUPITER_MARS_TENTH_FOURTH_SIXTH_EMPTY = 4;
+const int LK_JUPITER_MERCURY_ANNUAL_PAIR_5_10_11 = 1;
+const int LK_JUPITER_MERCURY_ANNUAL_SATURN_OR_SUN_2_5_9_12 = 2;
+const int LK_JUPITER_MERCURY_SECOND_OR_SIXTH = 4;
+const int LK_JUPITER_MERCURY_EIGHTH_SECOND_EMPTY = 8;
+const int LK_JUPITER_MERCURY_ELEVENTH_THIRD_MANDA_ANNUAL_FIRST = 16;
+const int LK_JUPITER_SATURN_JUPITER_MANDA_SATURN_KAYAM = 1;
+const int LK_JUPITER_SATURN_BOTH_UTTAM = 2;
+const int LK_JUPITER_SATURN_SIXTH_SECOND_NODE_SATURN_KAYAM = 4;
+const int LK_JUPITER_SATURN_ELEVENTH_THIRD_EMPTY = 8;
+const int LK_JUPITER_SATURN_FIRST_SATURN_MANDA = 16;
+const int LK_JUPITER_SATURN_SECOND_ANNUAL_SECOND = 32;
+const int LK_JUPITER_SATURN_SIXTH_JUPITER_KAYAM_SECOND_MANDA = 64;
+const int LK_JUPITER_SATURN_TENTH_SUN_FOURTH = 128;
+const int LK_JUPITER_RAHU_FIRST_SIX = 1;
+const int LK_JUPITER_RAHU_LAST_SIX = 2;
+const int LK_JUPITER_RAHU_TWELFTH_SATURN_MANDA = 4;
+const int LK_JUPITER_RAHU_SECOND_EIGHTH_MANDA_GRAHA = 8;
+const int LK_JUPITER_KETU_SECOND_EIGHTH_EMPTY = 1;
+const int LK_JUPITER_KETU_FOURTH_KETU_MANDA = 2;
+const int LK_JUPITER_KETU_SIXTH_SECOND_EMPTY = 4;
+const int LK_JUPITER_KETU_SEVENTH_EIGHTH_TWELFTH = 8;
 const int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
 const int LK_SUN_JUPITER_ASPECTS_MOON = 2;
 const int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
@@ -1350,6 +1385,9 @@ external int _vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int 
 
 @Native<Int32 Function(Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_mars5_drishti_reference', assetId: _asset)
 external int _vv_lal_kitab_mars5_drishti_reference(int from_house, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_jupiter_pair_flags', assetId: _asset)
+external int _vv_lal_kitab_jupiter_pair_flags(int companion, int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_jupiter_reading', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, Pointer<Double> out);
@@ -2888,6 +2926,16 @@ List<double>? lalKitabMars5DrishtiReference(int from_house) {
     final r = _vv_lal_kitab_mars5_drishti_reference(from_house, o_out);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_mars5_drishti_reference', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabJupiterPairFlags(int companion, int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_lal_kitab_jupiter_pair_flags(companion, year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, manda_houses, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_jupiter_pair_flags', r);
     return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
   });
 }
