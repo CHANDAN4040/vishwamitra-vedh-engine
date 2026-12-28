@@ -917,6 +917,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 3);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMoonPairFlags(JNIEnv *env, jclass cls, jint companion, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu, jint manda_grahas, jint uttam_grahas, jint manda_houses, jint mars_bad) {
+    double o_out[2];
+    int r = vv_lal_kitab_moon_pair_flags(companion, year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, manda_houses, mars_bad, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_moon_pair_flags", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabPhaladeshPage(JNIEnv *env, jclass cls, jint graha, jint house) {
     int o_printed_page;
     int r = vv_lal_kitab_phaladesh_page(graha, house, &o_printed_page);
