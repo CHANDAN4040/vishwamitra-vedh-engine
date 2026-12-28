@@ -687,7 +687,7 @@ read separately.
 
 ### Initial Mars house premises
 
-`vv_lal_kitab_mars_house_flags` reports 61 selected structural and
+`vv_lal_kitab_mars_house_flags` reports 69 selected structural and
 caller-assessed premises across the twelve Mars house readings in the
 1952 Pancholi transcription. These are individually matched premises,
 not a complete condition set or predictions. The remaining chapter
@@ -700,12 +700,16 @@ requires source review before the full Mars work item can be closed.
 | 1 | `FIRST_SUN_MOON_2_12` | 492 |
 | 1 | `FIRST_MERCURY_7_SUN_MOON_JUPITER_COMPANION` | 492 |
 | 2 | `SECOND_MARS_KAYAM` | 493 |
+| 2 | `SECOND_MERCURY_COMPANION` | 494 |
+| 2 | `SECOND_KETU_COMPANION` | 494 |
 | 3 | `THIRD_JUPITER_NINTH` | 496 |
 | 3 | `THIRD_SATURN_NINTH` | 496 |
 | 3 | `THIRD_MERCURY_3_JUPITER_11` | 495 |
 | 3 | `THIRD_JUPITER_ELEVENTH` | 497 |
 | 3 | `THIRD_MERCURY_OR_SATURN_3_9_11` | 497 |
 | 3 | `THIRD_SATURN_ELEVENTH` | 497 |
+| 3 | `THIRD_JUPITER_9_SUN_7_MOON_11` | 496 |
+| 3 | `THIRD_MERCURY_7_SATURN_3` | 497 |
 | 4 | `FOURTH_SUN_SIXTH` | 499 |
 | 4 | `FOURTH_SUN_ALONE_7_10_12` | 500 |
 | 4 | `FOURTH_SUN_KETU_5_9` | 500 |
@@ -715,12 +719,14 @@ requires source review before the full Mars work item can be closed.
 | 4 | `FOURTH_SUN_MERCURY_TWELFTH` | 500 |
 | 4 | `FOURTH_NO_SUN_MOON_JUPITER_3_4_8` | 502 |
 | 5 | `FIFTH_TENTH_EMPTY` | 506 |
-| 5 | `FIFTH_FIRST_OCCUPIED_TENTH_EMPTY_MARS_NOT_MANDA` | 508 |
+| 5 | `FIFTH_NINTH_OCCUPIED_TENTH_EMPTY_MARS_NOT_MANDA` | 508 |
+| 5 | `FIFTH_MERCURY_KETU_9_10` | 508 |
 | 6 | `SIXTH_MERCURY_TWELFTH` | 512 |
 | 6 | `SIXTH_JUPITER_SUN_OR_MERCURY_MANDA` | 511 |
 | 6 | `SIXTH_KETU_MANDA` | 511 |
 | 6 | `SIXTH_MERCURY_EIGHTH` | 512 |
 | 6 | `SIXTH_MERCURY_FOURTH` | 512 |
+| 6 | `SIXTH_KETU_8_SATURN_5` | 511 |
 | 7 | `SEVENTH_MERCURY_MANDA` | 513 |
 | 7 | `SEVENTH_MERCURY_1_7_8` | 515 |
 | 7 | `SEVENTH_JUPITER_OR_VENUS_FIRST` | 514 |
@@ -746,6 +752,7 @@ requires source review before the full Mars work item can be closed.
 | 10 | `TENTH_SATURN_FOURTH` | 524 |
 | 10 | `TENTH_FIFTH_OCCUPIED` | 524 |
 | 10 | `TENTH_SUN_SIXTH` | 524 |
+| 10 | `TENTH_LONE_MARS` | 524 |
 | 11 | `ELEVENTH_JUPITER_TWELFTH` | 526 |
 | 11 | `ELEVENTH_JUPITER_1_TO_10` | 526 |
 | 11 | `ELEVENTH_JUPITER_ELEVENTH` | 526 |
@@ -756,11 +763,17 @@ requires source review before the full Mars work item can be closed.
 | 12 | `TWELFTH_MERCURY_3_8_9_12` | 529 |
 | 12 | `TWELFTH_SUN_3_11` | 529 |
 | 12 | `TWELFTH_MERCURY_4_8` | 528 |
+| 12 | `TWELFTH_JUPITER_VENUS_KETU_1_3_8_11` | 529 |
 
 In particular, the first-house Mercury companion flag does not assess whether
 Mercury is papi, the fourth-house Sun flags do not assess the full support
 condition, and the sixth-house Mercury eighth flag does not assess Sun/Moon
-support. The fifth-house flag does not assess whether Mars is awake.
+support. The fifth-house flag checks ninth-house occupancy (p. 508), not first-house
+occupancy, but does not assess whether Mars is awake or the alternative
+condition concerning the elder brother. The second-house companion flags
+exclude the wider influence context on p. 494. The sixth-house Ketu/Saturn
+flag is only the placement portion of the printed example. The lone Mars
+flag in the tenth does not check absence of incoming aspects.
 The seventh-house Mercury/Saturn flag represents the ordered 6/7
 placement only. Ninth-house Moon/Venus aspect support is not included in
 the companion flag, and the tenth-house second-house papi flag uses the

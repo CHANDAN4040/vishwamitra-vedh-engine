@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Add an initial 61 Mars house structural premises, caller-assessed masks,
-  and regression coverage; full source review remains in progress.
+- Add an initial 69 Mars house structural premises, caller-assessed masks,
+  and regression coverage; full source review remains in progress. Correct
+  fifth-house occupancy to the ninth house as printed on p. 508.
 
 - Add 83 selected source-linked Venus Phaladesh premises covering all
   twelve houses, with explicit contextual masks and annual placement checks.

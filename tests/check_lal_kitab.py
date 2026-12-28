@@ -822,7 +822,7 @@ def check_mars_house_flags(lib):
     fn = lib.vv_lal_kitab_mars_house_flags
     fn.argtypes = [i] * 11 + [ct.POINTER(i)]
     rnd = random.Random(1952489)
-    counts = (4, 1, 6, 8, 2, 5, 4, 9, 3, 9, 4, 6)
+    counts = (4, 3, 8, 8, 3, 6, 4, 9, 3, 10, 4, 7)
     for h, count in enumerate(counts, 1):
         seen = 0
         for _ in range(12000):
@@ -834,13 +834,13 @@ def check_mars_house_flags(lib):
                 rules = [me == 3 and 2 not in chart, me == 3 and all(h not in chart for h in (7,9,11)), {su, mo} == {2, 12},
                          me == 7 and 7 in (su, mo, ju)]
             elif h == 2:
-                rules = [fixed & 16]
+                rules = [fixed & 16, me == 2, ke == 2]
             elif h == 3:
                 rules = [ju == 9, sa == 9,
                          me == 3 and ju == 11,
                          ju == 11,
                          any(p in (3, 9, 11) for p in (me, sa)),
-                         sa == 11]
+                         sa == 11, (ju, su, mo) == (9, 7, 11), (me, sa) == (7, 3)]
             elif h == 4:
                 rules = [su == 6,
                          su in (7, 10, 12) and chart.count(su) == 1,
@@ -852,13 +852,13 @@ def check_mars_house_flags(lib):
                          all(p not in (3, 4, 8) for p in (su, mo, ju))]
             elif h == 5:
                 rules = [10 not in chart,
-                         1 in chart and 10 not in chart and not bad & 16]
+                         9 in chart and 10 not in chart and not bad & 16, {me, ke} == {9, 10}]
             elif h == 6:
                 rules = [me == 12,
                          bad & (32 | 1 | 4),
                          bad & 256,
                          me == 8,
-                         me == 4]
+                         me == 4, (ke, sa) == (8, 5)]
             elif h == 7:
                 rules = [bad & 4,
                          me in (1, 7, 8),
@@ -884,7 +884,7 @@ def check_mars_house_flags(lib):
                          su == 4 or mo == 6,
                          sa == 4,
                          5 in chart,
-                         su == 6]
+                         su == 6, chart.count(10) == 1]
             elif h == 11:
                 rules = [ju == 12,
                          ju <= 10,
@@ -895,13 +895,19 @@ def check_mars_house_flags(lib):
                          ju == 12,
                          me in (3, 8, 9, 12),
                          su in (3, 11),
-                         me in (4, 8)]
+                         me in (4, 8), all(p in (1, 3, 8, 11) for p in (ju, ve, ke))]
             expected = sum(1 << b for b, yes in enumerate(rules) if yes)
             out = i(-1)
             assert fn(*chart, bad, fixed, ct.byref(out)) == 0
             assert out.value == expected, (h, chart, out.value, expected)
             seen |= out.value
         assert seen == (1 << count) - 1, (h, seen)
+    # Printed p. 508 requires an occupied ninth, not merely an occupied first.
+    for chart, expected in (([1, 2, 3, 4, 5, 6, 7, 8, 12], 1),
+                            ([9, 2, 3, 4, 5, 6, 7, 8, 12], 3),
+                            ([9, 2, 3, 4, 5, 6, 7, 10, 12], 0)):
+        out = i(-1)
+        assert fn(*chart, 0, 0, ct.byref(out)) == 0 and out.value == expected
     valid = [1] * 9 + [0, 0]
     for index, value in [(n, v) for n in range(9) for v in (0, 13)] + [
             (n, v) for n in range(9, 11) for v in (-1, 512)]:
