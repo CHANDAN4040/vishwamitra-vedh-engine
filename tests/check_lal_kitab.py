@@ -1532,6 +1532,82 @@ def check_phaladesh_pages(lib):
     assert lookup(0, 1, None) == -1
 
 
+def check_sun_pair_flags(lib):
+    i, d = ct.c_int, ct.c_double
+    fn = lib.vv_lal_kitab_sun_pair_flags
+    fn.argtypes = [i] * 15 + [ct.POINTER(d)]
+    annual_fn = lib.vv_lal_kitab_varshphal_house
+    annual = {}
+    for year in range(1, 121):
+        for house in range(1, 13):
+            result = i()
+            assert annual_fn(year, house, ct.byref(result)) == 0
+            annual[year, house] = result.value
+    # Independently transcribed normal drishti and the two reverse exceptions.
+    targets = {1: {7}, 3: {9, 11}, 4: {10}, 5: {9}, 6: {12}, 8: {2}}
+    rng = random.Random(1952804)
+    counts = {3: 4, 4: 5, 2: 14, 6: 11, 7: 8, 8: 2}
+
+    def expected(companion, year, chart, manda, uttam, kayam, mars_bad):
+        su, mo, me, ve, ma, ju, sa, ra, ke = chart
+        if chart[companion] != su:
+            return 0, 0
+        bad = lambda g: bool(manda & (1 << g))
+        good = lambda g: bool(uttam & (1 << g))
+        fixed = lambda g: bool(kayam & (1 << g))
+        friend = su in (mo, ma, ju)
+        conditions = {
+            3: [friend, su == 10 and 4 not in chart, su == 10 and 4 in chart,
+                year in (22, 25)],
+            4: [good(4), su in (1, 2), (su, sa, mo) == (10, 11, 6),
+                su in (1, 2) and mars_bad, su in (9, 10) and mars_bad],
+            2: [su in targets.get(sa, set()) or (sa, su) == (6, 2),
+                sa in (3, 4, 5), su == 1 and bad(6), (su, sa) == (5, 9),
+                su == 6 and 2 not in chart, su == 6 and fixed(0) and bad(2),
+                su == 7 and fixed(3), su == 8 and 2 not in chart,
+                su == 10 and not {1, 2}.intersection(chart),
+                sa in targets.get(su, set()) or (su, sa) == (12, 6),
+                su == 6 and fixed(2) and bad(0), su == 7 and bad(3),
+                su == 8 and mars_bad, su == 9 and bad(2) and 17 <= year <= 34],
+            6: [friend, me == su, su == 1 or su in targets.get(ma, set()),
+                su == 6 and fixed(1) and fixed(2), su == 1 and annual[year, su] == 7,
+                su == 5 and bad(6), su == 6 and good(1) and good(2),
+                su == 6 and bad(0) and fixed(6),
+                su == 7 and me == 5 and mo < 7,
+                (su, ra, ju) == (8, 11, 12), (su, me) == (10, 8)],
+            7: [friend, ve == me, su in (9, 12), bad(4),
+                su == 1 and bool({5, 9}.intersection((sa, ma))),
+                (su, mo) == (5, 4), su in (10, 11), bad(6)],
+            8: [friend, su == 2],
+        }[companion]
+        return su, sum(1 << bit for bit, yes in enumerate(conditions) if yes)
+
+    out = (d * 2)()
+    for companion, count in counts.items():
+        seen = 0
+        for case in range(12000):
+            chart = [rng.randint(1, 12) for _ in range(9)]
+            if case % 4 != 0:
+                chart[companion] = chart[0]
+            year = rng.randint(1, 120)
+            masks = [rng.randrange(512) for _ in range(3)] + [rng.randrange(2)]
+            assert fn(1 << companion, year, *chart, *masks, out) == 0
+            want = expected(companion, year, chart, *masks)
+            assert tuple(out) == want, (companion, year, chart, masks, tuple(out), want)
+            seen |= int(out[1])
+        assert seen == (1 << count) - 1, (companion, seen)
+    valid = [4, 1] + [1] * 9 + [0] * 4
+    for idx, bad in [(0, 0), (0, 1), (0, 2), (0, 32), (0, 12), (0, -1), (0, 512),
+                     (1, 0), (1, 121), (2, 0), (10, 13),
+                     (11, 512), (12, -1), (13, 512), (14, 2), (14, -1)]:
+        args = valid.copy()
+        args[idx] = bad
+        out[:] = (123, 456)
+        assert fn(*args, out) == -1 and tuple(out) == (123, 456)
+    assert fn(*valid, None) == -1
+    print("Sun pair premises: 72,000 comparisons, all 44 bits exercised")
+
+
 def check_sun_moon_reading(lib):
     i, d = ct.c_int, ct.c_double
     reading = lib.vv_lal_kitab_sun_moon_reading
@@ -2192,6 +2268,7 @@ def main(library):
     check_subcharts(lib)
     check_conditional_rules(lib)
     check_sun_moon_reading(lib)
+    check_sun_pair_flags(lib)
     check_mars_flags(lib)
     check_sun_saturn_state(lib)
     check_mars_context_flags(lib)

@@ -650,6 +650,50 @@ const int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
 const int LK_SUN_JUPITER_ASPECTS_MOON = 2;
 const int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
 const int LK_SUN_JUPITER_SATURN_CONDITION = 8;
+const int LK_SUN_PAIR_VENUS_FRIEND_COMPANION = 1;
+const int LK_SUN_PAIR_VENUS_TENTH_FOURTH_EMPTY = 2;
+const int LK_SUN_PAIR_VENUS_TENTH_FOURTH_OCCUPIED = 4;
+const int LK_SUN_PAIR_VENUS_YEAR_22_OR_25_REFERENCE = 8;
+const int LK_SUN_PAIR_MARS_MARS_UTTAM = 1;
+const int LK_SUN_PAIR_MARS_FIRST_OR_SECOND = 2;
+const int LK_SUN_PAIR_MARS_TENTH_SATURN_11_MOON_6 = 4;
+const int LK_SUN_PAIR_MARS_FIRST_SECOND_MARS_BAD = 8;
+const int LK_SUN_PAIR_MARS_NINTH_TENTH_MARS_BAD = 16;
+const int LK_SUN_PAIR_MERCURY_SATURN_ASPECTS_PAIR = 1;
+const int LK_SUN_PAIR_MERCURY_SATURN_3_4_5 = 2;
+const int LK_SUN_PAIR_MERCURY_FIRST_SATURN_MANDA = 4;
+const int LK_SUN_PAIR_MERCURY_FIFTH_SATURN_NINTH = 8;
+const int LK_SUN_PAIR_MERCURY_SIXTH_SECOND_EMPTY = 16;
+const int LK_SUN_PAIR_MERCURY_SIXTH_SUN_KAYAM_MERCURY_MANDA = 32;
+const int LK_SUN_PAIR_MERCURY_SEVENTH_VENUS_KAYAM = 64;
+const int LK_SUN_PAIR_MERCURY_EIGHTH_SECOND_EMPTY = 128;
+const int LK_SUN_PAIR_MERCURY_TENTH_FIRST_SECOND_EMPTY = 256;
+const int LK_SUN_PAIR_MERCURY_PAIR_ASPECTS_SATURN = 512;
+const int LK_SUN_PAIR_MERCURY_SIXTH_MERCURY_KAYAM_SUN_MANDA = 1024;
+const int LK_SUN_PAIR_MERCURY_SEVENTH_VENUS_MANDA = 2048;
+const int LK_SUN_PAIR_MERCURY_EIGHTH_MARS_BAD = 4096;
+const int LK_SUN_PAIR_MERCURY_NINTH_MERCURY_MANDA_17_34 = 8192;
+const int LK_SUN_PAIR_SATURN_FRIEND_COMPANION = 1;
+const int LK_SUN_PAIR_SATURN_MERCURY_COMPANION = 2;
+const int LK_SUN_PAIR_SATURN_FIRST_OR_MARS_ASPECT = 4;
+const int LK_SUN_PAIR_SATURN_SIXTH_MERCURY_MOON_KAYAM = 8;
+const int LK_SUN_PAIR_SATURN_FIRST_ANNUAL_SUN_NEECH = 16;
+const int LK_SUN_PAIR_SATURN_FIFTH_SATURN_MANDA = 32;
+const int LK_SUN_PAIR_SATURN_SIXTH_MERCURY_MOON_UTTAM = 64;
+const int LK_SUN_PAIR_SATURN_SIXTH_SUN_MANDA_SATURN_KAYAM = 128;
+const int LK_SUN_PAIR_SATURN_SEVENTH_MERCURY_FIFTH_MOON_EARLY = 256;
+const int LK_SUN_PAIR_SATURN_EIGHTH_RAHU_11_JUPITER_12 = 512;
+const int LK_SUN_PAIR_SATURN_TENTH_MERCURY_EIGHTH = 1024;
+const int LK_SUN_PAIR_RAHU_FRIEND_COMPANION = 1;
+const int LK_SUN_PAIR_RAHU_VENUS_MERCURY_CONJUNCTION = 2;
+const int LK_SUN_PAIR_RAHU_NINTH_OR_TWELFTH = 4;
+const int LK_SUN_PAIR_RAHU_MARS_MANDA = 8;
+const int LK_SUN_PAIR_RAHU_FIRST_SATURN_OR_MARS_5_9 = 16;
+const int LK_SUN_PAIR_RAHU_FIFTH_MOON_FOURTH = 32;
+const int LK_SUN_PAIR_RAHU_TENTH_OR_ELEVENTH = 64;
+const int LK_SUN_PAIR_RAHU_SATURN_MANDA = 128;
+const int LK_SUN_PAIR_KETU_FRIEND_COMPANION = 1;
+const int LK_SUN_PAIR_KETU_SECOND = 2;
 const int LK_SUN_MOON_FIRST_SIX = 1;
 const int LK_SUN_MOON_FOURTH_TENTH_VACANT = 2;
 const int LK_SUN_MOON_FOURTH_SATURN_TENTH = 4;
@@ -1353,6 +1397,9 @@ external int _vv_lal_kitab_mars5_drishti_reference(int from_house, Pointer<Doubl
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_jupiter_reading', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_pair_flags', assetId: _asset)
+external int _vv_lal_kitab_sun_pair_flags(int companion, int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int mars_bad, Pointer<Double> out);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_sun_moon_reading', assetId: _asset)
 external int _vv_lal_kitab_sun_moon_reading(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
@@ -2899,6 +2946,16 @@ List<double>? lalKitabSunJupiterReading(int sun_house, int jupiter_house, int mo
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_sun_jupiter_reading', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabSunPairFlags(int companion, int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int mars_bad) {
+  return using((arena) {
+    final o_out = arena<Double>(2);
+    final r = _vv_lal_kitab_sun_pair_flags(companion, year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, mars_bad, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_sun_pair_flags', r);
+    return <double>[...o_out.asTypedList(2).map((v) => v.toDouble())];
   });
 }
 

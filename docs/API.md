@@ -1771,6 +1771,302 @@ int vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_
                                             int mercury_house, int saturn_house, double out[3]);
 ```
 
+Selected Sun conjunction premises from printed pp. 804–832. Bits are local to the companion, not global.
+
+```c
+enum {
+    VV_LK_SUN_PAIR_VENUS_FRIEND_COMPANION = 1,
+```
+
+p. 804
+
+```c
+VV_LK_SUN_PAIR_VENUS_TENTH_FOURTH_EMPTY = 2,
+```
+
+p. 806
+
+```c
+VV_LK_SUN_PAIR_VENUS_TENTH_FOURTH_OCCUPIED = 4,
+```
+
+p. 806
+
+```c
+VV_LK_SUN_PAIR_VENUS_YEAR_22_OR_25_REFERENCE = 8
+```
+
+p. 807
+
+```c
+};
+
+enum {
+    VV_LK_SUN_PAIR_MARS_MARS_UTTAM = 1,
+```
+
+p. 809
+
+```c
+VV_LK_SUN_PAIR_MARS_FIRST_OR_SECOND = 2,
+```
+
+p. 809
+
+```c
+VV_LK_SUN_PAIR_MARS_TENTH_SATURN_11_MOON_6 = 4,
+```
+
+p. 809
+
+```c
+VV_LK_SUN_PAIR_MARS_FIRST_SECOND_MARS_BAD = 8,
+```
+
+p. 810
+
+```c
+VV_LK_SUN_PAIR_MARS_NINTH_TENTH_MARS_BAD = 16
+```
+
+p. 810
+
+```c
+};
+
+enum {
+    VV_LK_SUN_PAIR_MERCURY_SATURN_ASPECTS_PAIR = 1,
+```
+
+p. 811
+
+```c
+VV_LK_SUN_PAIR_MERCURY_SATURN_3_4_5 = 2,
+```
+
+p. 813
+
+```c
+VV_LK_SUN_PAIR_MERCURY_FIRST_SATURN_MANDA = 4,
+```
+
+p. 814
+
+```c
+VV_LK_SUN_PAIR_MERCURY_FIFTH_SATURN_NINTH = 8,
+```
+
+p. 815
+
+```c
+VV_LK_SUN_PAIR_MERCURY_SIXTH_SECOND_EMPTY = 16,
+```
+
+p. 815
+
+```c
+VV_LK_SUN_PAIR_MERCURY_SIXTH_SUN_KAYAM_MERCURY_MANDA = 32,
+```
+
+p. 815
+
+```c
+VV_LK_SUN_PAIR_MERCURY_SEVENTH_VENUS_KAYAM = 64,
+```
+
+p. 815
+
+```c
+VV_LK_SUN_PAIR_MERCURY_EIGHTH_SECOND_EMPTY = 128,
+```
+
+p. 816
+
+```c
+VV_LK_SUN_PAIR_MERCURY_TENTH_FIRST_SECOND_EMPTY = 256,
+```
+
+p. 817
+
+```c
+VV_LK_SUN_PAIR_MERCURY_PAIR_ASPECTS_SATURN = 512,
+```
+
+p. 818
+
+```c
+VV_LK_SUN_PAIR_MERCURY_SIXTH_MERCURY_KAYAM_SUN_MANDA = 1024,
+```
+
+p. 818
+
+```c
+VV_LK_SUN_PAIR_MERCURY_SEVENTH_VENUS_MANDA = 2048,
+```
+
+p. 818
+
+```c
+VV_LK_SUN_PAIR_MERCURY_EIGHTH_MARS_BAD = 4096,
+```
+
+p. 819
+
+```c
+VV_LK_SUN_PAIR_MERCURY_NINTH_MERCURY_MANDA_17_34 = 8192
+```
+
+p. 819
+
+```c
+};
+
+enum {
+    VV_LK_SUN_PAIR_SATURN_FRIEND_COMPANION = 1,
+```
+
+p. 820
+
+```c
+VV_LK_SUN_PAIR_SATURN_MERCURY_COMPANION = 2,
+```
+
+p. 820
+
+```c
+VV_LK_SUN_PAIR_SATURN_FIRST_OR_MARS_ASPECT = 4,
+```
+
+p. 822
+
+```c
+VV_LK_SUN_PAIR_SATURN_SIXTH_MERCURY_MOON_KAYAM = 8,
+```
+
+p. 823
+
+```c
+VV_LK_SUN_PAIR_SATURN_FIRST_ANNUAL_SUN_NEECH = 16,
+```
+
+p. 824
+
+```c
+VV_LK_SUN_PAIR_SATURN_FIFTH_SATURN_MANDA = 32,
+```
+
+p. 825
+
+```c
+VV_LK_SUN_PAIR_SATURN_SIXTH_MERCURY_MOON_UTTAM = 64,
+```
+
+p. 825
+
+```c
+VV_LK_SUN_PAIR_SATURN_SIXTH_SUN_MANDA_SATURN_KAYAM = 128,
+```
+
+p. 825
+
+```c
+VV_LK_SUN_PAIR_SATURN_SEVENTH_MERCURY_FIFTH_MOON_EARLY = 256,
+```
+
+p. 826
+
+```c
+VV_LK_SUN_PAIR_SATURN_EIGHTH_RAHU_11_JUPITER_12 = 512,
+```
+
+p. 826
+
+```c
+VV_LK_SUN_PAIR_SATURN_TENTH_MERCURY_EIGHTH = 1024
+```
+
+p. 826
+
+```c
+};
+
+enum {
+    VV_LK_SUN_PAIR_RAHU_FRIEND_COMPANION = 1,
+```
+
+p. 827
+
+```c
+VV_LK_SUN_PAIR_RAHU_VENUS_MERCURY_CONJUNCTION = 2,
+```
+
+p. 828
+
+```c
+VV_LK_SUN_PAIR_RAHU_NINTH_OR_TWELFTH = 4,
+```
+
+p. 829
+
+```c
+VV_LK_SUN_PAIR_RAHU_MARS_MANDA = 8,
+```
+
+p. 829
+
+```c
+VV_LK_SUN_PAIR_RAHU_FIRST_SATURN_OR_MARS_5_9 = 16,
+```
+
+p. 830
+
+```c
+VV_LK_SUN_PAIR_RAHU_FIFTH_MOON_FOURTH = 32,
+```
+
+p. 830
+
+```c
+VV_LK_SUN_PAIR_RAHU_TENTH_OR_ELEVENTH = 64,
+```
+
+p. 830
+
+```c
+VV_LK_SUN_PAIR_RAHU_SATURN_MANDA = 128
+```
+
+p. 830
+
+```c
+};
+
+enum {
+    VV_LK_SUN_PAIR_KETU_FRIEND_COMPANION = 1,
+```
+
+p. 831
+
+```c
+VV_LK_SUN_PAIR_KETU_SECOND = 2
+```
+
+p. 832
+
+```c
+};
+```
+
+Single chart-order companion bit (Mercury, Venus, Mars, Saturn, Rahu, or Ketu), year 1–120, nine natal houses 1–12, caller-assessed masks, and explicit Mars-bad assessment (0 or 1, distinct from manda). Return [shared house, premise flags], or [0,0] if separated. These are selected textual conditions, not complete or predictive readings. Sun–Jupiter and Sun–Moon have separate APIs.
+
+```c
+int vv_lal_kitab_sun_pair_flags(int companion, int year_of_life,
+                                       int sun, int moon, int mercury, int venus,
+                                       int mars, int jupiter, int saturn, int rahu, int ketu,
+                                       int manda_grahas, int uttam_grahas, int kayam_grahas,
+                                       int mars_bad, double out[2]);
+```
+
 Sun–Moon conjunction criteria from printed pp. 801–804.
 
 ```c
