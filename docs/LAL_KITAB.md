@@ -654,6 +654,32 @@ Named placements can match in a house with additional grahas. The
 flags let callers distinguish these specific cases from the general
 reading referenced by the chapter index.
 
+### Ketu in all twelve houses
+
+`vv_lal_kitab_ketu_house_flags` identifies 67 selected structural
+placement or caller-assessed premises from printed pp. 701–748.
+Use the 1–120 running
+year, nine natal houses, caller-supplied manda/uttam/kayam graha masks. Annual placements use the existing Varshphal table;
+only house-based or explicit assessments are flagged. Palm marks,
+physical observations, subjective outcomes, remedies, and other narrative
+conditions are not inferred. Several flags denote only a component of
+a longer source condition and should not be interpreted as a full reading.
+
+| House | Printed pages | Premises |
+|---|---|---:|
+| 1 | 701–703 | 6 |
+| 2 | 704–706 | 4 |
+| 3 | 706–709 | 3 |
+| 4 | 709–711 | 3 |
+| 5 | 712–714 | 6 |
+| 6 | 715–724 | 10 |
+| 7 | 724–726 | 3 |
+| 8 | 727–731 | 10 |
+| 9 | 732–738 | 3 |
+| 10 | 738–740 | 5 |
+| 11 | 741–743 | 5 |
+| 12 | 744–748 | 9 |
+
 ### Mars placement flags
 
 `vv_lal_kitab_mars_flags` reports the Mars chapter's explicit placement

@@ -571,6 +571,73 @@ const int LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_EMPTY = 4;
 const int LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_MANDA = 8;
 const int LK_VENUS_TWELFTH_MERCURY_MANDA = 16;
 const int LK_VENUS_TWELFTH_RAHU_2_6_7_12 = 32;
+const int LK_KETU_FIRST_MARS_TWELFTH = 1;
+const int LK_KETU_FIRST_SUN_6_OR_7 = 2;
+const int LK_KETU_FIRST_ANNUAL_KETU_FIRST = 4;
+const int LK_KETU_FIRST_SIXTH_SEVENTH_EMPTY = 8;
+const int LK_KETU_FIRST_SECOND_SEVENTH_EMPTY = 16;
+const int LK_KETU_FIRST_SUN_SEVENTH = 32;
+const int LK_KETU_SECOND_KETU_ALONE_EIGHTH_CLEAR_OF_NON_RAHU = 1;
+const int LK_KETU_SECOND_SUN_TWELFTH = 2;
+const int LK_KETU_SECOND_EIGHTH_NON_RAHU_OCCUPIED = 4;
+const int LK_KETU_SECOND_FIRST_OCCUPIED = 8;
+const int LK_KETU_THIRD_MARS_TWELFTH = 1;
+const int LK_KETU_THIRD_MOON_OR_MARS_EIGHTH = 2;
+const int LK_KETU_THIRD_MOON_OR_MARS_3_OR_4 = 4;
+const int LK_KETU_FOURTH_JUPITER_UTTAM = 1;
+const int LK_KETU_FOURTH_MOON_MARS_CLEAR_OF_3_OR_4 = 2;
+const int LK_KETU_FOURTH_MOON_OR_MARS_3_OR_4 = 4;
+const int LK_KETU_FIFTH_JUPITER_SUN_OR_MOON_4_6_12 = 1;
+const int LK_KETU_FIFTH_SATURN_NINTH = 2;
+const int LK_KETU_FIFTH_VENUS_FOURTH = 4;
+const int LK_KETU_FIFTH_JUPITER_MANDA = 8;
+const int LK_KETU_FIFTH_MOON_OR_MARS_3_OR_4 = 16;
+const int LK_KETU_FIFTH_SATURN_5_OR_9_MOON_MARS_3_OR_4 = 32;
+const int LK_KETU_SIXTH_KETU_ALONE = 1;
+const int LK_KETU_SIXTH_MERCURY_COMPANION = 2;
+const int LK_KETU_SIXTH_JUPITER_UTTAM = 4;
+const int LK_KETU_SIXTH_VENUS_UTTAM_OR_KAYAM = 8;
+const int LK_KETU_SIXTH_JUPITER_MARS_NOT_6_AND_JUPITER_MARS_MERCURY_NOT_12 = 16;
+const int LK_KETU_SIXTH_JUPITER_MANDA = 32;
+const int LK_KETU_SIXTH_MOON_SECOND = 64;
+const int LK_KETU_SIXTH_OTHER_THAN_MERCURY_COMPANION = 128;
+const int LK_KETU_SIXTH_JUPITER_OR_VENUS_MANDA = 256;
+const int LK_KETU_SIXTH_VENUS_COMPANION = 512;
+const int LK_KETU_SEVENTH_ANNUAL_KETU_FIRST = 1;
+const int LK_KETU_SEVENTH_MERCURY_MANDA = 2;
+const int LK_KETU_SEVENTH_MERCURY_COMPANION = 4;
+const int LK_KETU_EIGHTH_MERCURY_UTTAM = 1;
+const int LK_KETU_EIGHTH_VENUS_UTTAM = 2;
+const int LK_KETU_EIGHTH_JUPITER_1_OR_2_OR_MOON_2 = 4;
+const int LK_KETU_EIGHTH_SECOND_CLEAR_OF_NON_RAHU = 8;
+const int LK_KETU_EIGHTH_OTHER_COMPANION = 16;
+const int LK_KETU_EIGHTH_JUPITER_MANDA = 32;
+const int LK_KETU_EIGHTH_JUPITER_OR_MARS_6_OR_12 = 64;
+const int LK_KETU_EIGHTH_MARS_FOURTH = 128;
+const int LK_KETU_EIGHTH_SATURN_OR_MARS_SEVENTH = 256;
+const int LK_KETU_EIGHTH_MARS_TWELFTH_SATURN_FIRST = 512;
+const int LK_KETU_NINTH_SEVENTH_OCCUPIED = 1;
+const int LK_KETU_NINTH_MOON_UTTAM = 2;
+const int LK_KETU_NINTH_JUPITER_OR_RAHU_UTTAM = 4;
+const int LK_KETU_TENTH_SATURN_UTTAM = 1;
+const int LK_KETU_TENTH_SATURN_MANDA = 2;
+const int LK_KETU_TENTH_MARS_COMPANION = 4;
+const int LK_KETU_TENTH_SATURN_ALONE_SIXTH = 8;
+const int LK_KETU_TENTH_SATURN_FOURTH = 16;
+const int LK_KETU_ELEVENTH_MERCURY_THIRD = 1;
+const int LK_KETU_ELEVENTH_SATURN_THIRD = 2;
+const int LK_KETU_ELEVENTH_ANNUAL_KETU_FIRST = 4;
+const int LK_KETU_ELEVENTH_SATURN_MANDA = 8;
+const int LK_KETU_ELEVENTH_RAHU_FIFTH = 16;
+const int LK_KETU_TWELFTH_KETU_KAYAM = 1;
+const int LK_KETU_TWELFTH_SIXTH_CLEAR_OF_NON_RAHU = 2;
+const int LK_KETU_TWELFTH_RAHU_MARS_SIXTH = 4;
+const int LK_KETU_TWELFTH_RAHU_MOON_SIXTH = 8;
+const int LK_KETU_TWELFTH_RAHU_SUN_SIXTH = 16;
+const int LK_KETU_TWELFTH_RAHU_VENUS_SIXTH = 32;
+const int LK_KETU_TWELFTH_RAHU_MERCURY_SIXTH = 64;
+const int LK_KETU_TWELFTH_MOON_SECOND = 128;
+const int LK_KETU_TWELFTH_MARS_OR_VENUS_SECOND = 256;
 const int LK_MARS_FIRST_MERCURY_3_SECOND_EMPTY = 1;
 const int LK_MARS_FIRST_MERCURY_3_7_9_11_EMPTY = 2;
 const int LK_MARS_FIRST_SUN_MOON_2_12 = 4;
@@ -1344,6 +1411,9 @@ external int _vv_lal_kitab_moon_house_flags(int year_of_life, int sun, int moon,
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_venus_house_flags', assetId: _asset)
 external int _vv_lal_kitab_venus_house_flags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses, Pointer<Int32> flags);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_ketu_house_flags', assetId: _asset)
+external int _vv_lal_kitab_ketu_house_flags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, Pointer<Int32> flags);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_mars_house_flags', assetId: _asset)
 external int _vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, Pointer<Int32> flags);
@@ -2868,6 +2938,16 @@ List<double>? lalKitabVenusHouseFlags(int year_of_life, int sun, int moon, int m
     final r = _vv_lal_kitab_venus_house_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, manda_houses, o_flags);
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_venus_house_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabKetuHouseFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_ketu_house_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_ketu_house_flags', r);
     return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }

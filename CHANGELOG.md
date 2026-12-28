@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add 67 selected Ketu house premises from printed Lal Kitab pp. 701–748, including annual placements and caller assessments.
+
 - Add an initial 72 Mars house structural premises, caller-assessed masks,
   and regression coverage; full source review remains in progress. Correct
   fifth-house occupancy to the ninth house as printed on p. 508. Add ninth-house

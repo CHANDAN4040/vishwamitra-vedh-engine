@@ -1624,6 +1624,166 @@ int vv_lal_kitab_venus_house_flags(int year_of_life, int sun, int moon, int merc
                                         int kayam_grahas, int manda_houses, int *flags);
 ```
 
+Printed pp. 701–703.
+
+```c
+enum {
+    VV_LK_KETU_FIRST_MARS_TWELFTH = 1,
+    VV_LK_KETU_FIRST_SUN_6_OR_7 = 2,
+    VV_LK_KETU_FIRST_ANNUAL_KETU_FIRST = 4,
+    VV_LK_KETU_FIRST_SIXTH_SEVENTH_EMPTY = 8,
+    VV_LK_KETU_FIRST_SECOND_SEVENTH_EMPTY = 16,
+    VV_LK_KETU_FIRST_SUN_SEVENTH = 32
+};
+```
+
+Printed pp. 704–706.
+
+```c
+enum {
+    VV_LK_KETU_SECOND_KETU_ALONE_EIGHTH_CLEAR_OF_NON_RAHU = 1,
+    VV_LK_KETU_SECOND_SUN_TWELFTH = 2,
+    VV_LK_KETU_SECOND_EIGHTH_NON_RAHU_OCCUPIED = 4,
+    VV_LK_KETU_SECOND_FIRST_OCCUPIED = 8
+};
+```
+
+Printed pp. 706–709.
+
+```c
+enum {
+    VV_LK_KETU_THIRD_MARS_TWELFTH = 1,
+    VV_LK_KETU_THIRD_MOON_OR_MARS_EIGHTH = 2,
+    VV_LK_KETU_THIRD_MOON_OR_MARS_3_OR_4 = 4
+};
+```
+
+Printed pp. 709–711.
+
+```c
+enum {
+    VV_LK_KETU_FOURTH_JUPITER_UTTAM = 1,
+    VV_LK_KETU_FOURTH_MOON_MARS_CLEAR_OF_3_OR_4 = 2,
+    VV_LK_KETU_FOURTH_MOON_OR_MARS_3_OR_4 = 4
+};
+```
+
+Printed pp. 712–714.
+
+```c
+enum {
+    VV_LK_KETU_FIFTH_JUPITER_SUN_OR_MOON_4_6_12 = 1,
+    VV_LK_KETU_FIFTH_SATURN_NINTH = 2,
+    VV_LK_KETU_FIFTH_VENUS_FOURTH = 4,
+    VV_LK_KETU_FIFTH_JUPITER_MANDA = 8,
+    VV_LK_KETU_FIFTH_MOON_OR_MARS_3_OR_4 = 16,
+    VV_LK_KETU_FIFTH_SATURN_5_OR_9_MOON_MARS_3_OR_4 = 32
+};
+```
+
+Printed pp. 715–724.
+
+```c
+enum {
+    VV_LK_KETU_SIXTH_KETU_ALONE = 1,
+    VV_LK_KETU_SIXTH_MERCURY_COMPANION = 2,
+    VV_LK_KETU_SIXTH_JUPITER_UTTAM = 4,
+    VV_LK_KETU_SIXTH_VENUS_UTTAM_OR_KAYAM = 8,
+    VV_LK_KETU_SIXTH_JUPITER_MARS_NOT_6_AND_JUPITER_MARS_MERCURY_NOT_12 = 16,
+    VV_LK_KETU_SIXTH_JUPITER_MANDA = 32,
+    VV_LK_KETU_SIXTH_MOON_SECOND = 64,
+    VV_LK_KETU_SIXTH_OTHER_THAN_MERCURY_COMPANION = 128,
+    VV_LK_KETU_SIXTH_JUPITER_OR_VENUS_MANDA = 256,
+    VV_LK_KETU_SIXTH_VENUS_COMPANION = 512
+};
+```
+
+Printed pp. 724–726.
+
+```c
+enum {
+    VV_LK_KETU_SEVENTH_ANNUAL_KETU_FIRST = 1,
+    VV_LK_KETU_SEVENTH_MERCURY_MANDA = 2,
+    VV_LK_KETU_SEVENTH_MERCURY_COMPANION = 4
+};
+```
+
+Printed pp. 727–731.
+
+```c
+enum {
+    VV_LK_KETU_EIGHTH_MERCURY_UTTAM = 1,
+    VV_LK_KETU_EIGHTH_VENUS_UTTAM = 2,
+    VV_LK_KETU_EIGHTH_JUPITER_1_OR_2_OR_MOON_2 = 4,
+    VV_LK_KETU_EIGHTH_SECOND_CLEAR_OF_NON_RAHU = 8,
+    VV_LK_KETU_EIGHTH_OTHER_COMPANION = 16,
+    VV_LK_KETU_EIGHTH_JUPITER_MANDA = 32,
+    VV_LK_KETU_EIGHTH_JUPITER_OR_MARS_6_OR_12 = 64,
+    VV_LK_KETU_EIGHTH_MARS_FOURTH = 128,
+    VV_LK_KETU_EIGHTH_SATURN_OR_MARS_SEVENTH = 256,
+    VV_LK_KETU_EIGHTH_MARS_TWELFTH_SATURN_FIRST = 512
+};
+```
+
+Printed pp. 732–738.
+
+```c
+enum {
+    VV_LK_KETU_NINTH_SEVENTH_OCCUPIED = 1,
+    VV_LK_KETU_NINTH_MOON_UTTAM = 2,
+    VV_LK_KETU_NINTH_JUPITER_OR_RAHU_UTTAM = 4
+};
+```
+
+Printed pp. 738–740.
+
+```c
+enum {
+    VV_LK_KETU_TENTH_SATURN_UTTAM = 1,
+    VV_LK_KETU_TENTH_SATURN_MANDA = 2,
+    VV_LK_KETU_TENTH_MARS_COMPANION = 4,
+    VV_LK_KETU_TENTH_SATURN_ALONE_SIXTH = 8,
+    VV_LK_KETU_TENTH_SATURN_FOURTH = 16
+};
+```
+
+Printed pp. 741–743.
+
+```c
+enum {
+    VV_LK_KETU_ELEVENTH_MERCURY_THIRD = 1,
+    VV_LK_KETU_ELEVENTH_SATURN_THIRD = 2,
+    VV_LK_KETU_ELEVENTH_ANNUAL_KETU_FIRST = 4,
+    VV_LK_KETU_ELEVENTH_SATURN_MANDA = 8,
+    VV_LK_KETU_ELEVENTH_RAHU_FIFTH = 16
+};
+```
+
+Printed pp. 744–748.
+
+```c
+enum {
+    VV_LK_KETU_TWELFTH_KETU_KAYAM = 1,
+    VV_LK_KETU_TWELFTH_SIXTH_CLEAR_OF_NON_RAHU = 2,
+    VV_LK_KETU_TWELFTH_RAHU_MARS_SIXTH = 4,
+    VV_LK_KETU_TWELFTH_RAHU_MOON_SIXTH = 8,
+    VV_LK_KETU_TWELFTH_RAHU_SUN_SIXTH = 16,
+    VV_LK_KETU_TWELFTH_RAHU_VENUS_SIXTH = 32,
+    VV_LK_KETU_TWELFTH_RAHU_MERCURY_SIXTH = 64,
+    VV_LK_KETU_TWELFTH_MOON_SECOND = 128,
+    VV_LK_KETU_TWELFTH_MARS_OR_VENUS_SECOND = 256
+};
+```
+
+Running year 1–120; houses 1–12; caller-assessed graha masks bits 0–8, returns structural premises, not predictions.
+
+```c
+int vv_lal_kitab_ketu_house_flags(int year_of_life, int sun, int moon, int mercury,
+    int venus, int mars, int jupiter, int saturn, int rahu, int ketu,
+    int manda_grahas, int uttam_grahas, int kayam_grahas,
+    int *flags);
+```
+
 Initial selected printed Mars house premises, pp. 491–529. Flags are specific to Mars’s house; they do not constitute a complete reading.
 
 ```c

@@ -2252,6 +2252,182 @@ VV_EXPORT int vv_lal_kitab_sun_moon_reading(int sun, int moon, int mercury, int 
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_ketu_house_flags(int year_of_life, int sun, int moon, int mercury,
+    int venus, int mars, int jupiter, int saturn, int rahu, int ketu,
+    int manda_grahas, int uttam_grahas, int kayam_grahas,
+    int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    if (!flags || year_of_life < 1 || year_of_life > 120 ||
+        ((manda_grahas | uttam_grahas | kayam_grahas) & ~(B(9) - 1)) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+    const unsigned char *annual = varshphal_house[year_of_life - 1];
+    int result = 0;
+    switch (ketu) {
+    case 1: /* pp. 701–703 */
+        if (mars == 12)
+            result |= VV_LK_KETU_FIRST_MARS_TWELFTH;
+        if (sun == 6 || sun == 7)
+            result |= VV_LK_KETU_FIRST_SUN_6_OR_7;
+        if (annual[0] == 1)
+            result |= VV_LK_KETU_FIRST_ANNUAL_KETU_FIRST;
+        if (!occupied[6] && !occupied[7])
+            result |= VV_LK_KETU_FIRST_SIXTH_SEVENTH_EMPTY;
+        if (!occupied[2] && !occupied[7])
+            result |= VV_LK_KETU_FIRST_SECOND_SEVENTH_EMPTY;
+        if (sun == 7)
+            result |= VV_LK_KETU_FIRST_SUN_SEVENTH;
+        break;
+    case 2: /* pp. 704–706 */
+        if (occupied[2] == B(KE) && !(occupied[8] & ~B(RA)))
+            result |= VV_LK_KETU_SECOND_KETU_ALONE_EIGHTH_CLEAR_OF_NON_RAHU;
+        if (sun == 12)
+            result |= VV_LK_KETU_SECOND_SUN_TWELFTH;
+        if (occupied[8] & ~B(RA))
+            result |= VV_LK_KETU_SECOND_EIGHTH_NON_RAHU_OCCUPIED;
+        if (occupied[1])
+            result |= VV_LK_KETU_SECOND_FIRST_OCCUPIED;
+        break;
+    case 3: /* pp. 706–709 */
+        if (mars == 12)
+            result |= VV_LK_KETU_THIRD_MARS_TWELFTH;
+        if (moon == 8 || mars == 8)
+            result |= VV_LK_KETU_THIRD_MOON_OR_MARS_EIGHTH;
+        if (moon == 3 || moon == 4 || mars == 3 || mars == 4)
+            result |= VV_LK_KETU_THIRD_MOON_OR_MARS_3_OR_4;
+        break;
+    case 4: /* pp. 709–711 */
+        if (uttam_grahas & B(JU))
+            result |= VV_LK_KETU_FOURTH_JUPITER_UTTAM;
+        if (!((occupied[3] | occupied[4]) & (B(MO) | B(MA))))
+            result |= VV_LK_KETU_FOURTH_MOON_MARS_CLEAR_OF_3_OR_4;
+        if ((occupied[3] | occupied[4]) & (B(MO) | B(MA)))
+            result |= VV_LK_KETU_FOURTH_MOON_OR_MARS_3_OR_4;
+        break;
+    case 5: /* pp. 712–714 */
+        if ((occupied[4] | occupied[6] | occupied[12]) & (B(JU) | B(SU) | B(MO)))
+            result |= VV_LK_KETU_FIFTH_JUPITER_SUN_OR_MOON_4_6_12;
+        if (saturn == 9)
+            result |= VV_LK_KETU_FIFTH_SATURN_NINTH;
+        if (venus == 4)
+            result |= VV_LK_KETU_FIFTH_VENUS_FOURTH;
+        if (manda_grahas & B(JU))
+            result |= VV_LK_KETU_FIFTH_JUPITER_MANDA;
+        if ((occupied[3] | occupied[4]) & (B(MO) | B(MA)))
+            result |= VV_LK_KETU_FIFTH_MOON_OR_MARS_3_OR_4;
+        if ((saturn == 5 || saturn == 9) && (moon == 3 || moon == 4) && (mars == 3 || mars == 4))
+            result |= VV_LK_KETU_FIFTH_SATURN_5_OR_9_MOON_MARS_3_OR_4;
+        break;
+    case 6: /* pp. 715–724 */
+        if (occupied[6] == B(KE))
+            result |= VV_LK_KETU_SIXTH_KETU_ALONE;
+        if (mercury == 6)
+            result |= VV_LK_KETU_SIXTH_MERCURY_COMPANION;
+        if (uttam_grahas & B(JU))
+            result |= VV_LK_KETU_SIXTH_JUPITER_UTTAM;
+        if ((uttam_grahas | kayam_grahas) & B(VE))
+            result |= VV_LK_KETU_SIXTH_VENUS_UTTAM_OR_KAYAM;
+        if (!(occupied[6] & (B(JU) | B(MA))) && !(occupied[12] & (B(JU) | B(MA) | B(ME))))
+            result |= VV_LK_KETU_SIXTH_JUPITER_MARS_NOT_6_AND_JUPITER_MARS_MERCURY_NOT_12;
+        if (manda_grahas & B(JU))
+            result |= VV_LK_KETU_SIXTH_JUPITER_MANDA;
+        if (moon == 2)
+            result |= VV_LK_KETU_SIXTH_MOON_SECOND;
+        if (occupied[6] & ~(B(KE) | B(ME)))
+            result |= VV_LK_KETU_SIXTH_OTHER_THAN_MERCURY_COMPANION;
+        if (manda_grahas & (B(JU) | B(VE)))
+            result |= VV_LK_KETU_SIXTH_JUPITER_OR_VENUS_MANDA;
+        if (venus == 6)
+            result |= VV_LK_KETU_SIXTH_VENUS_COMPANION;
+        break;
+    case 7: /* pp. 724–726 */
+        if (annual[6] == 1)
+            result |= VV_LK_KETU_SEVENTH_ANNUAL_KETU_FIRST;
+        if (manda_grahas & B(ME))
+            result |= VV_LK_KETU_SEVENTH_MERCURY_MANDA;
+        if (mercury == 7)
+            result |= VV_LK_KETU_SEVENTH_MERCURY_COMPANION;
+        break;
+    case 8: /* pp. 727–731 */
+        if (uttam_grahas & B(ME))
+            result |= VV_LK_KETU_EIGHTH_MERCURY_UTTAM;
+        if (uttam_grahas & B(VE))
+            result |= VV_LK_KETU_EIGHTH_VENUS_UTTAM;
+        if (jupiter == 1 || jupiter == 2 || moon == 2)
+            result |= VV_LK_KETU_EIGHTH_JUPITER_1_OR_2_OR_MOON_2;
+        if (!(occupied[2] & ~B(RA)))
+            result |= VV_LK_KETU_EIGHTH_SECOND_CLEAR_OF_NON_RAHU;
+        if (occupied[8] & ~B(KE))
+            result |= VV_LK_KETU_EIGHTH_OTHER_COMPANION;
+        if (manda_grahas & B(JU))
+            result |= VV_LK_KETU_EIGHTH_JUPITER_MANDA;
+        if ((occupied[6] | occupied[12]) & (B(JU) | B(MA)))
+            result |= VV_LK_KETU_EIGHTH_JUPITER_OR_MARS_6_OR_12;
+        if (mars == 4)
+            result |= VV_LK_KETU_EIGHTH_MARS_FOURTH;
+        if (saturn == 7 || mars == 7)
+            result |= VV_LK_KETU_EIGHTH_SATURN_OR_MARS_SEVENTH;
+        if (mars == 12 && saturn == 1)
+            result |= VV_LK_KETU_EIGHTH_MARS_TWELFTH_SATURN_FIRST;
+        break;
+    case 9: /* pp. 732–738 */
+        if (occupied[7])
+            result |= VV_LK_KETU_NINTH_SEVENTH_OCCUPIED;
+        if (uttam_grahas & B(MO))
+            result |= VV_LK_KETU_NINTH_MOON_UTTAM;
+        if (uttam_grahas & (B(JU) | B(RA)))
+            result |= VV_LK_KETU_NINTH_JUPITER_OR_RAHU_UTTAM;
+        break;
+    case 10: /* pp. 738–740 */
+        if (uttam_grahas & B(SA))
+            result |= VV_LK_KETU_TENTH_SATURN_UTTAM;
+        if (manda_grahas & B(SA))
+            result |= VV_LK_KETU_TENTH_SATURN_MANDA;
+        if (mars == 10)
+            result |= VV_LK_KETU_TENTH_MARS_COMPANION;
+        if (occupied[6] == B(SA))
+            result |= VV_LK_KETU_TENTH_SATURN_ALONE_SIXTH;
+        if (saturn == 4)
+            result |= VV_LK_KETU_TENTH_SATURN_FOURTH;
+        break;
+    case 11: /* pp. 741–743 */
+        if (mercury == 3)
+            result |= VV_LK_KETU_ELEVENTH_MERCURY_THIRD;
+        if (saturn == 3)
+            result |= VV_LK_KETU_ELEVENTH_SATURN_THIRD;
+        if (annual[10] == 1)
+            result |= VV_LK_KETU_ELEVENTH_ANNUAL_KETU_FIRST;
+        if (manda_grahas & B(SA))
+            result |= VV_LK_KETU_ELEVENTH_SATURN_MANDA;
+        if (rahu == 5)
+            result |= VV_LK_KETU_ELEVENTH_RAHU_FIFTH;
+        break;
+    case 12: /* pp. 744–748 */
+        if (kayam_grahas & B(KE))
+            result |= VV_LK_KETU_TWELFTH_KETU_KAYAM;
+        if (!(occupied[6] & ~B(RA)))
+            result |= VV_LK_KETU_TWELFTH_SIXTH_CLEAR_OF_NON_RAHU;
+        if (rahu == 6 && mars == 6)
+            result |= VV_LK_KETU_TWELFTH_RAHU_MARS_SIXTH;
+        if (rahu == 6 && moon == 6)
+            result |= VV_LK_KETU_TWELFTH_RAHU_MOON_SIXTH;
+        if (rahu == 6 && sun == 6)
+            result |= VV_LK_KETU_TWELFTH_RAHU_SUN_SIXTH;
+        if (rahu == 6 && venus == 6)
+            result |= VV_LK_KETU_TWELFTH_RAHU_VENUS_SIXTH;
+        if (rahu == 6 && mercury == 6)
+            result |= VV_LK_KETU_TWELFTH_RAHU_MERCURY_SIXTH;
+        if (moon == 2)
+            result |= VV_LK_KETU_TWELFTH_MOON_SECOND;
+        if (mars == 2 || venus == 2)
+            result |= VV_LK_KETU_TWELFTH_MARS_OR_VENUS_SECOND;
+        break;
+    }
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, int *flags) {
     const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
     int houses[9], occupied[13];
