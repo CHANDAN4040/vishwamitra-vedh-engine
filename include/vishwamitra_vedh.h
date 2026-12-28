@@ -1368,7 +1368,8 @@ enum {
     VV_LK_MARS_SIXTH_KETU_MANDA = 4,
     VV_LK_MARS_SIXTH_MERCURY_EIGHTH = 8,
     VV_LK_MARS_SIXTH_MERCURY_FOURTH = 16,
-    VV_LK_MARS_SIXTH_KETU_8_SATURN_5 = 32
+    VV_LK_MARS_SIXTH_KETU_8_SATURN_5 = 32,
+    VV_LK_MARS_SIXTH_AWAKE_AND_KAYAM = 64
 };
 
 enum {
@@ -1393,7 +1394,8 @@ enum {
 enum {
     VV_LK_MARS_NINTH_MOON_OR_VENUS_COMPANION = 1,
     VV_LK_MARS_NINTH_LONE_MARS = 2,
-    VV_LK_MARS_NINTH_MERCURY_MANDA = 4
+    VV_LK_MARS_NINTH_MERCURY_MANDA = 4,
+    VV_LK_MARS_NINTH_MOON_OR_VENUS_ASPECT = 8
 };
 
 enum {
@@ -1406,7 +1408,8 @@ enum {
     VV_LK_MARS_TENTH_SATURN_FOURTH = 64,
     VV_LK_MARS_TENTH_FIFTH_OCCUPIED = 128,
     VV_LK_MARS_TENTH_SUN_SIXTH = 256,
-    VV_LK_MARS_TENTH_LONE_MARS = 512
+    VV_LK_MARS_TENTH_LONE_MARS = 512,
+    VV_LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT = 1024
 };
 
 enum {
@@ -1428,6 +1431,16 @@ enum {
 
 /* Chart-order houses 1–12; caller-assessed graha masks bits 0–8. */
 VV_API int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, int *flags);
+
+/* Fifth-house Mars alternative drishti table (Lal Kitab 1952, pp. 506–507).
+ * Returns [mode, target house or zero]. This is a reference lookup, not a
+ * determination that the adverse-effect condition applies. */
+enum {
+    VV_LK_MARS5_DRISHTI_UNCHANGED = 0,
+    VV_LK_MARS5_DRISHTI_REDIRECT = 1,
+    VV_LK_MARS5_DRISHTI_BENEFIC = 2
+};
+VV_API int vv_lal_kitab_mars5_drishti_reference(int from_house, double out[2]);
 
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {

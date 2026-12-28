@@ -600,6 +600,7 @@ public final class VishwamitraVedh {
     public static final int LK_MARS_SIXTH_MERCURY_EIGHTH = 8;
     public static final int LK_MARS_SIXTH_MERCURY_FOURTH = 16;
     public static final int LK_MARS_SIXTH_KETU_8_SATURN_5 = 32;
+    public static final int LK_MARS_SIXTH_AWAKE_AND_KAYAM = 64;
     public static final int LK_MARS_SEVENTH_MERCURY_MANDA = 1;
     public static final int LK_MARS_SEVENTH_MERCURY_1_7_8 = 2;
     public static final int LK_MARS_SEVENTH_JUPITER_OR_VENUS_FIRST = 4;
@@ -616,6 +617,7 @@ public final class VishwamitraVedh {
     public static final int LK_MARS_NINTH_MOON_OR_VENUS_COMPANION = 1;
     public static final int LK_MARS_NINTH_LONE_MARS = 2;
     public static final int LK_MARS_NINTH_MERCURY_MANDA = 4;
+    public static final int LK_MARS_NINTH_MOON_OR_VENUS_ASPECT = 8;
     public static final int LK_MARS_TENTH_MOON_FOURTH = 1;
     public static final int LK_MARS_TENTH_SATURN_THIRD = 2;
     public static final int LK_MARS_TENTH_FIFTH_EMPTY = 4;
@@ -626,6 +628,7 @@ public final class VishwamitraVedh {
     public static final int LK_MARS_TENTH_FIFTH_OCCUPIED = 128;
     public static final int LK_MARS_TENTH_SUN_SIXTH = 256;
     public static final int LK_MARS_TENTH_LONE_MARS = 512;
+    public static final int LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT = 1024;
     public static final int LK_MARS_ELEVENTH_JUPITER_TWELFTH = 1;
     public static final int LK_MARS_ELEVENTH_JUPITER_1_TO_10 = 2;
     public static final int LK_MARS_ELEVENTH_JUPITER_ELEVENTH = 4;
@@ -637,6 +640,9 @@ public final class VishwamitraVedh {
     public static final int LK_MARS_TWELFTH_SUN_3_11 = 16;
     public static final int LK_MARS_TWELFTH_MERCURY_4_8 = 32;
     public static final int LK_MARS_TWELFTH_JUPITER_VENUS_KETU_1_3_8_11 = 64;
+    public static final int LK_MARS5_DRISHTI_UNCHANGED = 0;
+    public static final int LK_MARS5_DRISHTI_REDIRECT = 1;
+    public static final int LK_MARS5_DRISHTI_BENEFIC = 2;
     public static final int LK_SUN_JUPITER_MERCURY_COMPANION = 1;
     public static final int LK_SUN_JUPITER_ASPECTS_MOON = 2;
     public static final int LK_SUN_JUPITER_FIFTH_MOON_FOURTH = 4;
@@ -1188,6 +1194,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabMoonHouseFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses);
     public static native double[] lalKitabVenusHouseFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int uttam_grahas, int kayam_grahas, int manda_houses);
     public static native double[] lalKitabMarsHouseFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas);
+    public static native double[] lalKitabMars5DrishtiReference(int from_house);
     public static native double[] lalKitabSunJupiterReading(int sun_house, int jupiter_house, int moon_house, int mercury_house, int saturn_house);
     public static native double[] lalKitabSunMoonReading(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabPhaladeshPage(int graha, int house);

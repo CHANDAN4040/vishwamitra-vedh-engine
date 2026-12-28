@@ -884,6 +884,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMars5DrishtiReference(JNIEnv *env, jclass cls, jint from_house) {
+    double o_out[2];
+    int r = vv_lal_kitab_mars5_drishti_reference(from_house, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_mars5_drishti_reference", r); return NULL; }
+    double all[2];
+    int k = 0;
+    for (int i = 0; i < 2; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 2);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabSunJupiterReading(JNIEnv *env, jclass cls, jint sun_house, jint jupiter_house, jint moon_house, jint mercury_house, jint saturn_house) {
     double o_out[3];
     int r = vv_lal_kitab_sun_jupiter_reading(sun_house, jupiter_house, moon_house, mercury_house, saturn_house, o_out);

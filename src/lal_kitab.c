@@ -2335,6 +2335,8 @@ VV_EXPORT int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int 
             result |= VV_LK_MARS_SIXTH_MERCURY_FOURTH;
         if (ketu == 8 && saturn == 5) /* p. 511, example placement */
             result |= VV_LK_MARS_SIXTH_KETU_8_SATURN_5;
+        if ((kayam_grahas & B(MA)) && !(sleeping_grahas(houses, occupied) & B(MA))) /* p. 510 */
+            result |= VV_LK_MARS_SIXTH_AWAKE_AND_KAYAM;
         break;
     case 7:
         if (manda_grahas & B(ME)) /* p. 513 */
@@ -2373,6 +2375,9 @@ VV_EXPORT int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int 
             result |= VV_LK_MARS_NINTH_LONE_MARS;
         if (manda_grahas & B(ME)) /* p. 522 */
             result |= VV_LK_MARS_NINTH_MERCURY_MANDA;
+        if (lk_aspect[moon - 1].to[0] == 9 || lk_aspect[moon - 1].to[1] == 9 ||
+            lk_aspect[venus - 1].to[0] == 9 || lk_aspect[venus - 1].to[1] == 9) /* pp. 520–521 */
+            result |= VV_LK_MARS_NINTH_MOON_OR_VENUS_ASPECT;
         break;
     case 10:
         if (moon == 4) /* p. 523 */
@@ -2395,6 +2400,8 @@ VV_EXPORT int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int 
             result |= VV_LK_MARS_TENTH_SUN_SIXTH;
         if (occupied[10] == B(MA)) /* p. 524, placement component */
             result |= VV_LK_MARS_TENTH_LONE_MARS;
+        if (occupied[10] == B(MA) && !occupied[4]) /* p. 524, p. 102 ordinary drishti */
+            result |= VV_LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT;
         break;
     case 11:
         if (jupiter == 12) /* p. 526 */
@@ -2426,6 +2433,18 @@ VV_EXPORT int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int 
         break;
     }
     *flags = result;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_mars5_drishti_reference(int from_house, double out[2]) {
+    /* p. 506: unchanged, redirected target, or explicitly benefic. */
+    static const int target[12] = {12, 0, -1, 3, 4, 7, 10, 9, -1, 11, 0, 0};
+    if (!out || from_house < 1 || from_house > 12)
+        return VV_INVALID;
+    const int to = target[from_house - 1];
+    out[0] = to < 0 ? VV_LK_MARS5_DRISHTI_BENEFIC :
+             to > 0 ? VV_LK_MARS5_DRISHTI_REDIRECT : VV_LK_MARS5_DRISHTI_UNCHANGED;
+    out[1] = to > 0 ? to : 0;
     return VV_OK;
 }
 

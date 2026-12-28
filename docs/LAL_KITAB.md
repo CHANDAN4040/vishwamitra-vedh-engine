@@ -687,11 +687,13 @@ read separately.
 
 ### Initial Mars house premises
 
-`vv_lal_kitab_mars_house_flags` reports 69 selected structural and
+`vv_lal_kitab_mars_house_flags` reports 72 selected structural and
 caller-assessed premises across the twelve Mars house readings in the
 1952 Pancholi transcription. These are individually matched premises,
-not a complete condition set or predictions. The remaining chapter
-requires source review before the full Mars work item can be closed.
+not a complete condition set or predictions. The house passages from printed pp. 489–529 have been reviewed against
+the 1952 Pancholi transcription. Remaining contextual qualifications and
+under-specified passages must be assessed separately before closing the
+full Mars work item.
 
 | Mars house | Flag suffix (prefix `VV_LK_MARS_`) | Printed page |
 | --- | --- | --- |
@@ -727,6 +729,7 @@ requires source review before the full Mars work item can be closed.
 | 6 | `SIXTH_MERCURY_EIGHTH` | 512 |
 | 6 | `SIXTH_MERCURY_FOURTH` | 512 |
 | 6 | `SIXTH_KETU_8_SATURN_5` | 511 |
+| 6 | `SIXTH_AWAKE_AND_KAYAM` | 509–510 |
 | 7 | `SEVENTH_MERCURY_MANDA` | 513 |
 | 7 | `SEVENTH_MERCURY_1_7_8` | 515 |
 | 7 | `SEVENTH_JUPITER_OR_VENUS_FIRST` | 514 |
@@ -743,6 +746,7 @@ requires source review before the full Mars work item can be closed.
 | 9 | `NINTH_MOON_OR_VENUS_COMPANION` | 520 |
 | 9 | `NINTH_LONE_MARS` | 521 |
 | 9 | `NINTH_MERCURY_MANDA` | 522 |
+| 9 | `NINTH_MOON_OR_VENUS_ASPECT` | 520–521 |
 | 10 | `TENTH_MOON_FOURTH` | 523 |
 | 10 | `TENTH_SATURN_THIRD` | 524 |
 | 10 | `TENTH_FIFTH_EMPTY` | 524 |
@@ -753,6 +757,7 @@ requires source review before the full Mars work item can be closed.
 | 10 | `TENTH_FIFTH_OCCUPIED` | 524 |
 | 10 | `TENTH_SUN_SIXTH` | 524 |
 | 10 | `TENTH_LONE_MARS` | 524 |
+| 10 | `TENTH_LONE_NO_ORDINARY_ASPECT` | 524 |
 | 11 | `ELEVENTH_JUPITER_TWELFTH` | 526 |
 | 11 | `ELEVENTH_JUPITER_1_TO_10` | 526 |
 | 11 | `ELEVENTH_JUPITER_ELEVENTH` | 526 |
@@ -773,16 +778,68 @@ occupancy, but does not assess whether Mars is awake or the alternative
 condition concerning the elder brother. The second-house companion flags
 exclude the wider influence context on p. 494. The sixth-house Ketu/Saturn
 flag is only the placement portion of the printed example. The lone Mars
-flag in the tenth does not check absence of incoming aspects.
+flag in the tenth is separate from the no-ordinary-aspect flag, which requires
+the fourth house to be empty under the p. 102 arrow table. The sixth-house
+awake/kayam flag uses the existing sleeping-graha convention and the
+caller-assessed kayam mask.
 The seventh-house Mercury/Saturn flag represents the ordered 6/7
-placement only. Ninth-house Moon/Venus aspect support is not included in
-the companion flag, and the tenth-house second-house papi flag uses the
+placement only. Ninth-house Moon/Venus aspect support is reported separately from the
+companion flag using the p. 102 ordinary arrows, and the tenth-house second-house papi flag uses the
 Saturn, Rahu and Ketu category. Twelfth-house Sun 3/11 does not assess
 additional house-enmity conditions. These contextual qualifications must
 be evaluated separately.
 
 Each output is a house-specific bitmask. Manda and kayam are caller inputs;
 invalid arguments leave the output unchanged.
+
+The remaining source-dependent contexts are not silently inferred:
+
+- pp. 489–494: individual papi/nek/bad classifications, household conditions
+  and the distinction between companionship and wider planetary influence.
+- pp. 495–502: contextual Mars bad/manda and the full support exceptions,
+  including an incomplete Sun/companion phrase in the Hindi transcription.
+- pp. 503–505: general Mars bad/Manglik passages across houses include
+  age, relational, palm and household contexts; they are not stand-alone
+  house-specific predicates.
+- pp. 506–512: alternate drishti applicability, elder-brother status,
+  uttam assessments (not passed to this API) and contextual Sun/Moon help.
+- pp. 513–524: qualitative interpretations, the text's sleeping-Mars
+  exception for house 8 (in tension with the general pakka-house rule),
+  and non-ordinary or otherwise unspecified support.
+- pp. 525–529: uttam/manda assessments, household context and the
+  distinction between a house's condition and a graha's condition.
+  Multi-occupant house enmity is not specified precisely in the passage.
+
+These are reference-based structural calculations; the narrative passages
+and personal outcomes are not calculated.
+
+### Mars in the fifth: exceptional drishti reference
+
+`vv_lal_kitab_mars5_drishti_reference` indexes the alternative table on
+printed p. 506, discussed further on p. 507. It returns a mode and a target
+house, with target zero for unchanged or explicitly benefic entries.
+The source-house mappings are:
+
+| Source house | Mode | Target |
+| --- | --- | --- |
+| 1 | redirect | 12 |
+| 2 | unchanged | — |
+| 3 | benefic | — |
+| 4 | redirect | 3 |
+| 5 | redirect | 4 |
+| 6 | redirect | 7 |
+| 7 | redirect | 10 |
+| 8 | redirect | 9 |
+| 9 | benefic | — |
+| 10 | redirect | 11 |
+| 11 | unchanged | — |
+| 12 | unchanged | — |
+
+The lookup does not change the normal drishti API or decide whether the
+alternative applies. The passage refers to adverse influence and retains
+the ordinary graha relationships and Moon/Venus exception. The caller
+must assess that context; a row marked benefic is a traditional rule
+classification, not a prediction.
 
 ### Sun–Saturn conjunction and graha states
 

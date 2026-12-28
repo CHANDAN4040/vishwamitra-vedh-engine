@@ -822,7 +822,7 @@ def check_mars_house_flags(lib):
     fn = lib.vv_lal_kitab_mars_house_flags
     fn.argtypes = [i] * 11 + [ct.POINTER(i)]
     rnd = random.Random(1952489)
-    counts = (4, 3, 8, 8, 3, 6, 4, 9, 3, 10, 4, 7)
+    counts = (4, 3, 8, 8, 3, 7, 4, 9, 4, 11, 4, 7)
     for h, count in enumerate(counts, 1):
         seen = 0
         for _ in range(12000):
@@ -858,7 +858,7 @@ def check_mars_house_flags(lib):
                          bad & (32 | 1 | 4),
                          bad & 256,
                          me == 8,
-                         me == 4, (ke, sa) == (8, 5)]
+                         me == 4, (ke, sa) == (8, 5), bool(fixed & 16) and 12 in chart]
             elif h == 7:
                 rules = [bad & 4,
                          me in (1, 7, 8),
@@ -876,7 +876,7 @@ def check_mars_house_flags(lib):
             elif h == 9:
                 rules = [mo == ma or ve == ma,
                          chart.count(9) == 1,
-                         bad & 4]
+                         bad & 4, bool({mo, ve} & {3, 5})]
             elif h == 10:
                 rules = [mo == 4, sa == 3, 5 not in chart,
                          sa == 10,
@@ -884,7 +884,7 @@ def check_mars_house_flags(lib):
                          su == 4 or mo == 6,
                          sa == 4,
                          5 in chart,
-                         su == 6, chart.count(10) == 1]
+                         su == 6, chart.count(10) == 1, chart.count(10) == 1 and 4 not in chart]
             elif h == 11:
                 rules = [ju == 12,
                          ju <= 10,
@@ -916,6 +916,22 @@ def check_mars_house_flags(lib):
         out = i(42)
         assert fn(*args, ct.byref(out)) == -1 and out.value == 42
     assert fn(*valid, None) == -1
+
+
+def check_mars5_drishti_reference(lib):
+    fn = lib.vv_lal_kitab_mars5_drishti_reference
+    fn.argtypes = [ct.c_int, ct.POINTER(ct.c_double)]
+    # p. 506 table, transcribed independently in source-house order.
+    expected = {1: (1, 12), 2: (0, 0), 3: (2, 0), 4: (1, 3),
+                5: (1, 4), 6: (1, 7), 7: (1, 10), 8: (1, 9),
+                9: (2, 0), 10: (1, 11), 11: (0, 0), 12: (0, 0)}
+    for house, pair in expected.items():
+        out = (ct.c_double * 2)(42, 42)
+        assert fn(house, out) == 0 and tuple(out) == pair
+    for house in (-1, 0, 13, 100):
+        out = (ct.c_double * 2)(42, 42)
+        assert fn(house, out) == -1 and tuple(out) == (42, 42)
+    assert fn(1, None) == -1
 
 
 def check_venus_house_flags(lib):
@@ -2204,6 +2220,7 @@ def main(library):
     check_moon_house_flags(lib)
     check_venus_house_flags(lib)
     check_mars_house_flags(lib)
+    check_mars5_drishti_reference(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 
