@@ -773,6 +773,14 @@ int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus,
                                             int ketu, double out[12]);
 ```
 
+Printed pp. 945–946, 949. Year 1–120. Returns the exact Jupiter, Moon, Mercury, Rahu house, phase 1 through year 42 or 2 thereafter, exact five-occupant house, and whether that five excludes Mercury and contains exactly one node. Absent groups give zero fields.
+
+```c
+int vv_lal_kitab_group_context(int year_of_life, int sun, int moon, int mercury,
+                                      int venus, int mars, int jupiter, int saturn, int rahu,
+                                      int ketu, double out[4]);
+```
+
 Additional three-graha placement components, printed pp. 920–942. A match checks only the specified houses, including with other occupants. Flags are independent of vv_lal_kitab_triple_flags.
 
 ```c

@@ -1181,6 +1181,25 @@ def check_large_group_readings(lib):
     assert flags(*([1] * 9), None) == -1
 
 
+def check_group_context(lib):
+    from itertools import combinations
+    f = lib.vv_lal_kitab_group_context
+    f.argtypes = [ct.c_int] * 10 + [ct.POINTER(ct.c_double)]
+    out = (ct.c_double * 4)()
+    for group in combinations(range(9), 5):
+        for house in range(1, 13):
+            chart = [house if g in group else house % 12 + 1 for g in range(9)]
+            four = not set(group).intersection({1,2,5,7})
+            special = 2 not in group and len(set(group).intersection({7,8})) == 1
+            for year, phase in [(1,1), (42,1), (43,2), (120,2)]:
+                assert f(year, *chart, out) == 0
+                assert out[:] == [chart[5] if four else 0, phase if four else 0, house, special]
+    assert f(42, *([3]*9), out) == 0 and out[:] == [0]*4
+    for args in [[0]+[1]*9, [121]+[1]*9, [1]*9+[13], [1,0]+[1]*8]:
+        assert f(*args, out) == -1 and out[:] == [0]*4
+    assert f(*([1]*10), None) == -1
+
+
 def check_extra_triples(lib):
     import itertools
     f = lib.vv_lal_kitab_extra_triple_flags
@@ -2287,6 +2306,7 @@ def main(library):
     check_pair_readings(lib)
     check_group_reading_pages(lib)
     check_large_group_readings(lib)
+    check_group_context(lib)
     check_extra_triples(lib)
     check_triple_flags(lib)
     check_jupiter_first_flags(lib)

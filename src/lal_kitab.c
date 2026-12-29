@@ -1047,6 +1047,29 @@ VV_EXPORT int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, i
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_group_context(int year_of_life, int sun, int moon, int mercury,
+                                      int venus, int mars, int jupiter, int saturn, int rahu,
+                                      int ketu, double out[4]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!out || year_of_life < 1 || year_of_life > 120 || read_houses(in, h, occ) != VV_OK)
+        return VV_INVALID;
+    const int four = occ[jupiter] == (B(JU) | B(MO) | B(ME) | B(RA));
+    out[0] = four ? jupiter : 0;
+    out[1] = four ? (year_of_life <= 42 ? 1 : 2) : 0;
+    out[2] = out[3] = 0;
+    for (int house = 1; house <= 12; ++house) {
+        int count = 0;
+        for (int mask = occ[house]; mask; mask &= mask - 1) ++count;
+        if (count != 5) continue;
+        const int nodes = occ[house] & (B(RA) | B(KE));
+        out[2] = house;
+        out[3] = !(occ[house] & B(ME)) && (nodes == B(RA) || nodes == B(KE));
+        break;
+    }
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars,
                                            int jupiter, int saturn, int rahu, int ketu, int *flags) {
     static const struct { int a, b, c, allowed, flag; } rules[] = {

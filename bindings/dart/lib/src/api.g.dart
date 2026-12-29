@@ -1342,6 +1342,9 @@ external int _vv_lal_kitab_group_page(int grahas, Pointer<Int32> printed_page);
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_chart_reading_pages', assetId: _asset)
 external int _vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_group_context', assetId: _asset)
+external int _vv_lal_kitab_group_context(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_extra_triple_flags', assetId: _asset)
 external int _vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
 
@@ -2805,6 +2808,16 @@ List<double>? lalKitabChartReadingPages(int sun, int moon, int mercury, int venu
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_chart_reading_pages', r);
     return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabGroupContext(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_out = arena<Double>(4);
+    final r = _vv_lal_kitab_group_context(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_group_context', r);
+    return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
   });
 }
 

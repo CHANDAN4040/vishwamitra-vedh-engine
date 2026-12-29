@@ -647,6 +647,15 @@ from a chart's placements. Single occupants use the house-specific
 reading, pairs use their pair entry, and larger groups use their
 exact group entry. Empty and unindexed houses return zero.
 
+`vv_lal_kitab_group_context` uses running years 1–120. For Jupiter,
+Moon, Mercury and Rahu alone together, the first two fields give
+their house and the period on printed pp. 945–946 (1 through year 42,
+2 from year 43). The next two fields identify a house with exactly
+five grahas and test the opening condition of p. 949, excluding Mercury
+and including exactly one node. A missing group yields two zeros.
+The two groups can coexist. The function reports placements and timing
+only, without evaluating the text's narrative outcomes.
+
 `vv_lal_kitab_large_group_flags` matches the explicit placements
 on pp. 945–949. It reports the fourth-graha groups in their named
 houses, including the empty house 11 condition for Jupiter, Sun, Venus
