@@ -692,6 +692,14 @@
   "VV_LK_SAVINGS_SUN_MERCURY": 2,
   "VV_LK_SAVINGS_JUPITER_SATURN": 4,
   "VV_LK_SAVINGS_MERCURY_SATURN": 8,
+  "VV_LK_PLACEMENT_RAHU_1_7_YEAR_21": 1,
+  "VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21": 2,
+  "VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25": 4,
+  "VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25": 8,
+  "VV_LK_PLACEMENT_SUN_MERCURY_RAHU": 16,
+  "VV_LK_PLACEMENT_MERCURY_8": 32,
+  "VV_LK_PLACEMENT_FOURTH_FROM_VENUS": 64,
+  "VV_LK_PLACEMENT_EIGHTH_FROM_VENUS": 128,
   "VV_LK_MARRIAGE_VENUS4_AGE": 1,
   "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
   "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -4384,6 +4392,89 @@
      "type": "double",
      "kind": "out_array",
      "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_wealth_average",
+   "ret": "int",
+   "params": [
+    {
+     "name": "favourable",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "adverse",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_marriage_placements",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
     }
    ]
   },

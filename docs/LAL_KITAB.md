@@ -948,6 +948,13 @@ directional friendship table and the existing kayam calculation.
 Nek houses and companion relationships are supplied as contextual
 assessments.
 
+The p. 1116 worked calculation is available as `vv_lal_kitab_wealth_average`.
+Two disjoint caller masks classify all nine grahas. Five favourable and
+four adverse return [5, 4, 1, 9.5, 19/24]. The last two fields are the
+arithmetic mean of 9 + favourable count and 9 − adverse count, and that
+mean divided by twelve. These numbers reproduce traditional arithmetic
+and do not estimate income or asset values.
+
 ### Marriage passage
 
 `vv_lal_kitab_marriage_flags` evaluates the following printed criteria
@@ -990,6 +997,15 @@ Saturn in 1, 2, 7, 10 or 12 meets the common Saturn row. The second
 table uses Mars for 3, 6, 8 and 9, the Moon for 4, and Jupiter for 5.
 The named graha must occupy 2, 10, 11 or 12, or its own pakka house.
 The Moon entry in column 4 also returns the caution printed there.
+
+`vv_lal_kitab_marriage_placements` reports natal conditions separately
+from annual charts. Printed p. 1081 supplies Rahu in 1 or 7 and Rahu
+sharing Venus's house at year 21, plus Sun with Venus in years 22–25
+with separate endpoint flags combined in one bit. Only co-location is
+tested for the conjunctions. Page 1084 supplies Sun with Mercury and
+Rahu, Mercury in 8, and presence of Sun, Mars or Saturn in the fourth
+or eighth house counted inclusively from Venus. No relationship
+outcome, companion assessment or personal circumstance is inferred.
 
 ### Rajayoga placement patterns
 

@@ -2066,6 +2066,31 @@ int vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, int venus,
                                              double out[4]);
 ```
 
+Printed p. 1116. Caller-supplied disjoint favourable and adverse chart masks must classify all nine grahas. Returns their counts, difference, traditional mean and mean divided by twelve.
+
+```c
+int vv_lal_kitab_wealth_average(int favourable, int adverse, double out[5]);
+
+enum {
+    VV_LK_PLACEMENT_RAHU_1_7_YEAR_21 = 1,
+    VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21 = 2,
+    VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25 = 4,
+    VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25 = 8,
+    VV_LK_PLACEMENT_SUN_MERCURY_RAHU = 16,
+    VV_LK_PLACEMENT_MERCURY_8 = 32,
+    VV_LK_PLACEMENT_FOURTH_FROM_VENUS = 64,
+    VV_LK_PLACEMENT_EIGHTH_FROM_VENUS = 128
+};
+```
+
+Natal placement components of printed pp. 1081 and 1084. Running year 1–120. The last two bits use Sun, Mars or Saturn.
+
+```c
+int vv_lal_kitab_marriage_placements(int year_of_life, int sun, int moon,
+                                            int mercury, int venus, int mars, int jupiter,
+                                            int saturn, int rahu, int ketu, int *flags);
+```
+
 Traditional wealth-reading references (printed pp. 1111, 1113–1114). Return occupant masks for houses 11, 12, 9, 2 and 5, then the separate-kayam pair mask (Jupiter/Sun, Sun/Mercury, Jupiter/Saturn, Mercury/Saturn) and isolated-conjunction mask (Mercury/Jupiter, Venus/Jupiter, Saturn/Sun). First pair in each mask is bit 0.
 
 ```c

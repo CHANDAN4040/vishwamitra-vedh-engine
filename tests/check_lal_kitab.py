@@ -1755,6 +1755,42 @@ def check_mars_context_flags(lib):
     assert flags(*([1] * 9), None) == -1
 
 
+def check_reference_context(lib):
+    avg = lib.vv_lal_kitab_wealth_average
+    avg.argtypes = [ct.c_int, ct.c_int, ct.POINTER(ct.c_double)]
+    out = (ct.c_double * 5)()
+    for good in range(512):
+        n = bin(good).count('1')
+        assert avg(good, 511-good, out) == 0
+        assert out[:] == [n, 9-n, 2*n-9, 4.5+n, (9+2*n)/24]
+    assert avg(31, 480, out) == 0 and out[:] == [5,4,1,9.5,19/24]
+    for a,b in [(1,1),(1,0),(512,511),(-1,0),(511,511)]:
+        assert avg(a,b,out) == -1 and out[3] == 9.5
+    assert avg(31,480,None) == -1
+    f = lib.vv_lal_kitab_marriage_placements
+    f.argtypes = [ct.c_int]*10 + [ct.POINTER(ct.c_int)]
+    value = ct.c_int()
+    seen = 0
+    for year in (1,20,21,22,23,24,25,26,120):
+        for v in range(1,13):
+            for s in range(1,13):
+                for r in range(1,13):
+                    me = s if r == s else 8
+                    offsets = {(g-v)%12 for g in (s,3,10)}
+                    conditions = [year == 21 and r in (1,7), year == 21 and r == v,
+                                  year in (22,23,24,25) and s == v, year in (22,25) and s == v,
+                                  s == me == r, me == 8, 3 in offsets, 7 in offsets]
+                    want = sum(1<<i for i,c in enumerate(conditions) if c)
+                    assert f(year,s,2,me,v,3,4,10,r,11,ct.byref(value)) == 0
+                    assert value.value == want
+                    seen |= want
+    assert seen == 255
+    for args in [[0]+[1]*9,[121]+[1]*9,[21]*10,[1]*9+[0]]:
+        value.value = -1
+        assert f(*args,ct.byref(value)) == -1 and value.value == -1
+    assert f(*([1]*10),None) == -1
+
+
 def check_wealth_references(lib):
     i, d = ct.c_int, ct.c_double
     lookup = lib.vv_lal_kitab_wealth_references
@@ -2293,6 +2329,7 @@ def main(library):
     check_mars_flags(lib)
     check_sun_saturn_state(lib)
     check_mars_context_flags(lib)
+    check_reference_context(lib)
     check_wealth_references(lib)
     check_wealth_savings_pairs(lib)
     check_marriage_flags(lib)

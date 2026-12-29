@@ -692,6 +692,14 @@ export const CONSTANTS = {
  "VV_LK_SAVINGS_SUN_MERCURY": 2,
  "VV_LK_SAVINGS_JUPITER_SATURN": 4,
  "VV_LK_SAVINGS_MERCURY_SATURN": 8,
+ "VV_LK_PLACEMENT_RAHU_1_7_YEAR_21": 1,
+ "VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21": 2,
+ "VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25": 4,
+ "VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25": 8,
+ "VV_LK_PLACEMENT_SUN_MERCURY_RAHU": 16,
+ "VV_LK_PLACEMENT_MERCURY_8": 32,
+ "VV_LK_PLACEMENT_FOURTH_FROM_VENUS": 64,
+ "VV_LK_PLACEMENT_EIGHTH_FROM_VENUS": 128,
  "VV_LK_MARRIAGE_VENUS4_AGE": 1,
  "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
  "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -4784,6 +4792,100 @@ export const SIGNATURES = {
     "out_array",
     "double",
     4
+   ]
+  ]
+ },
+ "vv_lal_kitab_wealth_average": {
+  "ret": "int",
+  "params": [
+   [
+    "favourable",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "adverse",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    5
+   ]
+  ]
+ },
+ "vv_lal_kitab_marriage_placements": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
    ]
   ]
  },

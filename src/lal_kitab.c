@@ -2671,6 +2671,46 @@ VV_EXPORT int vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, 
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_wealth_average(int favourable, int adverse, double out[5]) {
+    if (!out || favourable < 0 || adverse < 0 || (favourable & adverse) ||
+        (favourable | adverse) != B(9) - 1) return VV_INVALID;
+    int good = 0;
+    for (int g = 0; g < 9; ++g) good += (favourable >> g) & 1;
+    const int bad = 9 - good;
+    out[0] = good;
+    out[1] = bad;
+    out[2] = good - bad;
+    out[3] = ((9 + good) + (9 - bad)) / 2.0;
+    out[4] = out[3] / 12;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_marriage_placements(int year_of_life, int sun, int moon,
+                                            int mercury, int venus, int mars, int jupiter,
+                                            int saturn, int rahu, int ketu, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!flags || year_of_life < 1 || year_of_life > 120 || read_houses(in, h, occ))
+        return VV_INVALID;
+    int result = 0;
+    if (year_of_life == 21) {
+        if (rahu == 1 || rahu == 7) result |= VV_LK_PLACEMENT_RAHU_1_7_YEAR_21;
+        if (rahu == venus) result |= VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21;
+    }
+    if (sun == venus && year_of_life >= 22 && year_of_life <= 25) {
+        result |= VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25;
+        if (year_of_life == 22 || year_of_life == 25)
+            result |= VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25;
+    }
+    if (sun == mercury && mercury == rahu) result |= VV_LK_PLACEMENT_SUN_MERCURY_RAHU;
+    if (mercury == 8) result |= VV_LK_PLACEMENT_MERCURY_8;
+    const int group = B(SU) | B(MA) | B(SA);
+    if (occ[1 + (venus + 2) % 12] & group) result |= VV_LK_PLACEMENT_FOURTH_FROM_VENUS;
+    if (occ[1 + (venus + 6) % 12] & group) result |= VV_LK_PLACEMENT_EIGHTH_FROM_VENUS;
+    *flags = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus,
                                              int mars, int jupiter, int saturn, int rahu,
                                              int ketu, double out[7]) {

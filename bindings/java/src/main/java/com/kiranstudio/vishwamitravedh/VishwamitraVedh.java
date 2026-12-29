@@ -698,6 +698,14 @@ public final class VishwamitraVedh {
     public static final int LK_SAVINGS_SUN_MERCURY = 2;
     public static final int LK_SAVINGS_JUPITER_SATURN = 4;
     public static final int LK_SAVINGS_MERCURY_SATURN = 8;
+    public static final int LK_PLACEMENT_RAHU_1_7_YEAR_21 = 1;
+    public static final int LK_PLACEMENT_RAHU_VENUS_YEAR_21 = 2;
+    public static final int LK_PLACEMENT_SUN_VENUS_YEARS_22_25 = 4;
+    public static final int LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25 = 8;
+    public static final int LK_PLACEMENT_SUN_MERCURY_RAHU = 16;
+    public static final int LK_PLACEMENT_MERCURY_8 = 32;
+    public static final int LK_PLACEMENT_FOURTH_FROM_VENUS = 64;
+    public static final int LK_PLACEMENT_EIGHTH_FROM_VENUS = 128;
     public static final int LK_MARRIAGE_VENUS4_AGE = 1;
     public static final int LK_MARRIAGE_VENUS4_OBSTRUCTION = 2;
     public static final int LK_MARRIAGE_SATURN6_CAUTION = 4;
@@ -1233,6 +1241,8 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabMarsContextFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabSunSaturnState(int year_of_life, int sun_house, int saturn_house, int manda_grahas);
     public static native double[] lalKitabWealthSavingsPairs(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int nek_houses, int companion_pairs);
+    public static native double[] lalKitabWealthAverage(int favourable, int adverse);
+    public static native double[] lalKitabMarriagePlacements(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabWealthReferences(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabMarriageFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabMarriageAnnualFlags(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);

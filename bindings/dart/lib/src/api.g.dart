@@ -701,6 +701,14 @@ const int LK_SAVINGS_JUPITER_SUN = 1;
 const int LK_SAVINGS_SUN_MERCURY = 2;
 const int LK_SAVINGS_JUPITER_SATURN = 4;
 const int LK_SAVINGS_MERCURY_SATURN = 8;
+const int LK_PLACEMENT_RAHU_1_7_YEAR_21 = 1;
+const int LK_PLACEMENT_RAHU_VENUS_YEAR_21 = 2;
+const int LK_PLACEMENT_SUN_VENUS_YEARS_22_25 = 4;
+const int LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25 = 8;
+const int LK_PLACEMENT_SUN_MERCURY_RAHU = 16;
+const int LK_PLACEMENT_MERCURY_8 = 32;
+const int LK_PLACEMENT_FOURTH_FROM_VENUS = 64;
+const int LK_PLACEMENT_EIGHTH_FROM_VENUS = 128;
 const int LK_MARRIAGE_VENUS4_AGE = 1;
 const int LK_MARRIAGE_VENUS4_OBSTRUCTION = 2;
 const int LK_MARRIAGE_SATURN6_CAUTION = 4;
@@ -1410,6 +1418,12 @@ external int _vv_lal_kitab_sun_saturn_state(int year_of_life, int sun_house, int
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_wealth_savings_pairs', assetId: _asset)
 external int _vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int nek_houses, int companion_pairs, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_wealth_average', assetId: _asset)
+external int _vv_lal_kitab_wealth_average(int favourable, int adverse, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_marriage_placements', assetId: _asset)
+external int _vv_lal_kitab_marriage_placements(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_wealth_references', assetId: _asset)
 external int _vv_lal_kitab_wealth_references(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
@@ -3038,6 +3052,26 @@ List<double>? lalKitabWealthSavingsPairs(int sun, int moon, int mercury, int ven
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_wealth_savings_pairs', r);
     return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabWealthAverage(int favourable, int adverse) {
+  return using((arena) {
+    final o_out = arena<Double>(5);
+    final r = _vv_lal_kitab_wealth_average(favourable, adverse, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_wealth_average', r);
+    return <double>[...o_out.asTypedList(5).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabMarriagePlacements(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_marriage_placements(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_marriage_placements', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 
