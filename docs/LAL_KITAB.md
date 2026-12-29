@@ -654,6 +654,44 @@ and Mercury in 3. On p. 946, the Sun, Moon, Mars and Saturn occupy
 houses 2, 6, 8 and 12 in any order. For the named five-graha group on
 p. 949 the API reports whether its shared house is in 1–6 or 7–12.
 
+`vv_lal_kitab_extra_triple_flags` returns a separate placement mask.
+All three named grahas must occupy the same listed house. Other occupants
+are permitted. A match identifies only the placement component, including
+exceptions. On p. 928 the house 3 condition applies to any of Jupiter,
+Saturn or Rahu alongside a Sun–Moon–Mercury conjunction anywhere.
+On p. 930 the house 3 condition requires Saturn in 12. The function neither infers personal circumstances nor
+generates predictions. The prefix below is `VV_LK_EXTRA_`.
+
+| Flag | Houses | Printed page |
+| --- | --- | --- |
+| `JU_SU_RA_5` | 5 | 920 |
+| `JU_SU_KE_5` | 5 | 920 |
+| `JU_MO_VE_7` | 7 | 921 |
+| `JU_MO_ME_2_3_4` | 2,3,4 | 921–922 |
+| `JU_MO_SA_2_9_11` | 2,9,11 | 922 |
+| `JU_MO_RA_12` | 12 | 922 |
+| `JU_SA_RA_2_12` | 2,12 | 926–927 |
+| `SU_MO_VE_9` | 9 | 928 |
+| `SU_MO_ME_WITH_JU_SA_RA_ANY_3` | any | 928 |
+| `SU_MO_ME_1_7_10_2` | 1,7,10,2 | 928 |
+| `SU_MO_RA_5` | 5 | 928 |
+| `SU_VE_ME_8` | 8 | 930 |
+| `SU_VE_ME_3_SA_12` | 3 | 930 |
+| `SU_VE_ME_9_10` | 9,10 | 930 |
+| `SU_VE_RA_1` | 1 | 931 |
+| `SU_VE_KE_1` | 1 | 931 |
+| `MO_MA_ME_1_4_5` | 1,4,5 | 936 |
+| `MO_MA_SA_11` | 11 | 936 |
+| `MO_MA_SA_3_4_8` | 3,4,8 | 936 |
+| `MO_ME_SA_4` | 4 | 937 |
+| `MO_SA_RA_12` | 12 | 938 |
+| `VE_MA_ME_3` | 3 | 938 |
+| `VE_ME_RA_7` | 7 | 940 |
+| `VE_ME_KE_7` | 7 | 940 |
+| `MA_ME_SA_6` | 6 | 941 |
+| `MA_ME_SA_2_12` | 2,12 | 941 |
+| `ME_RA_KE_1` | 1 | 942 |
+
 `vv_lal_kitab_triple_flags` detects these placement criteria using
 the exact houses named on printed pp. 923–933. The flag names below
 omit the common `VV_LK_TRIPLE_` prefix.

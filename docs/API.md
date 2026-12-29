@@ -773,6 +773,177 @@ int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus,
                                             int ketu, double out[12]);
 ```
 
+Additional three-graha placement components, printed pp. 920–942. A match checks only the specified houses, including with other occupants. Flags are independent of vv_lal_kitab_triple_flags.
+
+```c
+enum {
+    VV_LK_EXTRA_JU_SU_RA_5 = 1,
+```
+
+920
+
+```c
+VV_LK_EXTRA_JU_SU_KE_5 = 2,
+```
+
+920
+
+```c
+VV_LK_EXTRA_JU_MO_VE_7 = 4,
+```
+
+921
+
+```c
+VV_LK_EXTRA_JU_MO_ME_2_3_4 = 8,
+```
+
+921–922
+
+```c
+VV_LK_EXTRA_JU_MO_SA_2_9_11 = 16,
+```
+
+922
+
+```c
+VV_LK_EXTRA_JU_MO_RA_12 = 32,
+```
+
+922
+
+```c
+VV_LK_EXTRA_JU_SA_RA_2_12 = 64,
+```
+
+926–927
+
+```c
+VV_LK_EXTRA_SU_MO_VE_9 = 128,
+```
+
+928
+
+```c
+VV_LK_EXTRA_SU_MO_ME_WITH_JU_SA_RA_ANY_3 = 256,
+```
+
+928
+
+```c
+VV_LK_EXTRA_SU_MO_ME_1_7_10_2 = 512,
+```
+
+928
+
+```c
+VV_LK_EXTRA_SU_MO_RA_5 = 1024,
+```
+
+928
+
+```c
+VV_LK_EXTRA_SU_VE_ME_8 = 2048,
+```
+
+930
+
+```c
+VV_LK_EXTRA_SU_VE_ME_3_SA_12 = 4096,
+```
+
+930
+
+```c
+VV_LK_EXTRA_SU_VE_ME_9_10 = 8192,
+```
+
+930
+
+```c
+VV_LK_EXTRA_SU_VE_RA_1 = 16384,
+```
+
+931
+
+```c
+VV_LK_EXTRA_SU_VE_KE_1 = 32768,
+```
+
+931
+
+```c
+VV_LK_EXTRA_MO_MA_ME_1_4_5 = 65536,
+```
+
+936
+
+```c
+VV_LK_EXTRA_MO_MA_SA_11 = 131072,
+```
+
+936
+
+```c
+VV_LK_EXTRA_MO_MA_SA_3_4_8 = 262144,
+```
+
+936
+
+```c
+VV_LK_EXTRA_MO_ME_SA_4 = 524288,
+```
+
+937
+
+```c
+VV_LK_EXTRA_MO_SA_RA_12 = 1048576,
+```
+
+938
+
+```c
+VV_LK_EXTRA_VE_MA_ME_3 = 2097152,
+```
+
+938
+
+```c
+VV_LK_EXTRA_VE_ME_RA_7 = 4194304,
+```
+
+940
+
+```c
+VV_LK_EXTRA_VE_ME_KE_7 = 8388608,
+```
+
+940
+
+```c
+VV_LK_EXTRA_MA_ME_SA_6 = 16777216,
+```
+
+941
+
+```c
+VV_LK_EXTRA_MA_ME_SA_2_12 = 33554432,
+```
+
+941
+
+```c
+VV_LK_EXTRA_ME_RA_KE_1 = 67108864,
+```
+
+942
+
+```c
+};
+int vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars,
+                                           int jupiter, int saturn, int rahu, int ketu, int *flags);
+```
+
 Explicit multi-graha house criteria in the 1952 text, pp. 923–933.
 
 ```c

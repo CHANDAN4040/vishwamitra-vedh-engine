@@ -1047,6 +1047,52 @@ VV_EXPORT int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, i
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars,
+                                           int jupiter, int saturn, int rahu, int ketu, int *flags) {
+    static const struct { int a, b, c, allowed, flag; } rules[] = {
+        {JU, SU, RA, H(5), VV_LK_EXTRA_JU_SU_RA_5},
+        {JU, SU, KE, H(5), VV_LK_EXTRA_JU_SU_KE_5},
+        {JU, MO, VE, H(7), VV_LK_EXTRA_JU_MO_VE_7},
+        {JU, MO, ME, H(2) | H(3) | H(4), VV_LK_EXTRA_JU_MO_ME_2_3_4},
+        {JU, MO, SA, H(2) | H(9) | H(11), VV_LK_EXTRA_JU_MO_SA_2_9_11},
+        {JU, MO, RA, H(12), VV_LK_EXTRA_JU_MO_RA_12},
+        {JU, SA, RA, H(2) | H(12), VV_LK_EXTRA_JU_SA_RA_2_12},
+        {SU, MO, VE, H(9), VV_LK_EXTRA_SU_MO_VE_9},
+        {SU, MO, ME, H(1) | H(7) | H(10) | H(2), VV_LK_EXTRA_SU_MO_ME_1_7_10_2},
+        {SU, MO, RA, H(5), VV_LK_EXTRA_SU_MO_RA_5},
+        {SU, VE, ME, H(8), VV_LK_EXTRA_SU_VE_ME_8},
+        {SU, VE, ME, H(9) | H(10), VV_LK_EXTRA_SU_VE_ME_9_10},
+        {SU, VE, RA, H(1), VV_LK_EXTRA_SU_VE_RA_1},
+        {SU, VE, KE, H(1), VV_LK_EXTRA_SU_VE_KE_1},
+        {MO, MA, ME, H(1) | H(4) | H(5), VV_LK_EXTRA_MO_MA_ME_1_4_5},
+        {MO, MA, SA, H(11), VV_LK_EXTRA_MO_MA_SA_11},
+        {MO, MA, SA, H(3) | H(4) | H(8), VV_LK_EXTRA_MO_MA_SA_3_4_8},
+        {MO, ME, SA, H(4), VV_LK_EXTRA_MO_ME_SA_4},
+        {MO, SA, RA, H(12), VV_LK_EXTRA_MO_SA_RA_12},
+        {VE, MA, ME, H(3), VV_LK_EXTRA_VE_MA_ME_3},
+        {VE, ME, RA, H(7), VV_LK_EXTRA_VE_ME_RA_7},
+        {VE, ME, KE, H(7), VV_LK_EXTRA_VE_ME_KE_7},
+        {MA, ME, SA, H(6), VV_LK_EXTRA_MA_ME_SA_6},
+        {MA, ME, SA, H(2) | H(12), VV_LK_EXTRA_MA_ME_SA_2_12},
+        {ME, RA, KE, H(1), VV_LK_EXTRA_ME_RA_KE_1},
+    };
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!flags || read_houses(in, h, occ) != VV_OK) return VV_INVALID;
+    int mask = 0;
+    for (size_t i = 0; i < sizeof rules / sizeof rules[0]; ++i) {
+        const int shared = h[rules[i].a];
+        if (shared == h[rules[i].b] && shared == h[rules[i].c] && (rules[i].allowed & H(shared)))
+            mask |= rules[i].flag;
+    }
+    if (sun == moon && moon == mercury && (jupiter == 3 || saturn == 3 || rahu == 3))
+        mask |= VV_LK_EXTRA_SU_MO_ME_WITH_JU_SA_RA_ANY_3;
+    if (sun == 3 && venus == 3 && mercury == 3 && saturn == 12)
+        mask |= VV_LK_EXTRA_SU_VE_ME_3_SA_12;
+    *flags = mask;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venus, int mars,
                                         int jupiter, int saturn, int rahu, int ketu, int *flags) {
     static const struct {

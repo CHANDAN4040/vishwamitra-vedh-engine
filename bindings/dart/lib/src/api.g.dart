@@ -161,6 +161,33 @@ const int LK_SATURN_EIGHTH_PAPI_OR_EMPTY_THIRD = 16;
 const int LK_SATURN_NINTH_FRIEND_SECOND = 32;
 const int LK_SATURN_ELEVENTH_PAP_THIRD_OR_FRIEND_FIRST = 64;
 const int LK_SATURN_TWELFTH_FRIEND_OR_KAYAM = 128;
+const int LK_EXTRA_JU_SU_RA_5 = 1;
+const int LK_EXTRA_JU_SU_KE_5 = 2;
+const int LK_EXTRA_JU_MO_VE_7 = 4;
+const int LK_EXTRA_JU_MO_ME_2_3_4 = 8;
+const int LK_EXTRA_JU_MO_SA_2_9_11 = 16;
+const int LK_EXTRA_JU_MO_RA_12 = 32;
+const int LK_EXTRA_JU_SA_RA_2_12 = 64;
+const int LK_EXTRA_SU_MO_VE_9 = 128;
+const int LK_EXTRA_SU_MO_ME_WITH_JU_SA_RA_ANY_3 = 256;
+const int LK_EXTRA_SU_MO_ME_1_7_10_2 = 512;
+const int LK_EXTRA_SU_MO_RA_5 = 1024;
+const int LK_EXTRA_SU_VE_ME_8 = 2048;
+const int LK_EXTRA_SU_VE_ME_3_SA_12 = 4096;
+const int LK_EXTRA_SU_VE_ME_9_10 = 8192;
+const int LK_EXTRA_SU_VE_RA_1 = 16384;
+const int LK_EXTRA_SU_VE_KE_1 = 32768;
+const int LK_EXTRA_MO_MA_ME_1_4_5 = 65536;
+const int LK_EXTRA_MO_MA_SA_11 = 131072;
+const int LK_EXTRA_MO_MA_SA_3_4_8 = 262144;
+const int LK_EXTRA_MO_ME_SA_4 = 524288;
+const int LK_EXTRA_MO_SA_RA_12 = 1048576;
+const int LK_EXTRA_VE_MA_ME_3 = 2097152;
+const int LK_EXTRA_VE_ME_RA_7 = 4194304;
+const int LK_EXTRA_VE_ME_KE_7 = 8388608;
+const int LK_EXTRA_MA_ME_SA_6 = 16777216;
+const int LK_EXTRA_MA_ME_SA_2_12 = 33554432;
+const int LK_EXTRA_ME_RA_KE_1 = 67108864;
 const int LK_TRIPLE_JU_VE_ME_7 = 1;
 const int LK_TRIPLE_JU_VE_SA_9 = 2;
 const int LK_TRIPLE_JU_MA_SA_2 = 4;
@@ -1314,6 +1341,9 @@ external int _vv_lal_kitab_group_page(int grahas, Pointer<Int32> printed_page);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_chart_reading_pages', assetId: _asset)
 external int _vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_extra_triple_flags', assetId: _asset)
+external int _vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
 
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_triple_flags', assetId: _asset)
 external int _vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
@@ -2775,6 +2805,16 @@ List<double>? lalKitabChartReadingPages(int sun, int moon, int mercury, int venu
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_chart_reading_pages', r);
     return <double>[...o_out.asTypedList(12).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabExtraTripleFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_extra_triple_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_extra_triple_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 
