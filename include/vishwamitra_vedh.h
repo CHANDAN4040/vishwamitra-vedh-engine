@@ -2753,10 +2753,18 @@ VV_API int vv_varga(double longitude, int division, double out[2]);
  * VV_VARGA_RAMAN_HORA         D2 only: natal sign lord then eleventh sign
  *                             lord. Use day then night domiciles in odd
  *                             signs, night then day in even signs.
+ * VV_VARGA_KALACHAKRA        D9: in apasavya use the other domicile of
+ *                             the ordinary navamsha lord. Keep Cancer and Leo.
+ * VV_VARGA_D10_FORWARD_REVERSE D10: even signs start nine signs forward
+ *                             (inclusive) and proceed backward.
+ * VV_VARGA_D10_REVERSE_REVERSE D10: even signs start nine signs backward
+ *                             (inclusive) and proceed backward.
+ * Both D10 options keep odd signs and degrees within parts forward.
  * Divisions a scheme does not cover give VV_INVALID. */
 enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRITTI_EVEN_REVERSED,
                        VV_VARGA_SOMANATHA, VV_VARGA_JAGANNATHA, VV_VARGA_KASHINATHA,
-                       VV_VARGA_NADI, VV_VARGA_RAMAN_HORA };
+                       VV_VARGA_NADI, VV_VARGA_RAMAN_HORA, VV_VARGA_KALACHAKRA,
+                       VV_VARGA_D10_FORWARD_REVERSE, VV_VARGA_D10_REVERSE_REVERSE };
 VV_API int vv_varga_ex(double longitude, int division, int scheme, double out[2]);
 
 enum vv_pushkara_scheme { VV_PUSHKARA_PARIJATA = 0, VV_PUSHKARA_ELEMENTAL };
