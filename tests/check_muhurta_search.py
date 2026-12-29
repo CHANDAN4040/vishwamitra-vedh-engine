@@ -140,6 +140,12 @@ def check_daily_periods(lib):
 def main(path):
     lib = ct.CDLL(path)
     check_daily_periods(lib)
+    # A transition at the right endpoint must not produce [end, end].
+    rise = 2461055.5728869536  # Delhi, 16 January 2026
+    rule = [(1 << 27)-1, (1 << 30)-1, 127, 4095, DAYTIME]
+    assert not search(lib, rise-2/86400, rise, *DELHI, rule)
+    interval = search(lib, rise-2/86400, rise+10/86400, *DELHI, rule)
+    assert len(interval) == 1 and interval[0][0] < interval[0][1]
     presets = [[int(x) for x in call(lib, 'vv_muhurta_preset', 5, [I], k)] for k in range(1, 7)]
     vivah = presets[0]
     # Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha,
