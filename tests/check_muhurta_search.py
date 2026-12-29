@@ -93,6 +93,13 @@ def check_daily_periods(lib):
         assert len(actual) == len(expected), actual
         assert all(abs(a - b) * 86400 < tolerance for a, b in zip(actual, expected)), actual
 
+    # Exercise both lookup tables through a complete lunar cycle.
+    for day in range(1, 32):
+        for kind in (2, 3):
+            edges = periods(1, day, kind)
+            assert len(edges) % 2 == 0
+            assert all(a < b for a,b in zip(edges, edges[1:]))
+
     # Published Ujjain example: two Varjyam intervals, the second after midnight.
     site = (23.18, 75.78)
     close(periods(11, 25, 1, site), [ist(2026, 11, 25, 11, 52), ist(2026, 11, 25, 12, 35)])
