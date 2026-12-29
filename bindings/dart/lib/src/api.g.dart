@@ -1300,6 +1300,12 @@ external int _vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, i
 @Native<Int32 Function(Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_pair_page', assetId: _asset)
 external int _vv_lal_kitab_pair_page(int grahas, Pointer<Int32> printed_page);
 
+@Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_pair_placement', assetId: _asset)
+external int _vv_lal_kitab_pair_placement(int grahas, int first_house, int second_house, Pointer<Double> out);
+
+@Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_node_helper', assetId: _asset)
+external int _vv_lal_kitab_node_helper(int house, int adverse, Pointer<Int32> helper);
+
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_sun_jupiter_year', assetId: _asset)
 external int _vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, Pointer<Int32> last_year);
 
@@ -2719,6 +2725,26 @@ List<double>? lalKitabPairPage(int grahas) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_pair_page', r);
     return <double>[...o_printed_page.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabPairPlacement(int grahas, int first_house, int second_house) {
+  return using((arena) {
+    final o_out = arena<Double>(3);
+    final r = _vv_lal_kitab_pair_placement(grahas, first_house, second_house, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_pair_placement', r);
+    return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabNodeHelper(int house, int adverse) {
+  return using((arena) {
+    final o_helper = arena<Int32>(1);
+    final r = _vv_lal_kitab_node_helper(house, adverse, o_helper);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_node_helper', r);
+    return <double>[...o_helper.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

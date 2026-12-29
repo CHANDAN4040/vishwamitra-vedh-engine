@@ -2988,6 +2988,58 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_pair_placement": {
+  "ret": "int",
+  "params": [
+   [
+    "grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "first_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "second_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
+   ]
+  ]
+ },
+ "vv_lal_kitab_node_helper": {
+  "ret": "int",
+  "params": [
+   [
+    "house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "adverse",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "helper",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
  "vv_lal_kitab_sun_jupiter_year": {
   "ret": "int",
   "params": [

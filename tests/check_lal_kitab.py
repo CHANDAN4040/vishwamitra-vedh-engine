@@ -646,6 +646,44 @@ def check_pair_readings(lib):
     out = i(42)
     assert page(512 | 3, ct.byref(out)) == -1 and out.value == 42
     assert page(3, None) == -1
+    placement = lib.vv_lal_kitab_pair_placement
+    placement.argtypes = [i, i, i, ct.POINTER(ct.c_double)]
+    headings = {
+        858: {860:[3,7,8],861:[10],862:[4,9]},
+        863: {864:[1,2,3,4,5,6],865:[7,9,10,12],867:[8],868:[11]},
+        869: {870:[1,3],871:[4,9,10],872:[12],874:[7]},
+        875: {875:[12],876:[1,3,7]}, 877: {878:[1,6,9,12]},
+        879: {880:[1,2],881:[3,4,6,8],883:[7],884:[11]},
+        885: {887:[1,2,3,4,5,6,8,9],888:[7,10],889:[12],892:[11]},
+        893: {894:[10]}, 894: {895:[2,9,10],896:[4,6,8,11]},
+        897: {897:[2,12],898:[4,7,9,11]}, 899: {901:[1,3,8,9,11,12]},
+        902: {903:[3,5,6,11,12]}, 903: {905:[2,9,12]}, 907: {907:[6],908:[8,9]},
+    }
+    buf = (ct.c_double * 3)()
+    for mask, chapter in pages.items():
+        if chapter not in headings:
+            assert placement(mask, 1, 1, buf) == -1
+            continue
+        for a in range(1, 13):
+            for b in range(1, 13):
+                shared = a if a == b else 0
+                target = next((p for p, houses in headings[chapter].items() if shared in houses), 0)
+                assert placement(mask, a, b, buf) == 0 and buf[:] == [chapter, shared, target]
+    mask = (1 << venus) | (1 << mars)
+    before = buf[:]
+    for args in [(0,1,1), (mask,0,1), (mask,1,13), (mask | 512,1,1)]:
+        assert placement(*args, buf) == -1 and buf[:] == before
+    assert placement(mask, 1, 1, None) == -1
+    helper = lib.vv_lal_kitab_node_helper
+    helper.argtypes = [i, i, ct.POINTER(i)]
+    for house in range(1, 13):
+        for adverse in (0, 1):
+            assert helper(house, adverse, ct.byref(out)) == 0
+            assert out.value == adverse * {1:1, 4:32, 7:64, 10:16}.get(house, 0)
+    for args in [(0,1), (13,1), (1,-1), (1,2)]:
+        assert helper(*args, ct.byref(out)) == -1
+    assert helper(1, 1, None) == -1
+
     for a, year in enumerate(range(38, 50), 1):
         for b in range(1, 13):
             assert endpoint(a, b, ct.byref(out)) == 0

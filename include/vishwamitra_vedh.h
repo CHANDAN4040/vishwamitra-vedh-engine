@@ -586,6 +586,19 @@ VV_API int vv_lal_kitab_analysis(int sun, int moon, int mercury, int venus, int 
  * exactly two graha bits in vv_lal_kitab_chart order. */
 VV_API int vv_lal_kitab_pair_page(int grahas, int *printed_page);
 
+/* Selected placement headings for pairs among Mercury, Venus, Mars,
+ * Saturn and the nodes, excluding the node pair (printed pp. 858–908).
+ * Supply two chart-order bits and the two houses (1–12, either order).
+ * Returns chapter page, shared house (0 if separated), first selected
+ * heading page (0 if absent). This is a source locator, not a verdict. */
+VV_API int vv_lal_kitab_pair_placement(int grahas, int first_house, int second_house,
+                                       double out[3]);
+
+/* Rahu–Ketu chapter, pp. 914–915. For a caller-assessed adverse node
+ * effect in a house, return the listed helper in chart-order bits.
+ * Zero if not assessed adverse or if the house has no entry. */
+VV_API int vv_lal_kitab_node_helper(int house, int adverse, int *helper);
+
 /* Last running year in the Sun–Jupiter conjunction table (p. 751).
  * Houses are 1–12. A zero result means the grahas are in different
  * houses and the table does not apply. */
