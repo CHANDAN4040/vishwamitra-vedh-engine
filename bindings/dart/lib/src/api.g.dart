@@ -2086,6 +2086,9 @@ external int _vv_muhurta_search(double start, double end, double lat, double lon
 @Native<Int32 Function(Double, Double, Double, Double, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_muhurta_search_bala', assetId: _asset)
 external int _vv_muhurta_search_bala(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, Pointer<Double> out);
 
+@Native<Int32 Function(Double, Double, Double, Double, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_muhurta_search_page', assetId: _asset)
+external int _vv_muhurta_search_page(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, int seconds, Pointer<Double> out);
+
 @Native<Int32 Function(Double, Pointer<Double>)>(symbol: 'vv_kp_lords', assetId: _asset)
 external int _vv_kp_lords(double lon, Pointer<Double> out);
 
@@ -5281,6 +5284,16 @@ List<double>? muhurtaSearchBala(double start, double end, double lat, double lon
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_muhurta_search_bala', r);
     return <double>[...o_out.asTypedList(200).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? muhurtaSearchPage(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, int seconds) {
+  return using((arena) {
+    final o_out = arena<Double>(201);
+    final r = _vv_muhurta_search_page(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, seconds, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_muhurta_search_page', r);
+    return <double>[...o_out.asTypedList(201).map((v) => v.toDouble())];
   });
 }
 

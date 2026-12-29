@@ -1447,6 +1447,7 @@
 #define bd_muhurta_preset vv_muhurta_preset
 #define bd_muhurta_search vv_muhurta_search
 #define bd_muhurta_search_bala vv_muhurta_search_bala
+#define bd_muhurta_search_page vv_muhurta_search_page
 #define bd_kp_lords vv_kp_lords
 #define bd_kp_chart vv_kp_chart
 #define bd_kp_significators vv_kp_significators

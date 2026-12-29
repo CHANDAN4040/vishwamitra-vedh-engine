@@ -3672,6 +3672,28 @@ static void call_320(struct input *in) {
 }
 
 static void call_321(struct input *in) {
+    double a0 = take_double(in, 1);
+    double a1 = take_double(in, 1);
+    double a2 = take_double(in, 0);
+    double a3 = take_double(in, 0);
+    const int a4 = take_int(in);
+    const int a5 = take_int(in);
+    const int a6 = take_int(in);
+    const int a7 = take_int(in);
+    const int a8 = take_int(in);
+    const int a9 = take_int(in);
+    const int a10 = take_int(in);
+    const int a11 = take_int(in);
+    const int a12 = take_int(in);
+    const int a13 = take_int(in);
+    double *a14 = malloc(sizeof(double) * 201);
+    if (a1 > a0 + 3660) a1 = a0 + 3660;
+    TRACE("vv_muhurta_search_page(%.17g, %.17g, %.17g, %.17g, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d)\n", a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, 0);
+    (void)vv_muhurta_search_page(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14);
+    free(a14);
+}
+
+static void call_322(struct input *in) {
     double a0 = take_double(in, 0);
     double *a1 = malloc(sizeof(double) * 4);
     TRACE("vv_kp_lords(%.17g, %d)\n", a0, 0);
@@ -3679,7 +3701,7 @@ static void call_321(struct input *in) {
     free(a1);
 }
 
-static void call_322(struct input *in) {
+static void call_323(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -3690,7 +3712,7 @@ static void call_322(struct input *in) {
     free(a4);
 }
 
-static void call_323(struct input *in) {
+static void call_324(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -3701,7 +3723,7 @@ static void call_323(struct input *in) {
     free(a4);
 }
 
-static void call_324(struct input *in) {
+static void call_325(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -3712,7 +3734,7 @@ static void call_324(struct input *in) {
     free(a4);
 }
 
-static void call_325(struct input *in) {
+static void call_326(struct input *in) {
     const int a0 = take_int(in);
     double *a1 = malloc(sizeof(double) * 1);
     TRACE("vv_kp_horary_start(%d, %d)\n", a0, 0);
@@ -3720,7 +3742,7 @@ static void call_325(struct input *in) {
     free(a1);
 }
 
-static void call_326(struct input *in) {
+static void call_327(struct input *in) {
     const int a0 = take_int(in);
     double a1 = take_double(in, 1);
     double a2 = take_double(in, 0);
@@ -3732,7 +3754,7 @@ static void call_326(struct input *in) {
     free(a5);
 }
 
-static void call_327(struct input *in) {
+static void call_328(struct input *in) {
     double a0 = take_double(in, 1);
     const int a1 = take_int(in);
     double *a2 = malloc(sizeof(double) * 42);
@@ -3741,7 +3763,7 @@ static void call_327(struct input *in) {
     free(a2);
 }
 
-static void call_328(struct input *in) {
+static void call_329(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -3756,7 +3778,7 @@ static void call_328(struct input *in) {
     free(a7);
 }
 
-static void call_329(struct input *in) {
+static void call_330(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -3768,7 +3790,7 @@ static void call_329(struct input *in) {
     free(a5);
 }
 
-static void call_330(struct input *in) {
+static void call_331(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -3780,7 +3802,7 @@ static void call_330(struct input *in) {
     free(a5);
 }
 
-static void call_331(struct input *in) {
+static void call_332(struct input *in) {
     const int a0 = take_int(in);
     const char *a1_text = NULL;
     const char **a1 = &a1_text;
@@ -3789,7 +3811,7 @@ static void call_331(struct input *in) {
     touch_text(a1_text);
 }
 
-static void call_332(struct input *in) {
+static void call_333(struct input *in) {
     const int a0 = take_int(in);
     const char *a1_text = NULL;
     const char **a1 = &a1_text;
@@ -3798,7 +3820,7 @@ static void call_332(struct input *in) {
     touch_text(a1_text);
 }
 
-static void call_333(struct input *in) {
+static void call_334(struct input *in) {
     double a0 = take_double(in, 0);
     double *a1 = malloc(sizeof(double) * 3);
     TRACE("vv_nadi_amsha(%.17g, %d)\n", a0, 0);
@@ -3806,7 +3828,7 @@ static void call_333(struct input *in) {
     free(a1);
 }
 
-static void call_334(struct input *in) {
+static void call_335(struct input *in) {
     double a0 = take_double(in, 1);
     double a1 = take_double(in, 0);
     double a2 = take_double(in, 0);
@@ -3818,7 +3840,7 @@ static void call_334(struct input *in) {
     touch_text(a4_text);
 }
 
-static void (*const calls[335])(struct input *) = {
+static void (*const calls[336])(struct input *) = {
     call_0,
     call_1,
     call_2,
@@ -4154,6 +4176,7 @@ static void (*const calls[335])(struct input *) = {
     call_332,
     call_333,
     call_334,
+    call_335,
 };
 
 int LLVMFuzzerInitialize(int *argc, char ***argv) {
@@ -4166,7 +4189,7 @@ int LLVMFuzzerInitialize(int *argc, char ***argv) {
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     struct input in = {.data = data, .size = size};
     for (int n = 0; n < 8 && in.size >= 2; ++n) {
-        const unsigned which = take_u16(&in) % 335u;
+        const unsigned which = take_u16(&in) % 336u;
         calls[which](&in);
     }
     /* An input can use an orbit it sets itself. Do not carry it into later inputs. */

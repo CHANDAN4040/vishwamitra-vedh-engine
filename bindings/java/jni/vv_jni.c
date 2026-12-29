@@ -3522,6 +3522,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 200);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_muhurtaSearchPage(JNIEnv *env, jclass cls, jdouble start, jdouble end, jdouble lat, jdouble lon, jint mode, jint nakshatras, jint tithis, jint varas, jint lagnas, jint flags, jint birth_nak, jint birth_rashi, jint bala, jint seconds) {
+    double o_out[201];
+    int r = vv_muhurta_search_page(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, seconds, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_muhurta_search_page", r); return NULL; }
+    double all[201];
+    int k = 0;
+    for (int i = 0; i < 201; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 201);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kpLords(JNIEnv *env, jclass cls, jdouble lon) {
     double o_out[4];
     int r = vv_kp_lords(lon, o_out);

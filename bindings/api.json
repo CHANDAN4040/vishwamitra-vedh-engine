@@ -11844,6 +11844,88 @@
    ]
   },
   {
+   "name": "vv_muhurta_search_page",
+   "ret": "int",
+   "params": [
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "nakshatras",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tithis",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "varas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lagnas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "birth_nak",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "birth_rashi",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "bala",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "seconds",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 201
+    }
+   ]
+  },
+  {
    "name": "vv_kp_lords",
    "ret": "int",
    "params": [

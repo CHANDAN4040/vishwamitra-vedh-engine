@@ -338,6 +338,7 @@ VV_EXPORT int bd_yoga_name(int yoga, const char **name) { return vv_yoga_name(yo
 VV_EXPORT int bd_muhurta_preset(int kind, double out[5]) { return vv_muhurta_preset(kind, out); }
 VV_EXPORT int bd_muhurta_search(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, double out[200]) { return vv_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, out); }
 VV_EXPORT int bd_muhurta_search_bala(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, double out[200]) { return vv_muhurta_search_bala(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, out); }
+VV_EXPORT int bd_muhurta_search_page(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, int seconds, double out[201]) { return vv_muhurta_search_page(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, seconds, out); }
 VV_EXPORT int bd_kp_lords(double lon, double out[4]) { return vv_kp_lords(lon, out); }
 VV_EXPORT int bd_kp_chart(double jd, double lat, double lon, int mode, double out[105]) { return vv_kp_chart(jd, lat, lon, mode, out); }
 VV_EXPORT int bd_kp_significators(double jd, double lat, double lon, int mode, double out[48]) { return vv_kp_significators(jd, lat, lon, mode, out); }
