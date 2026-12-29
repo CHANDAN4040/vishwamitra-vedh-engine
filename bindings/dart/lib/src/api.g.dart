@@ -918,6 +918,7 @@ const int VARGA_SOMANATHA = 3;
 const int VARGA_JAGANNATHA = 4;
 const int VARGA_KASHINATHA = 5;
 const int VARGA_NADI = 6;
+const int VARGA_RAMAN_HORA = 7;
 const int PUSHKARA_PARIJATA = 0;
 const int PUSHKARA_ELEMENTAL = 1;
 const int SPHUTA_KERALA = 0;

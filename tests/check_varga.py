@@ -138,6 +138,17 @@ def main(path):
         assert lib.vv_varga_ex(angle, 6, 2, ex) == 0
         assert ex[0] == 12 - (angle - 30) // 5
         assert 30 * (ex[0] - 1) <= ex[1] < 30 * ex[0], ex[:]
+    # Day/night Hora, first and second halves from Aries to Pisces.
+    halves = [(8,10), (2,12), (6,1), (4,7), (5,3), (3,4),
+              (7,5), (1,6), (12,2), (10,8), (11,9), (9,11)]
+    for sign, pair in enumerate(halves):
+        for degree in (0, 7.5, 14.9999, 15, 24, 29.9999):
+            assert lib.vv_varga_ex(sign*30 + degree, 2, 7, ex) == 0
+            target = pair[int(degree >= 15)]
+            assert ex[0] == target and abs(ex[1] - (30*(target-1) + 2*(degree%15))) < 1e-9
+    for angle, target in ((354,11), (174,4), (224,1)):
+        assert lib.vv_varga_ex(angle, 2, 7, ex) == 0 and ex[0] == target
+    assert lib.vv_varga_ex(10, 9, 7, ex) == -1
     for n in (2, 3, 9, 27, 81, 108, 144, 150, 300):
         for lon in lons[:2000]:
             s, deg = int(lon // 30), lon % 30

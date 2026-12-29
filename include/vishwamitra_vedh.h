@@ -2750,10 +2750,13 @@ VV_API int vv_varga(double longitude, int division, double out[2]);
  *                             forward, earth from Capricorn and water from
  *                             Cancer backward (Rangacharya's Krishna Mishra or
  *                             Sanjay Rath's nadi navamsha).
+ * VV_VARGA_RAMAN_HORA         D2 only: natal sign lord then eleventh sign
+ *                             lord. Use day then night domiciles in odd
+ *                             signs, night then day in even signs.
  * Divisions a scheme does not cover give VV_INVALID. */
 enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRITTI_EVEN_REVERSED,
                        VV_VARGA_SOMANATHA, VV_VARGA_JAGANNATHA, VV_VARGA_KASHINATHA,
-                       VV_VARGA_NADI };
+                       VV_VARGA_NADI, VV_VARGA_RAMAN_HORA };
 VV_API int vv_varga_ex(double longitude, int division, int scheme, double out[2]);
 
 enum vv_pushkara_scheme { VV_PUSHKARA_PARIJATA = 0, VV_PUSHKARA_ELEMENTAL };
