@@ -244,7 +244,7 @@ static int search_windows(double start, double end, double lat, double lon, int 
         prev = now;
         t = next;
     }
-    if (inside && n < 100) {
+    if (inside && from < end && n < 100) {
         out[2 * n] = from;
         out[2 * n + 1] = end;
     }
