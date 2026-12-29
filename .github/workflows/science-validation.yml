@@ -1,0 +1,81 @@
+name: Scientific validation without publication
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [audit/science-validation-20261229]
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -r tools/requirements-benchmark.txt
+      - name: Download DE440
+        run: |
+          curl --fail --silent --show-error --location --retry 5 --output de440.bsp \
+            https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440.bsp
+          echo "a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5  de440.bsp" | sha256sum --check
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j4
+      - name: Accuracy against DE440, Swiss Ephemeris and Astronomy Engine
+        run: |
+          python tools/check_de440_precision.py de440.bsp build/libvishwamitra_vedh.so \
+            build/vishwamitra-vedh-de440.vvd --compare-engines --json accuracy.json | tee accuracy.txt
+      - name: Apparent places against Horizons with SOFA reductions
+        run: VISHWAMITRA_VEDH_DATA=build/vishwamitra-vedh-de440.vvd python tests/check_horizons.py build/libvishwamitra_vedh.so | tee horizons.txt
+      - name: Speed from Python, all three engines
+        run: python tools/compare_speed.py build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd --json speed.json | tee speed.txt
+      - name: Native speed and memory
+        run: python tools/benchmark_runtime.py build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd | tee runtime.txt
+      - name: Report
+        run: |
+          {
+            echo '## Machine'; echo; echo '```'; uname -a; nproc; lscpu | grep 'Model name'; echo '```'
+            for part in accuracy horizons speed runtime; do
+              echo "## $part"; echo; echo '```'; cat $part.txt; echo '```'
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '== accuracy.json'; cat accuracy.json
+      - uses: actions/upload-artifact@v6
+        with: { name: benchmark, path: '*.json' }
+  packs:
+    timeout-minutes: 90
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -r tools/requirements.txt
+      - name: Download DE441
+        run: |
+          # SHA-256 values for the NAIF kernels from LLNL's SSAPy catalog.
+          cat > de441.sha256 <<'EOF'
+          13757827f5db41b835a24bbd637488636ce79a8ca754062fed17844f7d5b618e  de441_part-1.bsp
+          3abb17dae2d78dd34880377544aacb54892104a0d4462b322cb9f4454d4887f6  de441_part-2.bsp
+          EOF
+          for part in de441_part-1.bsp de441_part-2.bsp; do
+            curl --fail --silent --show-error --location --retry 5 --output "$part" \
+              "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/$part"
+          done
+          sha256sum --check de441.sha256
+      - name: Build full packs
+        run: |
+          python tools/make_extended_pack.py de441_part-1.bsp packs --kernel-part de441_part-2.bsp --all --manifest
+      - name: Verify extension packs with the native engine
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          python tests/check_extension_packs.py build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd packs/*.vvd
+      - name: Keep verified packs as short-lived test artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: de441-validation
+          path: packs/
+          retention-days: 1
+          if-no-files-found: error
