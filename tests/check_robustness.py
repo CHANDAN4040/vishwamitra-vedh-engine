@@ -88,6 +88,15 @@ def main(path):
     assert lib.vv_load_asteroids_memory(pack, 120) == 0
     try:
         assert lib.vv_find_minor(b'Ceres', ct.byref(body)) == 0 and body.value == 100000000
+        # Numbered IDs cannot enter the packed-record namespace or overflow.
+        lib.vv_asteroid_name.argtypes = [I, ct.POINTER(ct.c_char_p)]
+        lib.vv_asteroid_info.argtypes = [I, D * 9]
+        name = ct.c_char_p(b'unchanged')
+        info = (D * 9)(*range(9))
+        for number in (99990000, 2147483519, 2147483647, 0, -1):
+            assert lib.vv_asteroid_name(number, ct.byref(name)) == INVALID
+            assert lib.vv_asteroid_info(number, info) == INVALID
+            assert name.value == b'unchanged' and list(info) == list(range(9))
     finally:
         lib.vv_unload_asteroids()
 
