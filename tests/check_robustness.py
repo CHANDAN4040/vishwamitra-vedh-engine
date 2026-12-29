@@ -91,6 +91,16 @@ def main(path):
     finally:
         lib.vv_unload_asteroids()
 
+    # Valid numbered record with a missing destination.
+    struct.pack_into('<I', pack, 24, 1)
+    assert lib.vv_load_asteroids_memory(pack, 120) == 0
+    try:
+        lib.vv_asteroid_info.argtypes = [I, ct.POINTER(D)]
+        assert lib.vv_asteroid_info(1, (D * 9)()) == 0
+        assert lib.vv_asteroid_info(1, None) == INVALID
+    finally:
+        lib.vv_unload_asteroids()
+
     # 3. Mudda dasha with a NaN or absurd annual chart moment.
     lib.vv_mudda_dasha.argtypes = [D, D, I, D, D * 64]
     assert lib.vv_mudda_dasha(2451545.0, 2451545.0 + 365.25 * 30, 1, 0, out) == 0

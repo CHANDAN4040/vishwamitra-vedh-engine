@@ -239,6 +239,7 @@ VV_EXPORT int vv_minor_info(int body, double out[9]) {
 }
 
 VV_EXPORT int vv_asteroid_info(int number, double out[9]) {
+    if (!out) return VV_INVALID;
     double m[9];
     if (number < 1 || vv_minor_info(VV_AST_OFFSET + number, m) || m[2] >= 1) return VV_INVALID;
     const double a = m[1] / (1 - m[2]);
