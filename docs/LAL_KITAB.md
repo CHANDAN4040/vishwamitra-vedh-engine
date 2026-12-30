@@ -665,8 +665,8 @@ Moon friend flags identify any named friend in the indicated half;
 the Saturn both-uttam flag reports that premise alone, not the additional
 Sun condition. The Ketu house 7/8/12 flag identifies the grouped passage;
 the shared house retains the distinction. The pair index still covers
-all 36 pairs; nine now have selected dedicated reading APIs (including
-Sun–Jupiter and Sun–Moon), and 27 do not yet have dedicated pair APIs.
+all 36 pairs. Of these, 21 have selected dedicated chapter premises
+and 15 lack dedicated pair APIs. These are partial readings.
 
 ### Moon conjunction premises (six additional pairs)
 
