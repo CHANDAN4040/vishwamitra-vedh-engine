@@ -89,6 +89,12 @@ def main(path):
     lib.vv_ashtakavarga.argtypes = [D, D, D, I, P(D)]
     rng = random.Random(15122026)
     out = (D * 2)()
+    for angle in (-1e-14, -1e-15, -1e-300):
+        assert lib.vv_varga(angle, 9, out) == 0
+        assert out[0] == 12 and 330 <= out[1] < 360, out[:]
+        flags = (D * 6)()
+        assert lib.vv_navamsa_flags(D(angle), 0, D(0), flags) == 0
+        assert flags[:2] == [12, 12]
     divisions = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24, 27, 30, 40, 45, 60, 81]
     lons = [rng.uniform(0, 360) for _ in range(5000)]
     # Part edges, where rounding matters most.
@@ -128,6 +134,10 @@ def main(path):
     lib.vv_varga_ex.argtypes = [D, I, I, P(D)]
     lib.vv_varga_chart_ex.argtypes = [D, D, D, I, I, I, I, P(D)]
     ex = (D * 2)()
+    for angle in range(30, 60, 5):
+        assert lib.vv_varga_ex(angle, 6, 2, ex) == 0
+        assert ex[0] == 12 - (angle - 30) // 5
+        assert 30 * (ex[0] - 1) <= ex[1] < 30 * ex[0], ex[:]
     for n in (2, 3, 9, 27, 81, 108, 144, 150, 300):
         for lon in lons[:2000]:
             s, deg = int(lon // 30), lon % 30
