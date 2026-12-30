@@ -822,7 +822,7 @@ def check_mars_house_flags(lib):
     fn = lib.vv_lal_kitab_mars_house_flags
     fn.argtypes = [i] * 11 + [ct.POINTER(i)]
     rnd = random.Random(1952489)
-    counts = (4, 3, 8, 8, 3, 7, 4, 9, 4, 11, 4, 7)
+    counts = (4, 4, 9, 9, 3, 8, 4, 9, 4, 12, 4, 8)
     for h, count in enumerate(counts, 1):
         seen = 0
         for _ in range(12000):
@@ -834,13 +834,13 @@ def check_mars_house_flags(lib):
                 rules = [me == 3 and 2 not in chart, me == 3 and all(h not in chart for h in (7,9,11)), {su, mo} == {2, 12},
                          me == 7 and 7 in (su, mo, ju)]
             elif h == 2:
-                rules = [fixed & 16, me == 2, ke == 2]
+                rules = [fixed & 16, me == 2, ke == 2, bool({su,ju,sa,me} & {8,9,10,12})]
             elif h == 3:
                 rules = [ju == 9, sa == 9,
                          me == 3 and ju == 11,
                          ju == 11,
                          any(p in (3, 9, 11) for p in (me, sa)),
-                         sa == 11, (ju, su, mo) == (9, 7, 11), (me, sa) == (7, 3)]
+                         sa == 11, (ju, su, mo) == (9, 7, 11), (me, sa) == (7, 3), bool({su,mo,ju} & {7,9,11})]
             elif h == 4:
                 rules = [su == 6,
                          su in (7, 10, 12) and chart.count(su) == 1,
@@ -849,7 +849,7 @@ def check_mars_house_flags(lib):
                          su == ve == 7,
                          su == sa == 10,
                          su == me == 12,
-                         all(p not in (3, 4, 8) for p in (su, mo, ju))]
+                         all(p not in (3, 4, 8) for p in (su, mo, ju)), bool({su,mo,ju} & {3,4,8,9})]
             elif h == 5:
                 rules = [10 not in chart,
                          9 in chart and 10 not in chart and not bad & 16, {me, ke} == {9, 10}]
@@ -858,7 +858,7 @@ def check_mars_house_flags(lib):
                          bad & (32 | 1 | 4),
                          bad & 256,
                          me == 8,
-                         me == 4, (ke, sa) == (8, 5), bool(fixed & 16) and 12 in chart]
+                         me == 4, (ke, sa) == (8, 5), bool(fixed & 16) and 12 in chart, sa == me == ke == 7]
             elif h == 7:
                 rules = [bad & 4,
                          me in (1, 7, 8),
@@ -884,7 +884,7 @@ def check_mars_house_flags(lib):
                          su == 4 or mo == 6,
                          sa == 4,
                          5 in chart,
-                         su == 6, chart.count(10) == 1, chart.count(10) == 1 and 4 not in chart]
+                         su == 6, chart.count(10) == 1, chart.count(10) == 1 and 4 not in chart, {su,mo,ju} <= {3,6}]
             elif h == 11:
                 rules = [ju == 12,
                          ju <= 10,
@@ -895,7 +895,7 @@ def check_mars_house_flags(lib):
                          ju == 12,
                          me in (3, 8, 9, 12),
                          su in (3, 11),
-                         me in (4, 8), all(p in (1, 3, 8, 11) for p in (ju, ve, ke))]
+                         me in (4, 8), all(p in (1, 3, 8, 11) for p in (ju, ve, ke)), ke == 1]
             expected = sum(1 << b for b, yes in enumerate(rules) if yes)
             out = i(-1)
             assert fn(*chart, bad, fixed, ct.byref(out)) == 0
@@ -916,6 +916,29 @@ def check_mars_house_flags(lib):
         out = i(42)
         assert fn(*args, ct.byref(out)) == -1 and out.value == 42
     assert fn(*valid, None) == -1
+
+
+def check_mars_assessed_house_flags(lib):
+    fn = lib.vv_lal_kitab_mars_assessed_house_flags
+    i = ct.c_int
+    fn.argtypes = [i, i, i, ct.POINTER(i)]
+    for house in range(1, 13):
+        for good in range(512):
+            for bad_house in (0, 4, 4095):
+                bits = {g for g in range(9) if good & (1 << g)}
+                if house == 6:
+                    expected = 1 * (3 in bits) + 2 * bool(bits & {0,2,5}) + 4 * ({0,2,5} <= bits)
+                elif house == 11:
+                    expected = 8 * ({2,6} <= bits) + 16 * bool(bad_house & 4)
+                else:
+                    expected = 0
+                out = i(-1)
+                assert fn(house, good, bad_house, ct.byref(out)) == 0
+                assert out.value == expected
+    for args in ((0,0,0),(13,0,0),(6,-1,0),(6,512,0),(11,0,-1),(11,0,4096)):
+        out = i(42)
+        assert fn(*args, ct.byref(out)) == -1 and out.value == 42
+    assert fn(6,0,0,None) == -1
 
 
 def check_mars5_drishti_reference(lib):
@@ -3094,6 +3117,7 @@ def main(library):
     check_ketu_house_flags(lib)
     check_mars_house_flags(lib)
     check_mars5_drishti_reference(lib)
+    check_mars_assessed_house_flags(lib)
     check_sun_jupiter_reading(lib)
     check_rules(lib)
 

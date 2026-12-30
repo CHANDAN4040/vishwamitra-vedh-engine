@@ -1896,7 +1896,8 @@ enum {
 enum {
     VV_LK_MARS_SECOND_MARS_KAYAM = 1,
     VV_LK_MARS_SECOND_MERCURY_COMPANION = 2,
-    VV_LK_MARS_SECOND_KETU_COMPANION = 4
+    VV_LK_MARS_SECOND_KETU_COMPANION = 4,
+    VV_LK_MARS_SECOND_SUN_JUPITER_SATURN_OR_MERCURY_8_9_10_12 = 8
 };
 
 enum {
@@ -1907,7 +1908,8 @@ enum {
     VV_LK_MARS_THIRD_MERCURY_OR_SATURN_3_9_11 = 16,
     VV_LK_MARS_THIRD_SATURN_ELEVENTH = 32,
     VV_LK_MARS_THIRD_JUPITER_9_SUN_7_MOON_11 = 64,
-    VV_LK_MARS_THIRD_MERCURY_7_SATURN_3 = 128
+    VV_LK_MARS_THIRD_MERCURY_7_SATURN_3 = 128,
+    VV_LK_MARS_THIRD_SUN_MOON_OR_JUPITER_7_9_11 = 256
 };
 
 enum {
@@ -1918,7 +1920,8 @@ enum {
     VV_LK_MARS_FOURTH_SUN_VENUS_SEVENTH = 16,
     VV_LK_MARS_FOURTH_SUN_SATURN_TENTH = 32,
     VV_LK_MARS_FOURTH_SUN_MERCURY_TWELFTH = 64,
-    VV_LK_MARS_FOURTH_NO_SUN_MOON_JUPITER_3_4_8 = 128
+    VV_LK_MARS_FOURTH_NO_SUN_MOON_JUPITER_3_4_8 = 128,
+    VV_LK_MARS_FOURTH_SUN_MOON_OR_JUPITER_3_4_8_9 = 256
 };
 
 enum {
@@ -1934,7 +1937,8 @@ enum {
     VV_LK_MARS_SIXTH_MERCURY_EIGHTH = 8,
     VV_LK_MARS_SIXTH_MERCURY_FOURTH = 16,
     VV_LK_MARS_SIXTH_KETU_8_SATURN_5 = 32,
-    VV_LK_MARS_SIXTH_AWAKE_AND_KAYAM = 64
+    VV_LK_MARS_SIXTH_AWAKE_AND_KAYAM = 64,
+    VV_LK_MARS_SIXTH_SATURN_MERCURY_KETU_SEVENTH = 128
 };
 
 enum {
@@ -1974,7 +1978,8 @@ enum {
     VV_LK_MARS_TENTH_FIFTH_OCCUPIED = 128,
     VV_LK_MARS_TENTH_SUN_SIXTH = 256,
     VV_LK_MARS_TENTH_LONE_MARS = 512,
-    VV_LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT = 1024
+    VV_LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT = 1024,
+    VV_LK_MARS_TENTH_SUN_MOON_JUPITER_3_6 = 2048
 };
 
 enum {
@@ -1991,11 +1996,25 @@ enum {
     VV_LK_MARS_TWELFTH_MERCURY_3_8_9_12 = 8,
     VV_LK_MARS_TWELFTH_SUN_3_11 = 16,
     VV_LK_MARS_TWELFTH_MERCURY_4_8 = 32,
-    VV_LK_MARS_TWELFTH_JUPITER_VENUS_KETU_1_3_8_11 = 64
+    VV_LK_MARS_TWELFTH_JUPITER_VENUS_KETU_1_3_8_11 = 64,
+    VV_LK_MARS_TWELFTH_KETU_FIRST = 128
 };
 
 /* Chart-order houses 1–12; caller-assessed graha masks bits 0–8. */
 VV_API int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, int *flags);
+
+/* Additional Mars premises with explicit caller assessments (pp. 510–511,
+ * 526–527). Graha masks use chart-order bits 0–8; house masks use bits
+ * 0–11 for houses 1–12. Returns zero for other Mars houses. */
+enum {
+    VV_LK_MARS_ASSESSED_SIXTH_VENUS_UTTAM = 1,
+    VV_LK_MARS_ASSESSED_SIXTH_JUPITER_SUN_OR_MERCURY_UTTAM = 2,
+    VV_LK_MARS_ASSESSED_SIXTH_JUPITER_SUN_MERCURY_UTTAM = 4,
+    VV_LK_MARS_ASSESSED_ELEVENTH_MERCURY_SATURN_UTTAM = 8,
+    VV_LK_MARS_ASSESSED_ELEVENTH_THIRD_MANDA = 16
+};
+VV_API int vv_lal_kitab_mars_assessed_house_flags(int mars_house, int uttam_grahas,
+                                                 int manda_houses, int *flags);
 
 /* Fifth-house Mars alternative drishti table (Lal Kitab 1952, pp. 506–507).
  * Returns [mode, target house or zero]. This is a reference lookup, not a
