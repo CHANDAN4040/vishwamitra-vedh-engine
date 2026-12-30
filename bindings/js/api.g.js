@@ -562,6 +562,107 @@ export const CONSTANTS = {
  "VV_LK_VENUS_TWELFTH_SECOND_OR_SEVENTH_MANDA": 8,
  "VV_LK_VENUS_TWELFTH_MERCURY_MANDA": 16,
  "VV_LK_VENUS_TWELFTH_RAHU_2_6_7_12": 32,
+ "VV_LK_MERCURY_FIRST_SEVENTH_OCCUPIED": 1,
+ "VV_LK_MERCURY_FIRST_SATURN_SEVENTH": 2,
+ "VV_LK_MERCURY_FIRST_VENUS_SEVENTH": 4,
+ "VV_LK_MERCURY_FIRST_MARS_TWELFTH": 8,
+ "VV_LK_MERCURY_FIRST_ALONE_SEVENTH_EMPTY": 16,
+ "VV_LK_MERCURY_FIRST_MOON_SEVENTH": 32,
+ "VV_LK_MERCURY_FIRST_MERCURY_MANDA": 64,
+ "VV_LK_MERCURY_SECOND_RAHU_8_OR_9": 1,
+ "VV_LK_MERCURY_SECOND_MARS_8_OR_9": 2,
+ "VV_LK_MERCURY_SECOND_MERCURY_ALONE": 4,
+ "VV_LK_MERCURY_SECOND_SIXTH_EIGHTH_EMPTY": 8,
+ "VV_LK_MERCURY_SECOND_MOON_8_OR_12": 16,
+ "VV_LK_MERCURY_SECOND_KETU_8_OR_9": 32,
+ "VV_LK_MERCURY_SECOND_JUPITER_9_OR_12": 64,
+ "VV_LK_MERCURY_SECOND_MARS_ALONE_6_OR_WITH_JUPITER": 128,
+ "VV_LK_MERCURY_SECOND_SUN_EIGHTH": 256,
+ "VV_LK_MERCURY_SECOND_SATURN_SIXTH": 512,
+ "VV_LK_MERCURY_SECOND_JUPITER_EIGHTH": 1024,
+ "VV_LK_MERCURY_SECOND_SATURN_TWELFTH": 2048,
+ "VV_LK_MERCURY_THIRD_MARS_FIRST": 1,
+ "VV_LK_MERCURY_THIRD_JUPITER_9_OR_11": 2,
+ "VV_LK_MERCURY_THIRD_VENUS_SEVENTH": 4,
+ "VV_LK_MERCURY_THIRD_SUN_ELEVENTH": 8,
+ "VV_LK_MERCURY_THIRD_NINTH_ELEVENTH_EMPTY": 16,
+ "VV_LK_MERCURY_THIRD_VENUS_KAYAM": 32,
+ "VV_LK_MERCURY_THIRD_VENUS_FOURTH": 64,
+ "VV_LK_MERCURY_THIRD_MOON_EIGHTH": 128,
+ "VV_LK_MERCURY_THIRD_PAPI_6_OR_7": 256,
+ "VV_LK_MERCURY_FOURTH_MERCURY_ALONE": 1,
+ "VV_LK_MERCURY_FOURTH_MOON_SECOND": 2,
+ "VV_LK_MERCURY_FOURTH_MOON_3_OR_6": 4,
+ "VV_LK_MERCURY_FOURTH_SECOND_EMPTY": 8,
+ "VV_LK_MERCURY_FOURTH_JUPITER_UTTAM": 16,
+ "VV_LK_MERCURY_FOURTH_RAHU_OR_KETU_MANDA": 32,
+ "VV_LK_MERCURY_FOURTH_MOON_SIXTH_MANDA": 64,
+ "VV_LK_MERCURY_FIFTH_MOON_OR_JUPITER_3_OR_9": 1,
+ "VV_LK_MERCURY_FIFTH_SUN_3_OR_9": 2,
+ "VV_LK_MERCURY_FIFTH_NINTH_EMPTY": 4,
+ "VV_LK_MERCURY_FIFTH_SUN_MOON_JUPITER_3_OR_9": 8,
+ "VV_LK_MERCURY_FIFTH_MOON_1_2_4": 16,
+ "VV_LK_MERCURY_FIFTH_MOON_6_OR_12_MANDA": 32,
+ "VV_LK_MERCURY_FIFTH_JUPITER_MOON_MANDA": 64,
+ "VV_LK_MERCURY_SIXTH_MERCURY_ALONE": 1,
+ "VV_LK_MERCURY_SIXTH_TWELFTH_EMPTY": 2,
+ "VV_LK_MERCURY_SIXTH_SATURN_9_OR_11": 4,
+ "VV_LK_MERCURY_SIXTH_JUPITER_SUN_OR_SATURN_FIRST": 8,
+ "VV_LK_MERCURY_SIXTH_JUPITER_KAYAM": 16,
+ "VV_LK_MERCURY_SIXTH_MARS_4_OR_8": 32,
+ "VV_LK_MERCURY_SIXTH_VENUS_4_KETU_MANDA": 64,
+ "VV_LK_MERCURY_SIXTH_MOON_2_JUPITER_2_OR_11": 128,
+ "VV_LK_MERCURY_SEVENTH_FIRST_EMPTY": 1,
+ "VV_LK_MERCURY_SEVENTH_FIRST_OCCUPIED": 2,
+ "VV_LK_MERCURY_SEVENTH_MARS_1_7_8": 4,
+ "VV_LK_MERCURY_SEVENTH_MOON_COMPANION": 8,
+ "VV_LK_MERCURY_SEVENTH_MOON_FIRST": 16,
+ "VV_LK_MERCURY_SEVENTH_SATURN_THIRD": 32,
+ "VV_LK_MERCURY_SEVENTH_KETU_1_OR_8": 64,
+ "VV_LK_MERCURY_SEVENTH_JUPITER_NINTH": 128,
+ "VV_LK_MERCURY_EIGHTH_SUN_OR_MOON_OR_FOURTH_UTTAM": 1,
+ "VV_LK_MERCURY_EIGHTH_MARS_8_OR_12": 2,
+ "VV_LK_MERCURY_EIGHTH_MERCURY_ALONE": 4,
+ "VV_LK_MERCURY_EIGHTH_SECOND_EMPTY": 8,
+ "VV_LK_MERCURY_EIGHTH_SECOND_OCCUPIED": 16,
+ "VV_LK_MERCURY_EIGHTH_JUPITER_SECOND": 32,
+ "VV_LK_MERCURY_EIGHTH_MOON_SECOND": 64,
+ "VV_LK_MERCURY_EIGHTH_ANNUAL_EIGHTH": 128,
+ "VV_LK_MERCURY_EIGHTH_SIXTH_MANDA": 256,
+ "VV_LK_MERCURY_EIGHTH_MALE_GRAHA_SIXTH": 512,
+ "VV_LK_MERCURY_EIGHTH_TWELFTH_EMPTY": 1024,
+ "VV_LK_MERCURY_NINTH_ELEVENTH_EMPTY": 1,
+ "VV_LK_MERCURY_NINTH_MARS_OR_SUN_COMPANION": 2,
+ "VV_LK_MERCURY_NINTH_ELEVENTH_NO_MOON_KETU": 4,
+ "VV_LK_MERCURY_NINTH_JUPITER_ALONE_6_8_10_11": 8,
+ "VV_LK_MERCURY_NINTH_MOON_OR_JUPITER_3_6_7": 16,
+ "VV_LK_MERCURY_NINTH_FIRST_EMPTY": 32,
+ "VV_LK_MERCURY_NINTH_MERCURY_ALONE": 64,
+ "VV_LK_MERCURY_NINTH_ANNUAL_ELEVENTH": 128,
+ "VV_LK_MERCURY_TENTH_MOON_1_3_4_5": 1,
+ "VV_LK_MERCURY_TENTH_SECOND_EMPTY": 2,
+ "VV_LK_MERCURY_TENTH_SATURN_UTTAM": 4,
+ "VV_LK_MERCURY_TENTH_SATURN_MANDA": 8,
+ "VV_LK_MERCURY_TENTH_SECOND_UTTAM": 16,
+ "VV_LK_MERCURY_TENTH_EIGHTH_MANDA": 32,
+ "VV_LK_MERCURY_ELEVENTH_JUPITER_OR_MOON_COMPANION": 1,
+ "VV_LK_MERCURY_ELEVENTH_SECOND_EMPTY": 2,
+ "VV_LK_MERCURY_ELEVENTH_ANNUAL_FIRST_THIRD_MANDA": 4,
+ "VV_LK_MERCURY_TWELFTH_SUN_OR_SATURN_COMPANION": 1,
+ "VV_LK_MERCURY_TWELFTH_JUPITER_2_OR_12": 2,
+ "VV_LK_MERCURY_TWELFTH_JUPITER_SATURN_SEVENTH": 4,
+ "VV_LK_MERCURY_TWELFTH_SUN_OR_MARS_SIXTH": 8,
+ "VV_LK_MERCURY_TWELFTH_JUPITER_SIXTH": 16,
+ "VV_LK_MERCURY_TWELFTH_MARS_SIXTH": 32,
+ "VV_LK_MERCURY_TWELFTH_RAHU_OR_KETU_SIXTH": 64,
+ "VV_LK_MERCURY_TWELFTH_SECOND_EMPTY": 128,
+ "VV_LK_MERCURY_TWELFTH_RAHU_8_OR_12": 256,
+ "VV_LK_MERCURY_TWELFTH_MOON_SIXTH": 512,
+ "VV_LK_MERCURY_TWELFTH_SATURN_SIXTH": 1024,
+ "VV_LK_MERCURY_TWELFTH_MOON_SECOND": 2048,
+ "VV_LK_MERCURY_TWELFTH_RAHU_SECOND": 4096,
+ "VV_LK_MERCURY_TWELFTH_SUN_SIXTH": 8192,
+ "VV_LK_MERCURY_TWELFTH_MOON_5_SATURN_9": 16384,
  "VV_LK_MARS_FIRST_MERCURY_3_SECOND_EMPTY": 1,
  "VV_LK_MARS_FIRST_MERCURY_3_7_9_11_EMPTY": 2,
  "VV_LK_MARS_FIRST_SUN_MOON_2_12": 4,
@@ -4104,6 +4205,172 @@ export const SIGNATURES = {
     "out",
     "int*",
     null
+   ]
+  ]
+ },
+ "vv_lal_kitab_mercury_house_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "uttam_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "kayam_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_houses",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "uttam_houses",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
+ "vv_lal_kitab_mercury_nature": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    3
    ]
   ]
  },
