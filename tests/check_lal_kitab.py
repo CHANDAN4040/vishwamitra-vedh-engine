@@ -2382,6 +2382,78 @@ def check_mars_flags(lib):
     assert flags(*base, None) == -1
 
 
+def check_moon_pair_flags(lib):
+    i, d = ct.c_int, ct.c_double
+    fn = lib.vv_lal_kitab_moon_pair_flags
+    fn.argtypes = [i] * 15 + [ct.POINTER(d)]
+    rng = random.Random(1952833)
+    counts = {3: 6, 4: 14, 2: 9, 6: 8, 7: 5, 8: 8}
+    # Normal aspect targets, with the two specific reverse aspects.
+    targets = {1: {7}, 3: {9, 11}, 4: {10}, 5: {9}, 6: {12}, 8: {2}}
+    reverse = {(2, 12): 6, (6, 6): 2}
+
+    def expected(companion, year, chart, manda, uttam, bad_houses, mars_bad):
+        su, mo, me, ve, ma, ju, sa, ra, ke = chart
+        if chart[companion] != mo:
+            return 0, 0
+        other = set(range(9)) - {1, companion}
+        bad = lambda g: bool(manda & (1 << g))
+        good = lambda g: bool(uttam & (1 << g))
+        def aspect(g, dest):
+            return dest in targets.get(chart[g], set()) or reverse.get((g, chart[g])) == dest
+        incoming = {g for g in other if aspect(g, mo)}
+        outgoing = {g for g in other if aspect(1, chart[g]) or aspect(companion, chart[g])}
+        links = incoming | outgoing
+        together = {g for g in other if chart[g] == mo}
+        conditions = {
+            3: [(mo, sa) == (4, 10), (mo, su) == (4, 10), (mo, su) == (4, 5),
+                mo == 4 and 10 not in chart, (mo, su) == (4, 3), (mo, su) == (7, 1)],
+            4: [good(1), good(4), mars_bad, mo in (3, 4, 8), 5 in links, 0 in links,
+                3 in links, 2 in links, sa not in (10, 11), 8 in links,
+                mo == 4 and me == sa and me in (4, 10),
+                mo == 10 and 4 in (me, ra, ke), mo == 11 and good(6),
+                (mo, sa) == (7, 1)],
+            2: [good(2), bad(1) != bad(2), mo not in (4, 7) and not (links | together),
+                bool({0, 5, 6} & incoming), mo == 6 and ma in (4, 8), bad(2),
+                mars_bad and 4 in incoming, mo == 3 and 6 not in (su, ve, ra),
+                mo == 10 and bool(bad_houses & 128)],
+            6: [bad(0), good(6), good(1), (mo, me) == (4, 4), 1 in (ra, ke),
+                mo == 3 and bad(8), mo == 4 and su in (1, 7, 10),
+                mo == 4 and 10 in (ra, ke)],
+            7: [mo <= 6, mo >= 7, good(6), (mo, su) == (7, 11),
+                (mo, me, ju) == (11, 2, 2)],
+            8: [mo == 8, mo == 6, good(2), all(good(g) for g in (0, 4, 5)),
+                ma == mo or 4 in incoming, year == 28 and (ma == mo or 4 in incoming),
+                mo in (1, 8), mo == 2],
+        }[companion]
+        return mo, sum(1 << bit for bit, yes in enumerate(conditions) if yes)
+
+    out = (d * 2)()
+    for companion, count in counts.items():
+        seen = 0
+        for case in range(12000):
+            chart = [rng.randint(1, 12) for _ in range(9)]
+            if case % 4 != 0:
+                chart[companion] = chart[1]
+            year = rng.randint(1, 120)
+            masks = [rng.randrange(512) for _ in range(2)] + [rng.randrange(4096), rng.randrange(2)]
+            assert fn(1 << companion, year, *chart, *masks, out) == 0
+            want = expected(companion, year, chart, *masks)
+            assert tuple(out) == want, (companion, year, chart, masks, tuple(out), want)
+            seen |= int(out[1])
+        assert seen == (1 << count) - 1, (companion, seen)
+    valid = [4, 1] + [1] * 9 + [0] * 4
+    for idx, bad in [(0, 0), (0, 1), (0, 2), (0, 32), (0, 12), (0, -1), (0, 512),
+                     (1, 0), (1, 121), (2, 0), (10, 13),
+                     (11, 512), (12, -1), (13, 4096), (14, 2), (14, -1)]:
+        args = valid.copy()
+        args[idx] = bad
+        out[:] = (123, 456)
+        assert fn(*args, out) == -1 and tuple(out) == (123, 456)
+    assert fn(*valid, None) == -1
+    print("Moon pair premises: 72,000 comparisons, all 50 bits exercised")
+
+
 def check_sun_saturn_state(lib):
     state = lib.vv_lal_kitab_sun_saturn_state
     i = ct.c_int
@@ -2989,6 +3061,7 @@ def main(library):
     check_sun_pair_flags(lib)
     check_mars_flags(lib)
     check_sun_saturn_state(lib)
+    check_moon_pair_flags(lib)
     check_mars_context_flags(lib)
     check_wealth_references(lib)
     check_wealth_savings_pairs(lib)

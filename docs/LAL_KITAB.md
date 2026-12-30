@@ -665,8 +665,41 @@ Moon friend flags identify any named friend in the indicated half;
 the Saturn both-uttam flag reports that premise alone, not the additional
 Sun condition. The Ketu house 7/8/12 flag identifies the grouped passage;
 the shared house retains the distinction. The pair index still covers
-all 36 pairs. Of these, 15 have selected dedicated chapter premises
-and 21 lack dedicated pair APIs. These are partial readings.
+all 36 pairs. Of these, 21 have selected dedicated chapter premises
+and 15 lack dedicated pair APIs. These are partial readings.
+
+### Moon conjunction premises (six additional pairs)
+
+`vv_lal_kitab_moon_pair_flags` adds 50 selected structural premises from
+the 1952 transcription. Pass a single chart-order companion bit, year
+1–120, the nine natal houses, caller-assessed manda/uttam graha masks,
+manda house mask and separate Mars-bad assessment (0 or 1). Return
+the shared house and a companion-specific mask, or [0,0] if separated.
+
+| Companion | Printed pages | Selected premises |
+| --- | --- | ---: |
+| Venus | 833–837 | 6 |
+| Mars | 837–842 | 14 |
+| Mercury | 842–846 | 9 |
+| Saturn | 846–853 | 8 |
+| Rahu | 853–855 | 5 |
+| Ketu | 856–857 | 8 |
+
+The public header identifies each rule's printed page. Moon–Venus
+fourth-house Sun references on pp. 834–835 are independent flags, not
+a harmonized interpretation. Moon–Mars directional flags mean an
+aspect in either direction, not necessarily both; the same-house
+Mercury/Saturn condition evaluates the narrower shared 4 or 10 reading.
+Fourth-house enemies use the union of the two engine relation masks.
+Moon–Mercury's vacant-aspect reference explicitly uses houses 4 and 7
+as named on p. 843 and excludes extra occupants as well as incoming
+and outgoing aspects (including specific Mercury/Saturn reverse
+aspects). Saturn's first-house enemy and Rahu's Sun-11 flags are
+placement components, not prescriptions or full conditions. Ketu's
+year-28 flag marks the source's age reference with Mars support.
+Conflicting caller assessments are reported separately. No health,
+lifespan or other event predictions are generated; these are selected
+traditional textual premises rather than complete Phaladesh.
 
 ### Readings for three or more grahas
 

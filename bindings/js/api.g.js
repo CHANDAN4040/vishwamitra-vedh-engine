@@ -1062,6 +1062,56 @@ export const CONSTANTS = {
  "VV_LK_SUN_MOON_SIXTH_SECOND_VACANT": 16,
  "VV_LK_SUN_MOON_SIXTH_SECOND_PAP": 32,
  "VV_LK_SUN_MOON_HOSTILE_ROOTS": 64,
+ "VV_LK_MOON_PAIR_VENUS_FOURTH_SATURN_TENTH": 1,
+ "VV_LK_MOON_PAIR_VENUS_FOURTH_SUN_TENTH": 2,
+ "VV_LK_MOON_PAIR_VENUS_FOURTH_SUN_FIFTH": 4,
+ "VV_LK_MOON_PAIR_VENUS_FOURTH_TENTH_EMPTY": 8,
+ "VV_LK_MOON_PAIR_VENUS_FOURTH_SUN_THIRD": 16,
+ "VV_LK_MOON_PAIR_VENUS_SEVENTH_SUN_FIRST": 32,
+ "VV_LK_MOON_PAIR_MARS_MOON_UTTAM": 1,
+ "VV_LK_MOON_PAIR_MARS_MARS_UTTAM": 2,
+ "VV_LK_MOON_PAIR_MARS_MARS_BAD_ASSESSED": 4,
+ "VV_LK_MOON_PAIR_MARS_THIRD_FOURTH_EIGHTH": 8,
+ "VV_LK_MOON_PAIR_MARS_JUPITER_MUTUAL_DIRECTION": 16,
+ "VV_LK_MOON_PAIR_MARS_SUN_MUTUAL_DIRECTION": 32,
+ "VV_LK_MOON_PAIR_MARS_VENUS_MUTUAL_DIRECTION": 64,
+ "VV_LK_MOON_PAIR_MARS_MERCURY_MUTUAL_DIRECTION": 128,
+ "VV_LK_MOON_PAIR_MARS_SATURN_OUTSIDE_10_11": 256,
+ "VV_LK_MOON_PAIR_MARS_KETU_MUTUAL_DIRECTION": 512,
+ "VV_LK_MOON_PAIR_MARS_FOURTH_MERCURY_SATURN_SAME_4_OR_10": 1024,
+ "VV_LK_MOON_PAIR_MARS_TENTH_FOURTH_ENEMY": 2048,
+ "VV_LK_MOON_PAIR_MARS_ELEVENTH_SATURN_UTTAM": 4096,
+ "VV_LK_MOON_PAIR_MARS_SEVENTH_SATURN_FIRST": 8192,
+ "VV_LK_MOON_PAIR_MERCURY_MERCURY_UTTAM": 1,
+ "VV_LK_MOON_PAIR_MERCURY_EXACTLY_ONE_MANDA": 2,
+ "VV_LK_MOON_PAIR_MERCURY_OUTSIDE_4_7_NO_LINKED_OTHER": 4,
+ "VV_LK_MOON_PAIR_MERCURY_JUPITER_SUN_SATURN_ASPECTS_PAIR": 8,
+ "VV_LK_MOON_PAIR_MERCURY_SIXTH_MARS_4_OR_8": 16,
+ "VV_LK_MOON_PAIR_MERCURY_MERCURY_MANDA": 32,
+ "VV_LK_MOON_PAIR_MERCURY_MARS_BAD_ASPECTS_PAIR": 64,
+ "VV_LK_MOON_PAIR_MERCURY_THIRD_SIXTH_NO_MERCURY_FRIEND": 128,
+ "VV_LK_MOON_PAIR_MERCURY_TENTH_EIGHTH_MANDA_HOUSE": 256,
+ "VV_LK_MOON_PAIR_SATURN_SUN_MANDA": 1,
+ "VV_LK_MOON_PAIR_SATURN_SATURN_UTTAM": 2,
+ "VV_LK_MOON_PAIR_SATURN_MOON_UTTAM": 4,
+ "VV_LK_MOON_PAIR_SATURN_FOURTH_MERCURY_FOURTH": 8,
+ "VV_LK_MOON_PAIR_SATURN_FIRST_MOON_ENEMY": 16,
+ "VV_LK_MOON_PAIR_SATURN_THIRD_KETU_MANDA": 32,
+ "VV_LK_MOON_PAIR_SATURN_FOURTH_SUN_1_7_10": 64,
+ "VV_LK_MOON_PAIR_SATURN_FOURTH_TENTH_MOON_ENEMY": 128,
+ "VV_LK_MOON_PAIR_RAHU_FIRST_SIX": 1,
+ "VV_LK_MOON_PAIR_RAHU_LAST_SIX": 2,
+ "VV_LK_MOON_PAIR_RAHU_SATURN_UTTAM": 4,
+ "VV_LK_MOON_PAIR_RAHU_SEVENTH_SUN_ELEVENTH": 8,
+ "VV_LK_MOON_PAIR_RAHU_ELEVENTH_MERCURY_JUPITER_SECOND": 16,
+ "VV_LK_MOON_PAIR_KETU_MOON_NEECH": 1,
+ "VV_LK_MOON_PAIR_KETU_SIXTH": 2,
+ "VV_LK_MOON_PAIR_KETU_MERCURY_UTTAM": 4,
+ "VV_LK_MOON_PAIR_KETU_MALE_GRAHAS_UTTAM": 8,
+ "VV_LK_MOON_PAIR_KETU_MARS_COMPANION_OR_ASPECT": 16,
+ "VV_LK_MOON_PAIR_KETU_YEAR_28_MARS_COMPANION_OR_ASPECT": 32,
+ "VV_LK_MOON_PAIR_KETU_FIRST_OR_EIGHTH": 64,
+ "VV_LK_MOON_PAIR_KETU_SECOND": 128,
  "VV_LK_MARS_NEK_PAIR": 1,
  "VV_LK_MARS_BAD_PAIR": 2,
  "VV_LK_MARS_NAMED_COMPANIONS": 4,
@@ -5359,6 +5409,107 @@ export const SIGNATURES = {
     "out_array",
     "double",
     3
+   ]
+  ]
+ },
+ "vv_lal_kitab_moon_pair_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "companion",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "uttam_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_houses",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars_bad",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
    ]
   ]
  },
