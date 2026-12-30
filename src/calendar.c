@@ -97,13 +97,17 @@ static long gregorian_day(int y, int m, int d) {
     return (long)floor(julian_day(y, m, d, 12, 1) + 0.5);
 }
 
-static void gregorian_of(long n, int out[3]) {
+/* Inverse calendars cover all dates accepted by vv_julday. */
+static int gregorian_of(long n, int out[3]) {
+    if (n < gregorian_day(-100000, 1, 1) || n > gregorian_day(100000, 12, 31))
+        return VV_INVALID;
     int y, m, d;
     double h;
     vv_revjul((double)n, VV_GREGORIAN_CALENDAR, &y, &m, &d, &h);
     out[0] = y;
     out[1] = m;
     out[2] = d;
+    return VV_OK;
 }
 
 static int gleap(int y) { return y % 4 == 0 && (y % 100 != 0 || y % 400 == 0); }
@@ -138,13 +142,13 @@ VV_EXPORT int vv_national_from_gregorian(int year, int month, int day, double ou
 }
 
 VV_EXPORT int vv_national_to_gregorian(int year, int month, int day, double out[3]) {
-    if (!out || month < 1 || month > 12 || year < -99000 || year > 99000 || day < 1 ||
+    if (!out || month < 1 || month > 12 || year < -100079 || year > 99922 || day < 1 ||
         day > national_month_length(year, month))
         return VV_INVALID;
     long n = national_new_year(year) + day - 1;
     for (int m = 1; m < month; ++m) n += national_month_length(year, m);
     int g[3];
-    gregorian_of(n, g);
+    if (gregorian_of(n, g)) return VV_INVALID;
     for (int i = 0; i < 3; ++i) out[i] = g[i];
     return VV_OK;
 }
@@ -175,14 +179,14 @@ VV_EXPORT int vv_hijri_from_gregorian(int year, int month, int day, double out[3
 }
 
 VV_EXPORT int vv_hijri_to_gregorian(int year, int month, int day, double out[3]) {
-    if (!out || month < 1 || month > 12 || year < -99000 || year > 99000) return VV_INVALID;
+    if (!out || month < 1 || month > 12 || year < -104000 || year > 104000) return VV_INVALID;
     /* Leap when (11 y + 14) mod 30 < 11, with a mathematical (never
      * negative) remainder, so years before 1 AH count too. */
     const int leap = ((11 * year + 14) % 30 + 30) % 30 < 11;
     const int length = month == 12 ? 29 + leap : 30 - (month + 1) % 2;
     if (day < 1 || day > length) return VV_INVALID;
     int g[3];
-    gregorian_of(hijri_day(year, month, day), g);
+    if (gregorian_of(hijri_day(year, month, day), g)) return VV_INVALID;
     for (int i = 0; i < 3; ++i) out[i] = g[i];
     return VV_OK;
 }
@@ -211,13 +215,13 @@ VV_EXPORT int vv_nanakshahi_from_gregorian(int year, int month, int day, double 
 }
 
 VV_EXPORT int vv_nanakshahi_to_gregorian(int year, int month, int day, double out[3]) {
-    if (!out || month < 1 || month > 12 || day < 1 || day > nanakshahi_month_length(year, month) ||
-        year < -99000 || year > 99000)
+    if (!out || month < 1 || month > 12 || year < -101469 || year > 98532 ||
+        day < 1 || day > nanakshahi_month_length(year, month))
         return VV_INVALID;
     long n = gregorian_day(year + 1468, 3, 14) + day - 1;
     for (int m = 1; m < month; ++m) n += nanakshahi_month_length(year, m);
     int g[3];
-    gregorian_of(n, g);
+    if (gregorian_of(n, g)) return VV_INVALID;
     for (int i = 0; i < 3; ++i) out[i] = g[i];
     return VV_OK;
 }

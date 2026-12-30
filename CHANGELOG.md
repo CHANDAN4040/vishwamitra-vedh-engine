@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Add 101 selected Mercury house premises and the printed weighted Mercury reference calculation (pp. 541–588); preserve caller assessments and document scope.
+
+- Add 107 selected Saturn house premises from printed Lal Kitab pp. 599–644, including annual placements and caller assessments.
+
+- Add 60 selected Rahu house premises from printed Lal Kitab pp. 651–693, including annual placements and caller assessments.
+
+- Add 67 selected Ketu house premises from printed Lal Kitab pp. 701–748, including annual placements and caller assessments.
+
 - Extend Mars with six residual placement premises and five explicit
   caller-assessed uttam/house-manda conditions; preserve existing API numbers.
 
