@@ -715,6 +715,33 @@ a longer source condition and should not be interpreted as a full reading.
 | 11 | 637–640 | 8 |
 | 12 | 641–644 | 6 |
 
+### Rahu in all twelve houses
+
+`vv_lal_kitab_rahu_house_flags` identifies 60 selected structural
+placement or caller-assessed premises from printed pp. 651–693.
+Use the 1–120 running
+year, nine natal houses, caller-supplied manda/uttam graha masks and
+manda-house mask. Annual placements use the existing Varshphal table;
+only house-based or explicit assessments are flagged. Palm marks,
+physical observations, subjective outcomes, remedies, and other narrative
+conditions are not inferred. Several flags denote only a component of
+a longer source condition and should not be interpreted as a full reading.
+
+| House | Printed pages | Premises |
+|---|---|---:|
+| 1 | 651–655 | 6 |
+| 2 | 656–660 | 4 |
+| 3 | 660–662 | 5 |
+| 4 | 663–666 | 7 |
+| 5 | 666–669 | 3 |
+| 6 | 670–672 | 3 |
+| 7 | 673–676 | 5 |
+| 8 | 677–679 | 7 |
+| 9 | 680–682 | 4 |
+| 10 | 683–685 | 6 |
+| 11 | 686–689 | 5 |
+| 12 | 690–693 | 5 |
+
 ### Mars placement flags
 
 `vv_lal_kitab_mars_flags` reports the Mars chapter's explicit placement
