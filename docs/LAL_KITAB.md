@@ -586,6 +586,34 @@ distinct pairs of the nine grahas. For Jupiter–Moon the first page
 with the pair's discussion in this transcription is p. 755, where
 the text begins mid-sentence. Add seven for the PDF page position.
 
+`vv_lal_kitab_sun_pair_flags` adds 44 selected structural premises
+from the 1952 transcription's Sun conjunction chapters. Pass a single
+chart-order companion bit, year of life (1–120), nine natal houses,
+caller-assessed manda/uttam/kayam masks and explicit Mars-bad assessment
+(0 or 1, not inferred from manda). It returns the shared house and
+companion-specific mask; separated pairs return [0,0].
+
+| Companion | Printed pages | Selected premises |
+| --- | --- | ---: |
+| Venus | 804–808 | 4 |
+| Mars | 808–810 | 5 |
+| Mercury | 811–819 | 14 |
+| Saturn | 820–827 | 11 |
+| Rahu | 827–830 | 8 |
+| Ketu | 831–832 | 2 |
+
+Each flag is linked to its printed page in the public header. The
+year-22/25 flag for Venus marks the source's referenced ages, not a
+marriage event. For Mercury the ordinary aspects and the applicable
+special Mercury/Saturn reverse aspect are included. The Saturn annual
+condition identifies the explicit Sun-neech placement in the Varshphal
+example, not all possible manda states. The Mars-bad flag is supplied by
+the caller and the Moon-early reference uses houses 1–6. Flags identify
+structural premises or components individually, not predicted events,
+health, lifespan, or complete Phaladesh; they do not reconcile mutually
+contradictory assessments. This API covers the six additional Sun
+pairs, supplementing the existing Sun–Jupiter and Sun–Moon readings.
+
 `vv_lal_kitab_sun_jupiter_year` evaluates the house-by-house table on
 printed p. 751. The conjunction in houses 1–12 has a listed endpoint
 of years 38–49, respectively. The function returns zero if the two
@@ -609,6 +637,36 @@ house 2 when the pair is in 6. The remaining flags describe Saturn in 10 for a p
 in 4, an occupant from Venus and the papi group in either house 4 or 5,
 and Rahu or Ketu in 2 for a pair in 6 (pp. 803–804). The last condition
 uses the narrower pap group.
+
+### Jupiter conjunction premises (seven additional pairs)
+
+`vv_lal_kitab_jupiter_pair_flags` evaluates 35 selected, explicitly
+identifiable premises from the 1952 Pancholi transcription. Use a single
+companion bit in chart order, the natal house array, year of life (1–120),
+and caller-assessed manda, uttam and kayam graha masks and manda house
+mask. It returns the shared house and a companion-specific mask. A
+separated pair returns two zeros. Each flag's printed page is listed in
+the public header. Annual conditions use the existing Varshphal table.
+
+| Companion | Printed pages consulted | Selected premises |
+| --- | --- | ---: |
+| Moon | 755–762 | 9 |
+| Venus | 763–768 | 2 |
+| Mars | 769–774 | 3 |
+| Mercury | 775–780 | 5 |
+| Saturn | 780–789 | 8 |
+| Rahu | 790–797 | 4 |
+| Ketu | 797–800 | 4 |
+
+These are traditional textual premises, not scientific predictions or
+complete Phaladesh readings. The masks do not assign good/bad status
+automatically and do not resolve conflicting source conditions. The
+Moon friend flags identify any named friend in the indicated half;
+the Saturn both-uttam flag reports that premise alone, not the additional
+Sun condition. The Ketu house 7/8/12 flag identifies the grouped passage;
+the shared house retains the distinction. The pair index still covers
+all 36 pairs; nine now have selected dedicated reading APIs (including
+Sun–Jupiter and Sun–Moon), and 27 do not yet have dedicated pair APIs.
 
 ### Moon conjunction premises (six additional pairs)
 
@@ -686,6 +744,120 @@ Each condition can be checked directly on a natal or derived chart.
 Named placements can match in a house with additional grahas. The
 flags let callers distinguish these specific cases from the general
 reading referenced by the chapter index.
+
+### Mercury in all twelve houses
+
+The 1952 printed pp. 544–588 supply 101 **selected structural premises**
+through `vv_lal_kitab_mercury_house_flags`. Flags are specific to Mercury's
+natal house, with running year (1–120), nine natal house placements and
+caller-supplied manda, uttam, kayam graha and manda/uttam house masks.
+They identify placements or explicitly assessed conditions only; no
+subjective assessment, narrative outcome, or remedy is inferred.
+The source contains additional ambiguous conditions that are not encoded.
+
+| Mercury house | Printed pages | Selected premises |
+|---|---|---:|
+| 1 | 544–547 | 7 |
+| 2 | 548–551 | 12 |
+| 3 | 551–555 | 9 |
+| 4 | 556–559 | 7 |
+| 5 | 560–561 | 7 |
+| 6 | 562–564 | 8 |
+| 7 | 564–566 | 8 |
+| 8 | 567–571 | 11 |
+| 9 | 572–575 | 8 |
+| 10 | 576–578 | 6 |
+| 11 | 578–580 | 3 |
+| 12 | 581–588 | 15 |
+
+`vv_lal_kitab_mercury_nature` implements the weighted calculation on printed
+pp. 541–542. Multiply house numbers by chart-order numerators
+(9, 8, 4, 7, 5, 6, 3, 2, 1), sum and take the remainder modulo 9.
+Return the numerator, remainder, and bit mask of the reference graha.
+A zero remainder references occupants of house 5 (all retained because
+the text gives no tie-break); if empty, use Sun. The printed example
+(3, 6, 3, 5, 5, 4, 12, 2, 8) gives 219, remainder 3, Saturn (bit 6).
+This is a traditional reference calculation, not a scientific prediction.
+
+### Saturn in all twelve houses
+
+`vv_lal_kitab_saturn_house_flags` identifies 107 selected structural
+placement or caller-assessed premises from printed pp. 599–644.
+The earlier eye-conditions API remains unchanged. Use the 1–120 running
+year, nine natal houses, caller-supplied manda/uttam/kayam graha masks and
+manda-house mask. Annual placements use the existing Varshphal table;
+only house-based or explicit assessments are flagged. Palm marks,
+physical observations, subjective outcomes, remedies, and other narrative
+conditions are not inferred. Several flags denote only a component of
+a longer source condition and should not be interpreted as a full reading.
+
+| House | Printed pages | Premises |
+|---|---|---:|
+| 1 | 599–602 | 8 |
+| 2 | 602–606 | 21 |
+| 3 | 606–608 | 5 |
+| 4 | 609–611 | 3 |
+| 5 | 612–615 | 14 |
+| 6 | 616–620 | 7 |
+| 7 | 620–624 | 16 |
+| 8 | 625–627 | 4 |
+| 9 | 628–632 | 9 |
+| 10 | 633–636 | 6 |
+| 11 | 637–640 | 8 |
+| 12 | 641–644 | 6 |
+
+### Rahu in all twelve houses
+
+`vv_lal_kitab_rahu_house_flags` identifies 60 selected structural
+placement or caller-assessed premises from printed pp. 651–693.
+Use the 1–120 running
+year, nine natal houses, caller-supplied manda/uttam graha masks and
+manda-house mask. Annual placements use the existing Varshphal table;
+only house-based or explicit assessments are flagged. Palm marks,
+physical observations, subjective outcomes, remedies, and other narrative
+conditions are not inferred. Several flags denote only a component of
+a longer source condition and should not be interpreted as a full reading.
+
+| House | Printed pages | Premises |
+|---|---|---:|
+| 1 | 651–655 | 6 |
+| 2 | 656–660 | 4 |
+| 3 | 660–662 | 5 |
+| 4 | 663–666 | 7 |
+| 5 | 666–669 | 3 |
+| 6 | 670–672 | 3 |
+| 7 | 673–676 | 5 |
+| 8 | 677–679 | 7 |
+| 9 | 680–682 | 4 |
+| 10 | 683–685 | 6 |
+| 11 | 686–689 | 5 |
+| 12 | 690–693 | 5 |
+
+### Ketu in all twelve houses
+
+`vv_lal_kitab_ketu_house_flags` identifies 67 selected structural
+placement or caller-assessed premises from printed pp. 701–748.
+Use the 1–120 running
+year, nine natal houses, caller-supplied manda/uttam/kayam graha masks. Annual placements use the existing Varshphal table;
+only house-based or explicit assessments are flagged. Palm marks,
+physical observations, subjective outcomes, remedies, and other narrative
+conditions are not inferred. Several flags denote only a component of
+a longer source condition and should not be interpreted as a full reading.
+
+| House | Printed pages | Premises |
+|---|---|---:|
+| 1 | 701–703 | 6 |
+| 2 | 704–706 | 4 |
+| 3 | 706–709 | 3 |
+| 4 | 709–711 | 3 |
+| 5 | 712–714 | 6 |
+| 6 | 715–724 | 10 |
+| 7 | 724–726 | 3 |
+| 8 | 727–731 | 10 |
+| 9 | 732–738 | 3 |
+| 10 | 738–740 | 5 |
+| 11 | 741–743 | 5 |
+| 12 | 744–748 | 9 |
 
 ### Mars placement flags
 

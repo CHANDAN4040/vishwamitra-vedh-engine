@@ -22,6 +22,16 @@ def main(path):
     out, back = (D * 3)(), (D * 3)()
     ints = lambda v: tuple(int(x) for x in v)
 
+    for name in ('national', 'hijri', 'nanakshahi'):
+        forward = getattr(lib, f'vv_{name}_from_gregorian')
+        inverse = getattr(lib, f'vv_{name}_to_gregorian')
+        for year in (-100000, 100000):
+            for date in ((year, 1, 1), (year, 2, 29), (year, 12, 31)):
+                assert forward(*date, out) == 0
+                assert inverse(*ints(out), back) == 0 and ints(back) == date, (name, date)
+        for year in (-2147483648, 2147483647):
+            assert inverse(year, 12, 1, back) != 0
+
     # Indian national calendar.
     for g, want in (((1947, 8, 15), (1869, 5, 24)), ((1950, 1, 26), (1871, 11, 6)),
                     ((2026, 3, 22), (1948, 1, 1)), ((2024, 3, 21), (1946, 1, 1)),
