@@ -873,6 +873,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMercuryHouseFlags(JNIEnv *env, jclass cls, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu, jint manda_grahas, jint uttam_grahas, jint kayam_grahas, jint manda_houses, jint uttam_houses) {
+    int o_flags;
+    int r = vv_lal_kitab_mercury_house_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, manda_houses, uttam_houses, &o_flags);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_mercury_house_flags", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 1);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMercuryNature(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
+    double o_out[3];
+    int r = vv_lal_kitab_mercury_nature(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_mercury_nature", r); return NULL; }
+    double all[3];
+    int k = 0;
+    for (int i = 0; i < 3; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 3);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabSaturnHouseFlags(JNIEnv *env, jclass cls, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu, jint manda_grahas, jint uttam_grahas, jint kayam_grahas, jint manda_houses) {
     int o_flags;
     int r = vv_lal_kitab_saturn_house_flags(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, uttam_grahas, kayam_grahas, manda_houses, &o_flags);

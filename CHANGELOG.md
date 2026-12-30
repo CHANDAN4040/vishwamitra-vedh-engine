@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add 101 selected Mercury house premises and the printed weighted Mercury reference calculation (pp. 541–588); preserve caller assessments and document scope.
+
 - Add 107 selected Saturn house premises from printed Lal Kitab pp. 599–644, including annual placements and caller assessments.
 
 - Add an initial 72 Mars house structural premises, caller-assessed masks,
