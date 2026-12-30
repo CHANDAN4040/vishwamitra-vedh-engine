@@ -610,6 +610,36 @@ in 4, an occupant from Venus and the papi group in either house 4 or 5,
 and Rahu or Ketu in 2 for a pair in 6 (pp. 803–804). The last condition
 uses the narrower pap group.
 
+### Jupiter conjunction premises (seven additional pairs)
+
+`vv_lal_kitab_jupiter_pair_flags` evaluates 35 selected, explicitly
+identifiable premises from the 1952 Pancholi transcription. Use a single
+companion bit in chart order, the natal house array, year of life (1–120),
+and caller-assessed manda, uttam and kayam graha masks and manda house
+mask. It returns the shared house and a companion-specific mask. A
+separated pair returns two zeros. Each flag's printed page is listed in
+the public header. Annual conditions use the existing Varshphal table.
+
+| Companion | Printed pages consulted | Selected premises |
+| --- | --- | ---: |
+| Moon | 755–762 | 9 |
+| Venus | 763–768 | 2 |
+| Mars | 769–774 | 3 |
+| Mercury | 775–780 | 5 |
+| Saturn | 780–789 | 8 |
+| Rahu | 790–797 | 4 |
+| Ketu | 797–800 | 4 |
+
+These are traditional textual premises, not scientific predictions or
+complete Phaladesh readings. The masks do not assign good/bad status
+automatically and do not resolve conflicting source conditions. The
+Moon friend flags identify any named friend in the indicated half;
+the Saturn both-uttam flag reports that premise alone, not the additional
+Sun condition. The Ketu house 7/8/12 flag identifies the grouped passage;
+the shared house retains the distinction. The pair index still covers
+all 36 pairs; nine now have selected dedicated reading APIs (including
+Sun–Jupiter and Sun–Moon), and 27 do not yet have dedicated pair APIs.
+
 ### Readings for three or more grahas
 
 `vv_lal_kitab_group_page` locates 59 three-graha combinations,

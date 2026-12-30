@@ -972,6 +972,41 @@ export const CONSTANTS = {
  "VV_LK_MARS5_DRISHTI_UNCHANGED": 0,
  "VV_LK_MARS5_DRISHTI_REDIRECT": 1,
  "VV_LK_MARS5_DRISHTI_BENEFIC": 2,
+ "VV_LK_JUPITER_MOON_MOON_UTTAM": 1,
+ "VV_LK_JUPITER_MOON_BEFORE_MERCURY": 2,
+ "VV_LK_JUPITER_MOON_LATE_EARLY_FRIEND": 4,
+ "VV_LK_JUPITER_MOON_EARLY_LATE_FRIEND": 8,
+ "VV_LK_JUPITER_MOON_SATURN_UTTAM": 16,
+ "VV_LK_JUPITER_MOON_ELEVENTH_THIRD_EMPTY": 32,
+ "VV_LK_JUPITER_MOON_AFTER_MERCURY": 64,
+ "VV_LK_JUPITER_MOON_SATURN_MANDA": 128,
+ "VV_LK_JUPITER_MOON_ELEVENTH_THIRD_MERCURY_VENUS_RAHU": 256,
+ "VV_LK_JUPITER_VENUS_SEVENTH_MARS_FOURTH": 1,
+ "VV_LK_JUPITER_VENUS_ELEVENTH_THIRD_EMPTY": 2,
+ "VV_LK_JUPITER_MARS_MARS_UTTAM": 1,
+ "VV_LK_JUPITER_MARS_SECOND_TO_FIFTH": 2,
+ "VV_LK_JUPITER_MARS_TENTH_FOURTH_SIXTH_EMPTY": 4,
+ "VV_LK_JUPITER_MERCURY_ANNUAL_PAIR_5_10_11": 1,
+ "VV_LK_JUPITER_MERCURY_ANNUAL_SATURN_OR_SUN_2_5_9_12": 2,
+ "VV_LK_JUPITER_MERCURY_SECOND_OR_SIXTH": 4,
+ "VV_LK_JUPITER_MERCURY_EIGHTH_SECOND_EMPTY": 8,
+ "VV_LK_JUPITER_MERCURY_ELEVENTH_THIRD_MANDA_ANNUAL_FIRST": 16,
+ "VV_LK_JUPITER_SATURN_JUPITER_MANDA_SATURN_KAYAM": 1,
+ "VV_LK_JUPITER_SATURN_BOTH_UTTAM": 2,
+ "VV_LK_JUPITER_SATURN_SIXTH_SECOND_NODE_SATURN_KAYAM": 4,
+ "VV_LK_JUPITER_SATURN_ELEVENTH_THIRD_EMPTY": 8,
+ "VV_LK_JUPITER_SATURN_FIRST_SATURN_MANDA": 16,
+ "VV_LK_JUPITER_SATURN_SECOND_ANNUAL_SECOND": 32,
+ "VV_LK_JUPITER_SATURN_SIXTH_JUPITER_KAYAM_SECOND_MANDA": 64,
+ "VV_LK_JUPITER_SATURN_TENTH_SUN_FOURTH": 128,
+ "VV_LK_JUPITER_RAHU_FIRST_SIX": 1,
+ "VV_LK_JUPITER_RAHU_LAST_SIX": 2,
+ "VV_LK_JUPITER_RAHU_TWELFTH_SATURN_MANDA": 4,
+ "VV_LK_JUPITER_RAHU_SECOND_EIGHTH_MANDA_GRAHA": 8,
+ "VV_LK_JUPITER_KETU_SECOND_EIGHTH_EMPTY": 1,
+ "VV_LK_JUPITER_KETU_FOURTH_KETU_MANDA": 2,
+ "VV_LK_JUPITER_KETU_SIXTH_SECOND_EMPTY": 4,
+ "VV_LK_JUPITER_KETU_SEVENTH_EIGHTH_TWELFTH": 8,
  "VV_LK_SUN_JUPITER_MERCURY_COMPANION": 1,
  "VV_LK_SUN_JUPITER_ASPECTS_MOON": 2,
  "VV_LK_SUN_JUPITER_FIFTH_MOON_FOURTH": 4,
@@ -4963,6 +4998,107 @@ export const SIGNATURES = {
   "params": [
    [
     "from_house",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    2
+   ]
+  ]
+ },
+ "vv_lal_kitab_jupiter_pair_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "companion",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "uttam_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "kayam_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_houses",
     "in",
     "int",
     null

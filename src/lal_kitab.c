@@ -1537,6 +1537,117 @@ VV_EXPORT int vv_lal_kitab_jupiter_ninth_twelfth_flags(int year_of_life, int sun
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_jupiter_pair_flags(int companion, int year_of_life,
+                                                int sun, int moon, int mercury, int venus,
+                                                int mars, int jupiter, int saturn, int rahu, int ketu,
+                                                int manda_grahas, int uttam_grahas, int kayam_grahas,
+                                                int manda_houses, double out[2]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int houses[9], occupied[13];
+    const int allowed = B(MO) | B(ME) | B(VE) | B(MA) | B(SA) | B(RA) | B(KE);
+    if (!out || year_of_life < 1 || year_of_life > 120 ||
+        companion <= 0 || (companion & ~allowed) || (companion & (companion - 1)) ||
+        ((manda_grahas | uttam_grahas | kayam_grahas) & ~(B(9) - 1)) ||
+        (manda_houses & ~(B(12) - 1)) ||
+        read_houses(in, houses, occupied) != VV_OK)
+        return VV_INVALID;
+    if (!(occupied[jupiter] & companion)) {
+        out[0] = out[1] = 0;
+        return VV_OK;
+    }
+    const unsigned char *annual = varshphal_house[year_of_life - 1];
+    int result = 0;
+    switch (companion) {
+    case B(MO):
+        if (uttam_grahas & B(MO))
+            result |= VV_LK_JUPITER_MOON_MOON_UTTAM;
+        if (jupiter < mercury)
+            result |= VV_LK_JUPITER_MOON_BEFORE_MERCURY;
+        if (jupiter >= 7 && (sun <= 6 || mars <= 6 || mercury <= 6))
+            result |= VV_LK_JUPITER_MOON_LATE_EARLY_FRIEND;
+        if (jupiter <= 6 && (sun >= 7 || mars >= 7 || mercury >= 7))
+            result |= VV_LK_JUPITER_MOON_EARLY_LATE_FRIEND;
+        if (uttam_grahas & B(SA))
+            result |= VV_LK_JUPITER_MOON_SATURN_UTTAM;
+        if (jupiter == 11 && !occupied[3])
+            result |= VV_LK_JUPITER_MOON_ELEVENTH_THIRD_EMPTY;
+        if (jupiter > mercury)
+            result |= VV_LK_JUPITER_MOON_AFTER_MERCURY;
+        if (manda_grahas & B(SA))
+            result |= VV_LK_JUPITER_MOON_SATURN_MANDA;
+        if (jupiter == 11 && mercury == 3 && venus == 3 && rahu == 3)
+            result |= VV_LK_JUPITER_MOON_ELEVENTH_THIRD_MERCURY_VENUS_RAHU;
+        break;
+    case B(VE):
+        if (jupiter == 7 && mars == 4)
+            result |= VV_LK_JUPITER_VENUS_SEVENTH_MARS_FOURTH;
+        if (jupiter == 11 && !occupied[3])
+            result |= VV_LK_JUPITER_VENUS_ELEVENTH_THIRD_EMPTY;
+        break;
+    case B(MA):
+        if (uttam_grahas & B(MA))
+            result |= VV_LK_JUPITER_MARS_MARS_UTTAM;
+        if (jupiter >= 2 && jupiter <= 5)
+            result |= VV_LK_JUPITER_MARS_SECOND_TO_FIFTH;
+        if (jupiter == 10 && !occupied[4] && !occupied[6])
+            result |= VV_LK_JUPITER_MARS_TENTH_FOURTH_SIXTH_EMPTY;
+        break;
+    case B(ME):
+        if (H(annual[jupiter - 1]) & (H(5) | H(10) | H(11)))
+            result |= VV_LK_JUPITER_MERCURY_ANNUAL_PAIR_5_10_11;
+        if ((H(annual[saturn - 1]) | H(annual[sun - 1])) & (H(2) | H(5) | H(9) | H(12)))
+            result |= VV_LK_JUPITER_MERCURY_ANNUAL_SATURN_OR_SUN_2_5_9_12;
+        if (jupiter == 2 || jupiter == 6)
+            result |= VV_LK_JUPITER_MERCURY_SECOND_OR_SIXTH;
+        if (jupiter == 8 && !occupied[2])
+            result |= VV_LK_JUPITER_MERCURY_EIGHTH_SECOND_EMPTY;
+        if (jupiter == 11 && (manda_houses & H(3)) && annual[jupiter - 1] == 1)
+            result |= VV_LK_JUPITER_MERCURY_ELEVENTH_THIRD_MANDA_ANNUAL_FIRST;
+        break;
+    case B(SA):
+        if ((manda_grahas & B(JU)) && (kayam_grahas & B(SA)))
+            result |= VV_LK_JUPITER_SATURN_JUPITER_MANDA_SATURN_KAYAM;
+        if ((uttam_grahas & (B(JU) | B(SA))) == (B(JU) | B(SA)))
+            result |= VV_LK_JUPITER_SATURN_BOTH_UTTAM;
+        if (jupiter == 6 && (kayam_grahas & B(SA)) && (rahu == 2 || ketu == 2))
+            result |= VV_LK_JUPITER_SATURN_SIXTH_SECOND_NODE_SATURN_KAYAM;
+        if (jupiter == 11 && !occupied[3])
+            result |= VV_LK_JUPITER_SATURN_ELEVENTH_THIRD_EMPTY;
+        if (jupiter == 1 && (manda_grahas & B(SA)))
+            result |= VV_LK_JUPITER_SATURN_FIRST_SATURN_MANDA;
+        if (jupiter == 2 && annual[jupiter - 1] == 2)
+            result |= VV_LK_JUPITER_SATURN_SECOND_ANNUAL_SECOND;
+        if (jupiter == 6 && (kayam_grahas & B(JU)) && (manda_houses & H(2)))
+            result |= VV_LK_JUPITER_SATURN_SIXTH_JUPITER_KAYAM_SECOND_MANDA;
+        if (jupiter == 10 && sun == 4)
+            result |= VV_LK_JUPITER_SATURN_TENTH_SUN_FOURTH;
+        break;
+    case B(RA):
+        if (jupiter <= 6)
+            result |= VV_LK_JUPITER_RAHU_FIRST_SIX;
+        if (jupiter >= 7)
+            result |= VV_LK_JUPITER_RAHU_LAST_SIX;
+        if (jupiter == 12 && (manda_grahas & B(SA)))
+            result |= VV_LK_JUPITER_RAHU_TWELFTH_SATURN_MANDA;
+        if (jupiter == 2 && (occupied[8] & manda_grahas))
+            result |= VV_LK_JUPITER_RAHU_SECOND_EIGHTH_MANDA_GRAHA;
+        break;
+    case B(KE):
+        if (jupiter == 2 && !occupied[8])
+            result |= VV_LK_JUPITER_KETU_SECOND_EIGHTH_EMPTY;
+        if (jupiter == 4 && (manda_grahas & B(KE)))
+            result |= VV_LK_JUPITER_KETU_FOURTH_KETU_MANDA;
+        if (jupiter == 6 && !occupied[2])
+            result |= VV_LK_JUPITER_KETU_SIXTH_SECOND_EMPTY;
+        if (jupiter == 7 || jupiter == 8 || jupiter == 12)
+            result |= VV_LK_JUPITER_KETU_SEVENTH_EIGHTH_TWELFTH;
+        break;
+    }
+    out[0] = jupiter;
+    out[1] = result;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, int *last_year) {
     if (!last_year || sun_house < 1 || sun_house > 12 || jupiter_house < 1 || jupiter_house > 12)
         return VV_INVALID;

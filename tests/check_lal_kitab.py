@@ -1670,6 +1670,78 @@ def check_ketu_house_flags(lib):
     assert fn(*valid, None) == -1
 
 
+def check_jupiter_pair_flags(lib):
+    i, d = ct.c_int, ct.c_double
+    fn = lib.vv_lal_kitab_jupiter_pair_flags
+    fn.argtypes = [i] * 15 + [ct.POINTER(d)]
+    annual_fn = lib.vv_lal_kitab_varshphal_house
+    annual = {}
+    for year in range(1, 121):
+        for house in range(1, 13):
+            result = i()
+            assert annual_fn(year, house, ct.byref(result)) == 0
+            annual[year, house] = result.value
+    rng = random.Random(1952755)
+    counts = {1: 9, 3: 2, 4: 3, 2: 5, 6: 8, 7: 4, 8: 4}
+
+    def expected(companion, year, chart, manda, uttam, kayam, bad_houses):
+        su, mo, me, ve, ma, ju, sa, ra, ke = chart
+        if chart[companion] != ju:
+            return 0, 0
+        a = lambda house: annual[year, house]
+        bad = lambda g: bool(manda & (1 << g))
+        good = lambda g: bool(uttam & (1 << g))
+        fixed = lambda g: bool(kayam & (1 << g))
+        bad_house = lambda h: bool(bad_houses & (1 << (h - 1)))
+        conditions = {
+            1: [good(1), ju < me, ju > 6 and min(su, ma, me) <= 6,
+                ju < 7 and max(su, ma, me) >= 7, good(6),
+                ju == 11 and 3 not in chart, ju > me, bad(6),
+                ju == 11 and (me, ve, ra) == (3, 3, 3)],
+            3: [ju == 7 and ma == 4, ju == 11 and 3 not in chart],
+            4: [good(4), ju in (2, 3, 4, 5), ju == 10 and not {4, 6}.intersection(chart)],
+            2: [a(ju) in (5, 10, 11), any(a(h) in (2, 5, 9, 12) for h in (sa, su)),
+                ju in (2, 6), ju == 8 and 2 not in chart,
+                ju == 11 and bad_house(3) and a(ju) == 1],
+            6: [bad(5) and fixed(6), good(5) and good(6),
+                ju == 6 and fixed(6) and 2 in (ra, ke), ju == 11 and 3 not in chart,
+                ju == 1 and bad(6), ju == 2 and a(ju) == 2,
+                ju == 6 and fixed(5) and bad_house(2), ju == 10 and su == 4],
+            7: [ju in range(1, 7), ju in range(7, 13), ju == 12 and bad(6),
+                ju == 2 and any(h == 8 and bad(g) for g, h in enumerate(chart))],
+            8: [ju == 2 and 8 not in chart, ju == 4 and bad(8), ju == 6 and 2 not in chart,
+                ju in (7, 8, 12)],
+        }[companion]
+        return ju, sum(1 << bit for bit, yes in enumerate(conditions) if yes)
+
+    out = (d * 2)()
+    for companion, count in counts.items():
+        seen = 0
+        for case in range(12000):
+            chart = [rng.randint(1, 12) for _ in range(9)]
+            if case % 4 != 0:
+                chart[companion] = chart[5]
+            if companion == 1 and case == 1:
+                chart = [1, 11, 3, 3, 4, 11, 5, 3, 9]
+            year = rng.randint(1, 120)
+            masks = [rng.randrange(512) for _ in range(3)] + [rng.randrange(4096)]
+            assert fn(1 << companion, year, *chart, *masks, out) == 0
+            want = expected(companion, year, chart, *masks)
+            assert tuple(out) == want, (companion, year, chart, masks, tuple(out), want)
+            seen |= int(out[1])
+        assert seen == (1 << count) - 1, (companion, seen)
+    valid = [2, 1] + [1] * 9 + [0] * 4
+    for idx, bad in [(0, 0), (0, 1), (0, 32), (0, 3), (0, -1), (0, 512),
+                     (1, 0), (1, 121), (2, 0), (10, 13),
+                     (11, 512), (12, -1), (13, 512), (14, 4096)]:
+        args = valid.copy()
+        args[idx] = bad
+        out[:] = (123, 456)
+        assert fn(*args, out) == -1 and tuple(out) == (123, 456)
+    assert fn(*valid, None) == -1
+    print("Jupiter pair premises: 84,000 comparisons, all 35 bits exercised")
+
+
 def check_sun_jupiter_reading(lib):
     i, d = ct.c_int, ct.c_double
     reading = lib.vv_lal_kitab_sun_jupiter_reading
@@ -2852,6 +2924,7 @@ def main(library):
     check_saturn_eye_conditions(lib)
     check_phaladesh_pages(lib)
     check_pair_readings(lib)
+    check_jupiter_pair_flags(lib)
     check_group_reading_pages(lib)
     check_large_group_readings(lib)
     check_triple_flags(lib)
