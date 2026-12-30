@@ -586,6 +586,34 @@ distinct pairs of the nine grahas. For Jupiter–Moon the first page
 with the pair's discussion in this transcription is p. 755, where
 the text begins mid-sentence. Add seven for the PDF page position.
 
+`vv_lal_kitab_sun_pair_flags` adds 44 selected structural premises
+from the 1952 transcription's Sun conjunction chapters. Pass a single
+chart-order companion bit, year of life (1–120), nine natal houses,
+caller-assessed manda/uttam/kayam masks and explicit Mars-bad assessment
+(0 or 1, not inferred from manda). It returns the shared house and
+companion-specific mask; separated pairs return [0,0].
+
+| Companion | Printed pages | Selected premises |
+| --- | --- | ---: |
+| Venus | 804–808 | 4 |
+| Mars | 808–810 | 5 |
+| Mercury | 811–819 | 14 |
+| Saturn | 820–827 | 11 |
+| Rahu | 827–830 | 8 |
+| Ketu | 831–832 | 2 |
+
+Each flag is linked to its printed page in the public header. The
+year-22/25 flag for Venus marks the source's referenced ages, not a
+marriage event. For Mercury the ordinary aspects and the applicable
+special Mercury/Saturn reverse aspect are included. The Saturn annual
+condition identifies the explicit Sun-neech placement in the Varshphal
+example, not all possible manda states. The Mars-bad flag is supplied by
+the caller and the Moon-early reference uses houses 1–6. Flags identify
+structural premises or components individually, not predicted events,
+health, lifespan, or complete Phaladesh; they do not reconcile mutually
+contradictory assessments. This API covers the six additional Sun
+pairs, supplementing the existing Sun–Jupiter and Sun–Moon readings.
+
 `vv_lal_kitab_sun_jupiter_year` evaluates the house-by-house table on
 printed p. 751. The conjunction in houses 1–12 has a listed endpoint
 of years 38–49, respectively. The function returns zero if the two
@@ -637,8 +665,8 @@ Moon friend flags identify any named friend in the indicated half;
 the Saturn both-uttam flag reports that premise alone, not the additional
 Sun condition. The Ketu house 7/8/12 flag identifies the grouped passage;
 the shared house retains the distinction. The pair index still covers
-all 36 pairs; nine now have selected dedicated reading APIs (including
-Sun–Jupiter and Sun–Moon), and 27 do not yet have dedicated pair APIs.
+all 36 pairs. Of these, 15 have selected dedicated chapter premises
+and 21 lack dedicated pair APIs. These are partial readings.
 
 ### Readings for three or more grahas
 
