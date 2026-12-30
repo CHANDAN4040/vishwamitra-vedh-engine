@@ -654,6 +654,67 @@ Named placements can match in a house with additional grahas. The
 flags let callers distinguish these specific cases from the general
 reading referenced by the chapter index.
 
+### Mercury in all twelve houses
+
+The 1952 printed pp. 544–588 supply 101 **selected structural premises**
+through `vv_lal_kitab_mercury_house_flags`. Flags are specific to Mercury's
+natal house, with running year (1–120), nine natal house placements and
+caller-supplied manda, uttam, kayam graha and manda/uttam house masks.
+They identify placements or explicitly assessed conditions only; no
+subjective assessment, narrative outcome, or remedy is inferred.
+The source contains additional ambiguous conditions that are not encoded.
+
+| Mercury house | Printed pages | Selected premises |
+|---|---|---:|
+| 1 | 544–547 | 7 |
+| 2 | 548–551 | 12 |
+| 3 | 551–555 | 9 |
+| 4 | 556–559 | 7 |
+| 5 | 560–561 | 7 |
+| 6 | 562–564 | 8 |
+| 7 | 564–566 | 8 |
+| 8 | 567–571 | 11 |
+| 9 | 572–575 | 8 |
+| 10 | 576–578 | 6 |
+| 11 | 578–580 | 3 |
+| 12 | 581–588 | 15 |
+
+`vv_lal_kitab_mercury_nature` implements the weighted calculation on printed
+pp. 541–542. Multiply house numbers by chart-order numerators
+(9, 8, 4, 7, 5, 6, 3, 2, 1), sum and take the remainder modulo 9.
+Return the numerator, remainder, and bit mask of the reference graha.
+A zero remainder references occupants of house 5 (all retained because
+the text gives no tie-break); if empty, use Sun. The printed example
+(3, 6, 3, 5, 5, 4, 12, 2, 8) gives 219, remainder 3, Saturn (bit 6).
+This is a traditional reference calculation, not a scientific prediction.
+
+### Saturn in all twelve houses
+
+`vv_lal_kitab_saturn_house_flags` identifies 107 selected structural
+placement or caller-assessed premises from printed pp. 599–644.
+The earlier eye-conditions API remains unchanged. Use the 1–120 running
+year, nine natal houses, caller-supplied manda/uttam/kayam graha masks and
+manda-house mask. Annual placements use the existing Varshphal table;
+only house-based or explicit assessments are flagged. Palm marks,
+physical observations, subjective outcomes, remedies, and other narrative
+conditions are not inferred. Several flags denote only a component of
+a longer source condition and should not be interpreted as a full reading.
+
+| House | Printed pages | Premises |
+|---|---|---:|
+| 1 | 599–602 | 8 |
+| 2 | 602–606 | 21 |
+| 3 | 606–608 | 5 |
+| 4 | 609–611 | 3 |
+| 5 | 612–615 | 14 |
+| 6 | 616–620 | 7 |
+| 7 | 620–624 | 16 |
+| 8 | 625–627 | 4 |
+| 9 | 628–632 | 9 |
+| 10 | 633–636 | 6 |
+| 11 | 637–640 | 8 |
+| 12 | 641–644 | 6 |
+
 ### Rahu in all twelve houses
 
 `vv_lal_kitab_rahu_house_flags` identifies 60 selected structural
