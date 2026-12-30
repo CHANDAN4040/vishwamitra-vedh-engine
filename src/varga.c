@@ -183,6 +183,9 @@ VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out
     const int target = (int)(result % 12);
     out[0] = target + 1;
     out[1] = 30 * target + 30 * frac;
+    /* A reversed part starts just inside the upper edge of its sign. */
+    const double upper = 30.0 * (target + 1);
+    if (out[1] >= upper) out[1] = nextafter(upper, 0.0);
     return VV_OK;
 }
 
