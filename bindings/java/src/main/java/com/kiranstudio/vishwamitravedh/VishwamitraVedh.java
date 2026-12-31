@@ -1426,6 +1426,9 @@ public final class VishwamitraVedh {
     public static final int VARGA_KASHINATHA = 5;
     public static final int VARGA_NADI = 6;
     public static final int VARGA_RAMAN_HORA = 7;
+    public static final int VARGA_KALACHAKRA = 8;
+    public static final int VARGA_D10_FORWARD_REVERSE = 9;
+    public static final int VARGA_D10_REVERSE_REVERSE = 10;
     public static final int PUSHKARA_PARIJATA = 0;
     public static final int PUSHKARA_ELEMENTAL = 1;
     public static final int SPHUTA_KERALA = 0;

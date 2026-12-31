@@ -124,10 +124,11 @@ static const int sign_lord[12] = {VV_MARS, VV_VENUS, VV_MERCURY, VV_MOON, VV_SUN
 VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out[2]) {
     if (!out || !isfinite(longitude)) return VV_INVALID;
     if (scheme == VV_VARGA_PARASHARA) return vv_varga(longitude, division, out);
-    if (division < 1 || division > 300 || scheme < VV_VARGA_PARIVRITTI || scheme > VV_VARGA_RAMAN_HORA ||
+    if (division < 1 || division > 300 || scheme < VV_VARGA_PARIVRITTI || scheme > VV_VARGA_D10_REVERSE_REVERSE ||
         (scheme == VV_VARGA_JAGANNATHA && division != 3) ||
         ((scheme == VV_VARGA_KASHINATHA || scheme == VV_VARGA_RAMAN_HORA) && division != 2) ||
-        (scheme == VV_VARGA_NADI && division != 9))
+        ((scheme == VV_VARGA_NADI || scheme == VV_VARGA_KALACHAKRA) && division != 9) ||
+        (scheme >= VV_VARGA_D10_FORWARD_REVERSE && division != 10))
         return VV_INVALID;
     const double lon = vv_wrap(longitude);
     const int sign = (int)floor(lon / 30) % 12;
@@ -138,6 +139,14 @@ VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out
     const int odd = sign % 2 == 0;
     long result;
     switch (scheme) {
+    case VV_VARGA_KALACHAKRA:
+        result = vv_kalachakra_amsa(9 * sign + part);
+        break;
+    case VV_VARGA_D10_FORWARD_REVERSE:
+    case VV_VARGA_D10_REVERSE_REVERSE:
+        result = odd ? sign + part : sign + 12 +
+            (scheme == VV_VARGA_D10_FORWARD_REVERSE ? 8 : 4) - part;
+        break;
     case VV_VARGA_PARIVRITTI_EVEN_REVERSED:
         if (!odd) {
             part = division - 1 - part;
