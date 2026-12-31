@@ -1375,6 +1375,571 @@ VV_API int vv_lal_kitab_venus_house_flags(int year_of_life, int sun, int moon, i
                                         int rahu, int ketu, int manda_grahas, int uttam_grahas,
                                         int kayam_grahas, int manda_houses, int *flags);
 
+/* Selected Mercury placement premises, printed pp. 544–588. Each bit mask is
+ * house-specific; no prediction or remedy is inferred. */
+/* Printed pp. 544–547. */
+enum {
+    VV_LK_MERCURY_FIRST_SEVENTH_OCCUPIED = 1,
+    VV_LK_MERCURY_FIRST_SATURN_SEVENTH = 2,
+    VV_LK_MERCURY_FIRST_VENUS_SEVENTH = 4,
+    VV_LK_MERCURY_FIRST_MARS_TWELFTH = 8,
+    VV_LK_MERCURY_FIRST_ALONE_SEVENTH_EMPTY = 16,
+    VV_LK_MERCURY_FIRST_MOON_SEVENTH = 32,
+    VV_LK_MERCURY_FIRST_MERCURY_MANDA = 64
+};
+
+/* Printed pp. 548–551. */
+enum {
+    VV_LK_MERCURY_SECOND_RAHU_8_OR_9 = 1,
+    VV_LK_MERCURY_SECOND_MARS_8_OR_9 = 2,
+    VV_LK_MERCURY_SECOND_MERCURY_ALONE = 4,
+    VV_LK_MERCURY_SECOND_SIXTH_EIGHTH_EMPTY = 8,
+    VV_LK_MERCURY_SECOND_MOON_8_OR_12 = 16,
+    VV_LK_MERCURY_SECOND_KETU_8_OR_9 = 32,
+    VV_LK_MERCURY_SECOND_JUPITER_9_OR_12 = 64,
+    VV_LK_MERCURY_SECOND_MARS_ALONE_6_OR_WITH_JUPITER = 128,
+    VV_LK_MERCURY_SECOND_SUN_EIGHTH = 256,
+    VV_LK_MERCURY_SECOND_SATURN_SIXTH = 512,
+    VV_LK_MERCURY_SECOND_JUPITER_EIGHTH = 1024,
+    VV_LK_MERCURY_SECOND_SATURN_TWELFTH = 2048
+};
+
+/* Printed pp. 551–555. */
+enum {
+    VV_LK_MERCURY_THIRD_MARS_FIRST = 1,
+    VV_LK_MERCURY_THIRD_JUPITER_9_OR_11 = 2,
+    VV_LK_MERCURY_THIRD_VENUS_SEVENTH = 4,
+    VV_LK_MERCURY_THIRD_SUN_ELEVENTH = 8,
+    VV_LK_MERCURY_THIRD_NINTH_ELEVENTH_EMPTY = 16,
+    VV_LK_MERCURY_THIRD_VENUS_KAYAM = 32,
+    VV_LK_MERCURY_THIRD_VENUS_FOURTH = 64,
+    VV_LK_MERCURY_THIRD_MOON_EIGHTH = 128,
+    VV_LK_MERCURY_THIRD_PAPI_6_OR_7 = 256
+};
+
+/* Printed pp. 556–559. */
+enum {
+    VV_LK_MERCURY_FOURTH_MERCURY_ALONE = 1,
+    VV_LK_MERCURY_FOURTH_MOON_SECOND = 2,
+    VV_LK_MERCURY_FOURTH_MOON_3_OR_6 = 4,
+    VV_LK_MERCURY_FOURTH_SECOND_EMPTY = 8,
+    VV_LK_MERCURY_FOURTH_JUPITER_UTTAM = 16,
+    VV_LK_MERCURY_FOURTH_RAHU_OR_KETU_MANDA = 32,
+    VV_LK_MERCURY_FOURTH_MOON_SIXTH_MANDA = 64
+};
+
+/* Printed pp. 560–561. */
+enum {
+    VV_LK_MERCURY_FIFTH_MOON_OR_JUPITER_3_OR_9 = 1,
+    VV_LK_MERCURY_FIFTH_SUN_3_OR_9 = 2,
+    VV_LK_MERCURY_FIFTH_NINTH_EMPTY = 4,
+    VV_LK_MERCURY_FIFTH_SUN_MOON_JUPITER_3_OR_9 = 8,
+    VV_LK_MERCURY_FIFTH_MOON_1_2_4 = 16,
+    VV_LK_MERCURY_FIFTH_MOON_6_OR_12_MANDA = 32,
+    VV_LK_MERCURY_FIFTH_JUPITER_MOON_MANDA = 64
+};
+
+/* Printed pp. 562–564. */
+enum {
+    VV_LK_MERCURY_SIXTH_MERCURY_ALONE = 1,
+    VV_LK_MERCURY_SIXTH_TWELFTH_EMPTY = 2,
+    VV_LK_MERCURY_SIXTH_SATURN_9_OR_11 = 4,
+    VV_LK_MERCURY_SIXTH_JUPITER_SUN_OR_SATURN_FIRST = 8,
+    VV_LK_MERCURY_SIXTH_JUPITER_KAYAM = 16,
+    VV_LK_MERCURY_SIXTH_MARS_4_OR_8 = 32,
+    VV_LK_MERCURY_SIXTH_VENUS_4_KETU_MANDA = 64,
+    VV_LK_MERCURY_SIXTH_MOON_2_JUPITER_2_OR_11 = 128
+};
+
+/* Printed pp. 564–566. */
+enum {
+    VV_LK_MERCURY_SEVENTH_FIRST_EMPTY = 1,
+    VV_LK_MERCURY_SEVENTH_FIRST_OCCUPIED = 2,
+    VV_LK_MERCURY_SEVENTH_MARS_1_7_8 = 4,
+    VV_LK_MERCURY_SEVENTH_MOON_COMPANION = 8,
+    VV_LK_MERCURY_SEVENTH_MOON_FIRST = 16,
+    VV_LK_MERCURY_SEVENTH_SATURN_THIRD = 32,
+    VV_LK_MERCURY_SEVENTH_KETU_1_OR_8 = 64,
+    VV_LK_MERCURY_SEVENTH_JUPITER_NINTH = 128
+};
+
+/* Printed pp. 567–571. */
+enum {
+    VV_LK_MERCURY_EIGHTH_SUN_OR_MOON_OR_FOURTH_UTTAM = 1,
+    VV_LK_MERCURY_EIGHTH_MARS_8_OR_12 = 2,
+    VV_LK_MERCURY_EIGHTH_MERCURY_ALONE = 4,
+    VV_LK_MERCURY_EIGHTH_SECOND_EMPTY = 8,
+    VV_LK_MERCURY_EIGHTH_SECOND_OCCUPIED = 16,
+    VV_LK_MERCURY_EIGHTH_JUPITER_SECOND = 32,
+    VV_LK_MERCURY_EIGHTH_MOON_SECOND = 64,
+    VV_LK_MERCURY_EIGHTH_ANNUAL_EIGHTH = 128,
+    VV_LK_MERCURY_EIGHTH_SIXTH_MANDA = 256,
+    VV_LK_MERCURY_EIGHTH_MALE_GRAHA_SIXTH = 512,
+    VV_LK_MERCURY_EIGHTH_TWELFTH_EMPTY = 1024
+};
+
+/* Printed pp. 572–575. */
+enum {
+    VV_LK_MERCURY_NINTH_ELEVENTH_EMPTY = 1,
+    VV_LK_MERCURY_NINTH_MARS_OR_SUN_COMPANION = 2,
+    VV_LK_MERCURY_NINTH_ELEVENTH_NO_MOON_KETU = 4,
+    VV_LK_MERCURY_NINTH_JUPITER_ALONE_6_8_10_11 = 8,
+    VV_LK_MERCURY_NINTH_MOON_OR_JUPITER_3_6_7 = 16,
+    VV_LK_MERCURY_NINTH_FIRST_EMPTY = 32,
+    VV_LK_MERCURY_NINTH_MERCURY_ALONE = 64,
+    VV_LK_MERCURY_NINTH_ANNUAL_ELEVENTH = 128
+};
+
+/* Printed pp. 576–578. */
+enum {
+    VV_LK_MERCURY_TENTH_MOON_1_3_4_5 = 1,
+    VV_LK_MERCURY_TENTH_SECOND_EMPTY = 2,
+    VV_LK_MERCURY_TENTH_SATURN_UTTAM = 4,
+    VV_LK_MERCURY_TENTH_SATURN_MANDA = 8,
+    VV_LK_MERCURY_TENTH_SECOND_UTTAM = 16,
+    VV_LK_MERCURY_TENTH_EIGHTH_MANDA = 32
+};
+
+/* Printed pp. 578–580. */
+enum {
+    VV_LK_MERCURY_ELEVENTH_JUPITER_OR_MOON_COMPANION = 1,
+    VV_LK_MERCURY_ELEVENTH_SECOND_EMPTY = 2,
+    VV_LK_MERCURY_ELEVENTH_ANNUAL_FIRST_THIRD_MANDA = 4
+};
+
+/* Printed pp. 581–588. */
+enum {
+    VV_LK_MERCURY_TWELFTH_SUN_OR_SATURN_COMPANION = 1,
+    VV_LK_MERCURY_TWELFTH_JUPITER_2_OR_12 = 2,
+    VV_LK_MERCURY_TWELFTH_JUPITER_SATURN_SEVENTH = 4,
+    VV_LK_MERCURY_TWELFTH_SUN_OR_MARS_SIXTH = 8,
+    VV_LK_MERCURY_TWELFTH_JUPITER_SIXTH = 16,
+    VV_LK_MERCURY_TWELFTH_MARS_SIXTH = 32,
+    VV_LK_MERCURY_TWELFTH_RAHU_OR_KETU_SIXTH = 64,
+    VV_LK_MERCURY_TWELFTH_SECOND_EMPTY = 128,
+    VV_LK_MERCURY_TWELFTH_RAHU_8_OR_12 = 256,
+    VV_LK_MERCURY_TWELFTH_MOON_SIXTH = 512,
+    VV_LK_MERCURY_TWELFTH_SATURN_SIXTH = 1024,
+    VV_LK_MERCURY_TWELFTH_MOON_SECOND = 2048,
+    VV_LK_MERCURY_TWELFTH_RAHU_SECOND = 4096,
+    VV_LK_MERCURY_TWELFTH_SUN_SIXTH = 8192,
+    VV_LK_MERCURY_TWELFTH_MOON_5_SATURN_9 = 16384
+};
+
+/* Year 1–120; houses 1–12, graha masks bits 0–8, house masks bits 0–11.
+ * Contextual conditions are supplied independently by the caller. */
+VV_API int vv_lal_kitab_mercury_house_flags(int year_of_life, int sun, int moon, int mercury,
+    int venus, int mars, int jupiter, int saturn, int rahu, int ketu,
+    int manda_grahas, int uttam_grahas, int kayam_grahas,
+    int manda_houses, int uttam_houses, int *flags);
+/* Printed pp. 541–542. Output: weighted integer sum (numerator over 9),
+ * remainder modulo 9, chart-order reference graha bit mask. At zero,
+ * return all house-5 occupants (no printed tie-break); if empty, Sun. */
+VV_API int vv_lal_kitab_mercury_nature(int sun, int moon, int mercury, int venus, int mars,
+    int jupiter, int saturn, int rahu, int ketu, double out[3]);
+
+/* Selected Saturn house premises, printed pp. 599–644; house-specific flags. */
+/* Printed pp. 599–602. */
+enum {
+    VV_LK_SATURN_FIRST_MERCURY_SEVENTH = 1,
+    VV_LK_SATURN_FIRST_RAHU_OR_KETU_4_OR_10_MARS_6_TO_12 = 2,
+    VV_LK_SATURN_FIRST_RAHU_KETU_MANDA = 4,
+    VV_LK_SATURN_FIRST_SEVENTH_EMPTY = 8,
+    VV_LK_SATURN_FIRST_MERCURY_MANDA = 16,
+    VV_LK_SATURN_FIRST_SUN_SEVENTH = 32,
+    VV_LK_SATURN_FIRST_SUN_10_OR_11 = 64,
+    VV_LK_SATURN_FIRST_MARS_MANDA = 128
+};
+
+/* Printed pp. 602–606. */
+enum {
+    VV_LK_SATURN_SECOND_SATURN_KAYAM = 1,
+    VV_LK_SATURN_SECOND_OCCUPIED_8_10_12 = 2,
+    VV_LK_SATURN_SECOND_MOON_UTTAM = 4,
+    VV_LK_SATURN_SECOND_JUPITER_FOURTH = 8,
+    VV_LK_SATURN_SECOND_KETU_8_OR_9 = 16,
+    VV_LK_SATURN_SECOND_MARS_EIGHTH = 32,
+    VV_LK_SATURN_SECOND_MERCURY_EIGHTH = 64,
+    VV_LK_SATURN_SECOND_JUPITER_TENTH = 128,
+    VV_LK_SATURN_SECOND_SUN_TENTH = 256,
+    VV_LK_SATURN_SECOND_JUPITER_ELEVENTH = 512,
+    VV_LK_SATURN_SECOND_SUN_TWELFTH = 1024,
+    VV_LK_SATURN_SECOND_MERCURY_TWELFTH = 2048,
+    VV_LK_SATURN_SECOND_RAHU_8_OR_12_SATURN_MANDA = 4096,
+    VV_LK_SATURN_SECOND_SUN_ELEVENTH = 8192,
+    VV_LK_SATURN_SECOND_MARS_MANDA = 16384,
+    VV_LK_SATURN_SECOND_RAHU_NINTH = 32768,
+    VV_LK_SATURN_SECOND_MARS_NINTH = 65536,
+    VV_LK_SATURN_SECOND_MERCURY_NINTH = 131072,
+    VV_LK_SATURN_SECOND_JUPITER_EIGHTH = 262144,
+    VV_LK_SATURN_SECOND_SUN_MERCURY_JUPITER_EIGHTH = 524288,
+    VV_LK_SATURN_SECOND_SUN_EIGHTH = 1048576
+};
+
+/* Printed pp. 606–608. */
+enum {
+    VV_LK_SATURN_THIRD_KETU_3_OR_10 = 1,
+    VV_LK_SATURN_THIRD_MARS_MANDA = 2,
+    VV_LK_SATURN_THIRD_SUN_1_3_5 = 4,
+    VV_LK_SATURN_THIRD_MOON_TENTH = 8,
+    VV_LK_SATURN_THIRD_ENEMY_COMPANION = 16
+};
+
+/* Printed pp. 609–611. */
+enum {
+    VV_LK_SATURN_FOURTH_MOON_2_OR_3 = 1,
+    VV_LK_SATURN_FOURTH_JUPITER_THIRD = 2,
+    VV_LK_SATURN_FOURTH_MOON_4_OR_10 = 4
+};
+
+/* Printed pp. 612–615. */
+enum {
+    VV_LK_SATURN_FIFTH_KETU_UTTAM = 1,
+    VV_LK_SATURN_FIFTH_RAHU_UTTAM = 2,
+    VV_LK_SATURN_FIFTH_VENUS_7_OR_12 = 4,
+    VV_LK_SATURN_FIFTH_SUN_OR_MOON_5_9_10 = 8,
+    VV_LK_SATURN_FIFTH_MARS_OR_JUPITER_7_OR_10 = 16,
+    VV_LK_SATURN_FIFTH_ELEVENTH_EMPTY = 32,
+    VV_LK_SATURN_FIFTH_JUPITER_NINTH = 64,
+    VV_LK_SATURN_FIFTH_KETU_FOURTH = 128,
+    VV_LK_SATURN_FIFTH_ANNUAL_SUN_MOON_OR_MARS_SEVENTH = 256,
+    VV_LK_SATURN_FIFTH_ANNUAL_SATURN_FIFTH = 512,
+    VV_LK_SATURN_FIFTH_RAHU_OR_KETU_TENTH = 1024,
+    VV_LK_SATURN_FIFTH_MARS_MERCURY_SAME_HOUSE = 2048,
+    VV_LK_SATURN_FIFTH_TENTH_EMPTY = 4096,
+    VV_LK_SATURN_FIFTH_ANNUAL_SUN_OR_SATURN_FIRST = 8192
+};
+
+/* Printed pp. 616–620. */
+enum {
+    VV_LK_SATURN_SIXTH_SECOND_OCCUPIED = 1,
+    VV_LK_SATURN_SIXTH_RAHU_EIGHTH = 2,
+    VV_LK_SATURN_SIXTH_RAHU_NATAL_OR_ANNUAL_3_OR_6 = 4,
+    VV_LK_SATURN_SIXTH_KETU_TENTH_OR_UTTAM = 8,
+    VV_LK_SATURN_SIXTH_SUN_TWELFTH = 16,
+    VV_LK_SATURN_SIXTH_ANNUAL_SATURN_SIXTH = 32,
+    VV_LK_SATURN_SIXTH_SECOND_EMPTY = 64
+};
+
+/* Printed pp. 620–624. */
+enum {
+    VV_LK_SATURN_SEVENTH_FRIEND_3_5_7_11 = 1,
+    VV_LK_SATURN_SEVENTH_MARS_UTTAM = 2,
+    VV_LK_SATURN_SEVENTH_MERCURY_ELEVENTH = 4,
+    VV_LK_SATURN_SEVENTH_MARS_VENUS_COMPANIONS = 8,
+    VV_LK_SATURN_SEVENTH_ANNUAL_SUN_MOON_OR_MARS_SEVENTH = 16,
+    VV_LK_SATURN_SEVENTH_MARS_MOON_VENUS_MANDA = 32,
+    VV_LK_SATURN_SEVENTH_JUPITER_MANDA = 64,
+    VV_LK_SATURN_SEVENTH_MARS_MERCURY_OR_JUPITER_VENUS_PAIR = 128,
+    VV_LK_SATURN_SEVENTH_MOON_MANDA = 256,
+    VV_LK_SATURN_SEVENTH_MERCURY_OR_ENEMY_3_5_7_10 = 512,
+    VV_LK_SATURN_SEVENTH_VENUS_COMPANION = 1024,
+    VV_LK_SATURN_SEVENTH_FIRST_EMPTY = 2048,
+    VV_LK_SATURN_SEVENTH_MERCURY_FIRST = 4096,
+    VV_LK_SATURN_SEVENTH_ANNUAL_MERCURY_SEVENTH = 8192,
+    VV_LK_SATURN_SEVENTH_SUN_FOURTH = 16384,
+    VV_LK_SATURN_SEVENTH_MARS_MANDA = 32768
+};
+
+/* Printed pp. 625–627. */
+enum {
+    VV_LK_SATURN_EIGHTH_SATURN_ALONE = 1,
+    VV_LK_SATURN_EIGHTH_ENEMY_COMPANION = 2,
+    VV_LK_SATURN_EIGHTH_TWELFTH_EMPTY = 4,
+    VV_LK_SATURN_EIGHTH_KETU_BEFORE_RAHU = 8
+};
+
+/* Printed pp. 628–632. */
+enum {
+    VV_LK_SATURN_NINTH_MERCURY_SIXTH_OR_VENUS_SEVENTH = 1,
+    VV_LK_SATURN_NINTH_ENEMY_THIRD = 2,
+    VV_LK_SATURN_NINTH_SECOND_EMPTY = 4,
+    VV_LK_SATURN_NINTH_JUPITER_FIFTH = 8,
+    VV_LK_SATURN_NINTH_MOON_FOURTH = 16,
+    VV_LK_SATURN_NINTH_SUN_FIFTH = 32,
+    VV_LK_SATURN_NINTH_JUPITER_TWELFTH = 64,
+    VV_LK_SATURN_NINTH_KETU_FIFTH = 128,
+    VV_LK_SATURN_NINTH_MARS_FOURTH = 256
+};
+
+/* Printed pp. 633–636. */
+enum {
+    VV_LK_SATURN_TENTH_SATURN_ALONE = 1,
+    VV_LK_SATURN_TENTH_MOON_FIRST_JUPITER_FOURTH = 2,
+    VV_LK_SATURN_TENTH_ANNUAL_MERCURY_SEVENTH = 4,
+    VV_LK_SATURN_TENTH_SECOND_EMPTY = 8,
+    VV_LK_SATURN_TENTH_ENEMY_OR_MANDA_COMPANION = 16,
+    VV_LK_SATURN_TENTH_FOURTH_MANDA = 32
+};
+
+/* Printed pp. 637–640. */
+enum {
+    VV_LK_SATURN_ELEVENTH_MERCURY_THIRD = 1,
+    VV_LK_SATURN_ELEVENTH_JUPITER_COMPANION = 2,
+    VV_LK_SATURN_ELEVENTH_JUPITER_MANDA_THIRD_EMPTY = 4,
+    VV_LK_SATURN_ELEVENTH_SUN_MARS_TENTH_MOON_SIXTH = 8,
+    VV_LK_SATURN_ELEVENTH_SUN_FIRST_MOON_SECOND = 16,
+    VV_LK_SATURN_ELEVENTH_VENUS_SEVENTH = 32,
+    VV_LK_SATURN_ELEVENTH_ANNUAL_SATURN_FIRST = 64,
+    VV_LK_SATURN_ELEVENTH_MERCURY_THIRD_JUPITER_NINTH = 128
+};
+
+/* Printed pp. 641–644. */
+enum {
+    VV_LK_SATURN_TWELFTH_SECOND_NO_ENEMY = 1,
+    VV_LK_SATURN_TWELFTH_RAHU_3_OR_6_KETU_9_OR_12_MARS_6_TO_12 = 2,
+    VV_LK_SATURN_TWELFTH_RAHU_COMPANION = 4,
+    VV_LK_SATURN_TWELFTH_SUN_SIXTH = 8,
+    VV_LK_SATURN_TWELFTH_MOON_RAHU_COMPANIONS = 16,
+    VV_LK_SATURN_TWELFTH_MERCURY_MANDA = 32
+};
+
+/* Running year 1–120; houses 1–12; caller-assessed graha masks bits 0–8,
+ * manda house bits 0–11. Returns structural premises, not predictions. */
+VV_API int vv_lal_kitab_saturn_house_flags(int year_of_life, int sun, int moon, int mercury,
+    int venus, int mars, int jupiter, int saturn, int rahu, int ketu,
+    int manda_grahas, int uttam_grahas, int kayam_grahas,
+    int manda_houses, int *flags);
+
+/* Selected Rahu house premises, printed pp. 651–693; house-specific flags. */
+/* Printed pp. 651–655. */
+enum {
+    VV_LK_RAHU_FIRST_SUN_MERCURY_THIRD = 1,
+    VV_LK_RAHU_FIRST_MERCURY_VENUS_UTTAM = 2,
+    VV_LK_RAHU_FIRST_MARS_TWELFTH = 4,
+    VV_LK_RAHU_FIRST_VENUS_SEVENTH = 8,
+    VV_LK_RAHU_FIRST_SUN_NINTH = 16,
+    VV_LK_RAHU_FIRST_SUN_HOUSE_MANDA = 32
+};
+
+/* Printed pp. 656–660. */
+enum {
+    VV_LK_RAHU_SECOND_SATURN_UTTAM = 1,
+    VV_LK_RAHU_SECOND_JUPITER_UTTAM = 2,
+    VV_LK_RAHU_SECOND_ANNUAL_SATURN_FIRST_JUPITER_UTTAM = 4,
+    VV_LK_RAHU_SECOND_SATURN_MANDA = 8
+};
+
+/* Printed pp. 660–662. */
+enum {
+    VV_LK_RAHU_THIRD_RAHU_ALONE = 1,
+    VV_LK_RAHU_THIRD_MARS_COMPANION = 2,
+    VV_LK_RAHU_THIRD_ENEMY_COMPANION = 4,
+    VV_LK_RAHU_THIRD_OTHER_THAN_MARS_IN_3_OR_12 = 8,
+    VV_LK_RAHU_THIRD_SUN_MERCURY_COMPANIONS = 16
+};
+
+/* Printed pp. 663–666. */
+enum {
+    VV_LK_RAHU_FOURTH_ALONE_OR_ONLY_MOON = 1,
+    VV_LK_RAHU_FOURTH_MOON_UTTAM_OR_FIRST = 2,
+    VV_LK_RAHU_FOURTH_MOON_FIRST_MERCURY_TENTH = 4,
+    VV_LK_RAHU_FOURTH_VENUS_UTTAM = 8,
+    VV_LK_RAHU_FOURTH_SUN_OR_MARS_SECOND = 16,
+    VV_LK_RAHU_FOURTH_KETU_UTTAM = 32,
+    VV_LK_RAHU_FOURTH_MOON_OR_MALE_TENTH_OR_MOON_COMPANION = 64
+};
+
+/* Printed pp. 666–669. */
+enum {
+    VV_LK_RAHU_FIFTH_MOON_COMPANION_OR_SUN_1_5_11 = 1,
+    VV_LK_RAHU_FIFTH_SUN_MOON_OR_MARS_4_6_12 = 2,
+    VV_LK_RAHU_FIFTH_JUPITER_COMPANION = 4
+};
+
+/* Printed pp. 670–672. */
+enum {
+    VV_LK_RAHU_SIXTH_RAHU_ALONE = 1,
+    VV_LK_RAHU_SIXTH_MARS_ELEVENTH = 2,
+    VV_LK_RAHU_SIXTH_MERCURY_TWELFTH_SUN_SECOND = 4
+};
+
+/* Printed pp. 673–676. */
+enum {
+    VV_LK_RAHU_SEVENTH_MERCURY_VENUS_2_OR_11 = 1,
+    VV_LK_RAHU_SEVENTH_MERCURY_SATURN_OR_KETU_ELEVENTH = 2,
+    VV_LK_RAHU_SEVENTH_MARS_SATURN_CONJUNCTION = 4,
+    VV_LK_RAHU_SEVENTH_MARS_OR_SATURN_FIFTH = 8,
+    VV_LK_RAHU_SEVENTH_ANNUAL_RAHU_SEVENTH = 16
+};
+
+/* Printed pp. 677–679. */
+enum {
+    VV_LK_RAHU_EIGHTH_MARS_TWELFTH_UTTAM = 1,
+    VV_LK_RAHU_EIGHTH_MARS_UTTAM_OR_ANNUAL_1_OR_8 = 2,
+    VV_LK_RAHU_EIGHTH_SATURN_UTTAM_OR_ANNUAL_EIGHTH = 4,
+    VV_LK_RAHU_EIGHTH_ANNUAL_RAHU_EIGHTH = 8,
+    VV_LK_RAHU_EIGHTH_MARS_OR_MERCURY_MANDA_MARS_NOT_12 = 16,
+    VV_LK_RAHU_EIGHTH_SATURN_2_OR_3 = 32,
+    VV_LK_RAHU_EIGHTH_SATURN_SIXTH = 64
+};
+
+/* Printed pp. 680–682. */
+enum {
+    VV_LK_RAHU_NINTH_JUPITER_5_OR_11 = 1,
+    VV_LK_RAHU_NINTH_FOURTH_OCCUPIED_ANNUAL_FIRST = 2,
+    VV_LK_RAHU_NINTH_FIRST_EMPTY = 4,
+    VV_LK_RAHU_NINTH_SATURN_FIFTH = 8
+};
+
+/* Printed pp. 683–685. */
+enum {
+    VV_LK_RAHU_TENTH_SATURN_UTTAM = 1,
+    VV_LK_RAHU_TENTH_SATURN_MANDA = 2,
+    VV_LK_RAHU_TENTH_MARS_MANDA = 4,
+    VV_LK_RAHU_TENTH_MARS_UTTAM = 8,
+    VV_LK_RAHU_TENTH_MOON_ALONE_FOURTH = 16,
+    VV_LK_RAHU_TENTH_SECOND_EMPTY = 32
+};
+
+/* Printed pp. 686–689. */
+enum {
+    VV_LK_RAHU_ELEVENTH_SATURN_3_OR_5 = 1,
+    VV_LK_RAHU_ELEVENTH_SECOND_OCCUPIED = 2,
+    VV_LK_RAHU_ELEVENTH_JUPITER_3_OR_11 = 4,
+    VV_LK_RAHU_ELEVENTH_MARS_THIRD = 8,
+    VV_LK_RAHU_ELEVENTH_KETU_FIFTH = 16
+};
+
+/* Printed pp. 690–693. */
+enum {
+    VV_LK_RAHU_TWELFTH_MARS_COMPANION = 1,
+    VV_LK_RAHU_TWELFTH_SATURN_UTTAM = 2,
+    VV_LK_RAHU_TWELFTH_VENUS_ELEVENTH = 4,
+    VV_LK_RAHU_TWELFTH_SATURN_MANDA = 8,
+    VV_LK_RAHU_TWELFTH_SUN_OR_VENUS_COMPANION = 16
+};
+
+/* Running year 1–120; houses 1–12; caller-assessed graha masks bits 0–8,
+ * manda house bits 0–11. Returns structural premises, not predictions. */
+VV_API int vv_lal_kitab_rahu_house_flags(int year_of_life, int sun, int moon, int mercury,
+    int venus, int mars, int jupiter, int saturn, int rahu, int ketu,
+    int manda_grahas, int uttam_grahas,
+    int manda_houses, int *flags);
+
+/* Selected Ketu house premises, printed pp. 701–748; house-specific flags. */
+/* Printed pp. 701–703. */
+enum {
+    VV_LK_KETU_FIRST_MARS_TWELFTH = 1,
+    VV_LK_KETU_FIRST_SUN_6_OR_7 = 2,
+    VV_LK_KETU_FIRST_ANNUAL_KETU_FIRST = 4,
+    VV_LK_KETU_FIRST_SIXTH_SEVENTH_EMPTY = 8,
+    VV_LK_KETU_FIRST_SECOND_SEVENTH_EMPTY = 16,
+    VV_LK_KETU_FIRST_SUN_SEVENTH = 32
+};
+
+/* Printed pp. 704–706. */
+enum {
+    VV_LK_KETU_SECOND_KETU_ALONE_EIGHTH_CLEAR_OF_NON_RAHU = 1,
+    VV_LK_KETU_SECOND_SUN_TWELFTH = 2,
+    VV_LK_KETU_SECOND_EIGHTH_NON_RAHU_OCCUPIED = 4,
+    VV_LK_KETU_SECOND_FIRST_OCCUPIED = 8
+};
+
+/* Printed pp. 706–709. */
+enum {
+    VV_LK_KETU_THIRD_MARS_TWELFTH = 1,
+    VV_LK_KETU_THIRD_MOON_OR_MARS_EIGHTH = 2,
+    VV_LK_KETU_THIRD_MOON_OR_MARS_3_OR_4 = 4
+};
+
+/* Printed pp. 709–711. */
+enum {
+    VV_LK_KETU_FOURTH_JUPITER_UTTAM = 1,
+    VV_LK_KETU_FOURTH_MOON_MARS_CLEAR_OF_3_OR_4 = 2,
+    VV_LK_KETU_FOURTH_MOON_OR_MARS_3_OR_4 = 4
+};
+
+/* Printed pp. 712–714. */
+enum {
+    VV_LK_KETU_FIFTH_JUPITER_SUN_OR_MOON_4_6_12 = 1,
+    VV_LK_KETU_FIFTH_SATURN_NINTH = 2,
+    VV_LK_KETU_FIFTH_VENUS_FOURTH = 4,
+    VV_LK_KETU_FIFTH_JUPITER_MANDA = 8,
+    VV_LK_KETU_FIFTH_MOON_OR_MARS_3_OR_4 = 16,
+    VV_LK_KETU_FIFTH_SATURN_5_OR_9_MOON_MARS_3_OR_4 = 32
+};
+
+/* Printed pp. 715–724. */
+enum {
+    VV_LK_KETU_SIXTH_KETU_ALONE = 1,
+    VV_LK_KETU_SIXTH_MERCURY_COMPANION = 2,
+    VV_LK_KETU_SIXTH_JUPITER_UTTAM = 4,
+    VV_LK_KETU_SIXTH_VENUS_UTTAM_OR_KAYAM = 8,
+    VV_LK_KETU_SIXTH_JUPITER_MARS_NOT_6_AND_JUPITER_MARS_MERCURY_NOT_12 = 16,
+    VV_LK_KETU_SIXTH_JUPITER_MANDA = 32,
+    VV_LK_KETU_SIXTH_MOON_SECOND = 64,
+    VV_LK_KETU_SIXTH_OTHER_THAN_MERCURY_COMPANION = 128,
+    VV_LK_KETU_SIXTH_JUPITER_OR_VENUS_MANDA = 256,
+    VV_LK_KETU_SIXTH_VENUS_COMPANION = 512
+};
+
+/* Printed pp. 724–726. */
+enum {
+    VV_LK_KETU_SEVENTH_ANNUAL_KETU_FIRST = 1,
+    VV_LK_KETU_SEVENTH_MERCURY_MANDA = 2,
+    VV_LK_KETU_SEVENTH_MERCURY_COMPANION = 4
+};
+
+/* Printed pp. 727–731. */
+enum {
+    VV_LK_KETU_EIGHTH_MERCURY_UTTAM = 1,
+    VV_LK_KETU_EIGHTH_VENUS_UTTAM = 2,
+    VV_LK_KETU_EIGHTH_JUPITER_1_OR_2_OR_MOON_2 = 4,
+    VV_LK_KETU_EIGHTH_SECOND_CLEAR_OF_NON_RAHU = 8,
+    VV_LK_KETU_EIGHTH_OTHER_COMPANION = 16,
+    VV_LK_KETU_EIGHTH_JUPITER_MANDA = 32,
+    VV_LK_KETU_EIGHTH_JUPITER_OR_MARS_6_OR_12 = 64,
+    VV_LK_KETU_EIGHTH_MARS_FOURTH = 128,
+    VV_LK_KETU_EIGHTH_SATURN_OR_MARS_SEVENTH = 256,
+    VV_LK_KETU_EIGHTH_MARS_TWELFTH_SATURN_FIRST = 512
+};
+
+/* Printed pp. 732–738. */
+enum {
+    VV_LK_KETU_NINTH_SEVENTH_OCCUPIED = 1,
+    VV_LK_KETU_NINTH_MOON_UTTAM = 2,
+    VV_LK_KETU_NINTH_JUPITER_OR_RAHU_UTTAM = 4
+};
+
+/* Printed pp. 738–740. */
+enum {
+    VV_LK_KETU_TENTH_SATURN_UTTAM = 1,
+    VV_LK_KETU_TENTH_SATURN_MANDA = 2,
+    VV_LK_KETU_TENTH_MARS_COMPANION = 4,
+    VV_LK_KETU_TENTH_SATURN_ALONE_SIXTH = 8,
+    VV_LK_KETU_TENTH_SATURN_FOURTH = 16
+};
+
+/* Printed pp. 741–743. */
+enum {
+    VV_LK_KETU_ELEVENTH_MERCURY_THIRD = 1,
+    VV_LK_KETU_ELEVENTH_SATURN_THIRD = 2,
+    VV_LK_KETU_ELEVENTH_ANNUAL_KETU_FIRST = 4,
+    VV_LK_KETU_ELEVENTH_SATURN_MANDA = 8,
+    VV_LK_KETU_ELEVENTH_RAHU_FIFTH = 16
+};
+
+/* Printed pp. 744–748. */
+enum {
+    VV_LK_KETU_TWELFTH_KETU_KAYAM = 1,
+    VV_LK_KETU_TWELFTH_SIXTH_CLEAR_OF_NON_RAHU = 2,
+    VV_LK_KETU_TWELFTH_RAHU_MARS_SIXTH = 4,
+    VV_LK_KETU_TWELFTH_RAHU_MOON_SIXTH = 8,
+    VV_LK_KETU_TWELFTH_RAHU_SUN_SIXTH = 16,
+    VV_LK_KETU_TWELFTH_RAHU_VENUS_SIXTH = 32,
+    VV_LK_KETU_TWELFTH_RAHU_MERCURY_SIXTH = 64,
+    VV_LK_KETU_TWELFTH_MOON_SECOND = 128,
+    VV_LK_KETU_TWELFTH_MARS_OR_VENUS_SECOND = 256
+};
+
+/* Running year 1–120; houses 1–12; caller-assessed graha masks bits 0–8,
+ * returns structural premises, not predictions. */
+VV_API int vv_lal_kitab_ketu_house_flags(int year_of_life, int sun, int moon, int mercury,
+    int venus, int mars, int jupiter, int saturn, int rahu, int ketu,
+    int manda_grahas, int uttam_grahas, int kayam_grahas,
+    int *flags);
+
 /* Initial selected printed Mars house premises, pp. 491–529. Flags are
  * specific to Mars’s house; they do not constitute a complete reading. */
 enum {
@@ -1387,7 +1952,8 @@ enum {
 enum {
     VV_LK_MARS_SECOND_MARS_KAYAM = 1,
     VV_LK_MARS_SECOND_MERCURY_COMPANION = 2,
-    VV_LK_MARS_SECOND_KETU_COMPANION = 4
+    VV_LK_MARS_SECOND_KETU_COMPANION = 4,
+    VV_LK_MARS_SECOND_SUN_JUPITER_SATURN_OR_MERCURY_8_9_10_12 = 8
 };
 
 enum {
@@ -1398,7 +1964,8 @@ enum {
     VV_LK_MARS_THIRD_MERCURY_OR_SATURN_3_9_11 = 16,
     VV_LK_MARS_THIRD_SATURN_ELEVENTH = 32,
     VV_LK_MARS_THIRD_JUPITER_9_SUN_7_MOON_11 = 64,
-    VV_LK_MARS_THIRD_MERCURY_7_SATURN_3 = 128
+    VV_LK_MARS_THIRD_MERCURY_7_SATURN_3 = 128,
+    VV_LK_MARS_THIRD_SUN_MOON_OR_JUPITER_7_9_11 = 256
 };
 
 enum {
@@ -1409,7 +1976,8 @@ enum {
     VV_LK_MARS_FOURTH_SUN_VENUS_SEVENTH = 16,
     VV_LK_MARS_FOURTH_SUN_SATURN_TENTH = 32,
     VV_LK_MARS_FOURTH_SUN_MERCURY_TWELFTH = 64,
-    VV_LK_MARS_FOURTH_NO_SUN_MOON_JUPITER_3_4_8 = 128
+    VV_LK_MARS_FOURTH_NO_SUN_MOON_JUPITER_3_4_8 = 128,
+    VV_LK_MARS_FOURTH_SUN_MOON_OR_JUPITER_3_4_8_9 = 256
 };
 
 enum {
@@ -1425,7 +1993,8 @@ enum {
     VV_LK_MARS_SIXTH_MERCURY_EIGHTH = 8,
     VV_LK_MARS_SIXTH_MERCURY_FOURTH = 16,
     VV_LK_MARS_SIXTH_KETU_8_SATURN_5 = 32,
-    VV_LK_MARS_SIXTH_AWAKE_AND_KAYAM = 64
+    VV_LK_MARS_SIXTH_AWAKE_AND_KAYAM = 64,
+    VV_LK_MARS_SIXTH_SATURN_MERCURY_KETU_SEVENTH = 128
 };
 
 enum {
@@ -1465,7 +2034,8 @@ enum {
     VV_LK_MARS_TENTH_FIFTH_OCCUPIED = 128,
     VV_LK_MARS_TENTH_SUN_SIXTH = 256,
     VV_LK_MARS_TENTH_LONE_MARS = 512,
-    VV_LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT = 1024
+    VV_LK_MARS_TENTH_LONE_NO_ORDINARY_ASPECT = 1024,
+    VV_LK_MARS_TENTH_SUN_MOON_JUPITER_3_6 = 2048
 };
 
 enum {
@@ -1482,11 +2052,25 @@ enum {
     VV_LK_MARS_TWELFTH_MERCURY_3_8_9_12 = 8,
     VV_LK_MARS_TWELFTH_SUN_3_11 = 16,
     VV_LK_MARS_TWELFTH_MERCURY_4_8 = 32,
-    VV_LK_MARS_TWELFTH_JUPITER_VENUS_KETU_1_3_8_11 = 64
+    VV_LK_MARS_TWELFTH_JUPITER_VENUS_KETU_1_3_8_11 = 64,
+    VV_LK_MARS_TWELFTH_KETU_FIRST = 128
 };
 
 /* Chart-order houses 1–12; caller-assessed graha masks bits 0–8. */
 VV_API int vv_lal_kitab_mars_house_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int kayam_grahas, int *flags);
+
+/* Additional Mars premises with explicit caller assessments (pp. 510–511,
+ * 526–527). Graha masks use chart-order bits 0–8; house masks use bits
+ * 0–11 for houses 1–12. Returns zero for other Mars houses. */
+enum {
+    VV_LK_MARS_ASSESSED_SIXTH_VENUS_UTTAM = 1,
+    VV_LK_MARS_ASSESSED_SIXTH_JUPITER_SUN_OR_MERCURY_UTTAM = 2,
+    VV_LK_MARS_ASSESSED_SIXTH_JUPITER_SUN_MERCURY_UTTAM = 4,
+    VV_LK_MARS_ASSESSED_ELEVENTH_MERCURY_SATURN_UTTAM = 8,
+    VV_LK_MARS_ASSESSED_ELEVENTH_THIRD_MANDA = 16
+};
+VV_API int vv_lal_kitab_mars_assessed_house_flags(int mars_house, int uttam_grahas,
+                                                 int manda_houses, int *flags);
 
 /* Fifth-house Mars alternative drishti table (Lal Kitab 1952, pp. 506–507).
  * Returns [mode, target house or zero]. This is a reference lookup, not a
@@ -1497,6 +2081,75 @@ enum {
     VV_LK_MARS5_DRISHTI_BENEFIC = 2
 };
 VV_API int vv_lal_kitab_mars5_drishti_reference(int from_house, double out[2]);
+
+/* Selected conjunction premises from the 1952 transcription, pp. 755–800.
+ * Flag values are local to the selected companion, not global. */
+enum {
+    VV_LK_JUPITER_MOON_MOON_UTTAM = 1, /* p. 756 */
+    VV_LK_JUPITER_MOON_BEFORE_MERCURY = 2, /* p. 756 */
+    VV_LK_JUPITER_MOON_LATE_EARLY_FRIEND = 4, /* p. 756 */
+    VV_LK_JUPITER_MOON_EARLY_LATE_FRIEND = 8, /* p. 756 */
+    VV_LK_JUPITER_MOON_SATURN_UTTAM = 16, /* p. 756 */
+    VV_LK_JUPITER_MOON_ELEVENTH_THIRD_EMPTY = 32, /* p. 759 */
+    VV_LK_JUPITER_MOON_AFTER_MERCURY = 64, /* p. 760 */
+    VV_LK_JUPITER_MOON_SATURN_MANDA = 128, /* p. 761 */
+    VV_LK_JUPITER_MOON_ELEVENTH_THIRD_MERCURY_VENUS_RAHU = 256 /* p. 762 */
+};
+
+enum {
+    VV_LK_JUPITER_VENUS_SEVENTH_MARS_FOURTH = 1, /* p. 768 */
+    VV_LK_JUPITER_VENUS_ELEVENTH_THIRD_EMPTY = 2 /* p. 768 */
+};
+
+enum {
+    VV_LK_JUPITER_MARS_MARS_UTTAM = 1, /* p. 769 */
+    VV_LK_JUPITER_MARS_SECOND_TO_FIFTH = 2, /* p. 769 */
+    VV_LK_JUPITER_MARS_TENTH_FOURTH_SIXTH_EMPTY = 4 /* p. 772 */
+};
+
+enum {
+    VV_LK_JUPITER_MERCURY_ANNUAL_PAIR_5_10_11 = 1, /* p. 776 */
+    VV_LK_JUPITER_MERCURY_ANNUAL_SATURN_OR_SUN_2_5_9_12 = 2, /* p. 776 */
+    VV_LK_JUPITER_MERCURY_SECOND_OR_SIXTH = 4, /* p. 776 */
+    VV_LK_JUPITER_MERCURY_EIGHTH_SECOND_EMPTY = 8, /* p. 778 */
+    VV_LK_JUPITER_MERCURY_ELEVENTH_THIRD_MANDA_ANNUAL_FIRST = 16 /* p. 778 */
+};
+
+enum {
+    VV_LK_JUPITER_SATURN_JUPITER_MANDA_SATURN_KAYAM = 1, /* p. 781 */
+    VV_LK_JUPITER_SATURN_BOTH_UTTAM = 2, /* p. 781 */
+    VV_LK_JUPITER_SATURN_SIXTH_SECOND_NODE_SATURN_KAYAM = 4, /* p. 783 */
+    VV_LK_JUPITER_SATURN_ELEVENTH_THIRD_EMPTY = 8, /* p. 786 */
+    VV_LK_JUPITER_SATURN_FIRST_SATURN_MANDA = 16, /* p. 788 */
+    VV_LK_JUPITER_SATURN_SECOND_ANNUAL_SECOND = 32, /* p. 788 */
+    VV_LK_JUPITER_SATURN_SIXTH_JUPITER_KAYAM_SECOND_MANDA = 64, /* p. 788 */
+    VV_LK_JUPITER_SATURN_TENTH_SUN_FOURTH = 128 /* p. 789 */
+};
+
+enum {
+    VV_LK_JUPITER_RAHU_FIRST_SIX = 1, /* p. 794 */
+    VV_LK_JUPITER_RAHU_LAST_SIX = 2, /* p. 794 */
+    VV_LK_JUPITER_RAHU_TWELFTH_SATURN_MANDA = 4, /* p. 795 */
+    VV_LK_JUPITER_RAHU_SECOND_EIGHTH_MANDA_GRAHA = 8 /* p. 797 */
+};
+
+enum {
+    VV_LK_JUPITER_KETU_SECOND_EIGHTH_EMPTY = 1, /* p. 799 */
+    VV_LK_JUPITER_KETU_FOURTH_KETU_MANDA = 2, /* p. 799 */
+    VV_LK_JUPITER_KETU_SIXTH_SECOND_EMPTY = 4, /* p. 799 */
+    VV_LK_JUPITER_KETU_SEVENTH_EIGHTH_TWELFTH = 8 /* p. 799 */
+};
+
+/* companion is one chart-order graha bit (Moon, Mercury, Venus, Mars,
+ * Saturn, Rahu or Ketu). Sun uses vv_lal_kitab_sun_jupiter_reading.
+ * Inputs: year 1–120, nine natal houses 1–12, caller-assessed graha/house
+ * masks. Return [shared house, premise flags], or [0,0] if separated.
+ * Flags are selected structural premises only, not complete readings. */
+VV_API int vv_lal_kitab_jupiter_pair_flags(int companion, int year_of_life,
+                                            int sun, int moon, int mercury, int venus,
+                                            int mars, int jupiter, int saturn, int rahu, int ketu,
+                                            int manda_grahas, int uttam_grahas, int kayam_grahas,
+                                            int manda_houses, double out[2]);
 
 /* Selected conditions in the Sun–Jupiter reading (printed pp. 750–754). */
 enum {
@@ -1510,6 +2163,82 @@ enum {
  * All house inputs are 1–12. A separated pair returns three zeros. */
 VV_API int vv_lal_kitab_sun_jupiter_reading(int sun_house, int jupiter_house, int moon_house,
                                             int mercury_house, int saturn_house, double out[3]);
+
+/* Selected Sun conjunction premises from printed pp. 804–832.
+ * Bits are local to the companion, not global. */
+enum {
+    VV_LK_SUN_PAIR_VENUS_FRIEND_COMPANION = 1, /* p. 804 */
+    VV_LK_SUN_PAIR_VENUS_TENTH_FOURTH_EMPTY = 2, /* p. 806 */
+    VV_LK_SUN_PAIR_VENUS_TENTH_FOURTH_OCCUPIED = 4, /* p. 806 */
+    VV_LK_SUN_PAIR_VENUS_YEAR_22_OR_25_REFERENCE = 8 /* p. 807 */
+};
+
+enum {
+    VV_LK_SUN_PAIR_MARS_MARS_UTTAM = 1, /* p. 809 */
+    VV_LK_SUN_PAIR_MARS_FIRST_OR_SECOND = 2, /* p. 809 */
+    VV_LK_SUN_PAIR_MARS_TENTH_SATURN_11_MOON_6 = 4, /* p. 809 */
+    VV_LK_SUN_PAIR_MARS_FIRST_SECOND_MARS_BAD = 8, /* p. 810 */
+    VV_LK_SUN_PAIR_MARS_NINTH_TENTH_MARS_BAD = 16 /* p. 810 */
+};
+
+enum {
+    VV_LK_SUN_PAIR_MERCURY_SATURN_ASPECTS_PAIR = 1, /* p. 811 */
+    VV_LK_SUN_PAIR_MERCURY_SATURN_3_4_5 = 2, /* p. 813 */
+    VV_LK_SUN_PAIR_MERCURY_FIRST_SATURN_MANDA = 4, /* p. 814 */
+    VV_LK_SUN_PAIR_MERCURY_FIFTH_SATURN_NINTH = 8, /* p. 815 */
+    VV_LK_SUN_PAIR_MERCURY_SIXTH_SECOND_EMPTY = 16, /* p. 815 */
+    VV_LK_SUN_PAIR_MERCURY_SIXTH_SUN_KAYAM_MERCURY_MANDA = 32, /* p. 815 */
+    VV_LK_SUN_PAIR_MERCURY_SEVENTH_VENUS_KAYAM = 64, /* p. 815 */
+    VV_LK_SUN_PAIR_MERCURY_EIGHTH_SECOND_EMPTY = 128, /* p. 816 */
+    VV_LK_SUN_PAIR_MERCURY_TENTH_FIRST_SECOND_EMPTY = 256, /* p. 817 */
+    VV_LK_SUN_PAIR_MERCURY_PAIR_ASPECTS_SATURN = 512, /* p. 818 */
+    VV_LK_SUN_PAIR_MERCURY_SIXTH_MERCURY_KAYAM_SUN_MANDA = 1024, /* p. 818 */
+    VV_LK_SUN_PAIR_MERCURY_SEVENTH_VENUS_MANDA = 2048, /* p. 818 */
+    VV_LK_SUN_PAIR_MERCURY_EIGHTH_MARS_BAD = 4096, /* p. 819 */
+    VV_LK_SUN_PAIR_MERCURY_NINTH_MERCURY_MANDA_17_34 = 8192 /* p. 819 */
+};
+
+enum {
+    VV_LK_SUN_PAIR_SATURN_FRIEND_COMPANION = 1, /* p. 820 */
+    VV_LK_SUN_PAIR_SATURN_MERCURY_COMPANION = 2, /* p. 820 */
+    VV_LK_SUN_PAIR_SATURN_FIRST_OR_MARS_ASPECT = 4, /* p. 822 */
+    VV_LK_SUN_PAIR_SATURN_SIXTH_MERCURY_MOON_KAYAM = 8, /* p. 823 */
+    VV_LK_SUN_PAIR_SATURN_FIRST_ANNUAL_SUN_NEECH = 16, /* p. 824 */
+    VV_LK_SUN_PAIR_SATURN_FIFTH_SATURN_MANDA = 32, /* p. 825 */
+    VV_LK_SUN_PAIR_SATURN_SIXTH_MERCURY_MOON_UTTAM = 64, /* p. 825 */
+    VV_LK_SUN_PAIR_SATURN_SIXTH_SUN_MANDA_SATURN_KAYAM = 128, /* p. 825 */
+    VV_LK_SUN_PAIR_SATURN_SEVENTH_MERCURY_FIFTH_MOON_EARLY = 256, /* p. 826 */
+    VV_LK_SUN_PAIR_SATURN_EIGHTH_RAHU_11_JUPITER_12 = 512, /* p. 826 */
+    VV_LK_SUN_PAIR_SATURN_TENTH_MERCURY_EIGHTH = 1024 /* p. 826 */
+};
+
+enum {
+    VV_LK_SUN_PAIR_RAHU_FRIEND_COMPANION = 1, /* p. 827 */
+    VV_LK_SUN_PAIR_RAHU_VENUS_MERCURY_CONJUNCTION = 2, /* p. 828 */
+    VV_LK_SUN_PAIR_RAHU_NINTH_OR_TWELFTH = 4, /* p. 829 */
+    VV_LK_SUN_PAIR_RAHU_MARS_MANDA = 8, /* p. 829 */
+    VV_LK_SUN_PAIR_RAHU_FIRST_SATURN_OR_MARS_5_9 = 16, /* p. 830 */
+    VV_LK_SUN_PAIR_RAHU_FIFTH_MOON_FOURTH = 32, /* p. 830 */
+    VV_LK_SUN_PAIR_RAHU_TENTH_OR_ELEVENTH = 64, /* p. 830 */
+    VV_LK_SUN_PAIR_RAHU_SATURN_MANDA = 128 /* p. 830 */
+};
+
+enum {
+    VV_LK_SUN_PAIR_KETU_FRIEND_COMPANION = 1, /* p. 831 */
+    VV_LK_SUN_PAIR_KETU_SECOND = 2 /* p. 832 */
+};
+
+/* Single chart-order companion bit (Mercury, Venus, Mars, Saturn, Rahu,
+ * or Ketu), year 1–120, nine natal houses 1–12, caller-assessed masks,
+ * and explicit Mars-bad assessment (0 or 1, distinct from manda).
+ * Return [shared house, premise flags], or [0,0] if separated. These
+ * are selected textual conditions, not complete or predictive readings.
+ * Sun–Jupiter and Sun–Moon have separate APIs. */
+VV_API int vv_lal_kitab_sun_pair_flags(int companion, int year_of_life,
+                                       int sun, int moon, int mercury, int venus,
+                                       int mars, int jupiter, int saturn, int rahu, int ketu,
+                                       int manda_grahas, int uttam_grahas, int kayam_grahas,
+                                       int mars_bad, double out[2]);
 
 /* Sun–Moon conjunction criteria from printed pp. 801–804. */
 enum {
@@ -1527,6 +2256,87 @@ enum {
  * A separated pair returns three zeros. */
 VV_API int vv_lal_kitab_sun_moon_reading(int sun, int moon, int mercury, int venus, int mars,
                                          int jupiter, int saturn, int rahu, int ketu, double out[3]);
+
+/* Selected Moon conjunction chapter premises, printed pp. 833–857.
+ * Bit values are local to each companion. */
+enum {
+    VV_LK_MOON_PAIR_VENUS_FOURTH_SATURN_TENTH = 1, /* p. 834 */
+    VV_LK_MOON_PAIR_VENUS_FOURTH_SUN_TENTH = 2, /* p. 834 */
+    VV_LK_MOON_PAIR_VENUS_FOURTH_SUN_FIFTH = 4, /* p. 834 */
+    VV_LK_MOON_PAIR_VENUS_FOURTH_TENTH_EMPTY = 8, /* p. 835 */
+    VV_LK_MOON_PAIR_VENUS_FOURTH_SUN_THIRD = 16, /* p. 835 */
+    VV_LK_MOON_PAIR_VENUS_SEVENTH_SUN_FIRST = 32 /* p. 835 */
+};
+
+enum {
+    VV_LK_MOON_PAIR_MARS_MOON_UTTAM = 1, /* p. 837 */
+    VV_LK_MOON_PAIR_MARS_MARS_UTTAM = 2, /* p. 837 */
+    VV_LK_MOON_PAIR_MARS_MARS_BAD_ASSESSED = 4, /* p. 838 */
+    VV_LK_MOON_PAIR_MARS_THIRD_FOURTH_EIGHTH = 8, /* p. 838 */
+    VV_LK_MOON_PAIR_MARS_JUPITER_MUTUAL_DIRECTION = 16, /* p. 838 */
+    VV_LK_MOON_PAIR_MARS_SUN_MUTUAL_DIRECTION = 32, /* p. 838 */
+    VV_LK_MOON_PAIR_MARS_VENUS_MUTUAL_DIRECTION = 64, /* p. 838 */
+    VV_LK_MOON_PAIR_MARS_MERCURY_MUTUAL_DIRECTION = 128, /* p. 838 */
+    VV_LK_MOON_PAIR_MARS_SATURN_OUTSIDE_10_11 = 256, /* p. 839 */
+    VV_LK_MOON_PAIR_MARS_KETU_MUTUAL_DIRECTION = 512, /* p. 839 */
+    VV_LK_MOON_PAIR_MARS_FOURTH_MERCURY_SATURN_SAME_4_OR_10 = 1024, /* p. 840 */
+    VV_LK_MOON_PAIR_MARS_TENTH_FOURTH_ENEMY = 2048, /* p. 840 */
+    VV_LK_MOON_PAIR_MARS_ELEVENTH_SATURN_UTTAM = 4096, /* p. 840 */
+    VV_LK_MOON_PAIR_MARS_SEVENTH_SATURN_FIRST = 8192 /* p. 841 */
+};
+
+enum {
+    VV_LK_MOON_PAIR_MERCURY_MERCURY_UTTAM = 1, /* p. 842 */
+    VV_LK_MOON_PAIR_MERCURY_EXACTLY_ONE_MANDA = 2, /* p. 843 */
+    VV_LK_MOON_PAIR_MERCURY_OUTSIDE_4_7_NO_LINKED_OTHER = 4, /* p. 843 */
+    VV_LK_MOON_PAIR_MERCURY_JUPITER_SUN_SATURN_ASPECTS_PAIR = 8, /* p. 843 */
+    VV_LK_MOON_PAIR_MERCURY_SIXTH_MARS_4_OR_8 = 16, /* p. 843 */
+    VV_LK_MOON_PAIR_MERCURY_MERCURY_MANDA = 32, /* p. 844 */
+    VV_LK_MOON_PAIR_MERCURY_MARS_BAD_ASPECTS_PAIR = 64, /* p. 844 */
+    VV_LK_MOON_PAIR_MERCURY_THIRD_SIXTH_NO_MERCURY_FRIEND = 128, /* p. 844 */
+    VV_LK_MOON_PAIR_MERCURY_TENTH_EIGHTH_MANDA_HOUSE = 256 /* p. 846 */
+};
+
+enum {
+    VV_LK_MOON_PAIR_SATURN_SUN_MANDA = 1, /* p. 847 */
+    VV_LK_MOON_PAIR_SATURN_SATURN_UTTAM = 2, /* p. 847 */
+    VV_LK_MOON_PAIR_SATURN_MOON_UTTAM = 4, /* p. 847 */
+    VV_LK_MOON_PAIR_SATURN_FOURTH_MERCURY_FOURTH = 8, /* p. 848 */
+    VV_LK_MOON_PAIR_SATURN_FIRST_MOON_ENEMY = 16, /* p. 849 */
+    VV_LK_MOON_PAIR_SATURN_THIRD_KETU_MANDA = 32, /* p. 850 */
+    VV_LK_MOON_PAIR_SATURN_FOURTH_SUN_1_7_10 = 64, /* p. 850 */
+    VV_LK_MOON_PAIR_SATURN_FOURTH_TENTH_MOON_ENEMY = 128 /* p. 851 */
+};
+
+enum {
+    VV_LK_MOON_PAIR_RAHU_FIRST_SIX = 1, /* p. 854 */
+    VV_LK_MOON_PAIR_RAHU_LAST_SIX = 2, /* p. 854 */
+    VV_LK_MOON_PAIR_RAHU_SATURN_UTTAM = 4, /* p. 854 */
+    VV_LK_MOON_PAIR_RAHU_SEVENTH_SUN_ELEVENTH = 8, /* p. 854 */
+    VV_LK_MOON_PAIR_RAHU_ELEVENTH_MERCURY_JUPITER_SECOND = 16 /* p. 855 */
+};
+
+enum {
+    VV_LK_MOON_PAIR_KETU_MOON_NEECH = 1, /* p. 856 */
+    VV_LK_MOON_PAIR_KETU_SIXTH = 2, /* p. 856 */
+    VV_LK_MOON_PAIR_KETU_MERCURY_UTTAM = 4, /* p. 857 */
+    VV_LK_MOON_PAIR_KETU_MALE_GRAHAS_UTTAM = 8, /* p. 857 */
+    VV_LK_MOON_PAIR_KETU_MARS_COMPANION_OR_ASPECT = 16, /* p. 856 */
+    VV_LK_MOON_PAIR_KETU_YEAR_28_MARS_COMPANION_OR_ASPECT = 32, /* p. 857 */
+    VV_LK_MOON_PAIR_KETU_FIRST_OR_EIGHTH = 64, /* p. 857 */
+    VV_LK_MOON_PAIR_KETU_SECOND = 128 /* p. 857 */
+};
+
+/* Single chart-order companion bit (Mercury, Venus, Mars, Saturn, Rahu,
+ * Ketu); year 1–120; nine natal houses 1–12; assessed manda/uttam graha
+ * and manda house masks; Mars-bad assessment separately (0 or 1).
+ * Return [shared house, flags] or [0,0] if separated. The flags are
+ * independent textual premises, not complete readings or predictions. */
+VV_API int vv_lal_kitab_moon_pair_flags(int companion, int year_of_life,
+                                        int sun, int moon, int mercury, int venus,
+                                        int mars, int jupiter, int saturn, int rahu, int ketu,
+                                        int manda_grahas, int uttam_grahas, int manda_houses,
+                                        int mars_bad, double out[2]);
 
 /* Printed starting page for a single graha's house-specific Phaladesh
  * reading in the 1952 Pancholi transcription. House 1–12. Add seven

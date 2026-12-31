@@ -104,6 +104,25 @@ VV_EXPORT int vv_chart_json(double jd, double lat, double lon, int mode, const c
     }
     put(&w, "}");
     if (w.overflow) return VV_INVALID;
+    /* All floats in this schema are fixed-point object values. Probe
+     * printf itself, leaving the caller's numeric locale untouched. */
+    char probe[32];
+    int len = snprintf(probe, sizeof probe, "%.1f", 1.5);
+    if (len < 3 || (size_t)len >= sizeof probe) return VV_INVALID;
+    if (len != 3 || probe[1] != '.') {
+        size_t width = (size_t)len - 2;
+        char *dst = buffer;
+        for (const char *p = buffer; *p; ++p) {
+            if (p > buffer && p[-1] >= '0' && p[-1] <= '9' &&
+                !strncmp(p, probe + 1, width) && p[width] >= '0' && p[width] <= '9') {
+                *dst++ = '.';
+                p += width - 1;
+            } else {
+                *dst++ = *p;
+            }
+        }
+        *dst = 0;
+    }
     *json = buffer;
     return VV_OK;
 }
