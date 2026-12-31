@@ -651,7 +651,9 @@ int vv_geocentric_j2000(double tt, int body, int options, double out[3]) {
 /* Apparent geocentric position in the mean ecliptic of date. */
 int vv_apparent_geocentric(double tt, int body, double *lon, double *lat, double *dist) {
     double v[3];
-    if (vv_geocentric_j2000(tt, body, VV_GEO_LIGHT_TIME | VV_GEO_ABERRATION, v))
+    if (body == VV_MOON) {
+        if (vv_moon_j2000(tt, 0, v)) return VV_INVALID;
+    } else if (vv_geocentric_j2000(tt, body, VV_GEO_LIGHT_TIME | VV_GEO_ABERRATION, v))
         return vv_fallback_enabled() ? vv_fallback_geocentric(tt, body, lon, lat, dist)
                                      : VV_INVALID;
     const vec u = to_date(tt, (vec){v[0], v[1], v[2]});
@@ -703,12 +705,51 @@ static vec moon_without_aberration(vec apparent, vec beta) {
     return direction;
 }
 
+/* Use the Moon at emission and the Earth at reception. Integrating
+ * Earth's velocity over the short flight avoids cancellation when two
+ * large barycentric coordinates are subtracted at rounded Julian dates. */
+static int lunar_ray(double tt, int mode, double out[3]) {
+    vec moon, earth;
+    if (!planet_xyz(9, tt, &moon, NULL) || !planet_xyz(0, tt, &earth, NULL))
+        return VV_INVALID;
+    double speed[3];
+    if (vv_geometric_rate_j2000(tt, VV_EARTH, VV_FLG_BARYCENTRIC, speed))
+        return VV_INVALID;
+    double distance = norm(moon);
+    vec ray = {0, 0, 0};
+    for (int i = 0; i < 3; ++i) {
+        const double tau = distance / light_day_au;
+        if (!planet_xyz(9, tt - tau, &moon, NULL)) return VV_INVALID;
+        moon = to_j2000(tt - tau, moon);
+        ray = (vec){moon.x - tau * speed[0], moon.y - tau * speed[1],
+                    moon.z - tau * speed[2]};
+        distance = norm(ray);
+    }
+    if (!(distance > 0)) return VV_INVALID;
+    if (mode == 0) {
+        const vec beta = {speed[0] / light_day_au, speed[1] / light_day_au,
+                          speed[2] / light_day_au};
+        const vec u = {ray.x / distance, ray.y / distance, ray.z / distance};
+        const double bm = sqrt(1 - dot(beta, beta));
+        const double w = 1 + dot(u, beta) / (1 + bm);
+        ray = (vec){bm * u.x + w * beta.x, bm * u.y + w * beta.y,
+                    bm * u.z + w * beta.z};
+        const double k = distance / norm(ray);
+        ray = (vec){k * ray.x, k * ray.y, k * ray.z};
+    }
+    out[0] = ray.x;
+    out[1] = ray.y;
+    out[2] = ray.z;
+    return VV_OK;
+}
+
 /* The Moon's geocentric J2000 ecliptic vector: apparent as fitted (mode 0),
  * without annual aberration (1), or geometric at the requested epoch (2).
  * In geometric mode find the reception epoch for the requested emission
  * time, undo aberration and shift the origin back to Earth at emission. */
 int vv_moon_j2000(double tt, int mode, double out[3]) {
     vec point;
+    if (mode != 2 && !lunar_ray(tt, mode, out)) return VV_OK;
     if (mode == 2 && planet_xyz(9, tt, &point, NULL)) {
         const vec position = to_j2000(tt, point);
         out[0] = position.x;

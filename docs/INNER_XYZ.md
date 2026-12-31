@@ -26,7 +26,7 @@ epoch sets. These tests do not establish a bound for every date or apparent plac
 ## Higher precision for all ten benchmark bodies
 
 The comparative workflow builds a combined pack as the **de440-precise**
-artifact (seven-day retention). Load the extracted precise.vvd with vv_load_data
+artifact (90-day retention). Load the extracted precise.vvd with vv_load_data
 or set VISHWAMITRA_VEDH_DATA to its absolute path before starting the engine.
 For an offline rebuild with the same BSP and dependencies:
 
@@ -43,11 +43,24 @@ Its _fine companion stores the remainder in units of 10^-14 AU. All six
 components must share a grid. The engine adds both values and their rates
 before rotating frames. These data take precedence over inner channels
 within coverage. The pack includes Earth and Mercury through Pluto relative
-to the Sun, plus the geometric Moon relative to Earth. Apparent lunar
-positions still use the original apparent channels. The standard build
-continues to work without downloading a BSP or installing extra dependencies.
+to the Sun, plus the geometric Moon relative to Earth. Apparent lunar positions use the geometric Moon at emission, Earth barycentric
+velocity over the flight time, and relativistic aberration. Missing coverage
+falls back to the original apparent channels.
 
 The geometric comparison measures agreement with the source DE440 kernel,
 including interpolation and time conversion errors. Swiss Ephemeris uses
 its embedded DE441, so lower residuals here do not prove superior physical
 accuracy. The stock Horizons test is a separate apparent-place check.
+
+## Reproducible local default
+
+Place the verified kernel at data/de440.bsp before configuring CMake, or use
+`cmake -S . -B high -DVV_DE440_KERNEL=/absolute/path/de440.bsp`.
+Install the benchmark Python dependencies before building. Then run
+`cmake --build high --config Release`. The usual installed or embedded pack
+is generated with precise channels. Keep the BSP locally for future rebuilds.
+No kernel is downloaded automatically. Without the default file, or with
+`-DVV_USE_PRECISE=OFF`, the compact standard build remains available.
+Use separate build directories for different kernels. The benchmark workflow
+also checks the combined pack against the saved Horizons cases and records
+batch throughput and Linux RSS separately for each pack.

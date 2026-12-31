@@ -9,12 +9,36 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 find_package(Threads REQUIRED)
 link_libraries(Threads::Threads)
 file(GLOB COEFFICIENT_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/*.gz")
+set(VV_PACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/data")
+set(VV_DE440_KERNEL "${CMAKE_CURRENT_SOURCE_DIR}/data/de440.bsp" CACHE FILEPATH "Local JPL kernel for the precision pack")
+option(VV_USE_PRECISE "Generate precise channels when the local kernel exists" ON)
+if(VV_USE_PRECISE AND EXISTS "${VV_DE440_KERNEL}")
+  set(VV_PACK_DIR "${CMAKE_CURRENT_BINARY_DIR}/vv-precise-data")
+  set(VV_GENERATOR "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_inner_xyz.py")
+  add_custom_command(
+    OUTPUT "${VV_PACK_DIR}/ready"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "${VV_PACK_DIR}"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${COEFFICIENT_FILES} "${VV_PACK_DIR}"
+    COMMAND "${CMAKE_COMMAND}" -E env OPENBLAS_NUM_THREADS=1
+            "${Python3_EXECUTABLE}" "${VV_GENERATOR}" "${VV_DE440_KERNEL}" "${VV_PACK_DIR}" --precise
+    COMMAND "${CMAKE_COMMAND}" -E touch "${VV_PACK_DIR}/ready"
+    DEPENDS ${COEFFICIENT_FILES} "${VV_DE440_KERNEL}" "${VV_GENERATOR}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_ephemeris.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_heliocentric.py"
+            "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_data_pack.py"
+    VERBATIM
+  )
+  set(COEFFICIENT_FILES "${VV_PACK_DIR}/ready")
+elseif(VV_USE_PRECISE AND VV_DE440_KERNEL AND NOT VV_DE440_KERNEL STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/data/de440.bsp")
+  message(FATAL_ERROR "VV_DE440_KERNEL does not exist")
+endif()
 set(PACK_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_data_pack.py")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/vv-pack-mode.txt" CONTENT "${VV_PACK_DIR}|${VV_DE440_KERNEL}")
 set(DATA_PACK "${CMAKE_CURRENT_BINARY_DIR}/vishwamitra-vedh-de440.vvd")
 add_custom_command(
   OUTPUT "${DATA_PACK}"
-  COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" "${CMAKE_CURRENT_SOURCE_DIR}/data" "${DATA_PACK}"
-  DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}"
+  COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" "${VV_PACK_DIR}" "${DATA_PACK}"
+  DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}" "${CMAKE_CURRENT_BINARY_DIR}/vv-pack-mode.txt"
   VERBATIM
 )
 add_custom_target(vv_data_pack ALL DEPENDS "${DATA_PACK}")
@@ -30,9 +54,9 @@ if(VV_EMBED_DATA)
   set(EMBEDDED_DATA "${CMAKE_CURRENT_BINARY_DIR}/embedded_pack.c")
   add_custom_command(
     OUTPUT "${EMBEDDED_DATA}"
-    COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" "${CMAKE_CURRENT_SOURCE_DIR}/data"
+    COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" "${VV_PACK_DIR}"
             "${EMBEDDED_DATA}" --c-source
-    DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}"
+    DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}" "${CMAKE_CURRENT_BINARY_DIR}/vv-pack-mode.txt"
     VERBATIM
   )
   list(APPEND ENGINE_SOURCES "${EMBEDDED_DATA}")
