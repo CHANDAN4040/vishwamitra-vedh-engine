@@ -952,7 +952,7 @@ int vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, i
                                            int jupiter, int saturn, int rahu, int ketu, int *flags);
 ```
 
-Explicit multi-graha house criteria in the 1952 text, pp. 923–933.
+Explicit multi-graha house criteria in the 1952 text, pp. 918–933.
 
 ```c
 enum {
@@ -964,7 +964,10 @@ enum {
     VV_LK_TRIPLE_JU_ME_KE_2 = 32,
     VV_LK_TRIPLE_SU_MA_SA_11 = 64,
     VV_LK_TRIPLE_SU_ME_SA_2_5_9_12 = 128,
-    VV_LK_TRIPLE_SU_ME_SA_8_JU_2 = 256
+    VV_LK_TRIPLE_SU_ME_SA_8_JU_2 = 256,
+    VV_LK_TRIPLE_JU_SU_MA_8 = 512,
+    VV_LK_TRIPLE_JU_SU_ME_5 = 1024,
+    VV_LK_TRIPLE_JU_SU_ME_8_SA_2 = 2048
 };
 ```
 

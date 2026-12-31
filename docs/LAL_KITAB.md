@@ -793,7 +793,7 @@ generates predictions. The prefix below is `VV_LK_EXTRA_`.
 | `ME_RA_KE_1` | 1 | 942 |
 
 `vv_lal_kitab_triple_flags` detects these placement criteria using
-the exact houses named on printed pp. 923–933. The flag names below
+the exact houses named on printed pp. 918–933. The flag names below
 omit the common `VV_LK_TRIPLE_` prefix.
 
 | Flag | Grahas sharing a house | House | Printed page |
@@ -807,6 +807,13 @@ omit the common `VV_LK_TRIPLE_` prefix.
 | `SU_MA_SA_11` | Sun–Mars–Saturn | 11 | 932 |
 | `SU_ME_SA_2_5_9_12` | Sun–Mercury–Saturn | 2, 5, 9, 12 | 932 |
 | `SU_ME_SA_8_JU_2` | Sun–Mercury–Saturn plus Jupiter separately in 2 | 8 | 933 |
+| `JU_SU_MA_8` | Jupiter–Sun–Mars | 8 | 918 |
+| `JU_SU_ME_5` | Jupiter–Sun–Mercury | 5 | 918 |
+| `JU_SU_ME_8_SA_2` | Jupiter–Sun–Mercury plus Saturn separately in 2 | 8 | 918 |
+
+The two house 8 conditions on pp. 918
+and 933 exchange the roles of Saturn and Jupiter. Check the full
+integer mask, including bit 11.
 
 Each condition can be checked directly on a natal or derived chart.
 Named placements can match in a house with additional grahas. The

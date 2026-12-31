@@ -1866,6 +1866,31 @@ def check_group_reading_pages(lib):
     assert chart(*([1] * 9), None) == -1
 
 
+def check_chart_index_parity(lib):
+    """Cross-check every multi-occupant house against its exact index."""
+    from itertools import combinations
+    i = ct.c_int
+    pair = lib.vv_lal_kitab_pair_page
+    group = lib.vv_lal_kitab_group_page
+    pair.argtypes = group.argtypes = [i, ct.POINTER(i)]
+    chart = lib.vv_lal_kitab_chart_reading_pages
+    chart.argtypes = [i] * 9 + [ct.POINTER(ct.c_double)]
+    page, out = i(), (ct.c_double * 12)()
+    for size, expected in enumerate((36, 59, 17, 1, 0, 0, 0, 0), 2):
+        indexed = 0
+        lookup = pair if size == 2 else group
+        for members in combinations(range(9), size):
+            mask = sum(1 << body for body in members)
+            assert lookup(mask, ct.byref(page)) == 0
+            indexed += bool(page.value)
+            for house in range(1, 13):
+                other = house % 12 + 1
+                houses = [house if body in members else other for body in range(9)]
+                assert chart(*houses, out) == 0
+                assert out[house - 1] == page.value, (mask, house)
+        assert indexed == expected, (size, indexed)
+
+
 def check_large_group_readings(lib):
     from itertools import permutations
     i, d = ct.c_int, ct.c_double
@@ -1991,9 +2016,14 @@ def check_triple_flags(lib):
         ((ju, ve, me), (7,)), ((ju, ve, sa), (9,)), ((ju, ma, sa), (2,)),
         ((ju, me, sa), (12,)), ((ju, me, ra), (12,)), ((ju, me, ke), (2,)),
         ((su, ma, sa), (11,)), ((su, me, sa), (2, 5, 9, 12)),
+        None,  # bit 8 requires Jupiter separately in house 2
+        ((ju, su, ma), (8,)), ((ju, su, me), (5,)),
     )
     out = i()
-    for bit, (grahas, houses) in enumerate(criteria):
+    for bit, criterion in enumerate(criteria):
+        if criterion is None:
+            continue
+        grahas, houses = criterion
         for house in range(1, 13):
             chart = [1 if house != 1 else 3] * 9
             for body in grahas:
@@ -2003,6 +2033,14 @@ def check_triple_flags(lib):
             chart[grahas[0]] = 1 if house != 1 else 3
             assert flags(*chart, ct.byref(out)) == 0
             assert not out.value & (1 << bit)
+    for saturn in range(1, 13):
+        chart = [8, 8, 8, 1, 1, 8, saturn, 1, 7]
+        assert flags(*chart, ct.byref(out)) == 0
+        assert out.value == (2048 if saturn == 2 else 0)
+        for body in (ju, su, me):
+            chart[body] = 6
+            assert flags(*chart, ct.byref(out)) == 0 and not out.value & 2048
+            chart[body] = 8
     chart = [8, 1, 8, 1, 1, 2, 8, 1, 1]
     assert flags(*chart, ct.byref(out)) == 0 and out.value == 256
     chart[ju] = 3
@@ -3234,6 +3272,7 @@ def main(library):
     check_pair_readings(lib)
     check_jupiter_pair_flags(lib)
     check_group_reading_pages(lib)
+    check_chart_index_parity(lib)
     check_large_group_readings(lib)
     check_group_context(lib)
     check_extra_triples(lib)
