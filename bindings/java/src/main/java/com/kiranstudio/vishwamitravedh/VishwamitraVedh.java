@@ -186,6 +186,12 @@ public final class VishwamitraVedh {
     public static final int LK_MATCH_SU_MA_ME_SA_NASHT = 128;
     public static final int LK_MATCH_SU_MA_ME_SA_KAYAM = 256;
     public static final int LK_MATCH_MA_ME_SA_RA_ME_MANDA = 512;
+    public static final int LK_MATCH_JU_MO_VE_7_SU_MANDA = 1024;
+    public static final int LK_MATCH_JU_MO_VE_2_MA_NASHT = 2048;
+    public static final int LK_MATCH_JU_ME_SA_OUTSIDE_12_ME_MANDA = 4096;
+    public static final int LK_MATCH_MO_SA_RA_33_36 = 8192;
+    public static final int LK_MATCH_MO_SA_RA_39 = 16384;
+    public static final int LK_MATCH_JU_MO_ME_RA_THROUGH_42 = 32768;
     public static final int LK_EXTRA_JU_SU_RA_5 = 1;
     public static final int LK_EXTRA_JU_SU_KE_5 = 2;
     public static final int LK_EXTRA_JU_MO_VE_7 = 4;

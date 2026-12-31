@@ -1110,6 +1110,22 @@ VV_EXPORT int vv_lal_kitab_group_match(int grahas, int year_of_life, int sun, in
         }
         if (grahas == (B(MA) | B(ME) | B(SA) | B(RA)) && (manda_grahas & B(ME)))
             flags |= VV_LK_MATCH_MA_ME_SA_RA_ME_MANDA;
+        if (grahas == (B(JU) | B(MO) | B(VE))) {
+            if (house == 7 && (manda_grahas & B(SU)))
+                flags |= VV_LK_MATCH_JU_MO_VE_7_SU_MANDA;
+            if (house == 2 && (nasht_grahas & B(MA)))
+                flags |= VV_LK_MATCH_JU_MO_VE_2_MA_NASHT;
+        }
+        if (grahas == (B(JU) | B(ME) | B(SA)) && house != 12 && (manda_grahas & B(ME)))
+            flags |= VV_LK_MATCH_JU_ME_SA_OUTSIDE_12_ME_MANDA;
+        if (grahas == (B(MO) | B(SA) | B(RA))) {
+            if (year_of_life >= 33 && year_of_life <= 36)
+                flags |= VV_LK_MATCH_MO_SA_RA_33_36;
+            if (year_of_life == 39)
+                flags |= VV_LK_MATCH_MO_SA_RA_39;
+        }
+        if (grahas == (B(JU) | B(MO) | B(ME) | B(RA)) && year_of_life <= 42)
+            flags |= VV_LK_MATCH_JU_MO_ME_RA_THROUGH_42;
         out[1] = house;
         out[2] = extra;
         out[3] = flags;

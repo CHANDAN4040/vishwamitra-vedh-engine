@@ -799,6 +799,18 @@ exact-house index. Invalid inputs leave all outputs untouched.
 | 128 | Sun, Mars, Mercury and Saturn all assessed nasht | 947 |
 | 256 | Sun, Mars, Mercury and Saturn all assessed kayam | 947 |
 | 512 | Mars, Mercury, Saturn and Rahu with Mercury assessed manda | 948 |
+| 1024 | Jupiter, Moon and Venus in 7 with Sun assessed manda | 921 |
+| 2048 | Jupiter, Moon and Venus in 2 with Mars assessed nasht | 921 |
+| 4096 | Jupiter, Mercury and Saturn together outside 12 with Mercury assessed manda | 925–926 |
+| 8192 | Moon, Saturn and Rahu in running years 33 through 36 | 938 |
+| 16384 | Moon, Saturn and Rahu in the separately named year 39 | 938 |
+| 32768 | Jupiter, Moon, Mercury and Rahu through year 42 | 945–946 |
+
+The p. 938 flags leave years 37 and 38 unmarked. For p. 945 the
+named members may share their house with another occupant. Require
+the exact flag as well to restrict this to the four-member reading.
+These are textual conditions, with qualitative inputs supplied by
+the caller. No adverse outcome is predicted.
 
 For example, mask 52 selects Mercury, Mars and Jupiter. At year 30
 with houses (1, 2, 8, 3, 8, 8, 4, 11, 5) and all four assessments zero,

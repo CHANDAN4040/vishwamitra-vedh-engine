@@ -1926,7 +1926,7 @@ def check_group_match(lib):
     assert totals == [59, 17, 1]
 
     def check(mask, expected, age=50, house=3, bad=0, houses=0, nasht=0, kayam=0, nodes=(11,5)):
-        chart = [house if mask & (1 << i) else 12 for i in range(9)]
+        chart = [house if mask & (1 << i) else (12 if house != 12 else 1) for i in range(9)]
         if mask == 52:
             chart[7:] = nodes
         assert f(mask, age, *chart, bad, houses, nasht, kayam, out) == 0
@@ -1941,6 +1941,16 @@ def check_group_match(lib):
     for age in range(1,121):
         check(304, 8 if age <= 45 else 0, age)
         check(274, 16 if age <= 48 else 0, age)
+        check(194, 8192 if 33 <= age <= 36 else 16384 if age == 39 else 0, age)
+        check(166, 32768 if age <= 42 else 0, age)
+    for house in range(1, 13):
+        for bad, lost in ((0,0), (1,16), (4,8), (5,16)):
+            check(42, 1024 if house == 7 and bad & 1 else
+                  2048 if house == 2 and lost & 16 else 0, house=house, bad=bad, nasht=lost)
+            check(100, 4096 if house != 12 and bad & 4 else 0, house=house, bad=bad)
+    # The selected four remain present with a fifth occupant.
+    assert f(166, 42, 3,3,3,4,4,3,4,3,4, 0,0,0,0,out) == 0
+    assert out[:] == [945, 3, 1, 32770]
     check(274, 32, bad=8)
     check(274, 48, age=48, houses=64)
     check(274, 0, bad=4, houses=32)
