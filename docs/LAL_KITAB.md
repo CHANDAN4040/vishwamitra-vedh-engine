@@ -746,7 +746,7 @@ houses 2, 6, 8 and 12 in any order. For the named five-graha group on
 p. 949 the API reports whether its shared house is in 1–6 or 7–12.
 
 `vv_lal_kitab_triple_flags` detects these placement criteria using
-the exact houses named on printed pp. 918–940. The flag names below
+the exact houses named on printed pp. 918–933. The flag names below
 omit the common `VV_LK_TRIPLE_` prefix.
 
 | Flag | Grahas sharing a house | House | Printed page |
@@ -763,16 +763,10 @@ omit the common `VV_LK_TRIPLE_` prefix.
 | `JU_SU_MA_8` | Jupiter–Sun–Mars | 8 | 918 |
 | `JU_SU_ME_5` | Jupiter–Sun–Mercury | 5 | 918 |
 | `JU_SU_ME_8_SA_2` | Jupiter–Sun–Mercury plus Saturn separately in 2 | 8 | 918 |
-| `MO_ME_SA_4` | Moon–Mercury–Saturn (exception) | 4 | 937 |
-| `MO_SA_RA_12` | Moon–Saturn–Rahu | 12 | 938 |
-| `VE_MA_ME_3` | Venus–Mars–Mercury | 3 | 938 |
-| `VE_ME_RA_7` | Venus–Mercury–Rahu | 7 | 940 |
-| `VE_ME_KE_7` | Venus–Mercury–Ketu | 7 | 940 |
 
-The house 4 flag identifies the exception on p. 937. It carries no
-judgment about the outcome. The two house 8 conditions on pp. 918
+The two house 8 conditions on pp. 918
 and 933 exchange the roles of Saturn and Jupiter. Check the full
-integer mask, including bit 16.
+integer mask, including bit 11.
 
 Each condition can be checked directly on a natal or derived chart.
 Named placements can match in a house with additional grahas. The

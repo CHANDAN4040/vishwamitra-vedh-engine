@@ -169,12 +169,7 @@ public final class VishwamitraVedh {
     public static final int LK_TRIPLE_SU_ME_SA_8_JU_2 = 256;
     public static final int LK_TRIPLE_JU_SU_MA_8 = 512;
     public static final int LK_TRIPLE_JU_SU_ME_5 = 1024;
-    public static final int LK_TRIPLE_MO_ME_SA_4 = 2048;
-    public static final int LK_TRIPLE_MO_SA_RA_12 = 4096;
-    public static final int LK_TRIPLE_VE_MA_ME_3 = 8192;
-    public static final int LK_TRIPLE_VE_ME_RA_7 = 16384;
-    public static final int LK_TRIPLE_VE_ME_KE_7 = 32768;
-    public static final int LK_TRIPLE_JU_SU_ME_8_SA_2 = 65536;
+    public static final int LK_TRIPLE_JU_SU_ME_8_SA_2 = 2048;
     public static final int LK_GROUP_JU_SU_VE_ME_3_EMPTY_11 = 1;
     public static final int LK_GROUP_JU_MO_ME_SA_2 = 2;
     public static final int LK_GROUP_JU_MO_ME_SA_6 = 4;

@@ -616,7 +616,7 @@ VV_API int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int 
                                             int mars, int jupiter, int saturn, int rahu,
                                             int ketu, double out[12]);
 
-/* Explicit multi-graha house criteria in the 1952 text, pp. 918–940. */
+/* Explicit multi-graha house criteria in the 1952 text, pp. 918–933. */
 enum {
     VV_LK_TRIPLE_JU_VE_ME_7 = 1,
     VV_LK_TRIPLE_JU_VE_SA_9 = 2,
@@ -629,12 +629,7 @@ enum {
     VV_LK_TRIPLE_SU_ME_SA_8_JU_2 = 256,
     VV_LK_TRIPLE_JU_SU_MA_8 = 512,
     VV_LK_TRIPLE_JU_SU_ME_5 = 1024,
-    VV_LK_TRIPLE_MO_ME_SA_4 = 2048,
-    VV_LK_TRIPLE_MO_SA_RA_12 = 4096,
-    VV_LK_TRIPLE_VE_MA_ME_3 = 8192,
-    VV_LK_TRIPLE_VE_ME_RA_7 = 16384,
-    VV_LK_TRIPLE_VE_ME_KE_7 = 32768,
-    VV_LK_TRIPLE_JU_SU_ME_8_SA_2 = 65536
+    VV_LK_TRIPLE_JU_SU_ME_8_SA_2 = 2048
 };
 
 /* Report every matching criterion from nine chart-order houses. Other
