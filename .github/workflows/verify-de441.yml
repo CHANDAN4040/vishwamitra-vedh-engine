@@ -1,0 +1,36 @@
+name: Full DE441 validation
+on:
+  pull_request:
+    paths: ['.github/workflows/de441-packs.yml', '.github/workflows/verify-de441.yml', 'tools/make_extended_pack.py']
+permissions:
+  contents: read
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install -r tools/requirements.txt
+      - name: Download DE441
+        run: |
+          # SHA-256 values for the NAIF kernels from LLNL's SSAPy catalog.
+          cat > de441.sha256 <<'EOF'
+          13757827f5db41b835a24bbd637488636ce79a8ca754062fed17844f7d5b618e  de441_part-1.bsp
+          3abb17dae2d78dd34880377544aacb54892104a0d4462b322cb9f4454d4887f6  de441_part-2.bsp
+          EOF
+          for part in de441_part-1.bsp de441_part-2.bsp; do
+            curl --fail --silent --show-error --location --retry 5 --output "$part" \
+              "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/$part"
+          done
+          sha256sum --check de441.sha256
+      - name: Build all 32 packs
+        run: |
+          python tools/make_extended_pack.py de441_part-1.bsp packs --kernel-part de441_part-2.bsp --all --manifest
+          test "$(find packs -name '*.vvd' | wc -l)" -eq 32
+          for f in packs/*.vvd; do python tools/check_data_pack.py "$f"; done
+      - name: Verify extension packs with the native engine
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel
+          python tests/check_extension_packs.py build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd packs/*.vvd
