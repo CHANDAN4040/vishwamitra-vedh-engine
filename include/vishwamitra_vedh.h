@@ -4531,6 +4531,15 @@ VV_API int vv_muhurta_search_bala(double start, double end, double lat, double l
                                   int nakshatras, int tithis, int varas, int lagnas, int flags,
                                   int birth_nak, int birth_rashi, int bala, double out[200]);
 
+/* Paged vv_muhurta_search_bala with a sample interval of 10–300 seconds.
+ * Shorter windows and gaps can be missed. Entries 0–199 are up to 100
+ * UT start/end pairs padded with NaN. If out[200] is finite, call again
+ * with it as start and the other inputs unchanged. NaN means complete.
+ * A continuation may return no windows. Use 0,0,0 for no birth filters. */
+VV_API int vv_muhurta_search_page(double start, double end, double lat, double lon, int mode,
+                                     int nakshatras, int tithis, int varas, int lagnas, int flags,
+                                     int birth_nak, int birth_rashi, int bala, int seconds, double out[201]);
+
 /* --- Krishnamurti Paddhati ----------------------------------------------- */
 
 /* Sign, star (nakshatra), sub and sub-sub lords of a sidereal longitude, as

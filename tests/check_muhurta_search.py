@@ -93,6 +93,13 @@ def check_daily_periods(lib):
         assert len(actual) == len(expected), actual
         assert all(abs(a - b) * 86400 < tolerance for a, b in zip(actual, expected)), actual
 
+    # Exercise both lookup tables through a complete lunar cycle.
+    for day in range(1, 32):
+        for kind in (2, 3):
+            edges = periods(1, day, kind)
+            assert len(edges) % 2 == 0
+            assert all(a < b for a,b in zip(edges, edges[1:]))
+
     # Published Ujjain example: two Varjyam intervals, the second after midnight.
     site = (23.18, 75.78)
     close(periods(11, 25, 1, site), [ist(2026, 11, 25, 11, 52), ist(2026, 11, 25, 12, 35)])
@@ -137,6 +144,35 @@ def check_daily_periods(lib):
         assert flags[1::2] == [1, 1]
 
 
+def check_pages(lib):
+    page = lib.vv_muhurta_search_page
+    page.argtypes = [D] * 4 + [I] * 10 + [P(D)]
+    buf = (D * 201)()
+    def run(start, end, lag, flags, step):
+        return page(start, end, *DELHI, LAHIRI, (1 << 27)-1, (1 << 30)-1,
+                    127, lag, flags, 0, 0, 0, step, buf)
+    # Delhi, 16 January 2026: sunrise shortly before Sagittarius ends.
+    rise = 2461055.5728869536
+    lo, hi = rise - 1.5/1440, rise + 3.5/1440
+    assert run(lo, hi, 256, DAYTIME, 300) == 0 and math.isnan(buf[0])
+    assert run(lo, hi, 256, DAYTIME, 30) == 0
+    assert abs(buf[0]-rise)*86400 < 1.1 and 60 < (buf[1]-buf[0])*86400 < 180
+    assert all(math.isnan(x) for x in buf[2:])
+    for bad in (0, 9, 301):
+        assert run(lo, hi, 256, DAYTIME, bad) == -1
+    end = lo + 20
+    assert run(lo, end, 0x555, 0, 300) == 0
+    first, cursor = list(buf[:200]), buf[200]
+    assert lo < first[-1] <= cursor < end
+    legacy = search(lib, lo, end, *DELHI, [(1<<27)-1, (1<<30)-1, 127, 0x555, 0])
+    assert list(zip(first[::2], first[1::2])) == legacy
+    assert run(cursor, end, 0x555, 0, 300) == 0
+    assert cursor < buf[0] < buf[1] <= end and math.isnan(buf[200])
+    windows = legacy + [(a,b) for a,b in zip(buf[:200:2],buf[1:200:2]) if math.isfinite(a)]
+    assert 118 <= len(windows) <= 122
+    assert all(a < b < c for (a,b),(c,d) in zip(windows, windows[1:]))
+
+
 def main(path):
     lib = ct.CDLL(path)
     check_daily_periods(lib)
@@ -146,6 +182,7 @@ def main(path):
     assert not search(lib, rise-2/86400, rise, *DELHI, rule)
     interval = search(lib, rise-2/86400, rise+10/86400, *DELHI, rule)
     assert len(interval) == 1 and interval[0][0] < interval[0][1]
+    check_pages(lib)
     presets = [[int(x) for x in call(lib, 'vv_muhurta_preset', 5, [I], k)] for k in range(1, 7)]
     vivah = presets[0]
     # Rohini, Mrigashira, Magha, Uttara Phalguni, Hasta, Swati, Anuradha,

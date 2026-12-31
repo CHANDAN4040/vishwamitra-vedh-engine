@@ -1969,6 +1969,7 @@ public final class VishwamitraVedh {
     public static native double[] muhurtaPreset(int kind);
     public static native double[] muhurtaSearch(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags);
     public static native double[] muhurtaSearchBala(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala);
+    public static native double[] muhurtaSearchPage(double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, int seconds);
     public static native double[] kpLords(double lon);
     public static native double[] kpChart(double jd, double lat, double lon, int mode);
     public static native double[] kpSignificators(double jd, double lat, double lon, int mode);

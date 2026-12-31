@@ -366,6 +366,7 @@
 #undef vv_muhurta_preset
 #undef vv_muhurta_search
 #undef vv_muhurta_search_bala
+#undef vv_muhurta_search_page
 #undef vv_kp_lords
 #undef vv_kp_chart
 #undef vv_kp_significators
@@ -760,6 +761,7 @@ VV_GUARD_RESULT(read, int, vv_yoga_name, (int yoga, const char **name), vv_impl_
 VV_GUARD_RESULT(read, int, vv_muhurta_preset, (int kind, double out[5]), vv_impl_muhurta_preset(kind, out))
 VV_GUARD_RESULT(read, int, vv_muhurta_search, (double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, double out[200]), vv_impl_muhurta_search(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, out))
 VV_GUARD_RESULT(read, int, vv_muhurta_search_bala, (double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, double out[200]), vv_impl_muhurta_search_bala(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, out))
+VV_GUARD_RESULT(read, int, vv_muhurta_search_page, (double start, double end, double lat, double lon, int mode, int nakshatras, int tithis, int varas, int lagnas, int flags, int birth_nak, int birth_rashi, int bala, int seconds, double out[201]), vv_impl_muhurta_search_page(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, seconds, out))
 VV_GUARD_RESULT(read, int, vv_kp_lords, (double lon, double out[4]), vv_impl_kp_lords(lon, out))
 VV_GUARD_RESULT(read, int, vv_kp_chart, (double jd, double lat, double lon, int mode, double out[105]), vv_impl_kp_chart(jd, lat, lon, mode, out))
 VV_GUARD_RESULT(read, int, vv_kp_significators, (double jd, double lat, double lon, int mode, double out[48]), vv_impl_kp_significators(jd, lat, lon, mode, out))
@@ -1142,6 +1144,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_muhurta_preset vv_impl_muhurta_preset
 #define vv_muhurta_search vv_impl_muhurta_search
 #define vv_muhurta_search_bala vv_impl_muhurta_search_bala
+#define vv_muhurta_search_page vv_impl_muhurta_search_page
 #define vv_kp_lords vv_impl_kp_lords
 #define vv_kp_chart vv_impl_kp_chart
 #define vv_kp_significators vv_impl_kp_significators
