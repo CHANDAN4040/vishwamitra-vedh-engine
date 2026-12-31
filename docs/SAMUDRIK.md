@@ -41,3 +41,24 @@ Offline test from a configured BUILD_TESTING build:
 cmake --build build --target vv_samudrik_check
 ctest --test-dir build -R samudrik --output-on-failure
 ```
+
+## Explaining a lookup (#144)
+
+Pass the same arguments and an optional trace:
+
+```c
+vv_sm_trace trace;
+status = vv_sm_explain(marks, 2, 5, &ref, &trace);
+```
+
+On success, sign_row and graha_row identify the first contributing rows
+(1-based). LK1952.155.rashiphal explains the rising sign and lord from
+the sign anchor. LK1952.155.grahaphal identifies the matching subject
+house and graha. Both cite the work, edition and page in ref. Chapter
+and verse have not been independently established. Absent rules are NULL.
+
+On failure, use the returned status with error_row. related_row points
+to the earlier row for a conflict or mixed hands. Zero means there is
+no specific row, e.g. a missing sign anchor or invalid subject.
+This detects conflicting observations only. Comparing different texts
+requires additional independently sourced rules.
