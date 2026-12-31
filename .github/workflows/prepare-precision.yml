@@ -1,11 +1,12 @@
 name: Prepare pinned precision channels
 on:
-  push:
-    branches: [data/prepare-precision-131]
+  pull_request:
+    types: [opened]
 permissions:
   contents: write
 jobs:
   generate:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'data/prepare-precision-131'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
