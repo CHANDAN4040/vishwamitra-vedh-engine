@@ -138,6 +138,33 @@ def main(path):
         assert lib.vv_varga_ex(angle, 6, 2, ex) == 0
         assert ex[0] == 12 - (angle - 30) // 5
         assert 30 * (ex[0] - 1) <= ex[1] < 30 * ex[0], ex[:]
+    # Day/night Hora, first and second halves from Aries to Pisces.
+    halves = [(8,10), (2,12), (6,1), (4,7), (5,3), (3,4),
+              (7,5), (1,6), (12,2), (10,8), (11,9), (9,11)]
+    for sign, pair in enumerate(halves):
+        for degree in (0, 7.5, 14.9999, 15, 24, 29.9999):
+            assert lib.vv_varga_ex(sign*30 + degree, 2, 7, ex) == 0
+            target = pair[int(degree >= 15)]
+            assert ex[0] == target and abs(ex[1] - (30*(target-1) + 2*(degree%15))) < 1e-9
+    for angle, target in ((354,11), (174,4), (224,1)):
+        assert lib.vv_varga_ex(angle, 2, 7, ex) == 0 and ex[0] == target
+    assert lib.vv_varga_ex(10, 9, 7, ex) == -1
+    reverse_stars = {4,5,6,10,11,12,16,17,18,22,23,24}
+    partners = [8,7,6,4,5,3,2,1,12,11,10,9]
+    for pada in range(108):
+        angle = (pada + 0.5) * 360 / 108
+        target = partners[pada % 12] if pada // 4 + 1 in reverse_stars else pada % 12 + 1
+        assert lib.vv_varga_ex(angle, 9, 8, ex) == 0
+        assert ex[0] == target and abs(ex[1] - (30*target - 15)) < 1e-9
+    for scheme, starts in [(9,[10,12,2,4,6,8]), (10,[6,8,10,12,2,4])]:
+        for sign in range(12):
+            for part in range(10):
+                want_sign = (sign+part)%12+1 if sign%2 == 0 else (starts[sign//2]-part-1)%12+1
+                for degrees in (0, 1.5):
+                    assert lib.vv_varga_ex(30*sign+3*part+degrees, 10, scheme, ex) == 0
+                    assert ex[:] == [want_sign, (want_sign-1)*30+degrees*10]
+    for scheme, invalid in [(8,10),(9,9),(10,9),(11,10)]:
+        assert lib.vv_varga_ex(0, invalid, scheme, ex) == -1
     for n in (2, 3, 9, 27, 81, 108, 144, 150, 300):
         for lon in lons[:2000]:
             s, deg = int(lon // 30), lon % 30

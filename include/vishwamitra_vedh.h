@@ -616,6 +616,49 @@ VV_API int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int 
                                             int mars, int jupiter, int saturn, int rahu,
                                             int ketu, double out[12]);
 
+/* Printed pp. 945–946, 949. Year 1–120. Returns the exact Jupiter,
+ * Moon, Mercury, Rahu house, phase 1 through year 42 or 2 thereafter,
+ * exact five-occupant house, and whether that five excludes Mercury
+ * and contains exactly one node. Absent groups give zero fields. */
+VV_API int vv_lal_kitab_group_context(int year_of_life, int sun, int moon, int mercury,
+                                      int venus, int mars, int jupiter, int saturn, int rahu,
+                                      int ketu, double out[4]);
+
+/* Additional three-graha placement components, printed pp. 920–942.
+ * A match checks only the specified houses, including with other occupants.
+ * Flags are independent of vv_lal_kitab_triple_flags. */
+enum {
+    VV_LK_EXTRA_JU_SU_RA_5 = 1, /* 920 */
+    VV_LK_EXTRA_JU_SU_KE_5 = 2, /* 920 */
+    VV_LK_EXTRA_JU_MO_VE_7 = 4, /* 921 */
+    VV_LK_EXTRA_JU_MO_ME_2_3_4 = 8, /* 921–922 */
+    VV_LK_EXTRA_JU_MO_SA_2_9_11 = 16, /* 922 */
+    VV_LK_EXTRA_JU_MO_RA_12 = 32, /* 922 */
+    VV_LK_EXTRA_JU_SA_RA_2_12 = 64, /* 926–927 */
+    VV_LK_EXTRA_SU_MO_VE_9 = 128, /* 928 */
+    VV_LK_EXTRA_SU_MO_ME_WITH_JU_SA_RA_ANY_3 = 256, /* 928 */
+    VV_LK_EXTRA_SU_MO_ME_1_7_10_2 = 512, /* 928 */
+    VV_LK_EXTRA_SU_MO_RA_5 = 1024, /* 928 */
+    VV_LK_EXTRA_SU_VE_ME_8 = 2048, /* 930 */
+    VV_LK_EXTRA_SU_VE_ME_3_SA_12 = 4096, /* 930 */
+    VV_LK_EXTRA_SU_VE_ME_9_10 = 8192, /* 930 */
+    VV_LK_EXTRA_SU_VE_RA_1 = 16384, /* 931 */
+    VV_LK_EXTRA_SU_VE_KE_1 = 32768, /* 931 */
+    VV_LK_EXTRA_MO_MA_ME_1_4_5 = 65536, /* 936 */
+    VV_LK_EXTRA_MO_MA_SA_11 = 131072, /* 936 */
+    VV_LK_EXTRA_MO_MA_SA_3_4_8 = 262144, /* 936 */
+    VV_LK_EXTRA_MO_ME_SA_4 = 524288, /* 937 */
+    VV_LK_EXTRA_MO_SA_RA_12 = 1048576, /* 938 */
+    VV_LK_EXTRA_VE_MA_ME_3 = 2097152, /* 938 */
+    VV_LK_EXTRA_VE_ME_RA_7 = 4194304, /* 940 */
+    VV_LK_EXTRA_VE_ME_KE_7 = 8388608, /* 940 */
+    VV_LK_EXTRA_MA_ME_SA_6 = 16777216, /* 941 */
+    VV_LK_EXTRA_MA_ME_SA_2_12 = 33554432, /* 941 */
+    VV_LK_EXTRA_ME_RA_KE_1 = 67108864, /* 942 */
+};
+VV_API int vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars,
+                                           int jupiter, int saturn, int rahu, int ketu, int *flags);
+
 /* Explicit multi-graha house criteria in the 1952 text, pp. 918–933. */
 enum {
     VV_LK_TRIPLE_JU_VE_ME_7 = 1,
@@ -2363,6 +2406,27 @@ VV_API int vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, int
                                              int ketu, int nek_houses, int companion_pairs,
                                              double out[4]);
 
+/* Printed p. 1116. Caller-supplied disjoint favourable and adverse
+ * chart masks must classify all nine grahas. Returns their counts,
+ * difference, traditional mean and mean divided by twelve. */
+VV_API int vv_lal_kitab_wealth_average(int favourable, int adverse, double out[5]);
+
+enum {
+    VV_LK_PLACEMENT_RAHU_1_7_YEAR_21 = 1,
+    VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21 = 2,
+    VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25 = 4,
+    VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25 = 8,
+    VV_LK_PLACEMENT_SUN_MERCURY_RAHU = 16,
+    VV_LK_PLACEMENT_MERCURY_8 = 32,
+    VV_LK_PLACEMENT_FOURTH_FROM_VENUS = 64,
+    VV_LK_PLACEMENT_EIGHTH_FROM_VENUS = 128
+};
+/* Natal placement components of printed pp. 1081 and 1084. Running
+ * year 1–120. The last two bits use Sun, Mars or Saturn. */
+VV_API int vv_lal_kitab_marriage_placements(int year_of_life, int sun, int moon,
+                                            int mercury, int venus, int mars, int jupiter,
+                                            int saturn, int rahu, int ketu, int *flags);
+
 /* Traditional wealth-reading references (printed pp. 1111, 1113–1114).
  * Return occupant masks for houses 11, 12, 9, 2 and 5, then the
  * separate-kayam pair mask (Jupiter/Sun, Sun/Mercury, Jupiter/Saturn,
@@ -3576,10 +3640,21 @@ VV_API int vv_varga(double longitude, int division, double out[2]);
  *                             forward, earth from Capricorn and water from
  *                             Cancer backward (Rangacharya's Krishna Mishra or
  *                             Sanjay Rath's nadi navamsha).
+ * VV_VARGA_RAMAN_HORA         D2 only: natal sign lord then eleventh sign
+ *                             lord. Use day then night domiciles in odd
+ *                             signs, night then day in even signs.
+ * VV_VARGA_KALACHAKRA        D9: in apasavya use the other domicile of
+ *                             the ordinary navamsha lord. Keep Cancer and Leo.
+ * VV_VARGA_D10_FORWARD_REVERSE D10: even signs start nine signs forward
+ *                             (inclusive) and proceed backward.
+ * VV_VARGA_D10_REVERSE_REVERSE D10: even signs start nine signs backward
+ *                             (inclusive) and proceed backward.
+ * Both D10 options keep odd signs and degrees within parts forward.
  * Divisions a scheme does not cover give VV_INVALID. */
 enum vv_varga_scheme { VV_VARGA_PARASHARA, VV_VARGA_PARIVRITTI, VV_VARGA_PARIVRITTI_EVEN_REVERSED,
                        VV_VARGA_SOMANATHA, VV_VARGA_JAGANNATHA, VV_VARGA_KASHINATHA,
-                       VV_VARGA_NADI };
+                       VV_VARGA_NADI, VV_VARGA_RAMAN_HORA, VV_VARGA_KALACHAKRA,
+                       VV_VARGA_D10_FORWARD_REVERSE, VV_VARGA_D10_REVERSE_REVERSE };
 VV_API int vv_varga_ex(double longitude, int division, int scheme, double out[2]);
 
 enum vv_pushkara_scheme { VV_PUSHKARA_PARIJATA = 0, VV_PUSHKARA_ELEMENTAL };
@@ -4458,6 +4533,15 @@ enum vv_bala_filter { VV_REQUIRE_TARABALA = 1, VV_REQUIRE_CHANDRABALA = 2 };
 VV_API int vv_muhurta_search_bala(double start, double end, double lat, double lon, int mode,
                                   int nakshatras, int tithis, int varas, int lagnas, int flags,
                                   int birth_nak, int birth_rashi, int bala, double out[200]);
+
+/* Paged vv_muhurta_search_bala with a sample interval of 10–300 seconds.
+ * Shorter windows and gaps can be missed. Entries 0–199 are up to 100
+ * UT start/end pairs padded with NaN. If out[200] is finite, call again
+ * with it as start and the other inputs unchanged. NaN means complete.
+ * A continuation may return no windows. Use 0,0,0 for no birth filters. */
+VV_API int vv_muhurta_search_page(double start, double end, double lat, double lon, int mode,
+                                     int nakshatras, int tithis, int varas, int lagnas, int flags,
+                                     int birth_nak, int birth_rashi, int bala, int seconds, double out[201]);
 
 /* --- Krishnamurti Paddhati ----------------------------------------------- */
 

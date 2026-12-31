@@ -88,6 +88,19 @@ def cubic(t, a):
 
 
 def check_eop(lib):
+    # Missing rows around 2017-01-01. UT1-TAI drifts by -1 ms/day.
+    # DUT1 must jump at midnight even when that row is missing.
+    text = '\n'.join([finals_line(57752, 0.01, 0.30, -0.407),
+                      finals_line(57756, 0.01, 0.30, 0.589)]).encode()
+    assert lib.vv_load_eop_memory(text, len(text)) == 0
+    try:
+        gap = (D * 6)()
+        for day, expected in [(57753.5, -0.4085), (57754, 0.591), (57755.5, 0.5895)]:
+            assert lib.vv_eop_full(2400000.5 + day, gap) == 0
+            assert abs(gap[2] - expected) < 1e-10, (day, gap[2], expected)
+    finally:
+        lib.vv_unload_eop()
+
     # Ten consecutive days whose columns follow cubics, which four-point
     # Lagrange interpolation reproduces exactly; then a gap and two rows.
     coeffs = {'x': (0.1, 0.002, -3e-4, 1e-5), 'y': (0.3, -0.001, 2e-4, -2e-6),

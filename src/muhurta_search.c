@@ -8,6 +8,7 @@
 #include "internal.h"
 
 #include <math.h>
+#include <stddef.h>
 
 typedef struct {
     int nakshatras, tithis, varas, lagnas, flags;
@@ -188,9 +189,9 @@ static int passes(search_t *s, double jd) {
     return 1;
 }
 
-VV_EXPORT int vv_muhurta_search_bala(double start, double end, double lat, double lon, int mode,
+static int search_windows(double start, double end, double lat, double lon, int mode,
                                      int nakshatras, int tithis, int varas, int lagnas, int flags,
-                                     int birth_nak, int birth_rashi, int bala, double out[200]) {
+                                     int birth_nak, int birth_rashi, int bala, int seconds, double *resume, double out[200]) {
     if (!out || !isfinite(start) || !isfinite(end) || !(end > start) || end - start > 400 ||
         mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
         (bala & ~(VV_REQUIRE_TARABALA | VV_REQUIRE_CHANDRABALA)) ||
@@ -203,7 +204,8 @@ VV_EXPORT int vv_muhurta_search_bala(double start, double end, double lat, doubl
                   .birth_rashi = (bala & VV_REQUIRE_CHANDRABALA) ? birth_rashi : 1,
                   .bala = bala, .day_start = INFINITY, .month_start = INFINITY};
     for (int i = 0; i < 200; ++i) out[i] = NAN;
-    const double step = 5.0 / 1440;
+    const double step = seconds / 86400.0;
+    if (resume) *resume = NAN;
     int n = 0, inside = 0;
     double from = start, t = start;
     int prev = passes(&s, t);
@@ -211,6 +213,7 @@ VV_EXPORT int vv_muhurta_search_bala(double start, double end, double lat, doubl
     if (prev) inside = 1;
     while (t < end) {
         double next = t + step;
+        if (!(next > t)) return VV_INVALID;
         if (next > end) next = end;
         const int now = passes(&s, next);
         if (now < 0) return VV_INVALID;
@@ -225,10 +228,14 @@ VV_EXPORT int vv_muhurta_search_bala(double start, double end, double lat, doubl
                 else hi = mid;
             }
             if (prev) {
-                if (n == 100) return VV_OK; /* first 100 windows */
                 out[2 * n] = from;
                 out[2 * n + 1] = hi;
-                ++n;
+                if (++n == 100) {
+                    /* next is a sampled, rejected instant. Continuing there
+                     * preserves the grid without repeating the last window. */
+                    if (resume && next < end) *resume = next;
+                    return VV_OK;
+                }
             } else {
                 from = hi;
             }
@@ -244,6 +251,21 @@ VV_EXPORT int vv_muhurta_search_bala(double start, double end, double lat, doubl
     return VV_OK;
 }
 
+
+VV_EXPORT int vv_muhurta_search_bala(double start, double end, double lat, double lon, int mode,
+                                     int nakshatras, int tithis, int varas, int lagnas, int flags,
+                                     int birth_nak, int birth_rashi, int bala, double out[200]) {
+    return search_windows(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas,
+                          flags, birth_nak, birth_rashi, bala, 300, NULL, out);
+}
+
+VV_EXPORT int vv_muhurta_search_page(double start, double end, double lat, double lon, int mode,
+                                     int nakshatras, int tithis, int varas, int lagnas, int flags,
+                                     int birth_nak, int birth_rashi, int bala, int seconds, double out[201]) {
+    if (!out || seconds < 10 || seconds > 300) return VV_INVALID;
+    return search_windows(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas,
+                          flags, birth_nak, birth_rashi, bala, seconds, out + 200, out);
+}
 
 VV_EXPORT int vv_muhurta_search(double start, double end, double lat, double lon, int mode,
                                 int nakshatras, int tithis, int varas, int lagnas, int flags,

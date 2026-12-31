@@ -152,6 +152,33 @@
   "VV_LK_SATURN_NINTH_FRIEND_SECOND": 32,
   "VV_LK_SATURN_ELEVENTH_PAP_THIRD_OR_FRIEND_FIRST": 64,
   "VV_LK_SATURN_TWELFTH_FRIEND_OR_KAYAM": 128,
+  "VV_LK_EXTRA_JU_SU_RA_5": 1,
+  "VV_LK_EXTRA_JU_SU_KE_5": 2,
+  "VV_LK_EXTRA_JU_MO_VE_7": 4,
+  "VV_LK_EXTRA_JU_MO_ME_2_3_4": 8,
+  "VV_LK_EXTRA_JU_MO_SA_2_9_11": 16,
+  "VV_LK_EXTRA_JU_MO_RA_12": 32,
+  "VV_LK_EXTRA_JU_SA_RA_2_12": 64,
+  "VV_LK_EXTRA_SU_MO_VE_9": 128,
+  "VV_LK_EXTRA_SU_MO_ME_WITH_JU_SA_RA_ANY_3": 256,
+  "VV_LK_EXTRA_SU_MO_ME_1_7_10_2": 512,
+  "VV_LK_EXTRA_SU_MO_RA_5": 1024,
+  "VV_LK_EXTRA_SU_VE_ME_8": 2048,
+  "VV_LK_EXTRA_SU_VE_ME_3_SA_12": 4096,
+  "VV_LK_EXTRA_SU_VE_ME_9_10": 8192,
+  "VV_LK_EXTRA_SU_VE_RA_1": 16384,
+  "VV_LK_EXTRA_SU_VE_KE_1": 32768,
+  "VV_LK_EXTRA_MO_MA_ME_1_4_5": 65536,
+  "VV_LK_EXTRA_MO_MA_SA_11": 131072,
+  "VV_LK_EXTRA_MO_MA_SA_3_4_8": 262144,
+  "VV_LK_EXTRA_MO_ME_SA_4": 524288,
+  "VV_LK_EXTRA_MO_SA_RA_12": 1048576,
+  "VV_LK_EXTRA_VE_MA_ME_3": 2097152,
+  "VV_LK_EXTRA_VE_ME_RA_7": 4194304,
+  "VV_LK_EXTRA_VE_ME_KE_7": 8388608,
+  "VV_LK_EXTRA_MA_ME_SA_6": 16777216,
+  "VV_LK_EXTRA_MA_ME_SA_2_12": 33554432,
+  "VV_LK_EXTRA_ME_RA_KE_1": 67108864,
   "VV_LK_TRIPLE_JU_VE_ME_7": 1,
   "VV_LK_TRIPLE_JU_VE_SA_9": 2,
   "VV_LK_TRIPLE_JU_MA_SA_2": 4,
@@ -1143,6 +1170,14 @@
   "VV_LK_SAVINGS_SUN_MERCURY": 2,
   "VV_LK_SAVINGS_JUPITER_SATURN": 4,
   "VV_LK_SAVINGS_MERCURY_SATURN": 8,
+  "VV_LK_PLACEMENT_RAHU_1_7_YEAR_21": 1,
+  "VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21": 2,
+  "VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25": 4,
+  "VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25": 8,
+  "VV_LK_PLACEMENT_SUN_MERCURY_RAHU": 16,
+  "VV_LK_PLACEMENT_MERCURY_8": 32,
+  "VV_LK_PLACEMENT_FOURTH_FROM_VENUS": 64,
+  "VV_LK_PLACEMENT_EIGHTH_FROM_VENUS": 128,
   "VV_LK_MARRIAGE_VENUS4_AGE": 1,
   "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
   "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -1387,6 +1422,10 @@
   "VV_VARGA_JAGANNATHA": 4,
   "VV_VARGA_KASHINATHA": 5,
   "VV_VARGA_NADI": 6,
+  "VV_VARGA_RAMAN_HORA": 7,
+  "VV_VARGA_KALACHAKRA": 8,
+  "VV_VARGA_D10_FORWARD_REVERSE": 9,
+  "VV_VARGA_D10_REVERSE_REVERSE": 10,
   "VV_PUSHKARA_PARIJATA": 0,
   "VV_PUSHKARA_ELEMENTAL": 1,
   "VV_SPHUTA_KERALA": 0,
@@ -3446,6 +3485,124 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_group_context",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_extra_triple_flags",
+   "ret": "int",
+   "params": [
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_triple_flags",
    "ret": "int",
    "params": [
@@ -5380,6 +5537,89 @@
      "type": "double",
      "kind": "out_array",
      "size": 4
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_wealth_average",
+   "ret": "int",
+   "params": [
+    {
+     "name": "favourable",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "adverse",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 5
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_marriage_placements",
+   "ret": "int",
+   "params": [
+    {
+     "name": "year_of_life",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "sun",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "moon",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mercury",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "venus",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "mars",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "jupiter",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "saturn",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "rahu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "ketu",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int*",
+     "kind": "out"
     }
    ]
   },
@@ -13029,6 +13269,88 @@
      "type": "double",
      "kind": "out_array",
      "size": 200
+    }
+   ]
+  },
+  {
+   "name": "vv_muhurta_search_page",
+   "ret": "int",
+   "params": [
+    {
+     "name": "start",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "end",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lat",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "lon",
+     "type": "double",
+     "kind": "in"
+    },
+    {
+     "name": "mode",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "nakshatras",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "tithis",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "varas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "lagnas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "flags",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "birth_nak",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "birth_rashi",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "bala",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "seconds",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 201
     }
    ]
   },

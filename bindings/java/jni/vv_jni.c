@@ -763,6 +763,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 12);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabGroupContext(JNIEnv *env, jclass cls, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
+    double o_out[4];
+    int r = vv_lal_kitab_group_context(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_group_context", r); return NULL; }
+    double all[4];
+    int k = 0;
+    for (int i = 0; i < 4; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 4);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabExtraTripleFlags(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
+    int o_flags;
+    int r = vv_lal_kitab_extra_triple_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, &o_flags);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_extra_triple_flags", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 1);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabTripleFlags(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
     int o_flags;
     int r = vv_lal_kitab_triple_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, &o_flags);
@@ -1091,6 +1113,28 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int k = 0;
     for (int i = 0; i < 4; ++i) all[k++] = o_out[i];
     return to_array(env, all, 4);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabWealthAverage(JNIEnv *env, jclass cls, jint favourable, jint adverse) {
+    double o_out[5];
+    int r = vv_lal_kitab_wealth_average(favourable, adverse, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_wealth_average", r); return NULL; }
+    double all[5];
+    int k = 0;
+    for (int i = 0; i < 5; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 5);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabMarriagePlacements(JNIEnv *env, jclass cls, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
+    int o_flags;
+    int r = vv_lal_kitab_marriage_placements(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, &o_flags);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_marriage_placements", r); return NULL; }
+    double all[1];
+    int k = 0;
+    all[k++] = (double)o_flags;
+    return to_array(env, all, 1);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabWealthReferences(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
@@ -3641,6 +3685,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     int k = 0;
     for (int i = 0; i < 200; ++i) all[k++] = o_out[i];
     return to_array(env, all, 200);
+}
+
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_muhurtaSearchPage(JNIEnv *env, jclass cls, jdouble start, jdouble end, jdouble lat, jdouble lon, jint mode, jint nakshatras, jint tithis, jint varas, jint lagnas, jint flags, jint birth_nak, jint birth_rashi, jint bala, jint seconds) {
+    double o_out[201];
+    int r = vv_muhurta_search_page(start, end, lat, lon, mode, nakshatras, tithis, varas, lagnas, flags, birth_nak, birth_rashi, bala, seconds, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_muhurta_search_page", r); return NULL; }
+    double all[201];
+    int k = 0;
+    for (int i = 0; i < 201; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 201);
 }
 
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_kpLords(JNIEnv *env, jclass cls, jdouble lon) {
