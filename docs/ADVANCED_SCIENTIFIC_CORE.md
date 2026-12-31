@@ -83,8 +83,6 @@ Phase 02 is complete apart from the items below, which belong to later phases.
 Open:
 - `vv_utc_to_jd`/`vv_jd_to_utc` still take UTC before 1972 as UT1 (kept for
   compatibility); `vv_time_convert` is the precise path.
-- EOP interpolation is linear; IERS recommends 4-point Lagrange with the
-  tidal UT1 terms (phase 03).
 
 ## Phase 03: Earth orientation
 Done (`develop/earth-orientation`):
@@ -94,6 +92,8 @@ Done (`develop/earth-orientation`):
   TT/UT1 and the pole, and from UTC with a loaded IERS table.
 - `src/eop.c`: dX/dY columns, four-point Lagrange interpolation over
   consecutive rows (linear at the ends and across gaps), `vv_eop_full`.
+  When a gap spans a known leap second, the interpolated UT1−UTC
+  changes offset on the actual UTC day, even if that row is absent.
 - `tests/check_earth.py` against pinned pyerfa 2.0.1.5 (45 dates 1550-2650):
   matrices identical (0 difference), nutation 1.6e-9 uas, X/Y/s 0, ERA and GAST
   1e-4 uas; interpolation exact on cubic data; ends, gaps, NaN dX/dY, flags.

@@ -741,6 +741,15 @@ from a chart's placements. Single occupants use the house-specific
 reading, pairs use their pair entry, and larger groups use their
 exact group entry. Empty and unindexed houses return zero.
 
+`vv_lal_kitab_group_context` uses running years 1–120. For Jupiter,
+Moon, Mercury and Rahu alone together, the first two fields give
+their house and the period on printed pp. 945–946 (1 through year 42,
+2 from year 43). The next two fields identify a house with exactly
+five grahas and test the opening condition of p. 949, excluding Mercury
+and including exactly one node. A missing group yields two zeros.
+The two groups can coexist. The function reports placements and timing
+only, without evaluating the text's narrative outcomes.
+
 `vv_lal_kitab_large_group_flags` matches the explicit placements
 on pp. 945–949. It reports the fourth-graha groups in their named
 houses, including the empty house 11 condition for Jupiter, Sun, Venus
@@ -748,8 +757,46 @@ and Mercury in 3. On p. 946, the Sun, Moon, Mars and Saturn occupy
 houses 2, 6, 8 and 12 in any order. For the named five-graha group on
 p. 949 the API reports whether its shared house is in 1–6 or 7–12.
 
+`vv_lal_kitab_extra_triple_flags` returns a separate placement mask.
+All three named grahas must occupy the same listed house. Other occupants
+are permitted. A match identifies only the placement component, including
+exceptions. On p. 928 the house 3 condition applies to any of Jupiter,
+Saturn or Rahu alongside a Sun–Moon–Mercury conjunction anywhere.
+On p. 930 the house 3 condition requires Saturn in 12. The function neither infers personal circumstances nor
+generates predictions. The prefix below is `VV_LK_EXTRA_`.
+
+| Flag | Houses | Printed page |
+| --- | --- | --- |
+| `JU_SU_RA_5` | 5 | 920 |
+| `JU_SU_KE_5` | 5 | 920 |
+| `JU_MO_VE_7` | 7 | 921 |
+| `JU_MO_ME_2_3_4` | 2,3,4 | 921–922 |
+| `JU_MO_SA_2_9_11` | 2,9,11 | 922 |
+| `JU_MO_RA_12` | 12 | 922 |
+| `JU_SA_RA_2_12` | 2,12 | 926–927 |
+| `SU_MO_VE_9` | 9 | 928 |
+| `SU_MO_ME_WITH_JU_SA_RA_ANY_3` | any | 928 |
+| `SU_MO_ME_1_7_10_2` | 1,7,10,2 | 928 |
+| `SU_MO_RA_5` | 5 | 928 |
+| `SU_VE_ME_8` | 8 | 930 |
+| `SU_VE_ME_3_SA_12` | 3 | 930 |
+| `SU_VE_ME_9_10` | 9,10 | 930 |
+| `SU_VE_RA_1` | 1 | 931 |
+| `SU_VE_KE_1` | 1 | 931 |
+| `MO_MA_ME_1_4_5` | 1,4,5 | 936 |
+| `MO_MA_SA_11` | 11 | 936 |
+| `MO_MA_SA_3_4_8` | 3,4,8 | 936 |
+| `MO_ME_SA_4` | 4 | 937 |
+| `MO_SA_RA_12` | 12 | 938 |
+| `VE_MA_ME_3` | 3 | 938 |
+| `VE_ME_RA_7` | 7 | 940 |
+| `VE_ME_KE_7` | 7 | 940 |
+| `MA_ME_SA_6` | 6 | 941 |
+| `MA_ME_SA_2_12` | 2,12 | 941 |
+| `ME_RA_KE_1` | 1 | 942 |
+
 `vv_lal_kitab_triple_flags` detects these placement criteria using
-the exact houses named on printed pp. 923–933. The flag names below
+the exact houses named on printed pp. 918–933. The flag names below
 omit the common `VV_LK_TRIPLE_` prefix.
 
 | Flag | Grahas sharing a house | House | Printed page |
@@ -763,6 +810,13 @@ omit the common `VV_LK_TRIPLE_` prefix.
 | `SU_MA_SA_11` | Sun–Mars–Saturn | 11 | 932 |
 | `SU_ME_SA_2_5_9_12` | Sun–Mercury–Saturn | 2, 5, 9, 12 | 932 |
 | `SU_ME_SA_8_JU_2` | Sun–Mercury–Saturn plus Jupiter separately in 2 | 8 | 933 |
+| `JU_SU_MA_8` | Jupiter–Sun–Mars | 8 | 918 |
+| `JU_SU_ME_5` | Jupiter–Sun–Mercury | 5 | 918 |
+| `JU_SU_ME_8_SA_2` | Jupiter–Sun–Mercury plus Saturn separately in 2 | 8 | 918 |
+
+The two house 8 conditions on pp. 918
+and 933 exchange the roles of Saturn and Jupiter. Check the full
+integer mask, including bit 11.
 
 Each condition can be checked directly on a natal or derived chart.
 Named placements can match in a house with additional grahas. The
@@ -1140,6 +1194,13 @@ directional friendship table and the existing kayam calculation.
 Nek houses and companion relationships are supplied as contextual
 assessments.
 
+The p. 1116 worked calculation is available as `vv_lal_kitab_wealth_average`.
+Two disjoint caller masks classify all nine grahas. Five favourable and
+four adverse return [5, 4, 1, 9.5, 19/24]. The last two fields are the
+arithmetic mean of 9 + favourable count and 9 − adverse count, and that
+mean divided by twelve. These numbers reproduce traditional arithmetic
+and do not estimate income or asset values.
+
 ### Marriage passage
 
 `vv_lal_kitab_marriage_flags` evaluates the following printed criteria
@@ -1182,6 +1243,15 @@ Saturn in 1, 2, 7, 10 or 12 meets the common Saturn row. The second
 table uses Mars for 3, 6, 8 and 9, the Moon for 4, and Jupiter for 5.
 The named graha must occupy 2, 10, 11 or 12, or its own pakka house.
 The Moon entry in column 4 also returns the caution printed there.
+
+`vv_lal_kitab_marriage_placements` reports natal conditions separately
+from annual charts. Printed p. 1081 supplies Rahu in 1 or 7 and Rahu
+sharing Venus's house at year 21, plus Sun with Venus in years 22–25
+with separate endpoint flags combined in one bit. Only co-location is
+tested for the conjunctions. Page 1084 supplies Sun with Mercury and
+Rahu, Mercury in 8, and presence of Sun, Mars or Saturn in the fourth
+or eighth house counted inclusively from Venus. No relationship
+outcome, companion assessment or personal circumstance is inferred.
 
 ### Rajayoga placement patterns
 

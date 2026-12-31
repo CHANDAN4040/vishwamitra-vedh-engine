@@ -505,7 +505,8 @@ VV_EXPORT int vv_panchang_periods(double jd, double lat, double lon, int mode, i
         if (!(to > from)) return VV_INVALID;
         if (kaal) {
             const double unit = (moon[2] - moon[1]) / 60;
-            const int part = (kind == VV_PERIOD_VARJYAM ? varjyam : amrit)[nak - 1];
+            if (nak < 1 || nak > 27) return VV_INVALID;
+            const int part = kind == VV_PERIOD_VARJYAM ? varjyam[nak - 1] : amrit[nak - 1];
             if (add_period(out, &count, moon[1] + part * unit,
                            moon[1] + (part + 4) * unit, rise, next)) return VV_INVALID;
             if (kind == VV_PERIOD_VARJYAM && nak == 19 &&
