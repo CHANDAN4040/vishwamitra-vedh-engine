@@ -47,7 +47,16 @@ invented disagreements. A new catalog is data, never executable code.
 - [Brihat Samhita 52.10](https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229296.html)
   mentions dark spots. Do not silently classify moles or birthmarks as such.
   Mole, birthmark and trident are input-only pending specific references.
-- No automatic measurements, chart reconciliation, photos or unrestricted
+- No automatic measurements, photos or unrestricted
   rule file loading. The existing Lal Kitab API uses separate house anchors.
 
 Run ctest --test-dir build -R palmistry --output-on-failure after building.
+
+## Comparing a chart
+
+Call vv_pm_compare_chart with successful vv_chart_ex and vv_lal_kitab_chart
+outputs using identical time, location, ayanamsa and node mode, plus a
+successful vv_sm_lookup reference. The caller must verify that metadata.
+same_sign compares the two ascendants. grahas_in_palm_sign has bits 0–8
+in Lal Kitab order for natal planets in the palm-derived rising sign.
+This is a geometric comparison only. Agreement does not validate a reading.
