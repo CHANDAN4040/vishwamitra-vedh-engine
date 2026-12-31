@@ -436,7 +436,7 @@ double vv_ascendant_angle(double theta, double latitude, double eps) {
 }
 
 static double tropical(double tt, int body) {
-    if (body == VV_MOON) return vv_curve(CH_moon, tt, 1e6);
+    if (body == VV_MOON && !vv_channel_loaded(CH_prec_moon_x)) return vv_curve(CH_moon, tt, 1e6);
     if (body < 7) {
         double lon, lat, dist;
         return vv_apparent_geocentric(tt, body, &lon, &lat, &dist) ? NAN : lon;
@@ -626,7 +626,7 @@ VV_EXPORT int vv_position(double jd, int body, vv_position_result *out) {
     if (!out || !isfinite(jd) || body < 0 || body >= VV_BODY_COUNT) return VV_INVALID;
     const double tt = vv_terrestrial(jd);
     double longitude, latitude, distance;
-    if (body == VV_MOON) {
+    if (body == VV_MOON && !vv_channel_loaded(CH_prec_moon_x)) {
         longitude = vv_wrap(vv_curve(CH_moon, tt, 1e6));
         latitude = vv_curve(CH_moon_latitude, tt, 1e6);
         distance = vv_curve(CH_moon_distance, tt, 1e10);

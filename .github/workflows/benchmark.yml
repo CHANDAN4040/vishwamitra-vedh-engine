@@ -62,10 +62,10 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: |
-          mkdir build/precise
-          cp data/*.gz build/precise/
-          python tools/generate_inner_xyz.py de440.bsp build/precise --precise
-          python tools/make_data_pack.py build/precise build/precise.vvd
+          cmake -S . -B high -DCMAKE_BUILD_TYPE=Release -DVV_DE440_KERNEL="$PWD/de440.bsp"
+          cmake --build high --target vv_data_pack -j4
+          cp high/vishwamitra-vedh-de440.vvd build/precise.vvd
+          sha256sum build/precise.vvd > precise.sha256
           python tools/check_de440_precision.py de440.bsp build/libvishwamitra_vedh.so \
             build/precise.vvd --json precise.json | tee precise.txt
           python - <<'PY'
@@ -81,22 +81,36 @@ jobs:
                       if not errors['p95'] < old:
                           raise SystemExit(f'{span} {body} {metric}: {errors} vs {old}')
           PY
+      - name: Precision Horizons and performance regression report
+        shell: bash
+        run: |
+          export VISHWAMITRA_VEDH_DATA="$PWD/build/precise.vvd"
+          lib=build/libvishwamitra_vedh.so
+          python tests/check_horizons.py "$lib" | tee precise-horizons.txt
+          python tools/benchmark_runtime.py "$lib" build/precise.vvd | tee precise-runtime.json
+          python tools/compare_speed.py "$lib" build/precise.vvd --json precise-speed.json | tee precise-speed.txt
+          cp precise-runtime.json precise-runtime.txt
       - uses: actions/upload-artifact@v6
         with:
           name: de440-precise
-          path: build/precise.vvd
-          retention-days: 7
+          path: |
+            build/precise.vvd
+            precise.sha256
+          retention-days: 90
       - name: Apparent places against Horizons with SOFA reductions
+        shell: bash
         run: VISHWAMITRA_VEDH_DATA=build/vishwamitra-vedh-de440.vvd python tests/check_horizons.py build/libvishwamitra_vedh.so | tee horizons.txt
       - name: Speed from Python, all three engines
+        shell: bash
         run: python tools/compare_speed.py build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd --json speed.json | tee speed.txt
       - name: Native speed and memory
+        shell: bash
         run: python tools/benchmark_runtime.py build/libvishwamitra_vedh.so build/vishwamitra-vedh-de440.vvd | tee runtime.txt
       - name: Report
         run: |
           {
             echo '## Machine'; echo; echo '```'; uname -a; nproc; lscpu | grep 'Model name'; echo '```'
-            for part in accuracy inner precise horizons speed runtime; do
+            for part in accuracy inner precise horizons precise-horizons speed precise-speed runtime precise-runtime; do
               echo "## $part"; echo; echo '```'; cat $part.txt; echo '```'
             done
           } | tee -a "$GITHUB_STEP_SUMMARY"
