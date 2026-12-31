@@ -128,4 +128,34 @@ static inline enum vv_sm_status vv_pm_compare(const vv_pm_observation *a,
     *different = a->state != b->state;
     return VV_SM_OK;
 }
+
+/* Use a successful vv_chart_ex result and the corresponding nine whole-sign
+ * natal houses returned by vv_lal_kitab_chart for the same birth data. */
+typedef struct {
+    int natal_sign, palm_sign, same_sign;
+    unsigned grahas_in_palm_sign;
+} vv_pm_chart_match;
+
+static inline enum vv_sm_status vv_pm_compare_chart(const double chart[17],
+        const double houses[9], const vv_sm_reference *ref, vv_pm_chart_match *out) {
+    const vv_pm_chart_match empty = {0,0,0,0};
+    if (!out) return VV_SM_INVALID;
+    *out = empty;
+    if (!chart || !houses || !ref || !ref->work) return VV_SM_MISSING;
+    if (!(chart[0] >= 0 && chart[0] < 360) ||
+        ref->rising_sign < 1 || ref->rising_sign > 12) return VV_SM_INVALID;
+    int natal = 1 + (int)(chart[0]/30);
+    unsigned mask = 0;
+    for (int i=0;i<9;++i) {
+        if (!(houses[i]>=1 && houses[i]<=12) || (int)houses[i]!=houses[i])
+            return VV_SM_INVALID;
+        int sign = 1 + (natal + (int)houses[i] - 2) % 12;
+        if (sign == ref->rising_sign) mask |= 1u << i;
+    }
+    out->natal_sign = natal;
+    out->palm_sign = ref->rising_sign;
+    out->same_sign = natal == ref->rising_sign;
+    out->grahas_in_palm_sign = mask;
+    return VV_SM_OK;
+}
 #endif
