@@ -433,9 +433,8 @@ VV_EXPORT int vv_jd_to_utc(double jd_tt, int calendar, int *year, int *month, in
     s = floor(s * 1e6 + 0.5) / 1e6;
     if (s >= 86400) {
         /* Rounded up into the next day. */
-        double jd;
-        vv_julday(*year, *month, *day, 24, calendar, &jd);
-        vv_revjul(jd, calendar, year, month, day, &h);
+        if (vv_revjul(floor(utc + 0.5) + 0.5, calendar, year, month, day, &h))
+            return VV_INVALID;
         s -= 86400;
     }
     *hour = (int)(s / 3600);
@@ -473,19 +472,23 @@ static double bennett(double h) { return 1 / tan((h + 7.31 / (h + 4.4)) * VV_RAD
 VV_EXPORT int vv_refraction(double altitude, double pressure_hpa, double temperature_c,
                             int direction, double *out) {
     if (!out || !isfinite(altitude) || fabs(altitude) > 90 || !isfinite(pressure_hpa) ||
-        pressure_hpa < 0 || !isfinite(temperature_c) || temperature_c <= -273.15 ||
+        pressure_hpa < 0 || !isfinite(temperature_c) || temperature_c <= -273.0 ||
         (direction != VV_TRUE_TO_APPARENT && direction != VV_APPARENT_TO_TRUE))
         return VV_INVALID;
     const double k = pressure_hpa / 1010 * 283 / (273 + temperature_c);
+    if (!isfinite(k)) return VV_INVALID;
     if (direction == VV_TRUE_TO_APPARENT) {
         /* Below about -1.9° (true) the object stays below the horizon. */
         if (altitude < -1.9 || k == 0) { *out = altitude; return VV_OK; }
         double app = altitude + k * saemundsson(altitude);
         for (int i = 0; i < 3; ++i) app = altitude + k * bennett(fmax(app, -1.9));
+        if (!isfinite(app) || fabs(app) > 90) return VV_INVALID;
         *out = app;
     } else {
         if (altitude < -1.7 || k == 0) { *out = altitude; return VV_OK; }
-        *out = altitude - k * bennett(altitude);
+        const double value = altitude - k * bennett(altitude);
+        if (!isfinite(value) || fabs(value) > 90) return VV_INVALID;
+        *out = value;
     }
     return VV_OK;
 }
@@ -495,10 +498,12 @@ VV_EXPORT int vv_horizontal_to_equatorial(double jd, double lat, double lon, dou
     if (!out || !isfinite(jd) || !isfinite(lat) || fabs(lat) > 90 || !isfinite(lon) ||
         fabs(lon) > 180 || !isfinite(azimuth) || !isfinite(altitude) || fabs(altitude) > 90)
         return VV_INVALID;
+    const double theta = vv_apparent_sidereal_time(jd, lon);
+    if (!isfinite(theta)) return VV_INVALID;
     const double phi = lat * VV_RAD, a = azimuth * VV_RAD, h = altitude * VV_RAD;
     const double dec = asin(fmax(-1, fmin(1, sin(phi) * sin(h) + cos(phi) * cos(h) * cos(a))));
     const double ha = atan2(-sin(a) * cos(h), cos(phi) * sin(h) - sin(phi) * cos(h) * cos(a));
-    out[0] = vv_wrap(vv_apparent_sidereal_time(jd, lon) / VV_RAD - ha / VV_RAD);
+    out[0] = vv_wrap(theta / VV_RAD - ha / VV_RAD);
     out[1] = dec / VV_RAD;
     return VV_OK;
 }
@@ -508,8 +513,10 @@ VV_EXPORT int vv_equatorial_to_horizontal(double jd, double lat, double lon, dou
     if (!out || !isfinite(jd) || !isfinite(lat) || fabs(lat) > 90 || !isfinite(lon) ||
         fabs(lon) > 180 || !isfinite(ra) || !isfinite(dec) || fabs(dec) > 90)
         return VV_INVALID;
+    const double theta = vv_apparent_sidereal_time(jd, lon);
+    if (!isfinite(theta)) return VV_INVALID;
     const double phi = lat * VV_RAD, d = dec * VV_RAD;
-    const double ha = vv_apparent_sidereal_time(jd, lon) - ra * VV_RAD;
+    const double ha = theta - ra * VV_RAD;
     const double alt = asin(fmax(-1, fmin(1, sin(phi) * sin(d) + cos(phi) * cos(d) * cos(ha))));
     const double az = atan2(-cos(d) * sin(ha), sin(d) * cos(phi) - cos(d) * sin(phi) * cos(ha));
     out[0] = vv_wrap(az / VV_RAD);

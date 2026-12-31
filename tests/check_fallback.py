@@ -43,9 +43,18 @@ def main(path):
         full.append(row)
         lib.vv_panchang(jd, 1, pan)
         tithi.append(int(pan[0]))
+    def ayan(t, mode):
+        angle = D()
+        assert lib.vv_get_ayanamsa(D(t), mode, ct.byref(angle)) == 0
+        return angle.value
+    anchors = {(t, mode): ayan(t, mode) for t in jds[::24] for mode in range(48)}
     lib.vv_unload_data()
     assert lib.vv_position(jds[0], 0, ct.byref(p)) != 0      # no data, no fallback
     assert lib.vv_set_fallback(1) == 0 and lib.vv_set_fallback(2) != 0
+    lib.vv_fallback_used()
+    for (t, mode), expected in anchors.items():
+        assert abs(math.remainder(ayan(t, mode) - expected, 360)) * 3600 < 0.01
+    assert lib.vv_fallback_used() == 1
     worst = [0.0] * 10
     for jd, row in zip(jds, full):
         for b in range(10):

@@ -19,7 +19,35 @@ def with_checksum(line):
     return line[:68] + str(total % 10)
 
 
+def audit_boundaries(lib):
+    out = (D * 36)()
+    for div in (1,2,3,4,5,6,7,8,9,10,11,12,16,20,24,27,30,40,45,60,81):
+        for i in range(1, 12*div + 1):
+            x = i*30/div
+            for angle in (math.nextafter(x, 0), x, math.nextafter(x, 361)):
+                assert lib.vv_varga(D(angle), div, out) == 0
+                assert (out[0]-1)*30 <= out[1] < out[0]*30
+    for node in (-1, 2):
+        jd = D(2451545)
+        assert lib.vv_positions(jd, 1, node, out) == INVALID
+        for fn in (lib.vv_chart_ex, lib.vv_kaal_sarp):
+            assert fn(jd, D(25), D(86), 1, node, out) == INVALID
+    for direction in (0, 1):
+        for temp in (-273.1, -273.0):
+            assert lib.vv_refraction(D(10), D(1010), D(temp), direction, out) == INVALID
+    for fn in (lib.vv_horizontal_to_equatorial, lib.vv_equatorial_to_horizontal):
+        assert fn(D(1e50), D(25), D(86), D(120), D(15), out) == INVALID
+    # UT1 just before midnight at a small Julian date retains sub-microsecond precision.
+    ut = 0.5 - 2e-7/86400
+    dt, sec = D(), D()
+    assert lib.vv_delta_t(D(ut), ct.byref(dt)) == 0
+    parts = [I() for _ in range(5)]
+    assert lib.vv_jd_to_utc(D(ut + dt.value/86400), 1, *map(ct.byref, parts), ct.byref(sec)) == 0
+    assert [x.value for x in parts] == [-4713, 11, 25, 0, 0] and sec.value == 0
+
+
 def main(path):
+    audit_boundaries(ct.CDLL(path))
     lib = ct.CDLL(path)
     out = (D * 64)()
 

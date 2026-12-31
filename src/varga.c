@@ -51,6 +51,7 @@ VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
     case 2: /* Hora: Sun's hora is Leo, Moon's Cancer */
         out[0] = (odd ? (part ? 3 : 4) : (part ? 4 : 3)) + 1;
         out[1] = 30 * (out[0] - 1) + 30 * frac;
+        if (out[1] >= out[0] * 30) out[1] = nextafter(out[0] * 30, 0.0);
         return VV_OK;
     case 3: start = sign; part *= 4; break;           /* 1st, 5th, 9th */
     case 4: start = sign; part *= 3; break;           /* 1st, 4th, 7th, 10th */
@@ -59,6 +60,7 @@ VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
         const int target = (odd ? odd_sign : even_sign)[part];
         out[0] = target + 1;
         out[1] = 30 * target + 30 * frac;
+        if (out[1] >= out[0] * 30) out[1] = nextafter(out[0] * 30, 0.0);
         return VV_OK;
     }
     case 6: start = odd ? 0 : 6; break;               /* from Aries or Libra */
@@ -77,6 +79,7 @@ VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
         trimshamsha(sign, deg, &target, &frac);
         out[0] = target + 1;
         out[1] = 30 * target + 30 * frac;
+        if (out[1] >= out[0] * 30) out[1] = nextafter(out[0] * 30, 0.0);
         return VV_OK;
     }
     case 40: start = odd ? 0 : 6; break;
@@ -86,6 +89,7 @@ VV_EXPORT int vv_varga(double longitude, int division, double out[2]) {
     const int result = ((start + part) % 12 + 12) % 12;
     out[0] = result + 1;
     out[1] = 30 * result + 30 * frac;
+    if (out[1] >= out[0] * 30) out[1] = nextafter(out[0] * 30, 0.0);
     return VV_OK;
 }
 

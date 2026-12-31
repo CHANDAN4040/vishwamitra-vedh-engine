@@ -279,11 +279,13 @@ static int star_apparent(double jd, double x, double y, double z, vv_position_re
     const double h = 0.01;
     double e[3], before[3], after[3], v[3];
     if (vv_centred_j2000(tt, VV_EARTH, 0, 0, e) || vv_centred_j2000(tt - h, VV_EARTH, 1, 0, before) ||
-        vv_centred_j2000(tt + h, VV_EARTH, 1, 0, after))
-        return VV_INVALID;
-    for (int i = 0; i < 3; ++i) v[i] = (after[i] - before[i]) / (2 * h);
-    vv_j2000_ecliptic_to_icrf(e);
-    vv_j2000_ecliptic_to_icrf(v);
+        vv_centred_j2000(tt + h, VV_EARTH, 1, 0, after)) {
+        if (vv_analytic_earth_state(tt, e, v)) return VV_INVALID;
+    } else {
+        for (int i = 0; i < 3; ++i) v[i] = (after[i] - before[i]) / (2 * h);
+        vv_j2000_ecliptic_to_icrf(e);
+        vv_j2000_ecliptic_to_icrf(v);
+    }
     const double em = sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
     const double eu[3] = {e[0] / em, e[1] / em, e[2] / em};
     const double q[3] = {p[0], p[1], p[2]};

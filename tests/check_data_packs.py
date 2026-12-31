@@ -65,6 +65,22 @@ def main(library, full):
         assert lib.vv_data_verify(0) == OK, terms
         assert lib.vv_data_pack_info(0, info) == OK and info[5] == 0 and info[1] == 1
 
+    # A subsecond gap still contains instants without coefficients.
+    for gap in (0.0, 5e-7, 2e-6):
+        buffers = []
+        for j in range(2):
+            raw = bytearray(synthetic(4))
+            struct.pack_into('<d', raw, 16 + ENTRY.size, 2451545.0 + j * (1 + gap))
+            pack = seal(bytes(raw))
+            buffers.append(ct.create_string_buffer(pack))
+            attach = lib.vv_add_data_memory if j else lib.vv_load_data_memory
+            assert attach(buffers[-1], len(pack)) == OK
+        lo, hi = D(), D()
+        assert lib.vv_data_range(ct.byref(lo), ct.byref(hi)) == OK
+        assert (lo.value, hi.value) == (2451545, 2451546 if gap else 2451547)
+        lib.vv_unload_data()
+    assert load(full) == OK
+
     with tempfile.TemporaryDirectory() as folder:
         folder = Path(folder)
         plain = folder / 'plain.vvd'

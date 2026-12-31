@@ -9,8 +9,8 @@ VV_EXPORT int vv_kaal_sarp(double jd, double lat, double lon, int mode, int true
                            double out[5]) {
     double pos[36], chart[17];
     if (!out || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT ||
-        vv_positions(jd, mode, true_node ? 1 : 0, pos) ||
-        vv_chart_ex(jd, lat, lon, mode, true_node ? 1 : 0, chart))
+        vv_positions(jd, mode, true_node, pos) ||
+        vv_chart_ex(jd, lat, lon, mode, true_node, chart))
         return VV_INVALID;
     static const int seven[7] = {VV_SUN, VV_MOON, VV_MARS, VV_MERCURY, VV_JUPITER, VV_VENUS,
                                  VV_SATURN};

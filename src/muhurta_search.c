@@ -137,7 +137,7 @@ static int passes(search_t *s, double jd) {
     if ((r->flags & VV_DAYTIME) && !(jd >= s->sunrise && jd < s->sunset)) return 0;
     if ((r->flags & VV_AVOID_RAHU_KAAL) && jd >= s->rahu_start && jd < s->rahu_end) return 0;
     double c[17];
-    if (vv_chart_ex(jd, s->lat, s->lon, s->mode, 0, c)) return -1;
+    if (vv_search_chart(jd, s->lat, s->lon, s->mode, r->flags, c)) return -1;
     /* c: lagna, then Sun, Moon, Mercury, Venus, Mars, Jupiter, Saturn, Rahu
      * as longitude and speed. */
     const double sun = vv_wrap(c[1]), moon = vv_wrap(c[3]);

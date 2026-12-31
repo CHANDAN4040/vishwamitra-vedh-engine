@@ -804,7 +804,21 @@ VV_EXPORT int vv_get_ayanamsa(double jd, int mode, double *degrees) {
     return ayanamsa_at(jd, vv_terrestrial(jd), mode, degrees);
 }
 
+static int chart_fields(double jd, double lat, double lon, int mode, int true_node,
+                        int search, int flags, double out[17]);
+
 VV_EXPORT int vv_chart_ex(double jd, double lat, double lon, int mode, int true_node,
+                          double out[17]) {
+    if (true_node != 0 && true_node != 1) return VV_INVALID;
+    return chart_fields(jd, lat, lon, mode, true_node, 0, 0, out);
+}
+
+/* Only populate slots consumed by the active muhurta filters. */
+int vv_search_chart(double jd, double lat, double lon, int mode, int flags, double out[17]) {
+    return chart_fields(jd, lat, lon, mode, 0, 1, flags, out);
+}
+
+static int chart_fields(double jd, double lat, double lon, int mode, int true_node, int search, int flags,
                           double out[17]) {
     if (!out || !valid(jd, lat, lon) || mode < VV_TROPICAL || mode >= VV_AYANAMSA_COUNT)
         return VV_INVALID;
@@ -818,6 +832,16 @@ VV_EXPORT int vv_chart_ex(double jd, double lat, double lon, int mode, int true_
      * differences, so it stays the apparent motion against the stars. */
     for (int i = 0; i < 8; ++i) {
         double now, before, after;
+        if (search && i != VV_SUN && i != VV_MOON &&
+            !((flags & VV_AVOID_ASTA) && (i == VV_VENUS || i == VV_JUPITER)) &&
+            !((flags & VV_LAGNA_SHUDDHI) && (i == VV_MARS || i == VV_SATURN || i == 7)))
+            continue;
+        if (search && i != VV_VENUS) {
+            now = tropical(tt, i);
+            if (!isfinite(now)) return VV_INVALID;
+            out[1 + 2 * i] = vv_wrap(now - ayan);
+            continue;
+        }
         if (i == 7 && true_node) {
             now = vv_true_node_at(tt);
             before = vv_true_node_at(tt - 0.005);

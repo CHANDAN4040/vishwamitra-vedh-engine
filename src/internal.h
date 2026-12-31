@@ -134,6 +134,8 @@ int vv_delta_t_source(double jd);
 void vv_model_begin(int strict_call, int *saved_strict, int *saved_used);
 int vv_model_end(int saved_strict, int saved_used);
 void vv_fallback_note_use(void);
+int vv_analytic_earth_state(double tt, double e[3], double v[3]);
+int vv_search_chart(double jd, double lat, double lon, int mode, int flags, double out[17]);
 
 /* A dasha year length the engine accepts (days): 0 means 365.25; any other
  * value must lie in 300-400 (360 savana, 365.2422 tropical, 365.2564

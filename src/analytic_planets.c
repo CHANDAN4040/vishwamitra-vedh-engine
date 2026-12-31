@@ -92,6 +92,27 @@ static void barycentric(double tdb, int model, double out[3], double rate[3]) {
 }
 #undef APPLY_ADJUSTMENT
 
+/* Heliocentric Earth and barycentric daily velocity in equatorial axes
+ * for apparent stellar directions. Same VSOP rotation as the planets. */
+int vv_analytic_earth_state(double tt, double e[3], double v[3]) {
+    if (!vv_fallback_enabled() || !(tt >= 2287185.5 && tt < 2688975.5))
+        return VV_INVALID;
+    const double tdb = tt + vv_tdb_lookup_offset(tt) / 86400;
+    double sun[3];
+    barycentric(tdb, 3, e, v);
+    barycentric(tdb, 0, sun, NULL);
+    for (int i = 0; i < 3; ++i) e[i] -= sun[i];
+    const double eps = 84381.448 * VV_RAD / 3600;
+    for (int i = 0; i < 2; ++i) {
+        double *p = i ? v : e;
+        const double y = p[1], z = p[2];
+        p[1] = cos(eps) * y - sin(eps) * z;
+        p[2] = sin(eps) * y + cos(eps) * z;
+    }
+    vv_fallback_note_use();
+    return VV_OK;
+}
+
 /* Apparent geocentric place in the mean ecliptic of date. */
 void vv_analytic_planet(double tt, int body, double *lon, double *lat, double *distance) {
     static const int model_for_body[] = {0, -1, 1, 2, 4, 5, 6, 7, 8, 9};
