@@ -161,6 +161,13 @@ const int LK_SATURN_EIGHTH_PAPI_OR_EMPTY_THIRD = 16;
 const int LK_SATURN_NINTH_FRIEND_SECOND = 32;
 const int LK_SATURN_ELEVENTH_PAP_THIRD_OR_FRIEND_FIRST = 64;
 const int LK_SATURN_TWELFTH_FRIEND_OR_KAYAM = 128;
+const int LK_PAIR_ME_MA_2_EMPTY_8 = 1;
+const int LK_PAIR_ME_MA_3_VE_9 = 2;
+const int LK_PAIR_MA_SA_10_MO_4 = 4;
+const int LK_PAIR_ME_RA_2_3_5_6 = 8;
+const int LK_PAIR_ME_RA_7_10_11 = 16;
+const int LK_PAIR_ME_RA_1_4_8_9 = 32;
+const int LK_PAIR_ME_RA_12 = 64;
 const int LK_TRIPLE_JU_VE_ME_7 = 1;
 const int LK_TRIPLE_JU_VE_SA_9 = 2;
 const int LK_TRIPLE_JU_MA_SA_2 = 4;
@@ -1778,6 +1785,9 @@ external int _vv_lal_kitab_pair_page(int grahas, Pointer<Int32> printed_page);
 @Native<Int32 Function(Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_pair_placement', assetId: _asset)
 external int _vv_lal_kitab_pair_placement(int grahas, int first_house, int second_house, Pointer<Double> out);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_pair_context_flags', assetId: _asset)
+external int _vv_lal_kitab_pair_context_flags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Int32> flags);
+
 @Native<Int32 Function(Int32, Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_node_helper', assetId: _asset)
 external int _vv_lal_kitab_node_helper(int house, int adverse, Pointer<Int32> helper);
 
@@ -3237,6 +3247,16 @@ List<double>? lalKitabPairPlacement(int grahas, int first_house, int second_hous
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_pair_placement', r);
     return <double>[...o_out.asTypedList(3).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabPairContextFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu) {
+  return using((arena) {
+    final o_flags = arena<Int32>(1);
+    final r = _vv_lal_kitab_pair_context_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_flags);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_pair_context_flags', r);
+    return <double>[...o_flags.asTypedList(1).map((v) => v.toDouble())];
   });
 }
 

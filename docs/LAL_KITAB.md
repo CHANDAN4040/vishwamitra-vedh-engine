@@ -602,6 +602,26 @@ assessed by the caller, `vv_lal_kitab_node_helper` maps houses 1, 4,
 pp. 914–915). It returns a single chart bit, or zero for other houses
 or when the caller supplies 0. This is a traditional reference.
 
+### Pair conditions from the full chart
+
+`vv_lal_kitab_pair_context_flags` takes nine house numbers in natal chart
+order. Each bit reports one condition from the 1952 transcription.
+Multiple bits can match. Zero means none of these seven conditions is
+present. The page lookup remains independent of this mask.
+
+| Bit value | Condition | Printed page |
+| --- | --- | --- |
+| 1 | Mercury and Mars in 2 with no occupant in 8 | 880 |
+| 2 | Mercury and Mars in 3 with Venus in 9 | 881 |
+| 4 | Mars and Saturn in 10 with Moon in 4 | 889 |
+| 8 | Mercury and Rahu together in 2, 3, 5 or 6 | 899 |
+| 16 | Mercury and Rahu together in 7, 10 or 11 | 900 |
+| 32 | Mercury and Rahu together in 1, 4, 8 or 9 | 900 |
+| 64 | Mercury and Rahu together in 12 | 900 |
+
+The four Mercury–Rahu groups partition the twelve houses. Additional
+occupants in a shared house are allowed. The mask carries no prediction.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their
