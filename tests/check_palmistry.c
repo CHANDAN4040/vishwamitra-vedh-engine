@@ -1,0 +1,58 @@
+#include "vv_palmistry.h"
+#include <stdio.h>
+#define TEST(x) do { if (!(x)) { fprintf(stderr,"failure at %d\n",__LINE__); return 1; } } while(0)
+int main(void) {
+    vv_pm_catalog c = vv_pm_default();
+    vv_pm_observation a = {VV_PM_LIFE,VV_SM_LEFT,VV_PM_PRESENT,"palm"};
+    vv_pm_observation b = a;
+    const vv_pm_entry *e;
+    int diff;
+    size_t total = 0;
+    for (int i=0; i<VV_PM_COUNT; ++i) {
+        a.topic = i;
+        size_t k = 0, matches = 0;
+        enum vv_sm_status s;
+        while ((s=vv_pm_next(&c,&a,&k,&e)) == VV_SM_OK) {
+            TEST(e->topic == i && (e->page || e->verse));
+            for (int j=0; j<3; ++j) TEST(e->label[j] && *e->label[j]);
+            ++matches;
+        }
+        TEST(s == VV_SM_NO_REFERENCE && !e);
+        TEST(matches == (i >= VV_PM_MOLE ? 0u : i == VV_PM_FINGER_LENGTH ? 2u : 1u));
+        total += matches;
+        for (int state=0; state<VV_PM_PRESENT; ++state) {
+            a.state = state;
+            k = 0;
+            TEST(vv_pm_next(&c,&a,&k,&e) == (state == VV_PM_ABSENT ?
+                 VV_SM_NO_REFERENCE : VV_SM_MISSING) && !k && !e);
+        }
+        a.state = VV_PM_PRESENT;
+    }
+    TEST(total == c.count);
+    a = b;
+    b.side = VV_SM_RIGHT;
+    TEST(vv_pm_compare(&a,&b,&diff) == VV_SM_OK && !diff);
+    b.state = VV_PM_ABSENT;
+    TEST(vv_pm_compare(&a,&b,&diff) == VV_SM_OK && diff);
+    b.side = VV_SM_LEFT;
+    TEST(vv_pm_compare(&a,&b,&diff) == VV_SM_CONFLICT);
+    b.state = VV_PM_HIDDEN;
+    TEST(vv_pm_compare(&a,&b,&diff) == VV_SM_MISSING);
+    b.location = "thumb";
+    TEST(vv_pm_compare(&a,&b,&diff) == VV_SM_INVALID);
+    vv_pm_entry x = c.entries[0], y = x;
+    x.question = y.question = "fixture";
+    x.answer = "A"; y.answer = "B";
+    TEST(vv_pm_disagree(&x,&y));
+    y.question = NULL;
+    TEST(!vv_pm_disagree(&x,&y));
+    size_t k = 0;
+    c.schema = 2;
+    TEST(vv_pm_next(&c,&a,&k,&e) == VV_SM_INVALID);
+    c.schema = 1; c.revision = 2; c.count = 1; c.entries = &x;
+    TEST(vv_pm_next(&c,&a,&k,&e) == VV_SM_OK && e == &x);
+    k = 0; x.page = 0;
+    TEST(vv_pm_next(&c,&a,&k,&e) == VV_SM_INVALID && !e);
+    printf("%zu catalog entries checked\n",total);
+    return 0;
+}
