@@ -1656,6 +1656,8 @@
 #define bd_lal_kitab_rin_confirmed vv_lal_kitab_rin_confirmed
 #define bd_lal_kitab_analysis vv_lal_kitab_analysis
 #define bd_lal_kitab_pair_page vv_lal_kitab_pair_page
+#define bd_lal_kitab_pair_placement vv_lal_kitab_pair_placement
+#define bd_lal_kitab_node_helper vv_lal_kitab_node_helper
 #define bd_lal_kitab_sun_jupiter_year vv_lal_kitab_sun_jupiter_year
 #define bd_lal_kitab_group_page vv_lal_kitab_group_page
 #define bd_lal_kitab_chart_reading_pages vv_lal_kitab_chart_reading_pages

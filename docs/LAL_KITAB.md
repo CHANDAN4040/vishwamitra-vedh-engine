@@ -578,6 +578,27 @@ The p. 301 year list adds 9 and 89 to the p. 299 list. The flags preserve
 the two lists as printed and identify the listed years for interpretation
 with the rest of each passage.
 
+### Looking up house headings and node helpers
+
+For the 14 pairs among Mercury, Venus, Mars, Saturn, Rahu and Ketu
+other than Rahu–Ketu, pass the two chart bits and both house numbers
+to `vv_lal_kitab_pair_placement`. The three outputs are the chapter
+page, common house and first selected house heading in the 1952
+Pancholi transcription (printed pp. 858–908, PDF pp. 865–915).
+For example Venus and Mars together in 8 return [858, 8, 860].
+A separated pair returns [858, 0, 0] for these planets. The 84
+indexed placements include grouped headings. Zero in the last field
+means no selected heading. Repeated headings can have different
+conditions. No favourable or adverse reading follows from this match.
+Other pairs return VV_INVALID. Use `vv_lal_kitab_pair_page` for all pairs.
+
+The node chapter discusses individual house contexts. It does not
+require putting opposite nodes together. For an adverse node effect
+assessed by the caller, `vv_lal_kitab_node_helper` maps houses 1, 4,
+7 and 10 to Sun, Jupiter, Saturn and Mars respectively (printed
+pp. 914–915). It returns a single chart bit, or zero for other houses
+or when the caller supplies 0. This is a traditional reference.
+
 ### Two-graha readings
 
 `vv_lal_kitab_pair_page` accepts two graha bits and locates their

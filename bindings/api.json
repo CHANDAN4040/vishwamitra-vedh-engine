@@ -3301,6 +3301,54 @@
    ]
   },
   {
+   "name": "vv_lal_kitab_pair_placement",
+   "ret": "int",
+   "params": [
+    {
+     "name": "grahas",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "first_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "second_house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "out",
+     "type": "double",
+     "kind": "out_array",
+     "size": 3
+    }
+   ]
+  },
+  {
+   "name": "vv_lal_kitab_node_helper",
+   "ret": "int",
+   "params": [
+    {
+     "name": "house",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "adverse",
+     "type": "int",
+     "kind": "in"
+    },
+    {
+     "name": "helper",
+     "type": "int*",
+     "kind": "out"
+    }
+   ]
+  },
+  {
    "name": "vv_lal_kitab_sun_jupiter_year",
    "ret": "int",
    "params": [

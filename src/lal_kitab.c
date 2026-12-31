@@ -884,6 +884,49 @@ VV_EXPORT int vv_lal_kitab_pair_page(int grahas, int *printed_page) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_pair_placement(int grahas, int first_house, int second_house,
+                                          double out[3]) {
+    /* First selected printed heading by chapter and house. The text
+     * sometimes returns to the same house under a different assessment. */
+    static const struct { int chapter; unsigned short page[12]; } entries[] = {
+        {858, {0,0,860,862,0,0,860,860,862,861,0,0}},
+        {863, {864,864,864,864,864,864,865,867,865,865,868,865}},
+        {869, {870,0,870,871,0,0,874,0,871,871,0,872}},
+        {875, {876,0,876,0,0,0,876,0,0,0,0,875}},
+        {877, {878,0,0,0,0,878,0,0,878,0,0,878}},
+        {879, {880,880,881,881,0,881,883,881,0,0,884,0}},
+        {885, {887,887,887,887,887,887,888,887,887,888,892,889}},
+        {893, {0,0,0,0,0,0,0,0,0,894,0,0}},
+        {894, {0,895,0,896,0,896,0,896,895,895,896,0}},
+        {897, {0,897,0,898,0,0,898,0,898,0,898,897}},
+        {899, {901,0,901,0,0,0,0,901,901,0,901,901}},
+        {902, {0,0,903,0,903,903,0,0,0,0,903,903}},
+        {903, {0,905,0,0,0,0,0,0,905,0,0,905}},
+        {907, {0,0,0,0,0,907,0,908,908,0,0,0}}
+    };
+    int chapter;
+    if (!out || first_house < 1 || first_house > 12 || second_house < 1 ||
+        second_house > 12 || vv_lal_kitab_pair_page(grahas, &chapter))
+        return VV_INVALID;
+    for (unsigned i = 0; i < sizeof entries / sizeof entries[0]; ++i) {
+        if (entries[i].chapter != chapter) continue;
+        const int shared = first_house == second_house ? first_house : 0;
+        out[0] = chapter;
+        out[1] = shared;
+        out[2] = shared ? entries[i].page[shared - 1] : 0;
+        return VV_OK;
+    }
+    return VV_INVALID;
+}
+
+VV_EXPORT int vv_lal_kitab_node_helper(int house, int adverse, int *helper) {
+    static const int helpers[12] = {[0] = B(SU), [3] = B(JU), [6] = B(SA), [9] = B(MA)};
+    if (!helper || house < 1 || house > 12 || (adverse != 0 && adverse != 1))
+        return VV_INVALID;
+    *helper = adverse ? helpers[house - 1] : 0;
+    return VV_OK;
+}
+
 /* Dedicated group headings in the Pancholi transcription, in page order. */
 static const unsigned short lk_group_pages[1 << 9] = {
     [B(JU) | B(SU) | B(MO)] = 917,
