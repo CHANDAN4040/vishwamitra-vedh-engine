@@ -124,9 +124,9 @@ static const int sign_lord[12] = {VV_MARS, VV_VENUS, VV_MERCURY, VV_MOON, VV_SUN
 VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out[2]) {
     if (!out || !isfinite(longitude)) return VV_INVALID;
     if (scheme == VV_VARGA_PARASHARA) return vv_varga(longitude, division, out);
-    if (division < 1 || division > 300 || scheme < VV_VARGA_PARIVRITTI || scheme > VV_VARGA_NADI ||
+    if (division < 1 || division > 300 || scheme < VV_VARGA_PARIVRITTI || scheme > VV_VARGA_RAMAN_HORA ||
         (scheme == VV_VARGA_JAGANNATHA && division != 3) ||
-        (scheme == VV_VARGA_KASHINATHA && division != 2) ||
+        ((scheme == VV_VARGA_KASHINATHA || scheme == VV_VARGA_RAMAN_HORA) && division != 2) ||
         (scheme == VV_VARGA_NADI && division != 9))
         return VV_INVALID;
     const double lon = vv_wrap(longitude);
@@ -160,6 +160,7 @@ VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out
         result = movable[sign % 4] + 4 * part;
         break;
     }
+    case VV_VARGA_RAMAN_HORA:
     case VV_VARGA_KASHINATHA: {
         /* The two signs of the sign's lord in Kashinatha's order (as
          * Jagannatha Hora tabulates it): Sun Leo, Moon Cancer, Mercury Virgo
@@ -168,7 +169,10 @@ VV_EXPORT int vv_varga_ex(double longitude, int division, int scheme, double out
          * that order in odd signs, reversed in even. */
         static const int first_of[7] = {4, 3, 5, 6, 7, 11, 10};    /* Su Mo Me Ve Ma Ju Sa */
         static const int second_of[7] = {4, 3, 2, 1, 0, 8, 9};
-        const int lord = sign_lord[sign];
+        /* Raman uses the eleventh sign's lord for the second half.
+         * first_of and second_of are the day and night domiciles. */
+        const int ruler_sign = scheme == VV_VARGA_RAMAN_HORA && part ? (sign + 10) % 12 : sign;
+        const int lord = sign_lord[ruler_sign];
         const int first = odd ? first_of[lord] : second_of[lord];
         const int second = odd ? second_of[lord] : first_of[lord];
         result = part ? second : first;

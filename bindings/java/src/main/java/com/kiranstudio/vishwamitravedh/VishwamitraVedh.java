@@ -1425,6 +1425,7 @@ public final class VishwamitraVedh {
     public static final int VARGA_JAGANNATHA = 4;
     public static final int VARGA_KASHINATHA = 5;
     public static final int VARGA_NADI = 6;
+    public static final int VARGA_RAMAN_HORA = 7;
     public static final int PUSHKARA_PARIJATA = 0;
     public static final int PUSHKARA_ELEMENTAL = 1;
     public static final int SPHUTA_KERALA = 0;
