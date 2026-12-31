@@ -1,5 +1,52 @@
 # Comparative benchmark (phase 18)
 
+## Audit after PR #126
+
+[Comparative run 52991186942](https://github.com/CHANDAN4040/vishwamitra-vedh-engine/actions/runs/52991186942)
+tested the engine from 9cf2925 with the full DE440 pack. The table shows
+geocentric angular separation from the original DE440 kernel in
+milliarcseconds (95th percentile / maximum). Each body uses the same
+720 sampled epochs in 1900–2100 across all three implementations.
+
+| Body | Vedh | Swiss | Astronomy Engine |
+|---|---:|---:|---:|
+| Sun | 7.241 / 13.915 | 0.156 / 0.243 | 1462.321 / 2050.491 |
+| Moon | 6.010 / 8.833 | 4.857 / 6.621 | 2091.343 / 3784.992 |
+| Mercury | 24.564 / 48.385 | 0.178 / 0.272 | 5902.852 / 12002.713 |
+| Venus | 37.956 / 75.357 | 0.218 / 0.814 | 7762.464 / 20124.841 |
+| Mars | 22.851 / 57.064 | 0.143 / 0.307 | 5839.962 / 13286.197 |
+| Jupiter | 5.942 / 9.823 | 0.296 / 0.686 | 8091.807 / 12978.521 |
+| Saturn | 4.374 / 7.104 | 0.359 / 0.744 | 19449.443 / 21757.422 |
+| Uranus | 3.777 / 5.547 | 0.347 / 0.513 | 14850.175 / 19357.618 |
+| Neptune | 3.665 / 6.089 | 0.366 / 0.559 | 18355.459 / 20499.270 |
+| Pluto | 3.811 / 6.011 | 0.412 / 0.772 | 6657.673 / 7849.443 |
+
+Swiss had the lowest angular residuals on this sample. Venus and Mars
+had the largest maximum angular residuals for Vedh. These figures measure
+agreement with this kernel and frame, not observational accuracy.
+
+Median microseconds per call through Python 3.12.16 on an AMD EPYC 9V45
+Linux runner, 200 epochs. Swiss uses pyswisseph3 3.02.00 and Astronomy
+Engine uses its Python implementation 2.1.19.
+
+| Operation | Vedh | Swiss | Astronomy Engine |
+|---|---:|---:|---:|
+| Apparent position | 4.09 | 4.17 | 68.95 |
+| Placidus houses | 6.74 | 7.15 | — |
+| Sunrise | 27.09 | 40.05 | 486.06 |
+
+Do not generalize these timings to other devices or language bindings.
+
+[Full extension run 52991186946](https://github.com/CHANDAN4040/vishwamitra-vedh-engine/actions/runs/52991186946)
+verified both source kernel hashes and all 32 generated DE441 packs
+(536,313,768 bytes), loaded them alongside DE440 and checked contiguous
+Moon coverage. Maximum differences at the 32 sampled joins were
+0.3443 arcsec, 58.65 km and 1.383 m/s. These are overlap differences,
+not absolute position errors. To repeat without a release, use the
+DE441 extension packs workflow with full enabled and publish disabled.
+
+## Earlier baseline
+
 An internal, reproducible report: no package release. The numbers come
 from runs of `.github/workflows/benchmark.yml` on GitHub-hosted Linux x86-64
 runners with Python 3.12: accuracy from run 50611865501 (commit a84e3f9,
