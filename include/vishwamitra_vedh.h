@@ -687,7 +687,7 @@ enum {
 VV_API int vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars,
                                            int jupiter, int saturn, int rahu, int ketu, int *flags);
 
-/* Explicit multi-graha house criteria in the 1952 text, pp. 918–933. */
+/* Explicit multi-graha house criteria in the 1952 text, pp. 918–943. */
 enum {
     VV_LK_TRIPLE_JU_VE_ME_7 = 1,
     VV_LK_TRIPLE_JU_VE_SA_9 = 2,
@@ -700,7 +700,15 @@ enum {
     VV_LK_TRIPLE_SU_ME_SA_8_JU_2 = 256,
     VV_LK_TRIPLE_JU_SU_MA_8 = 512,
     VV_LK_TRIPLE_JU_SU_ME_5 = 1024,
-    VV_LK_TRIPLE_JU_SU_ME_8_SA_2 = 2048
+    VV_LK_TRIPLE_JU_SU_ME_8_SA_2 = 2048,
+    VV_LK_TRIPLE_JU_SU_SA_6 = 4096,
+    VV_LK_TRIPLE_JU_ME_SA_7 = 8192,
+    VV_LK_TRIPLE_MO_VE_ME_4 = 16384,
+    VV_LK_TRIPLE_MO_VE_ME_5 = 32768,
+    VV_LK_TRIPLE_SA_RA_KE_8 = 65536,
+    VV_LK_TRIPLE_JU_SU_ME_2_VE_3 = 131072,
+    VV_LK_TRIPLE_ME_RA_KE_1_SA_8 = 262144,
+    VV_LK_TRIPLE_SU_MO_KE_5 = 524288
 };
 
 /* Report every matching criterion from nine chart-order houses. Other
@@ -737,7 +745,8 @@ enum {
     VV_LK_JUPITER_FIRST_VENUS_13_15 = 32,
     VV_LK_JUPITER_FIRST_MERCURY_16_19 = 64,
     VV_LK_JUPITER_FIRST_MERCURY_LIMIT_20_21 = 128,
-    VV_LK_JUPITER_FIRST_MANDA_SATURN_ANNUAL_SEVENTH = 256
+    VV_LK_JUPITER_FIRST_MANDA_SATURN_ANNUAL_SEVENTH = 256,
+    VV_LK_JUPITER_FIRST_SATURN_NINTH = 512
 };
 
 /* Detect the selected Jupiter-in-1 placements and running-year windows.
@@ -885,7 +894,7 @@ enum {
     VV_LK_JUPITER_7_8_INPUT_MARS_NEK_LINK_SECOND = 16
 };
 
-/* Seventh- and eighth-house criteria, printed pp. 278–285. */
+/* Seventh- and eighth-house criteria, printed pp. 278–286. */
 enum {
     VV_LK_JUPITER_SEVENTH_SATURN_7_OR_9 = 1,
     VV_LK_JUPITER_SEVENTH_KETU_UTTAM = 2,
@@ -909,7 +918,11 @@ enum {
     VV_LK_JUPITER_EIGHTH_JUPITER_MANDA_OR_SURROUNDED = 524288,
     VV_LK_JUPITER_EIGHTH_MARS_MANDA_OR_BAD = 1048576,
     VV_LK_JUPITER_EIGHTH_ENEMY_REFERENCE = 2097152,
-    VV_LK_JUPITER_EIGHTH_MERCURY_MANDA = 4194304
+    VV_LK_JUPITER_EIGHTH_MERCURY_MANDA = 4194304,
+    VV_LK_JUPITER_EIGHTH_TWELFTH_EMPTY = 8388608,
+    VV_LK_JUPITER_EIGHTH_RAHU_MANDA = 16777216,
+    VV_LK_JUPITER_EIGHTH_KETU_MANDA = 33554432,
+    VV_LK_JUPITER_EIGHTH_SATURN_SECOND = 67108864
 };
 
 /* Pass chart-order graha masks for manda and uttam, a house mask for
@@ -994,7 +1007,8 @@ enum {
     VV_LK_SUN_FIRST_VENUS_SEVENTH = 2,
     VV_LK_SUN_FIRST_MARS_FIFTH = 4,
     VV_LK_SUN_FIRST_SATURN_EIGHTH = 8,
-    VV_LK_SUN_FIRST_SEVENTH_EMPTY = 16
+    VV_LK_SUN_FIRST_SEVENTH_EMPTY = 16,
+    VV_LK_SUN_FIRST_MOON_2_SATURN_11 = 32
 };
 
 /* Printed pp. 320–322. */
@@ -1131,7 +1145,9 @@ enum {
     VV_LK_MOON_FIRST_MERCURY_SEVENTH = 4,
     VV_LK_MOON_FIRST_SEVENTH_EMPTY_BEFORE_24 = 8,
     VV_LK_MOON_FIRST_EIGHTH_MANDA = 16,
-    VV_LK_MOON_FIRST_ANNUAL_FIRST = 32
+    VV_LK_MOON_FIRST_ANNUAL_FIRST = 32,
+    VV_LK_MOON_FIRST_VENUS_MERCURY_7 = 64,
+    VV_LK_MOON_FIRST_MARS_MERCURY_7 = 128
 };
 
 /* Printed pp. 378–382. */
@@ -1236,7 +1252,8 @@ enum {
     VV_LK_MOON_TENTH_PAPI_2_OR_3 = 128,
     VV_LK_MOON_TENTH_PAPI_MERCURY_VENUS_5_OR_8 = 256,
     VV_LK_MOON_TENTH_SATURN_4_OR_VENUS_1 = 512,
-    VV_LK_MOON_TENTH_KETU_4_JUPITER_5_RAHU_2_OR_10_SUN_6_ME_8 = 1024
+    VV_LK_MOON_TENTH_KETU_4_JUPITER_5_RAHU_2_OR_10_SUN_6_ME_8 = 1024,
+    VV_LK_MOON_TENTH_SECOND_EMPTY = 2048
 };
 
 /* Printed pp. 415–417. */
@@ -2447,9 +2464,12 @@ enum {
     VV_LK_PLACEMENT_SUN_MERCURY_RAHU = 16,
     VV_LK_PLACEMENT_MERCURY_8 = 32,
     VV_LK_PLACEMENT_FOURTH_FROM_VENUS = 64,
-    VV_LK_PLACEMENT_EIGHTH_FROM_VENUS = 128
+    VV_LK_PLACEMENT_EIGHTH_FROM_VENUS = 128,
+    VV_LK_PLACEMENT_VENUS_ALONE_2_4_7 = 256,
+    VV_LK_PLACEMENT_MERCURY_ALONE_1_5_9_12 = 512,
+    VV_LK_PLACEMENT_SUN_1_EMPTY_7 = 1024
 };
-/* Natal placement components of printed pp. 1081 and 1084. Running
+/* Natal placement components of printed pp. 1081–1086. Running
  * year 1–120. The last two bits use Sun, Mars or Saturn. */
 VV_API int vv_lal_kitab_marriage_placements(int year_of_life, int sun, int moon,
                                             int mercury, int venus, int mars, int jupiter,
@@ -2479,7 +2499,7 @@ VV_API int vv_lal_kitab_marriage_flags(int year_of_life, int sun, int moon, int 
                                        int venus, int mars, int jupiter, int saturn,
                                        int rahu, int ketu, int *flags);
 
-/* Additional annual marriage criteria on printed pp. 1079–1080. */
+/* Additional annual marriage criteria on printed pp. 1079–1080 and 1084. */
 enum {
     VV_LK_MARRIAGE_ANNUAL_VENUS_RETURN = 1,
     VV_LK_MARRIAGE_ANNUAL_MERCURY_RETURN = 2,
@@ -2487,7 +2507,8 @@ enum {
     VV_LK_MARRIAGE_ANNUAL_MERCURY_CAUTION = 8,
     VV_LK_MARRIAGE_ANNUAL_NODE_CAUTION = 16,
     VV_LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION = 32,
-    VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION = 64
+    VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION = 64,
+    VV_LK_MARRIAGE_ANNUAL_SUN_6_SATURN_12 = 128
 };
 
 /* Evaluate the additional criteria for the supplied natal houses and
