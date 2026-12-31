@@ -1,5 +1,6 @@
 #include "vv_samudrik.h"
 #include <stdio.h>
+#include <string.h>
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "failed line %d\n", __LINE__); return 1; } } while (0)
 
 int main(void) {
@@ -38,6 +39,8 @@ int main(void) {
     CHECK(vv_sm_explain(rows, 3, 5, &r, &trace) == VV_SM_OK);
     CHECK(trace.sign_row == 2 && trace.graha_row == 1 && !trace.error_row);
     CHECK(trace.sign_rule && trace.graha_rule);
+    CHECK(strcmp(trace.sign_rule, "LK1952.155.rashiphal") == 0);
+    CHECK(strcmp(trace.graha_rule, "LK1952.155.grahaphal") == 0);
     CHECK(vv_sm_explain(rows, 3, 6, &r, &trace) == VV_SM_NO_REFERENCE);
     CHECK(trace.error_row == 1 && !trace.sign_rule && !trace.graha_rule && !r.page);
     rows[2].value = 4;
