@@ -13,7 +13,7 @@ enum vv_pm_topic {
     VV_PM_CONCH, VV_PM_DISC, VV_PM_TRIANGLE, VV_PM_FINGER_LENGTH, VV_PM_JOINTS,
     VV_PM_NAIL_LONG, VV_PM_NAIL_SHORT, VV_PM_NAIL_FLAT, VV_PM_FOREHEAD,
     VV_PM_EYES, VV_PM_NOSE, VV_PM_EARS, VV_PM_CHIN, VV_PM_DARK_SPOT,
-    VV_PM_MOLE, VV_PM_BIRTHMARK, VV_PM_TRIDENT, VV_PM_COUNT
+    VV_PM_MOLE, VV_PM_BIRTHMARK, VV_PM_TRIDENT, VV_PM_HISTORY, VV_PM_COUNT
 };
 
 typedef struct {
@@ -38,6 +38,17 @@ static inline vv_pm_catalog vv_pm_default(void) {
 #define VV_PM_C(t,c,p,e,h,s) {VV_PM_##t,"Palmistry for All","Cheiro, 1916",c,p,0,{e,h,s},NULL,NULL}
 #define VV_PM_B(t,c,v,e,h,s) {VV_PM_##t,"Brihat Samhita","N. Chidambaram Iyer, 1884 (Wisdomlib)",c,0,v,{e,h,s},NULL,NULL}
     static const vv_pm_entry entries[] = {
+        {VV_PM_TRIDENT,"Indian Palmistry","1895","Figure 10",32,0,
+         {"Trident","त्रिशूल","त्रिशूलम्"},NULL,NULL},
+        {VV_PM_MOLE,"The Interpretation of Dreams and Moles","Edinburgh, Booksellers (Wikisource scan)",
+         "A Treatise on Moles",9,0,{"Mole","तिल","तिलकः"},NULL,NULL},
+        {VV_PM_BIRTHMARK,"Diversions of a Naturalist","Lankester, 1915","XL",396,0,
+         {"Birthmark (critique)","जन्मचिह्न (समीक्षा)","जन्मचिह्नम् (समीक्षा)"},NULL,NULL},
+        {VV_PM_HISTORY,"Indian Palmistry","1895","Figure 10",32,0,
+         {"Palm divination","हस्तफल","हस्तफलम्"},"palm.forecasting","traditional.claim"},
+        {VV_PM_HISTORY,"Diversions of a Naturalist","Lankester, 1915","XXXVII",374,0,
+         {"Palm divination (critique)","हस्तफल (समीक्षा)","हस्तफलम् (समीक्षा)"},
+         "palm.forecasting","evidence.rejected"},
         VV_PM_C(LIFE,"I.III",36,"Life line","जीवन रेखा","जीवनरेखा"),
         VV_PM_C(HEAD,"I.II",8,"Head line","मस्तिष्क रेखा","मस्तिष्करेखा"),
         VV_PM_C(HEART,"I.VII",67,"Heart line","हृदय रेखा","हृदयरेखा"),
@@ -73,7 +84,7 @@ static inline vv_pm_catalog vv_pm_default(void) {
     };
 #undef VV_PM_C
 #undef VV_PM_B
-    const vv_pm_catalog catalog = {1, 1, entries, sizeof entries / sizeof entries[0]};
+    const vv_pm_catalog catalog = {1, 2, entries, sizeof entries / sizeof entries[0]};
     return catalog;
 }
 
