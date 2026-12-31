@@ -149,6 +149,14 @@ static int attach(const unsigned char *data, size_t size, int owned, int replace
                 (found[c] && memcmp(found[c], found[c+i], 24))) return VV_INVALID;
         }
     }
+    /* Coarse XYZ and its correction must cover identical records. */
+    for (int c = CH_prec_earth_x; c <= CH_prec_moon_x; c += 6) {
+        for (int i = 1; i < 6; ++i) {
+            const unsigned char *part = found[c + i];
+            if ((found[c] != NULL) != (part != NULL) ||
+                (part && memcmp(found[c], part, 24))) return VV_INVALID;
+        }
+    }
     if (sealed && data_check != VV_DATA_CHECK_NONE && !digest_matches(data, size + TRAILER))
         return VV_INVALID;
     if (replace) release();
