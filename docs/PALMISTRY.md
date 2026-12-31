@@ -32,8 +32,7 @@ page or verse, and English, Hindi and Sanskrit display labels. Page zero
 means a verse locator is used instead of print pagination. Labels are
 editorial translations. Extend the array in the caller without rebuilding
 the engine. Use vv_pm_disagree only with curated, mutually exclusive answer
-codes for the same question. Preserve both entries. Built-ins contain no
-invented disagreements. A new catalog is data, never executable code.
+codes for the same question. Preserve both entries. The HISTORY topic contrasts a traditional claim with a published critique. A new catalog is data, never executable code.
 
 ## Source limits
 
@@ -46,7 +45,16 @@ invented disagreements. A new catalog is data, never executable code.
   to men. No physical trait is used to infer an identity or personal outcome.
 - [Brihat Samhita 52.10](https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229296.html)
   mentions dark spots. Do not silently classify moles or birthmarks as such.
-  Mole, birthmark and trident are input-only pending specific references.
+- [Indian Palmistry, 1895, p. 32](https://en.wikisource.org/wiki/Page:Indian_Palmistry.djvu/36)
+  discusses the trident and illustrates a forecasting claim.
+- [Edinburgh scan, p. 9](https://en.wikisource.org/wiki/Page:Interpretation_of_dreams_and_moles.pdf/9)
+  lists moles on the forehead, temple and throat. This is a Western historical
+  source. The location field does not select a prediction.
+- [Lankester, 1915](https://www.gutenberg.org/files/61195/61195-h/61195-h.htm)
+  discusses birthmark beliefs critically in chapter XL and challenges the
+  evidence for palm divination in chapter XXXVII. HISTORY indexes this
+  disagreement as literature only. These texts are separate traditions,
+  not substitutes for missing Sanskrit sources.
 - No automatic measurements, photos or unrestricted
   rule file loading. The existing Lal Kitab API uses separate house anchors.
 
