@@ -28,7 +28,7 @@ jobs:
           curl --fail --silent --show-error --location --retry 5 --output de440.bsp \
             https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440.bsp
           echo "a4ce9bf9b3282becc9f4b2ac3cebe03a2ae7599981aabd7265fd8482fff7c4b5  de440.bsp" | sha256sum --check
-      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j4
+      - run: cmake -S . -B build -DVV_USE_PRECISE=OFF -DCMAKE_BUILD_TYPE=Release && cmake --build build -j4
       - name: Accuracy against DE440, Swiss Ephemeris and Astronomy Engine
         run: |
           python tools/check_de440_precision.py de440.bsp build/libvishwamitra_vedh.so \
@@ -62,7 +62,7 @@ jobs:
         env:
           OPENBLAS_NUM_THREADS: '1'
         run: |
-          cmake -S . -B high -DCMAKE_BUILD_TYPE=Release -DVV_DE440_KERNEL="$PWD/de440.bsp"
+          cmake -S . -B high -DCMAKE_BUILD_TYPE=Release
           cmake --build high --target vv_data_pack -j4
           cp high/vishwamitra-vedh-de440.vvd build/precise.vvd
           sha256sum build/precise.vvd > precise.sha256

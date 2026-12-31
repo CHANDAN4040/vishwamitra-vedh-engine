@@ -10,9 +10,12 @@ find_package(Threads REQUIRED)
 link_libraries(Threads::Threads)
 file(GLOB COEFFICIENT_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/data/*.gz")
 set(VV_PACK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/data")
-set(VV_DE440_KERNEL "${CMAKE_CURRENT_SOURCE_DIR}/data/de440.bsp" CACHE FILEPATH "Local JPL kernel for the precision pack")
-option(VV_USE_PRECISE "Generate precise channels when the local kernel exists" ON)
-if(VV_USE_PRECISE AND EXISTS "${VV_DE440_KERNEL}")
+set(VV_DE440_KERNEL "" CACHE FILEPATH "Local JPL kernel for the precision pack")
+option(VV_USE_PRECISE "Use bundled offline DE440 precision channels" ON)
+set(VV_PACK_OPTIONS "")
+if(NOT VV_USE_PRECISE)
+  set(VV_PACK_OPTIONS --lite)
+elseif(VV_DE440_KERNEL AND EXISTS "${VV_DE440_KERNEL}")
   set(VV_PACK_DIR "${CMAKE_CURRENT_BINARY_DIR}/vv-precise-data")
   set(VV_GENERATOR "${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_inner_xyz.py")
   add_custom_command(
@@ -29,15 +32,22 @@ if(VV_USE_PRECISE AND EXISTS "${VV_DE440_KERNEL}")
     VERBATIM
   )
   set(COEFFICIENT_FILES "${VV_PACK_DIR}/ready")
-elseif(VV_USE_PRECISE AND VV_DE440_KERNEL AND NOT VV_DE440_KERNEL STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/data/de440.bsp")
+elseif(VV_DE440_KERNEL)
   message(FATAL_ERROR "VV_DE440_KERNEL does not exist")
+else()
+  file(GLOB VV_PRECISE_FILES CONFIGURE_DEPENDS "${VV_PACK_DIR}/precise/*.gz")
+  list(LENGTH VV_PRECISE_FILES VV_PRECISE_COUNT)
+  if(NOT VV_PRECISE_COUNT EQUAL 60)
+    message(FATAL_ERROR "Missing bundled precision data. Restore data/precise or configure -DVV_USE_PRECISE=OFF for Lite.")
+  endif()
+  list(APPEND COEFFICIENT_FILES ${VV_PRECISE_FILES})
 endif()
 set(PACK_TOOL "${CMAKE_CURRENT_SOURCE_DIR}/tools/make_data_pack.py")
-file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/vv-pack-mode.txt" CONTENT "${VV_PACK_DIR}|${VV_DE440_KERNEL}")
+file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/vv-pack-mode.txt" CONTENT "${VV_PACK_DIR}|${VV_DE440_KERNEL}|${VV_USE_PRECISE}")
 set(DATA_PACK "${CMAKE_CURRENT_BINARY_DIR}/vishwamitra-vedh-de440.vvd")
 add_custom_command(
   OUTPUT "${DATA_PACK}"
-  COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" "${VV_PACK_DIR}" "${DATA_PACK}"
+  COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" ${VV_PACK_OPTIONS} "${VV_PACK_DIR}" "${DATA_PACK}"
   DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}" "${CMAKE_CURRENT_BINARY_DIR}/vv-pack-mode.txt"
   VERBATIM
 )
@@ -54,7 +64,7 @@ if(VV_EMBED_DATA)
   set(EMBEDDED_DATA "${CMAKE_CURRENT_BINARY_DIR}/embedded_pack.c")
   add_custom_command(
     OUTPUT "${EMBEDDED_DATA}"
-    COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" "${VV_PACK_DIR}"
+    COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" ${VV_PACK_OPTIONS} "${VV_PACK_DIR}"
             "${EMBEDDED_DATA}" --c-source
     DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}" "${CMAKE_CURRENT_BINARY_DIR}/vv-pack-mode.txt"
     VERBATIM
@@ -130,8 +140,14 @@ if(BUILD_TESTING)
   if(NOT MSVC)
     target_link_libraries(vv_parity_native PRIVATE m)
   endif()
-  add_dependencies(vv_parity_native vv_data_pack)
-  add_test(NAME native_parity COMMAND vv_parity_native "${DATA_PACK}"
+  # The original binding fixtures record exact Lite values.
+  add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/parity-lite.vvd"
+    COMMAND "${Python3_EXECUTABLE}" "${PACK_TOOL}" --lite "${CMAKE_CURRENT_SOURCE_DIR}/data"
+            "${CMAKE_CURRENT_BINARY_DIR}/parity-lite.vvd"
+    DEPENDS ${COEFFICIENT_FILES} "${PACK_TOOL}" VERBATIM)
+  add_custom_target(vv_lite_fixture DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/parity-lite.vvd")
+  add_dependencies(vv_parity_native vv_data_pack vv_lite_fixture)
+  add_test(NAME native_parity COMMAND vv_parity_native "${CMAKE_CURRENT_BINARY_DIR}/parity-lite.vvd"
            "${CMAKE_CURRENT_SOURCE_DIR}/tests/binding_parity.tsv")
   if(NOT WIN32)
     find_package(Threads)
@@ -192,7 +208,7 @@ if(BUILD_TESTING)
   endforeach()
   add_test(NAME compact_data_pack
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_compact_pack.py"
-            "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}" "${CMAKE_CURRENT_SOURCE_DIR}")
+            "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}" "${CMAKE_CURRENT_SOURCE_DIR}" ${VV_PACK_OPTIONS})
   add_test(NAME data_pack_integrity
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/check_data_packs.py"
             "$<TARGET_FILE:vishwamitra_vedh>" "${DATA_PACK}")

@@ -18,7 +18,7 @@ I = ct.c_int
 P = ct.POINTER
 
 
-def main(library, full, source):
+def main(library, full, source, *options):
     lib = ct.CDLL(library)
     lib.vv_load_data.argtypes = [ct.c_char_p]
     lib.vv_data_range.argtypes = [P(D), P(D)]
@@ -47,7 +47,7 @@ def main(library, full, source):
         compact = Path(directory) / 'modern.vvd'
         tool = Path(source) / 'tools/make_data_pack.py'
         subprocess.run([sys.executable, str(tool), str(Path(source) / 'data'), str(compact),
-                        '--start-year', '1950', '--end-year', '2101', '--manifest'], check=True)
+                        '--start-year', '1950', '--end-year', '2101', '--manifest', *options], check=True)
         payload = compact.read_bytes()
         manifest = json.loads(compact.with_suffix('.vvd.json').read_text(encoding='utf-8'))
         assert len(payload) == manifest['bytes'] < Path(full).stat().st_size / 3

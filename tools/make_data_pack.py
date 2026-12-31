@@ -67,9 +67,22 @@ def unseal(payload):
     return payload[:covered], digest
 
 
-def build(directory, window=None, sealed=True):
+def build(directory, window=None, sealed=True, lite=False):
     channels = []
-    for path in sorted(directory.glob('*.gz')):
+    paths = list(directory.glob('*.gz'))
+    precise = directory / 'precise'
+    if not lite and precise.is_dir():
+        names = {f'prec_{body}_{axis}{suffix}.gz'
+                 for body in 'earth mercury venus mars jupiter saturn uranus neptune pluto moon'.split()
+                 for axis in 'xyz' for suffix in ('', '_fine')}
+        if {p.name for p in precise.glob('*.gz')} != names:
+            raise ValueError('incomplete bundled DE440 precision channels')
+        paths.extend(precise / name for name in names)
+    if lite:
+        paths = [p for p in paths if not p.name.startswith('prec_')]
+    if len({p.name for p in paths}) != len(paths):
+        raise ValueError('duplicate coefficient channels')
+    for path in sorted(paths, key=lambda p: p.name):
         blob = gzip.decompress(path.read_bytes())
         if window is not None:
             blob = crop(blob, *window)
@@ -157,6 +170,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--lite', action='store_true', help='omit high precision Cartesian channels')
     parser.add_argument('--c-source', action='store_true')
     parser.add_argument('--start-year', type=int, help='first included Gregorian year')
     parser.add_argument('--end-year', type=int, help='first excluded Gregorian year')
@@ -174,7 +188,7 @@ def main():
     if args.c_source and args.manifest:
         parser.error('--manifest requires binary output')
     try:
-        pack = build(args.directory, window, sealed=not args.no_trailer)
+        pack = build(args.directory, window, sealed=not args.no_trailer, lite=args.lite)
     except ValueError as error:
         parser.error(str(error))
     if not args.c_source:

@@ -52,15 +52,27 @@ including interpolation and time conversion errors. Swiss Ephemeris uses
 its embedded DE441, so lower residuals here do not prove superior physical
 accuracy. The stock Horizons test is a separate apparent-place check.
 
-## Reproducible local default
+## Offline default and Lite builds
 
-Place the verified kernel at data/de440.bsp before configuring CMake, or use
-`cmake -S . -B high -DVV_DE440_KERNEL=/absolute/path/de440.bsp`.
-Install the benchmark Python dependencies before building. Then run
-`cmake --build high --config Release`. The usual installed or embedded pack
-is generated with precise channels. Keep the BSP locally for future rebuilds.
-No kernel is downloaded automatically. Without the default file, or with
-`-DVV_USE_PRECISE=OFF`, the compact standard build remains available.
-Use separate build directories for different kernels. The benchmark workflow
-also checks the combined pack against the saved Horizons cases and records
-batch throughput and Linux RSS separately for each pack.
+The 60 compressed channels in data/precise are versioned with the engine.
+A normal checkout and build needs no BSP, network access or scientific
+Python packages to assemble the default data. Use an installed compiler,
+CMake and Python 3. The runtime does not fetch data.
+
+```sh
+cmake -S . -B high -DCMAKE_BUILD_TYPE=Release
+cmake --build high --config Release
+cmake -S . -B lite -DVV_USE_PRECISE=OFF -DCMAKE_BUILD_TYPE=Release
+cmake --build lite --config Release
+```
+
+Both produce vishwamitra-vedh-de440.vvd in their own build directory.
+Install only the selected pack. Use vv_load_data with the file path, set
+VISHWAMITRA_VEDH_DATA, or enable VV_EMBED_DATA when building.
+The standalone packer also defaults to precision for data/ and accepts
+--lite to omit the additional channels. The 90-day Actions download is
+only a convenience copy. To regenerate from a local original kernel,
+install the benchmark dependencies and pass -DVV_DE440_KERNEL=/absolute/path/de440.bsp.
+Keep the kernel outside the source tree. Lite parity fixtures use the
+historical pack, while the precision benchmark compares the bundled data
+with DE440, independent lunar reductions and Horizons.
