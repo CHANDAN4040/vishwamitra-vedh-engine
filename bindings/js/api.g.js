@@ -159,6 +159,33 @@ export const CONSTANTS = {
  "VV_LK_PAIR_ME_RA_7_10_11": 16,
  "VV_LK_PAIR_ME_RA_1_4_8_9": 32,
  "VV_LK_PAIR_ME_RA_12": 64,
+ "VV_LK_EXTRA_JU_SU_RA_5": 1,
+ "VV_LK_EXTRA_JU_SU_KE_5": 2,
+ "VV_LK_EXTRA_JU_MO_VE_7": 4,
+ "VV_LK_EXTRA_JU_MO_ME_2_3_4": 8,
+ "VV_LK_EXTRA_JU_MO_SA_2_9_11": 16,
+ "VV_LK_EXTRA_JU_MO_RA_12": 32,
+ "VV_LK_EXTRA_JU_SA_RA_2_12": 64,
+ "VV_LK_EXTRA_SU_MO_VE_9": 128,
+ "VV_LK_EXTRA_SU_MO_ME_WITH_JU_SA_RA_ANY_3": 256,
+ "VV_LK_EXTRA_SU_MO_ME_1_7_10_2": 512,
+ "VV_LK_EXTRA_SU_MO_RA_5": 1024,
+ "VV_LK_EXTRA_SU_VE_ME_8": 2048,
+ "VV_LK_EXTRA_SU_VE_ME_3_SA_12": 4096,
+ "VV_LK_EXTRA_SU_VE_ME_9_10": 8192,
+ "VV_LK_EXTRA_SU_VE_RA_1": 16384,
+ "VV_LK_EXTRA_SU_VE_KE_1": 32768,
+ "VV_LK_EXTRA_MO_MA_ME_1_4_5": 65536,
+ "VV_LK_EXTRA_MO_MA_SA_11": 131072,
+ "VV_LK_EXTRA_MO_MA_SA_3_4_8": 262144,
+ "VV_LK_EXTRA_MO_ME_SA_4": 524288,
+ "VV_LK_EXTRA_MO_SA_RA_12": 1048576,
+ "VV_LK_EXTRA_VE_MA_ME_3": 2097152,
+ "VV_LK_EXTRA_VE_ME_RA_7": 4194304,
+ "VV_LK_EXTRA_VE_ME_KE_7": 8388608,
+ "VV_LK_EXTRA_MA_ME_SA_6": 16777216,
+ "VV_LK_EXTRA_MA_ME_SA_2_12": 33554432,
+ "VV_LK_EXTRA_ME_RA_KE_1": 67108864,
  "VV_LK_TRIPLE_JU_VE_ME_7": 1,
  "VV_LK_TRIPLE_JU_VE_SA_9": 2,
  "VV_LK_TRIPLE_JU_MA_SA_2": 4,
@@ -168,6 +195,9 @@ export const CONSTANTS = {
  "VV_LK_TRIPLE_SU_MA_SA_11": 64,
  "VV_LK_TRIPLE_SU_ME_SA_2_5_9_12": 128,
  "VV_LK_TRIPLE_SU_ME_SA_8_JU_2": 256,
+ "VV_LK_TRIPLE_JU_SU_MA_8": 512,
+ "VV_LK_TRIPLE_JU_SU_ME_5": 1024,
+ "VV_LK_TRIPLE_JU_SU_ME_8_SA_2": 2048,
  "VV_LK_GROUP_JU_SU_VE_ME_3_EMPTY_11": 1,
  "VV_LK_GROUP_JU_MO_ME_SA_2": 2,
  "VV_LK_GROUP_JU_MO_ME_SA_6": 4,
@@ -1147,6 +1177,14 @@ export const CONSTANTS = {
  "VV_LK_SAVINGS_SUN_MERCURY": 2,
  "VV_LK_SAVINGS_JUPITER_SATURN": 4,
  "VV_LK_SAVINGS_MERCURY_SATURN": 8,
+ "VV_LK_PLACEMENT_RAHU_1_7_YEAR_21": 1,
+ "VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21": 2,
+ "VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25": 4,
+ "VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25": 8,
+ "VV_LK_PLACEMENT_SUN_MERCURY_RAHU": 16,
+ "VV_LK_PLACEMENT_MERCURY_8": 32,
+ "VV_LK_PLACEMENT_FOURTH_FROM_VENUS": 64,
+ "VV_LK_PLACEMENT_EIGHTH_FROM_VENUS": 128,
  "VV_LK_MARRIAGE_VENUS4_AGE": 1,
  "VV_LK_MARRIAGE_VENUS4_OBSTRUCTION": 2,
  "VV_LK_MARRIAGE_SATURN6_CAUTION": 4,
@@ -1391,6 +1429,10 @@ export const CONSTANTS = {
  "VV_VARGA_JAGANNATHA": 4,
  "VV_VARGA_KASHINATHA": 5,
  "VV_VARGA_NADI": 6,
+ "VV_VARGA_RAMAN_HORA": 7,
+ "VV_VARGA_KALACHAKRA": 8,
+ "VV_VARGA_D10_FORWARD_REVERSE": 9,
+ "VV_VARGA_D10_REVERSE_REVERSE": 10,
  "VV_PUSHKARA_PARIJATA": 0,
  "VV_PUSHKARA_ELEMENTAL": 1,
  "VV_SPHUTA_KERALA": 0,
@@ -3692,6 +3734,142 @@ export const SIGNATURES = {
    ]
   ]
  },
+ "vv_lal_kitab_group_context": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    4
+   ]
+  ]
+ },
+ "vv_lal_kitab_extra_triple_flags": {
+  "ret": "int",
+  "params": [
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
+   ]
+  ]
+ },
  "vv_lal_kitab_triple_flags": {
   "ret": "int",
   "params": [
@@ -5939,6 +6117,100 @@ export const SIGNATURES = {
     "out_array",
     "double",
     4
+   ]
+  ]
+ },
+ "vv_lal_kitab_wealth_average": {
+  "ret": "int",
+  "params": [
+   [
+    "favourable",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "adverse",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    5
+   ]
+  ]
+ },
+ "vv_lal_kitab_marriage_placements": {
+  "ret": "int",
+  "params": [
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "out",
+    "int*",
+    null
    ]
   ]
  },
@@ -14391,6 +14663,101 @@ export const SIGNATURES = {
     "out_array",
     "double",
     200
+   ]
+  ]
+ },
+ "vv_muhurta_search_page": {
+  "ret": "int",
+  "params": [
+   [
+    "start",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "end",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lat",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "lon",
+    "in",
+    "double",
+    null
+   ],
+   [
+    "mode",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "nakshatras",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "tithis",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "varas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "lagnas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "flags",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "birth_nak",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "birth_rashi",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "bala",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "seconds",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    201
    ]
   ]
  },

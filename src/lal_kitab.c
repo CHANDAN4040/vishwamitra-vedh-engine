@@ -1072,6 +1072,75 @@ VV_EXPORT int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, i
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_group_context(int year_of_life, int sun, int moon, int mercury,
+                                      int venus, int mars, int jupiter, int saturn, int rahu,
+                                      int ketu, double out[4]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!out || year_of_life < 1 || year_of_life > 120 || read_houses(in, h, occ) != VV_OK)
+        return VV_INVALID;
+    const int four = occ[jupiter] == (B(JU) | B(MO) | B(ME) | B(RA));
+    out[0] = four ? jupiter : 0;
+    out[1] = four ? (year_of_life <= 42 ? 1 : 2) : 0;
+    out[2] = out[3] = 0;
+    for (int house = 1; house <= 12; ++house) {
+        int count = 0;
+        for (int mask = occ[house]; mask; mask &= mask - 1) ++count;
+        if (count != 5) continue;
+        const int nodes = occ[house] & (B(RA) | B(KE));
+        out[2] = house;
+        out[3] = !(occ[house] & B(ME)) && (nodes == B(RA) || nodes == B(KE));
+        break;
+    }
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars,
+                                           int jupiter, int saturn, int rahu, int ketu, int *flags) {
+    static const struct { int a, b, c, allowed, flag; } rules[] = {
+        {JU, SU, RA, H(5), VV_LK_EXTRA_JU_SU_RA_5},
+        {JU, SU, KE, H(5), VV_LK_EXTRA_JU_SU_KE_5},
+        {JU, MO, VE, H(7), VV_LK_EXTRA_JU_MO_VE_7},
+        {JU, MO, ME, H(2) | H(3) | H(4), VV_LK_EXTRA_JU_MO_ME_2_3_4},
+        {JU, MO, SA, H(2) | H(9) | H(11), VV_LK_EXTRA_JU_MO_SA_2_9_11},
+        {JU, MO, RA, H(12), VV_LK_EXTRA_JU_MO_RA_12},
+        {JU, SA, RA, H(2) | H(12), VV_LK_EXTRA_JU_SA_RA_2_12},
+        {SU, MO, VE, H(9), VV_LK_EXTRA_SU_MO_VE_9},
+        {SU, MO, ME, H(1) | H(7) | H(10) | H(2), VV_LK_EXTRA_SU_MO_ME_1_7_10_2},
+        {SU, MO, RA, H(5), VV_LK_EXTRA_SU_MO_RA_5},
+        {SU, VE, ME, H(8), VV_LK_EXTRA_SU_VE_ME_8},
+        {SU, VE, ME, H(9) | H(10), VV_LK_EXTRA_SU_VE_ME_9_10},
+        {SU, VE, RA, H(1), VV_LK_EXTRA_SU_VE_RA_1},
+        {SU, VE, KE, H(1), VV_LK_EXTRA_SU_VE_KE_1},
+        {MO, MA, ME, H(1) | H(4) | H(5), VV_LK_EXTRA_MO_MA_ME_1_4_5},
+        {MO, MA, SA, H(11), VV_LK_EXTRA_MO_MA_SA_11},
+        {MO, MA, SA, H(3) | H(4) | H(8), VV_LK_EXTRA_MO_MA_SA_3_4_8},
+        {MO, ME, SA, H(4), VV_LK_EXTRA_MO_ME_SA_4},
+        {MO, SA, RA, H(12), VV_LK_EXTRA_MO_SA_RA_12},
+        {VE, MA, ME, H(3), VV_LK_EXTRA_VE_MA_ME_3},
+        {VE, ME, RA, H(7), VV_LK_EXTRA_VE_ME_RA_7},
+        {VE, ME, KE, H(7), VV_LK_EXTRA_VE_ME_KE_7},
+        {MA, ME, SA, H(6), VV_LK_EXTRA_MA_ME_SA_6},
+        {MA, ME, SA, H(2) | H(12), VV_LK_EXTRA_MA_ME_SA_2_12},
+        {ME, RA, KE, H(1), VV_LK_EXTRA_ME_RA_KE_1},
+    };
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!flags || read_houses(in, h, occ) != VV_OK) return VV_INVALID;
+    int mask = 0;
+    for (size_t i = 0; i < sizeof rules / sizeof rules[0]; ++i) {
+        const int shared = h[rules[i].a];
+        if (shared == h[rules[i].b] && shared == h[rules[i].c] && (rules[i].allowed & H(shared)))
+            mask |= rules[i].flag;
+    }
+    if (sun == moon && moon == mercury && (jupiter == 3 || saturn == 3 || rahu == 3))
+        mask |= VV_LK_EXTRA_SU_MO_ME_WITH_JU_SA_RA_ANY_3;
+    if (sun == 3 && venus == 3 && mercury == 3 && saturn == 12)
+        mask |= VV_LK_EXTRA_SU_VE_ME_3_SA_12;
+    *flags = mask;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venus, int mars,
                                         int jupiter, int saturn, int rahu, int ketu, int *flags) {
     static const struct {
@@ -1085,6 +1154,8 @@ VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venu
         {B(JU) | B(ME) | B(KE), H(2), VV_LK_TRIPLE_JU_ME_KE_2},
         {B(SU) | B(MA) | B(SA), H(11), VV_LK_TRIPLE_SU_MA_SA_11},
         {B(SU) | B(ME) | B(SA), H(2) | H(5) | H(9) | H(12), VV_LK_TRIPLE_SU_ME_SA_2_5_9_12},
+        {B(JU) | B(SU) | B(MA), H(8), VV_LK_TRIPLE_JU_SU_MA_8},
+        {B(JU) | B(SU) | B(ME), H(5), VV_LK_TRIPLE_JU_SU_ME_5},
     };
     const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
     int houses[9], occupants[13];
@@ -1101,6 +1172,9 @@ VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venu
     const int sun_mercury_saturn = B(SU) | B(ME) | B(SA);
     if (houses[JU] == 2 && (occupants[8] & sun_mercury_saturn) == sun_mercury_saturn)
         result |= VV_LK_TRIPLE_SU_ME_SA_8_JU_2;
+    const int jupiter_sun_mercury = B(JU) | B(SU) | B(ME);
+    if (houses[SA] == 2 && (occupants[8] & jupiter_sun_mercury) == jupiter_sun_mercury)
+        result |= VV_LK_TRIPLE_JU_SU_ME_8_SA_2;
     *flags = result;
     return VV_OK;
 }
@@ -3928,6 +4002,46 @@ VV_EXPORT int vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, 
     out[1] = companion_pairs;
     out[2] = separate_kayam;
     out[3] = separate_with_friends;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_wealth_average(int favourable, int adverse, double out[5]) {
+    if (!out || favourable < 0 || adverse < 0 || (favourable & adverse) ||
+        (favourable | adverse) != B(9) - 1) return VV_INVALID;
+    int good = 0;
+    for (int g = 0; g < 9; ++g) good += (favourable >> g) & 1;
+    const int bad = 9 - good;
+    out[0] = good;
+    out[1] = bad;
+    out[2] = good - bad;
+    out[3] = ((9 + good) + (9 - bad)) / 2.0;
+    out[4] = out[3] / 12;
+    return VV_OK;
+}
+
+VV_EXPORT int vv_lal_kitab_marriage_placements(int year_of_life, int sun, int moon,
+                                            int mercury, int venus, int mars, int jupiter,
+                                            int saturn, int rahu, int ketu, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!flags || year_of_life < 1 || year_of_life > 120 || read_houses(in, h, occ))
+        return VV_INVALID;
+    int result = 0;
+    if (year_of_life == 21) {
+        if (rahu == 1 || rahu == 7) result |= VV_LK_PLACEMENT_RAHU_1_7_YEAR_21;
+        if (rahu == venus) result |= VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21;
+    }
+    if (sun == venus && year_of_life >= 22 && year_of_life <= 25) {
+        result |= VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25;
+        if (year_of_life == 22 || year_of_life == 25)
+            result |= VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25;
+    }
+    if (sun == mercury && mercury == rahu) result |= VV_LK_PLACEMENT_SUN_MERCURY_RAHU;
+    if (mercury == 8) result |= VV_LK_PLACEMENT_MERCURY_8;
+    const int group = B(SU) | B(MA) | B(SA);
+    if (occ[1 + (venus + 2) % 12] & group) result |= VV_LK_PLACEMENT_FOURTH_FROM_VENUS;
+    if (occ[1 + (venus + 6) % 12] & group) result |= VV_LK_PLACEMENT_EIGHTH_FROM_VENUS;
+    *flags = result;
     return VV_OK;
 }
 
