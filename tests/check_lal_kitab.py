@@ -766,7 +766,7 @@ def check_sun_house_flags(lib):
     annual_fn = lib.vv_lal_kitab_varshphal_house
     annual_fn.argtypes = [i, i, ct.POINTER(i)]
     rng = random.Random(1952317)
-    expected_counts = (5, 14, 6, 8, 5, 10, 6, 6, 2, 6, 2, 6)
+    expected_counts = (6, 14, 6, 8, 5, 10, 6, 6, 2, 6, 2, 6)
     # Independent placement, context and age oracle; every bit must occur.
     for sun, count in enumerate(expected_counts, 1):
         covered = 0
@@ -782,7 +782,7 @@ def check_sun_house_flags(lib):
             ann = i()
             assert annual_fn(year, ke if sun == 6 else 8, ct.byref(ann)) == 0
             if sun == 1:
-                rules = [me == 7, ve == 7, ma == 5, sa == 8, 7 not in chart]
+                rules = [me == 7, ve == 7, ma == 5, sa == 8, 7 not in chart, (mo, sa) == (2, 11)]
             elif sun == 2:
                 rules = [8 not in chart, mo == 6, me == 8, ra == 8, ke == 8,
                          me in (9, 10), ra == 9, ke == 9, ma == 9,
@@ -843,7 +843,7 @@ def check_moon_house_flags(lib):
     ann_fn = lib.vv_lal_kitab_varshphal_house
     ann_fn.argtypes = [i, i, ct.POINTER(i)]
     rng = random.Random(1952372)
-    counts = (6, 11, 7, 8, 5, 5, 6, 11, 5, 11, 4, 5)
+    counts = (8, 11, 7, 8, 5, 5, 6, 11, 5, 11, 4, 5)
     specific = {
         3: [1, 3, 5, 2, 4, 9, 11, 6, 7],
         10: [6, 10, 8, 7, 1, 5, 3, 2, 4],
@@ -865,7 +865,8 @@ def check_moon_house_flags(lib):
             assert ann_fn(year, moon, ct.byref(ann)) == 0
             if moon == 1:
                 rules = [(ju, sa) == (4, 10), ve == 7, me == 7,
-                         7 not in chart and year < 24, bad_houses & 128, ann.value == 1]
+                         7 not in chart and year < 24, bad_houses & 128, ann.value == 1,
+                         ve == me == 7, ma == me == 7]
             elif moon == 2:
                 rules = [me == 6, (su, sa) == (1, 11), good & 32, good & 8,
                          ke == 12, (su, sa) == (1, 10), ju == 11,
@@ -2084,6 +2085,14 @@ def check_triple_flags(lib):
         ((su, ma, sa), (11,)), ((su, me, sa), (2, 5, 9, 12)),
         None,  # bit 8 requires Jupiter separately in house 2
         ((ju, su, ma), (8,)), ((ju, su, me), (5,)),
+        None,  # Saturn in 2 with Jupiter, Sun and Mercury in 8
+        ((ju, su, sa), (6,)),
+        ((ju, me, sa), (7,)),
+        ((mo, ve, me), (4,)),
+        ((mo, ve, me), (5,)),
+        ((sa, ra, ke), (8,)),
+        None, None,  # contextual bits 17 and 18 are tested below
+        ((su, mo, ke), (5,)),
     )
     out = i()
     for bit, criterion in enumerate(criteria):
@@ -2099,6 +2108,21 @@ def check_triple_flags(lib):
             chart[grahas[0]] = 1 if house != 1 else 3
             assert flags(*chart, ct.byref(out)) == 0
             assert not out.value & (1 << bit)
+    for bodies, shared, companion, required, bit in (
+        ((ju, su, me), 2, ve, 3, 17),
+        ((me, ra, ke), 1, sa, 8, 18),
+    ):
+        for house in range(1, 13):
+            chart = [11] * 9
+            for body in bodies:
+                chart[body] = shared
+            chart[companion] = house
+            assert flags(*chart, ct.byref(out)) == 0
+            assert bool(out.value & (1 << bit)) == (house == required)
+            for body in bodies:
+                chart[body] = 11
+                assert flags(*chart, ct.byref(out)) == 0 and not out.value & (1 << bit)
+                chart[body] = shared
     for saturn in range(1, 13):
         chart = [8, 8, 8, 1, 1, 8, saturn, 1, 7]
         assert flags(*chart, ct.byref(out)) == 0
@@ -2182,6 +2206,7 @@ def check_jupiter_first_flags(lib):
         chart[6] = h
         for year in range(18, 28):
             assert flags(year, *chart, 1, ct.byref(out)) == 0
+            assert bool(out.value & 512) == (h == 9)
             assert bool(out.value & 256) == (year == marked_year)
             assert flags(year, *chart, 0, ct.byref(out)) == 0 and not out.value & 256
     chart[4], chart[6] = 4, 6
@@ -2772,12 +2797,23 @@ def check_reference_context(lib):
                     offsets = {(g-v)%12 for g in (s,3,10)}
                     conditions = [year == 21 and r in (1,7), year == 21 and r == v,
                                   year in (22,23,24,25) and s == v, year in (22,25) and s == v,
-                                  s == me == r, me == 8, 3 in offsets, 7 in offsets]
+                                  s == me == r, me == 8, 3 in offsets, 7 in offsets,
+                                  v == 7 and 7 not in (s, me, r), False,
+                                  s == 1 and 7 not in (v, r, me)]
                     want = sum(1<<i for i,c in enumerate(conditions) if c)
                     assert f(year,s,2,me,v,3,4,10,r,11,ct.byref(value)) == 0
                     assert value.value == want
                     seen |= want
-    assert seen == 255
+    for me in range(1, 13):
+        for v in range(1, 13):
+            for other in range(1, 13):
+                chart = [1, other, me, v, 3, 6, 10, 8, 11]
+                assert f(31, *chart, ct.byref(value)) == 0
+                assert bool(value.value & 256) == (v in (2, 4, 7) and chart.count(v) == 1)
+                assert bool(value.value & 512) == (me in (1, 5, 9, 12) and chart.count(me) == 1)
+                assert bool(value.value & 1024) == (7 not in chart)
+                seen |= value.value
+    assert seen == 2047
     for args in [[0]+[1]*9,[121]+[1]*9,[21]*10,[1]*9+[0]]:
         value.value = -1
         assert f(*args,ct.byref(value)) == -1 and value.value == -1
@@ -2943,10 +2979,12 @@ def check_marriage_annual_flags(lib):
                 expected |= 32
             if rahu == 7 and year == 21:
                 expected |= 64
+            if sun == 6 and mapped[natal[6]] == 12:
+                expected |= 128
             assert flags(year, *natal, ct.byref(out)) == 0
             assert out.value == expected
             matched |= out.value
-    assert matched == 127
+    assert matched == 255
 
     natal = [1] * 9
     out.value = 42

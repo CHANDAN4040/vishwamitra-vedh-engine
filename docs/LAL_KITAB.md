@@ -373,7 +373,7 @@ rule data.
 
 ### Sun in all twelve houses
 
-`vv_lal_kitab_sun_house_flags` matches 76 selected, explicitly named
+`vv_lal_kitab_sun_house_flags` matches 77 selected, explicitly named
 placement, contextual and running-year premises across the Sun readings.
 The bit meanings depend on natal Sun's house; use the corresponding
 `VV_LK_SUN_<HOUSE>_*` enum. Multiple bits can coexist. Contextual manda,
@@ -383,7 +383,7 @@ unset bit.
 
 | Natal Sun house | Printed pages | Selected criteria |
 | --- | --- | --- |
-| 1 | 318–319 | Mercury or Venus in 7, Mars in 5, Saturn in 8, vacant 7. |
+| 1 | 318–319 | Mercury or Venus in 7, Mars in 5, Saturn in 8, vacant 7, Moon 2 with Saturn 11 (placement only, excluding the Venus–Mercury aspect assessment on p. 318). |
 | 2 | 320–322 | Vacant 8, Moon in 6 or 8, Mercury/Rahu/Ketu in 8 or 9, Mercury in 10, Mars in 8 or 9, Saturn in 10 or 11, lone Sun, Mars in 1 with Moon in 12. |
 | 3 | 324–325 | Moon uttam or manda, Mercury with Sun, manda houses 9 and 11, Mercury or a papi graha manda. |
 | 4 | 328–329 | Jupiter or Mars in 10, Venus and Moon both with Sun, Mercury with Sun, papi manda, Saturn in 7, and named Rahu/Saturn/Jupiter or Moon/Venus/Saturn patterns. |
@@ -405,7 +405,7 @@ or remedies from the printed text.
 
 ### Moon in all twelve houses
 
-`vv_lal_kitab_moon_house_flags` evaluates 84 selected structural and
+`vv_lal_kitab_moon_house_flags` evaluates 86 selected structural and
 caller-assessed premises from the Moon chapters (printed pp. 372–422).
 Use the matching `VV_LK_MOON_<HOUSE>_*` enum for natal Moon. The masks
 and validation follow the Sun API. A placement premise can be part of a
@@ -413,7 +413,7 @@ larger narrative condition, and is not itself a prediction.
 
 | Natal Moon house | Printed pages | Selected premises |
 | --- | --- | --- |
-| 1 | 372–377 | Jupiter 4/Saturn 10, Venus or Mercury 7, vacant 7 before year 24, manda 8, annual Moon 1. |
+| 1 | 372–377 | Jupiter 4/Saturn 10, Venus or Mercury 7, vacant 7 before year 24, manda 8, annual Moon 1, Mercury in 7 with Venus or Mars there (p. 376). |
 | 2 | 378–382 | Mercury 6, Sun 1 with Saturn 10 or 11, contextual Jupiter/Venus uttam, Ketu 12, Jupiter 11, papi and named enemy placements, Mercury 3/Jupiter 9, annual Moon 1. |
 | 3 | 383–387 | Mercury uttam or Moon kayam; manda Mercury with annual Moon 1 or Mercury 11; Sun/Saturn/Mercury/Jupiter pattern, Mars 4, Mercury or Ketu 11, manda occupant of 8 in year 8. |
 | 4 | 388–391 | Lone Moon, exactly two natal companions, Jupiter 6 or 10, Saturn 9/11, Sun/Jupiter named patterns, Rahu 10. |
@@ -471,7 +471,7 @@ printed pp. 248–253. It returns zero if natal Jupiter is outside house 1.
 | --- | --- |
 | 248–251 | House 7 occupied with no p. 31 enemy of Jupiter in house 1, house 7 empty, Mars in 7, and Sun in 9. |
 | 252 | Rahu in years 8–12, Venus in 13–15 and Mercury in 16–19, when the named graha is with Jupiter or in house 2, 5, 9 or 12. Mercury's stated outer limit of years 20–21 has a separate flag. |
-| 253 | Saturn assessed as manda reaches annual house 7 in years 18–27. The printed sample row for all twelve natal houses matches the engine's Varshphal table. |
+| 253 | Natal Saturn in 9 is separate from the annual test. Saturn assessed as manda reaches annual house 7 in years 18–27. The printed sample row for all twelve natal houses matches the engine's Varshphal table. |
 
 Multiple conditions may be returned together. The function takes
 Saturn's contextual manda assessment from the caller.
@@ -772,6 +772,46 @@ Moon–Saturn entry follows the p. 922 heading's spelling variant
 for Saturn. A zero result means there is no dedicated indexed
 heading for the requested group.
 
+#### Indexed groups and placement coverage
+
+The two triple masks cover 36 distinct indexed triples. Multiple flags
+can describe the same triple. Of the 17 four-body entries, nine have a
+large-group test or a timed group-context result. This includes both
+node variants on p. 948 and the distributed arrangement on p. 946.
+The named five-body entry has both house ranges. The following entries
+have no dedicated test in those masks or group context. Their heading
+remains searchable. The codes use the same abbreviations as the flags.
+
+| Printed page | Index only in these APIs |
+| --- | --- |
+| 917 | JU–SU–MO, JU–SU–VE |
+| 921 | JU–MO–MA |
+| 923 | JU–MO–KE, JU–VE–MA |
+| 924 | JU–MA–ME |
+| 925 | JU–MA–KE |
+| 927 | JU–SA–KE, JU–RA–KE |
+| 931 | SU–VE–SA |
+| 932 | SU–MA–ME |
+| 933 | SU–ME–RA |
+| 934 | SU–ME–KE |
+| 935 | MO–VE–SA |
+| 937 | MO–MA–RA, MO–MA–KE |
+| 938 | MO–ME–RA, VE–MA–SA |
+| 939 | VE–ME–SA |
+| 940 | VE–SA–KE, VE–RA–KE |
+| 941 | MA–SA–KE |
+| 942 | ME–SA–RA |
+| 944 | JU–SU–MO–MA |
+| 945 | JU–SU–VE–MA |
+| 946 | SU–MO–VE–ME, SU–MO–ME–KE |
+| 947 | SU–MA–ME–SA, MO–VE–MA–ME |
+| 948 | MO–VE–ME–SA, MA–ME–SA–RA |
+
+A passage may refer back to another group (p. 942), describe a family
+event (p. 948), or require a separate assessment of Venus or house 7
+(p. 937). Such text does not establish another exact house test. The
+index does not transfer flags between groups or infer these events.
+
 `vv_lal_kitab_chart_reading_pages` returns all twelve page references
 from a chart's placements. Single occupants use the house-specific
 reading, pairs use their pair entry, and larger groups use their
@@ -849,10 +889,23 @@ omit the common `VV_LK_TRIPLE_` prefix.
 | `JU_SU_MA_8` | Jupiter–Sun–Mars | 8 | 918 |
 | `JU_SU_ME_5` | Jupiter–Sun–Mercury | 5 | 918 |
 | `JU_SU_ME_8_SA_2` | Jupiter–Sun–Mercury plus Saturn separately in 2 | 8 | 918 |
+| `JU_SU_SA_6` | Jupiter–Sun–Saturn | 6 | 919 |
+| `JU_ME_SA_7` | Jupiter–Mercury–Saturn | 7 | 926 |
+| `MO_VE_ME_4` | Moon–Venus–Mercury | 4 | 934 |
+| `MO_VE_ME_5` | Moon–Venus–Mercury | 5 | 934 |
+| `SA_RA_KE_8` | Saturn–Rahu–Ketu | 8 | 943 |
+| `JU_SU_ME_2_VE_3` | Jupiter–Sun–Mercury with Venus in 3 | 2 | 919 |
+| `ME_RA_KE_1_SA_8` | Mercury–Rahu–Ketu with Saturn in 8 | 1 | 942 |
+| `SU_MO_KE_5` | Sun–Moon–Ketu | 5 | 929 |
+
+The p. 926 flag records only the placement, leaving the assessment of
+Mercury to the caller. The two flags with both nodes apply only when a
+supplied chart actually places them together. The engine does not move
+either node. The p. 943 flag denotes the stated common seat only.
 
 The two house 8 conditions on pp. 918
 and 933 exchange the roles of Saturn and Jupiter. Check the full
-integer mask, including bit 11.
+integer mask through bit 19.
 
 Each condition can be checked directly on a natal or derived chart.
 Named placements can match in a house with additional grahas. The
@@ -1237,6 +1290,12 @@ arithmetic mean of 9 + favourable count and 9 − adverse count, and that
 mean divided by twelve. These numbers reproduce traditional arithmetic
 and do not estimate income or asset values.
 
+The p. 1113 savings geometry and the pp. 1115–1117 hand measurements
+require observations outside the chart. The p. 1116 arithmetic does
+not classify unpaid ancestral obligations, helper eligibility or the
+quality of an occupant. The p. 1116 references to houses 9 and 2 use
+the existing masks at indices 2 and 3. No property value is inferred.
+
 ### Marriage passage
 
 `vv_lal_kitab_marriage_flags` evaluates the following printed criteria
@@ -1253,7 +1312,7 @@ The flags identify matches to these specific traditional criteria and
 can be shown alongside the natal and annual house placements.
 
 `vv_lal_kitab_marriage_annual_flags` adds the placement criteria below
-from pp. 1079–1080. The returns of Venus and Mercury are separate
+from pp. 1079–1080 and 1084. The returns of Venus and Mercury are separate
 observations, so they can be considered alongside the other flags.
 
 | Criteria | Annual placement |
@@ -1261,6 +1320,7 @@ observations, so they can be considered alongside the other flags.
 | Venus return, Mercury return | The named graha returns to its natal house. |
 | First/seventh | Venus and Mercury each occupy house 1 or 7, natal Venus is in 7–12, and the annual Sun, Moon and Rahu stay out of 3 and 11. |
 | Mercury caution, node caution | Mercury occupies 9, 10 or 12; the second flag also requires Rahu or Ketu in 1 or 7. |
+| Sun and Saturn (p. 1084) | Annual Sun in 6 and annual Saturn in 12. |
 | Moon first caution, Rahu seventh caution | Moon in 1 in year 24 or 27, or Rahu in 7 in year 21, respectively. |
 
 `vv_lal_kitab_marriage_table_flags` evaluates the first two tables on
@@ -1281,7 +1341,10 @@ The named graha must occupy 2, 10, 11 or 12, or its own pakka house.
 The Moon entry in column 4 also returns the caution printed there.
 
 `vv_lal_kitab_marriage_placements` reports natal conditions separately
-from annual charts. Printed p. 1081 supplies Rahu in 1 or 7 and Rahu
+from annual charts. Page 1082 distinguishes Venus alone in 2, 4 or 7
+and Mercury alone in 1, 5, 9 or 12. All nine occupants count when
+checking isolation or the empty seventh house with Sun in 1 (p. 1086).
+Printed p. 1081 supplies Rahu in 1 or 7 and Rahu
 sharing Venus's house at year 21, plus Sun with Venus in years 22–25
 with separate endpoint flags combined in one bit. Only co-location is
 tested for the conjunctions. Page 1084 supplies Sun with Mercury and
@@ -1347,6 +1410,9 @@ The caller identifies the applicable context and supplies the grahas
 already assessed as rashiphal. If the preferred graha is excluded in
 the papi-pair or Moon–Venus case, the alternate graha is considered.
 The output is a single graha bit, or zero if no listed helper qualifies.
+This is a lookup within the supplied context. It cannot determine from
+house numbers alone whether a particular object, family circumstance
+or palm observation in the passage applies.
 
 | Context | Selection before the rashiphal filter |
 | --- | --- |

@@ -1179,6 +1179,12 @@ VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venu
         {B(SU) | B(ME) | B(SA), H(2) | H(5) | H(9) | H(12), VV_LK_TRIPLE_SU_ME_SA_2_5_9_12},
         {B(JU) | B(SU) | B(MA), H(8), VV_LK_TRIPLE_JU_SU_MA_8},
         {B(JU) | B(SU) | B(ME), H(5), VV_LK_TRIPLE_JU_SU_ME_5},
+        {B(JU) | B(SU) | B(SA), H(6), VV_LK_TRIPLE_JU_SU_SA_6},
+        {B(JU) | B(ME) | B(SA), H(7), VV_LK_TRIPLE_JU_ME_SA_7},
+        {B(MO) | B(VE) | B(ME), H(4), VV_LK_TRIPLE_MO_VE_ME_4},
+        {B(MO) | B(VE) | B(ME), H(5), VV_LK_TRIPLE_MO_VE_ME_5},
+        {B(SA) | B(RA) | B(KE), H(8), VV_LK_TRIPLE_SA_RA_KE_8},
+        {B(SU) | B(MO) | B(KE), H(5), VV_LK_TRIPLE_SU_MO_KE_5},
     };
     const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
     int houses[9], occupants[13];
@@ -1198,6 +1204,10 @@ VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venu
     const int jupiter_sun_mercury = B(JU) | B(SU) | B(ME);
     if (houses[SA] == 2 && (occupants[8] & jupiter_sun_mercury) == jupiter_sun_mercury)
         result |= VV_LK_TRIPLE_JU_SU_ME_8_SA_2;
+    if (houses[VE] == 3 && (occupants[2] & jupiter_sun_mercury) == jupiter_sun_mercury)
+        result |= VV_LK_TRIPLE_JU_SU_ME_2_VE_3;
+    if (houses[ME] == 1 && houses[RA] == 1 && houses[KE] == 1 && houses[SA] == 8)
+        result |= VV_LK_TRIPLE_ME_RA_KE_1_SA_8;
     *flags = result;
     return VV_OK;
 }
@@ -1258,6 +1268,8 @@ VV_EXPORT int vv_lal_kitab_jupiter_first_flags(int year_of_life, int sun, int mo
         result |= VV_LK_JUPITER_FIRST_MARS_SEVENTH;
     if (sun == 9)
         result |= VV_LK_JUPITER_FIRST_SUN_NINTH;
+    if (saturn == 9)
+        result |= VV_LK_JUPITER_FIRST_SATURN_NINTH;
 
     /* The p. 252 conditions name either Jupiter's company in 1 or
      * a placement in the four houses specified in that passage. */
@@ -1847,6 +1859,8 @@ VV_EXPORT int vv_lal_kitab_sun_house_flags(int year_of_life, int sun, int moon, 
             result |= VV_LK_SUN_FIRST_SATURN_EIGHTH;
         if (!occupied[7])
             result |= VV_LK_SUN_FIRST_SEVENTH_EMPTY;
+        if (moon == 2 && saturn == 11)
+            result |= VV_LK_SUN_FIRST_MOON_2_SATURN_11;
         break;
     case 2: /* pp. 320–322 */
         if (!occupied[8])
@@ -2046,6 +2060,10 @@ VV_EXPORT int vv_lal_kitab_moon_house_flags(int year_of_life, int sun, int moon,
             result |= VV_LK_MOON_FIRST_EIGHTH_MANDA;
         if (annual[0] == 1)
             result |= VV_LK_MOON_FIRST_ANNUAL_FIRST;
+        if (venus == 7 && mercury == 7)
+            result |= VV_LK_MOON_FIRST_VENUS_MERCURY_7;
+        if (mars == 7 && mercury == 7)
+            result |= VV_LK_MOON_FIRST_MARS_MERCURY_7;
         break;
     case 2: /* pp. 378–382 */
         if (mercury == 6)
@@ -4064,6 +4082,12 @@ VV_EXPORT int vv_lal_kitab_marriage_placements(int year_of_life, int sun, int mo
     const int group = B(SU) | B(MA) | B(SA);
     if (occ[1 + (venus + 2) % 12] & group) result |= VV_LK_PLACEMENT_FOURTH_FROM_VENUS;
     if (occ[1 + (venus + 6) % 12] & group) result |= VV_LK_PLACEMENT_EIGHTH_FROM_VENUS;
+    if ((venus == 2 || venus == 4 || venus == 7) && occ[venus] == B(VE))
+        result |= VV_LK_PLACEMENT_VENUS_ALONE_2_4_7;
+    if ((mercury == 1 || mercury == 5 || mercury == 9 || mercury == 12) && occ[mercury] == B(ME))
+        result |= VV_LK_PLACEMENT_MERCURY_ALONE_1_5_9_12;
+    if (sun == 1 && !occ[7])
+        result |= VV_LK_PLACEMENT_SUN_1_EMPTY_7;
     *flags = result;
     return VV_OK;
 }
@@ -4170,6 +4194,8 @@ VV_EXPORT int vv_lal_kitab_marriage_annual_flags(int year_of_life, int sun, int 
         result |= VV_LK_MARRIAGE_ANNUAL_MOON_FIRST_CAUTION;
     if (annual[RA] == 7 && year_of_life == 21)
         result |= VV_LK_MARRIAGE_ANNUAL_RAHU_SEVENTH_CAUTION;
+    if (annual[SU] == 6 && annual[SA] == 12)
+        result |= VV_LK_MARRIAGE_ANNUAL_SUN_6_SATURN_12;
     *flags = result;
     return VV_OK;
 }
