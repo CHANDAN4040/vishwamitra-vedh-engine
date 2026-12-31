@@ -39,10 +39,27 @@ static int row(int body) {
 
 typedef struct { double x, y, z; } vec;
 
-/* Optional heliocentric XYZ in the same mean ecliptic of date as
- * the spherical channels. The data loader validates each triplet. */
-static int inner_xyz(int r, double tt, vec *p, vec *v) {
-    if (r < 0 || r > 3) return 0;
+/* Optional Cartesian XYZ in the same mean ecliptic of date as
+ * the spherical channels. The data loader validates each set.
+ * Row 9 is the geocentric Moon. */
+static int planet_xyz(int r, double tt, vec *p, vec *v) {
+    if (r < 0 || r > 9) return 0;
+    const int base = CH_prec_earth_x + 6 * r;
+    if (vv_channel_loaded(base)) {
+        const int coarse[3] = {base, base + 1, base + 2};
+        const int fine[3] = {base + 3, base + 4, base + 5};
+        static const double high[3] = {1e7, 1e7, 1e7};
+        static const double low[3] = {1e14, 1e14, 1e14};
+        double a[3], b[3], da[3], db[3];
+        vv_curve3_with_rate(coarse, tt, high, a, v ? da : NULL);
+        if (isfinite(a[0])) {
+            vv_curve3_with_rate(fine, tt, low, b, v ? db : NULL);
+            *p = (vec){a[0] + b[0], a[1] + b[1], a[2] + b[2]};
+            if (v) *v = (vec){da[0] + db[0], da[1] + db[1], da[2] + db[2]};
+            return 1;
+        }
+    }
+    if (r > 3) return 0;
     const int first = CH_inner_earth_x + 3 * r;
     if (!vv_channel_loaded(first)) return 0;
     const int channels[3] = {first, first + 1, first + 2};
@@ -58,7 +75,7 @@ static int inner_xyz(int r, double tt, vec *p, vec *v) {
 static int geometric(int r, double tt, vec *out) {
     static const double scale[3] = {1e6, 1e6, 1e7};
     double c[3];
-    if (inner_xyz(r, tt, out, NULL)) return VV_OK;
+    if (planet_xyz(r, tt, out, NULL)) return VV_OK;
     vv_curve3(helio[r], tt, scale, c);
     const double l = c[0] * VV_RAD, b = c[1] * VV_RAD, d = c[2];
     if (!isfinite(l) || !isfinite(b) || !isfinite(d)) return VV_INVALID;
@@ -98,7 +115,7 @@ static vec rate_to_j2000(double tt, vec p, vec rate) {
 static int heliocentric_state(int r, double tt, vec *position, vec *rate) {
     static const double scale[3] = {1e6, 1e6, 1e7};
     vec point, velocity;
-    if (inner_xyz(r, tt, &point, &velocity)) {
+    if (planet_xyz(r, tt, &point, &velocity)) {
         if (position) *position = to_j2000(tt, point);
         *rate = rate_to_j2000(tt, point, velocity);
         return VV_OK;
@@ -138,6 +155,16 @@ int vv_sun_barycentric_rate_j2000(double tt, double out[3]) {
 int vv_geometric_rate_j2000(double tt, int body, int flags, double out[3]) {
     const int r = row(body);
     vec target = {0, 0, 0}, correction = {0, 0, 0};
+    if (body == VV_MOON) {
+        vec point, speed;
+        if ((flags & (VV_FLG_HELIOCENTRIC | VV_FLG_BARYCENTRIC)) ||
+            !planet_xyz(9, tt, &point, &speed)) return VV_INVALID;
+        const vec rate = rate_to_j2000(tt, point, speed);
+        out[0] = rate.x;
+        out[1] = rate.y;
+        out[2] = rate.z;
+        return VV_OK;
+    }
     if (r >= 0) {
         if (heliocentric_state(r, tt, NULL, &target)) return VV_INVALID;
     } else if (body != VV_SUN) {
@@ -681,6 +708,14 @@ static vec moon_without_aberration(vec apparent, vec beta) {
  * In geometric mode find the reception epoch for the requested emission
  * time, undo aberration and shift the origin back to Earth at emission. */
 int vv_moon_j2000(double tt, int mode, double out[3]) {
+    vec point;
+    if (mode == 2 && planet_xyz(9, tt, &point, NULL)) {
+        const vec position = to_j2000(tt, point);
+        out[0] = position.x;
+        out[1] = position.y;
+        out[2] = position.z;
+        return VV_OK;
+    }
     const double emission = tt;
     if (mode == 2) {
         for (int i = 0; i < 2; ++i) {

@@ -78,7 +78,7 @@ def segments(nominal):
 
 
 def fit(kernel, name, target, interval, terms, component, values=None, scale=None,
-        angular=None, budget=None, output_dir=None):
+        angular=None, budget=None, output_dir=None, fine_scale=None):
     count, interval = segments(interval)
     if scale is None:
         scale = 1e10 if name == 'moon_distance' else 1e7 if component == 2 else 1e6
@@ -93,6 +93,7 @@ def fit(kernel, name, target, interval, terms, component, values=None, scale=Non
     nodes = np.cos((np.arange(terms) + 0.5) * np.pi / terms)
     centers = FIRST_JD + (np.arange(count) + 0.5) * interval
     coeffs = []
+    corrections = []
     largest_error = 0.0
     checks = np.array([-1.0, -0.79, -0.31, 0.04, 0.43, 0.88, 1.0])
     for start in range(0, count, 1024):
@@ -103,8 +104,15 @@ def fit(kernel, name, target, interval, terms, component, values=None, scale=Non
         coeff = np.polynomial.chebyshev.chebfit(nodes, samples.T, terms - 1).T
         quantized = np.rint(coeff * scale).astype('<i4')
         coeffs.append(quantized)
+        fitted = quantized / scale
+        if fine_scale is not None:
+            correction = np.rint((coeff - fitted) * fine_scale)
+            if not np.all(np.abs(correction) <= 2147483647):
+                raise ValueError(f'{name} correction overflow')
+            corrections.append(correction.astype('<i4'))
+            fitted += correction / fine_scale
         expected = values((batch[:, None] + checks * interval / 2).ravel())
-        residual = (np.polynomial.chebyshev.chebval(checks, quantized.T / scale).ravel() - expected)
+        residual = (np.polynomial.chebyshev.chebval(checks, fitted.T).ravel() - expected)
         if angular:
             residual = (residual + 180) % 360 - 180
         largest_error = max(largest_error, float(np.max(np.abs(residual))))
@@ -112,7 +120,11 @@ def fit(kernel, name, target, interval, terms, component, values=None, scale=Non
         budget = 5e-9 if name == 'moon_distance' else 3e-6 if component == 2 else 0.0005
     if largest_error > budget:
         raise RuntimeError(f'{name} interpolation error exceeded budget: {largest_error}')
-    data = struct.pack('<ddII', FIRST_JD, interval, count, terms) + np.concatenate(coeffs).tobytes()
+    header = struct.pack('<ddII', FIRST_JD, interval, count, terms)
+    if corrections:
+        fine = (output_dir or ROOT / 'data') / (name + '_fine.gz')
+        fine.write_bytes(gzip.compress(header + np.concatenate(corrections).tobytes(), mtime=0))
+    data = header + np.concatenate(coeffs).tobytes()
     dest = (output_dir or ROOT / 'data') / (name + '.gz')
     dest.write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
     print(f'{name}: {dest.stat().st_size} bytes; maximum sampled fit error {largest_error:.8g}', flush=True)
