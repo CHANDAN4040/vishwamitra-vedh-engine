@@ -773,6 +773,185 @@ int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus,
                                             int ketu, double out[12]);
 ```
 
+Printed pp. 945–946, 949. Year 1–120. Returns the exact Jupiter, Moon, Mercury, Rahu house, phase 1 through year 42 or 2 thereafter, exact five-occupant house, and whether that five excludes Mercury and contains exactly one node. Absent groups give zero fields.
+
+```c
+int vv_lal_kitab_group_context(int year_of_life, int sun, int moon, int mercury,
+                                      int venus, int mars, int jupiter, int saturn, int rahu,
+                                      int ketu, double out[4]);
+```
+
+Additional three-graha placement components, printed pp. 920–942. A match checks only the specified houses, including with other occupants. Flags are independent of vv_lal_kitab_triple_flags.
+
+```c
+enum {
+    VV_LK_EXTRA_JU_SU_RA_5 = 1,
+```
+
+920
+
+```c
+VV_LK_EXTRA_JU_SU_KE_5 = 2,
+```
+
+920
+
+```c
+VV_LK_EXTRA_JU_MO_VE_7 = 4,
+```
+
+921
+
+```c
+VV_LK_EXTRA_JU_MO_ME_2_3_4 = 8,
+```
+
+921–922
+
+```c
+VV_LK_EXTRA_JU_MO_SA_2_9_11 = 16,
+```
+
+922
+
+```c
+VV_LK_EXTRA_JU_MO_RA_12 = 32,
+```
+
+922
+
+```c
+VV_LK_EXTRA_JU_SA_RA_2_12 = 64,
+```
+
+926–927
+
+```c
+VV_LK_EXTRA_SU_MO_VE_9 = 128,
+```
+
+928
+
+```c
+VV_LK_EXTRA_SU_MO_ME_WITH_JU_SA_RA_ANY_3 = 256,
+```
+
+928
+
+```c
+VV_LK_EXTRA_SU_MO_ME_1_7_10_2 = 512,
+```
+
+928
+
+```c
+VV_LK_EXTRA_SU_MO_RA_5 = 1024,
+```
+
+928
+
+```c
+VV_LK_EXTRA_SU_VE_ME_8 = 2048,
+```
+
+930
+
+```c
+VV_LK_EXTRA_SU_VE_ME_3_SA_12 = 4096,
+```
+
+930
+
+```c
+VV_LK_EXTRA_SU_VE_ME_9_10 = 8192,
+```
+
+930
+
+```c
+VV_LK_EXTRA_SU_VE_RA_1 = 16384,
+```
+
+931
+
+```c
+VV_LK_EXTRA_SU_VE_KE_1 = 32768,
+```
+
+931
+
+```c
+VV_LK_EXTRA_MO_MA_ME_1_4_5 = 65536,
+```
+
+936
+
+```c
+VV_LK_EXTRA_MO_MA_SA_11 = 131072,
+```
+
+936
+
+```c
+VV_LK_EXTRA_MO_MA_SA_3_4_8 = 262144,
+```
+
+936
+
+```c
+VV_LK_EXTRA_MO_ME_SA_4 = 524288,
+```
+
+937
+
+```c
+VV_LK_EXTRA_MO_SA_RA_12 = 1048576,
+```
+
+938
+
+```c
+VV_LK_EXTRA_VE_MA_ME_3 = 2097152,
+```
+
+938
+
+```c
+VV_LK_EXTRA_VE_ME_RA_7 = 4194304,
+```
+
+940
+
+```c
+VV_LK_EXTRA_VE_ME_KE_7 = 8388608,
+```
+
+940
+
+```c
+VV_LK_EXTRA_MA_ME_SA_6 = 16777216,
+```
+
+941
+
+```c
+VV_LK_EXTRA_MA_ME_SA_2_12 = 33554432,
+```
+
+941
+
+```c
+VV_LK_EXTRA_ME_RA_KE_1 = 67108864,
+```
+
+942
+
+```c
+};
+int vv_lal_kitab_extra_triple_flags(int sun, int moon, int mercury, int venus, int mars,
+                                           int jupiter, int saturn, int rahu, int ketu, int *flags);
+```
+
 Explicit multi-graha house criteria in the 1952 text, pp. 923–933.
 
 ```c
@@ -3492,6 +3671,31 @@ int vv_lal_kitab_wealth_savings_pairs(int sun, int moon, int mercury, int venus,
                                              int mars, int jupiter, int saturn, int rahu,
                                              int ketu, int nek_houses, int companion_pairs,
                                              double out[4]);
+```
+
+Printed p. 1116. Caller-supplied disjoint favourable and adverse chart masks must classify all nine grahas. Returns their counts, difference, traditional mean and mean divided by twelve.
+
+```c
+int vv_lal_kitab_wealth_average(int favourable, int adverse, double out[5]);
+
+enum {
+    VV_LK_PLACEMENT_RAHU_1_7_YEAR_21 = 1,
+    VV_LK_PLACEMENT_RAHU_VENUS_YEAR_21 = 2,
+    VV_LK_PLACEMENT_SUN_VENUS_YEARS_22_25 = 4,
+    VV_LK_PLACEMENT_SUN_VENUS_YEAR_22_OR_25 = 8,
+    VV_LK_PLACEMENT_SUN_MERCURY_RAHU = 16,
+    VV_LK_PLACEMENT_MERCURY_8 = 32,
+    VV_LK_PLACEMENT_FOURTH_FROM_VENUS = 64,
+    VV_LK_PLACEMENT_EIGHTH_FROM_VENUS = 128
+};
+```
+
+Natal placement components of printed pp. 1081 and 1084. Running year 1–120. The last two bits use Sun, Mars or Saturn.
+
+```c
+int vv_lal_kitab_marriage_placements(int year_of_life, int sun, int moon,
+                                            int mercury, int venus, int mars, int jupiter,
+                                            int saturn, int rahu, int ketu, int *flags);
 ```
 
 Traditional wealth-reading references (printed pp. 1111, 1113–1114). Return occupant masks for houses 11, 12, 9, 2 and 5, then the separate-kayam pair mask (Jupiter/Sun, Sun/Mercury, Jupiter/Saturn, Mercury/Saturn) and isolated-conjunction mask (Mercury/Jupiter, Venus/Jupiter, Saturn/Sun). First pair in each mask is bit 0.

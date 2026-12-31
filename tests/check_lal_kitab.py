@@ -1922,6 +1922,66 @@ def check_large_group_readings(lib):
     assert flags(*([1] * 9), None) == -1
 
 
+def check_group_context(lib):
+    from itertools import combinations
+    f = lib.vv_lal_kitab_group_context
+    f.argtypes = [ct.c_int] * 10 + [ct.POINTER(ct.c_double)]
+    out = (ct.c_double * 4)()
+    for group in combinations(range(9), 5):
+        for house in range(1, 13):
+            chart = [house if g in group else house % 12 + 1 for g in range(9)]
+            four = not set(group).intersection({1,2,5,7})
+            special = 2 not in group and len(set(group).intersection({7,8})) == 1
+            for year, phase in [(1,1), (42,1), (43,2), (120,2)]:
+                assert f(year, *chart, out) == 0
+                assert out[:] == [chart[5] if four else 0, phase if four else 0, house, special]
+    assert f(42, *([3]*9), out) == 0 and out[:] == [0]*4
+    for args in [[0]+[1]*9, [121]+[1]*9, [1]*9+[13], [1,0]+[1]*8]:
+        assert f(*args, out) == -1 and out[:] == [0]*4
+    assert f(*([1]*10), None) == -1
+
+
+def check_extra_triples(lib):
+    import itertools
+    f = lib.vv_lal_kitab_extra_triple_flags
+    f.argtypes = [ct.c_int]*9 + [ct.POINTER(ct.c_int)]
+    # Independent chart-order indices. Each entry is a placement component.
+    rules = [
+        ((5,0,7),[5]), ((5,0,8),[5]), ((5,1,3),[7]), ((5,1,2),[2,3,4]),
+        ((5,1,6),[2,9,11]), ((5,1,7),[12]), ((5,6,7),[2,12]),
+        ((0,1,3),[9]), ((0,1,2),[]), ((0,1,2),[1,2,7,10]), ((0,1,7),[5]),
+        ((0,3,2),[8]), ((0,3,2),[]), ((0,3,2),[9,10]), ((0,3,7),[1]),
+        ((0,3,8),[1]), ((1,4,2),[1,4,5]), ((1,4,6),[11]), ((1,4,6),[3,4,8]),
+        ((1,2,6),[4]), ((1,6,7),[12]), ((3,4,2),[3]), ((3,2,7),[7]),
+        ((3,2,8),[7]), ((4,2,6),[6]), ((4,2,6),[2,12]), ((2,7,8),[1])]
+    value = ct.c_int()
+    seen = 0
+    for count in (3,4,9):
+        for subset in itertools.combinations(range(9), count):
+            for house in range(1,13):
+                chart = [house if g in subset else (house+g)%12+1 for g in range(9)]
+                want = sum(1<<i for i,(group,allowed) in enumerate(rules)
+                           if house in allowed and set(group).issubset(subset))
+                if {0,1,2}.issubset(subset) and 3 in (chart[5],chart[6],chart[7]):
+                    want |= 256
+                if {0,3,2}.issubset(subset) and house == 3 and chart[6] == 12:
+                    want |= 4096
+                assert f(*chart, ct.byref(value)) == 0 and value.value == want
+                seen |= want
+    for sa in (11,12):
+        assert f(3,1,3,3,4,5,sa,7,8,ct.byref(value)) == 0
+        assert value.value == (4096 if sa == 12 else 0)
+        seen |= value.value
+    assert seen == (1<<len(rules))-1
+    for slot in range(9):
+        for bad in (0,13):
+            chart = [1]*9
+            chart[slot] = bad
+            value.value = 42
+            assert f(*chart, ct.byref(value)) == -1 and value.value == 42
+    assert f(*([1]*9), None) == -1
+
+
 def check_triple_flags(lib):
     i = ct.c_int
     flags = lib.vv_lal_kitab_triple_flags
@@ -2584,6 +2644,42 @@ def check_mars_context_flags(lib):
     assert flags(*([1] * 9), None) == -1
 
 
+def check_reference_context(lib):
+    avg = lib.vv_lal_kitab_wealth_average
+    avg.argtypes = [ct.c_int, ct.c_int, ct.POINTER(ct.c_double)]
+    out = (ct.c_double * 5)()
+    for good in range(512):
+        n = bin(good).count('1')
+        assert avg(good, 511-good, out) == 0
+        assert out[:] == [n, 9-n, 2*n-9, 4.5+n, (9+2*n)/24]
+    assert avg(31, 480, out) == 0 and out[:] == [5,4,1,9.5,19/24]
+    for a,b in [(1,1),(1,0),(512,511),(-1,0),(511,511)]:
+        assert avg(a,b,out) == -1 and out[3] == 9.5
+    assert avg(31,480,None) == -1
+    f = lib.vv_lal_kitab_marriage_placements
+    f.argtypes = [ct.c_int]*10 + [ct.POINTER(ct.c_int)]
+    value = ct.c_int()
+    seen = 0
+    for year in (1,20,21,22,23,24,25,26,120):
+        for v in range(1,13):
+            for s in range(1,13):
+                for r in range(1,13):
+                    me = s if r == s else 8
+                    offsets = {(g-v)%12 for g in (s,3,10)}
+                    conditions = [year == 21 and r in (1,7), year == 21 and r == v,
+                                  year in (22,23,24,25) and s == v, year in (22,25) and s == v,
+                                  s == me == r, me == 8, 3 in offsets, 7 in offsets]
+                    want = sum(1<<i for i,c in enumerate(conditions) if c)
+                    assert f(year,s,2,me,v,3,4,10,r,11,ct.byref(value)) == 0
+                    assert value.value == want
+                    seen |= want
+    assert seen == 255
+    for args in [[0]+[1]*9,[121]+[1]*9,[21]*10,[1]*9+[0]]:
+        value.value = -1
+        assert f(*args,ct.byref(value)) == -1 and value.value == -1
+    assert f(*([1]*10),None) == -1
+
+
 def check_wealth_references(lib):
     i, d = ct.c_int, ct.c_double
     lookup = lib.vv_lal_kitab_wealth_references
@@ -3124,6 +3220,7 @@ def main(library):
     check_sun_saturn_state(lib)
     check_moon_pair_flags(lib)
     check_mars_context_flags(lib)
+    check_reference_context(lib)
     check_wealth_references(lib)
     check_wealth_savings_pairs(lib)
     check_marriage_flags(lib)
@@ -3138,6 +3235,8 @@ def main(library):
     check_jupiter_pair_flags(lib)
     check_group_reading_pages(lib)
     check_large_group_readings(lib)
+    check_group_context(lib)
+    check_extra_triples(lib)
     check_triple_flags(lib)
     check_jupiter_first_flags(lib)
     check_jupiter_second_flags(lib)
