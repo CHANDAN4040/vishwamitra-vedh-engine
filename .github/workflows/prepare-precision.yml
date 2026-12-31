@@ -1,0 +1,28 @@
+name: Prepare pinned precision channels
+on:
+  push:
+    branches: [data/prepare-precision-131]
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: a57872da3a50749963e5876211f4e91c4c6647cd
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r tools/requirements-benchmark.txt
+      - name: Generate and commit only the 60 pinned DE440 channel files
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          curl -fsSL --retry 5 -o de440.bsp https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440.bsp
+          python tools/generate_inner_xyz.py de440.bsp data/precise --precise
+          test "$(ls data/precise/prec_*.gz | wc -l)" = 60
+          git add -f data/precise/prec_*.gz
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Vendor 60 split DE440 Cartesian channels for offline builds"
+          git push origin HEAD:refs/heads/data/offline-precision-131
+          git rev-parse HEAD
