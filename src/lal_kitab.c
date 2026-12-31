@@ -1060,6 +1060,13 @@ VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venu
         {B(JU) | B(ME) | B(KE), H(2), VV_LK_TRIPLE_JU_ME_KE_2},
         {B(SU) | B(MA) | B(SA), H(11), VV_LK_TRIPLE_SU_MA_SA_11},
         {B(SU) | B(ME) | B(SA), H(2) | H(5) | H(9) | H(12), VV_LK_TRIPLE_SU_ME_SA_2_5_9_12},
+        {B(JU) | B(SU) | B(MA), H(8), VV_LK_TRIPLE_JU_SU_MA_8},
+        {B(JU) | B(SU) | B(ME), H(5), VV_LK_TRIPLE_JU_SU_ME_5},
+        {B(MO) | B(ME) | B(SA), H(4), VV_LK_TRIPLE_MO_ME_SA_4},
+        {B(MO) | B(SA) | B(RA), H(12), VV_LK_TRIPLE_MO_SA_RA_12},
+        {B(VE) | B(MA) | B(ME), H(3), VV_LK_TRIPLE_VE_MA_ME_3},
+        {B(VE) | B(ME) | B(RA), H(7), VV_LK_TRIPLE_VE_ME_RA_7},
+        {B(VE) | B(ME) | B(KE), H(7), VV_LK_TRIPLE_VE_ME_KE_7},
     };
     const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
     int houses[9], occupants[13];
@@ -1076,6 +1083,9 @@ VV_EXPORT int vv_lal_kitab_triple_flags(int sun, int moon, int mercury, int venu
     const int sun_mercury_saturn = B(SU) | B(ME) | B(SA);
     if (houses[JU] == 2 && (occupants[8] & sun_mercury_saturn) == sun_mercury_saturn)
         result |= VV_LK_TRIPLE_SU_ME_SA_8_JU_2;
+    const int jupiter_sun_mercury = B(JU) | B(SU) | B(ME);
+    if (houses[SA] == 2 && (occupants[8] & jupiter_sun_mercury) == jupiter_sun_mercury)
+        result |= VV_LK_TRIPLE_JU_SU_ME_8_SA_2;
     *flags = result;
     return VV_OK;
 }

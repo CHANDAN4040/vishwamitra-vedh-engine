@@ -1931,9 +1931,16 @@ def check_triple_flags(lib):
         ((ju, ve, me), (7,)), ((ju, ve, sa), (9,)), ((ju, ma, sa), (2,)),
         ((ju, me, sa), (12,)), ((ju, me, ra), (12,)), ((ju, me, ke), (2,)),
         ((su, ma, sa), (11,)), ((su, me, sa), (2, 5, 9, 12)),
+        None,  # bit 8 requires Jupiter separately in house 2
+        ((ju, su, ma), (8,)), ((ju, su, me), (5,)), ((mo, me, sa), (4,)),
+        ((mo, sa, ra), (12,)), ((ve, ma, me), (3,)), ((ve, me, ra), (7,)),
+        ((ve, me, ke), (7,)),
     )
     out = i()
-    for bit, (grahas, houses) in enumerate(criteria):
+    for bit, criterion in enumerate(criteria):
+        if criterion is None:
+            continue
+        grahas, houses = criterion
         for house in range(1, 13):
             chart = [1 if house != 1 else 3] * 9
             for body in grahas:
@@ -1943,6 +1950,14 @@ def check_triple_flags(lib):
             chart[grahas[0]] = 1 if house != 1 else 3
             assert flags(*chart, ct.byref(out)) == 0
             assert not out.value & (1 << bit)
+    for saturn in range(1, 13):
+        chart = [8, 8, 8, 1, 1, 8, saturn, 1, 7]
+        assert flags(*chart, ct.byref(out)) == 0
+        assert out.value == (65536 if saturn == 2 else 0)
+        for body in (ju, su, me):
+            chart[body] = 6
+            assert flags(*chart, ct.byref(out)) == 0 and not out.value & 65536
+            chart[body] = 8
     chart = [8, 1, 8, 1, 1, 2, 8, 1, 1]
     assert flags(*chart, ct.byref(out)) == 0 and out.value == 256
     chart[ju] = 3
