@@ -86,6 +86,7 @@ jobs:
         run: |
           export VISHWAMITRA_VEDH_DATA="$PWD/build/precise.vvd"
           lib=build/libvishwamitra_vedh.so
+          python tools/check_lunar_ray.py de440.bsp "$lib" build/vishwamitra-vedh-de440.vvd build/precise.vvd
           python tests/check_horizons.py "$lib" | tee precise-horizons.txt
           python tools/benchmark_runtime.py "$lib" build/precise.vvd | tee precise-runtime.json
           python tools/compare_speed.py "$lib" build/precise.vvd --json precise-speed.json | tee precise-speed.txt
