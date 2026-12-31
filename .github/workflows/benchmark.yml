@@ -5,6 +5,8 @@ name: Comparative benchmark
 # the same epochs), the Horizons/SOFA reference, and speed of the same
 # work in all three engines. Manual, or on pushes to develop/benchmark.
 on:
+  pull_request:
+    paths: ['.github/workflows/benchmark.yml']
   workflow_dispatch:
   push:
     branches: [develop/benchmark]
