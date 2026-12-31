@@ -53,6 +53,20 @@ int main(void) {
     TEST(vv_pm_next(&c,&a,&k,&e) == VV_SM_OK && e == &x);
     k = 0; x.page = 0;
     TEST(vv_pm_next(&c,&a,&k,&e) == VV_SM_INVALID && !e);
+    double chart[17] = {90}, houses[9] = {1,2,3,4,5,6,7,8,1};
+    vv_sm_reference ref = {"fixture","test",1,4,2,0};
+    vv_pm_chart_match comparison;
+    TEST(vv_pm_compare_chart(chart,houses,&ref,&comparison) == VV_SM_OK);
+    TEST(comparison.same_sign && comparison.grahas_in_palm_sign == 257);
+    chart[0] = 359.99;
+    TEST(vv_pm_compare_chart(chart,houses,&ref,&comparison) == VV_SM_OK);
+    TEST(!comparison.same_sign && comparison.grahas_in_palm_sign == 16);
+    chart[0] = 360;
+    TEST(vv_pm_compare_chart(chart,houses,&ref,&comparison) == VV_SM_INVALID);
+    chart[0] = 0;
+    houses[8] = 1.5;
+    TEST(vv_pm_compare_chart(chart,houses,&ref,&comparison) == VV_SM_INVALID);
+    TEST(!comparison.grahas_in_palm_sign);
     printf("%zu catalog entries checked\n",total);
     return 0;
 }
