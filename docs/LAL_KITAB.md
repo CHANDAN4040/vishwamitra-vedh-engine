@@ -586,8 +586,11 @@ to `vv_lal_kitab_pair_placement`. The three outputs are the chapter
 page, common house and first selected house heading in the 1952
 Pancholi transcription (printed pp. 858–908, PDF pp. 865–915).
 For example Venus and Mars together in 8 return [858, 8, 860].
-A separated pair returns [858, 0, 0] for these planets. The 84
-indexed placements include grouped headings. Zero in the last field
+A separated pair returns [858, 0, 0] for these planets. The 85
+indexed placements include grouped headings. Saturn and Rahu together
+in house 7 return [903, 7, 906] (PDF page 913). The repeated house 9
+heading on p. 906 retains its earlier reference to p. 905.
+Zero in the last field
 means no selected heading. Repeated headings can have different
 conditions. No favourable or adverse reading follows from this match.
 Other pairs return VV_INVALID. Use `vv_lal_kitab_pair_page` for all pairs.
