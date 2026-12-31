@@ -405,7 +405,7 @@ or remedies from the printed text.
 
 ### Moon in all twelve houses
 
-`vv_lal_kitab_moon_house_flags` evaluates 86 selected structural and
+`vv_lal_kitab_moon_house_flags` evaluates 87 selected structural and
 caller-assessed premises from the Moon chapters (printed pp. 372–422).
 Use the matching `VV_LK_MOON_<HOUSE>_*` enum for natal Moon. The masks
 and validation follow the Sun API. A placement premise can be part of a
@@ -422,7 +422,7 @@ larger narrative condition, and is not itself a prediction.
 | 7 | 401–402 | Mercury uttam, vacant 8, Saturn 3, Jupiter 7, Moon manda, Venus and Mercury 1. |
 | 8 | 403–406 | Sun/Venus uttam, Mercury and Saturn manda, Jupiter 4, Jupiter/Saturn 2, Mercury uttam, Mercury 2 and Jupiter 9/12, vacant or manda 2, Mercury 4/12, Rahu 12, Jupiter or Sun manda. |
 | 9 | 407–409 | Friend 5, papi 3 or with Moon, occupied 4, Mercury 5, Venus 3. |
-| 10 | 410–414 | Sun outside 1/7/10 or in 7; Saturn 1/3/4; manda or enemy 3, papi and named placements, Saturn 4 or Venus 1, five-graha placement pattern on p. 414. |
+| 10 | 410–414 | Sun outside 1/7/10 or in 7; Saturn 1/3/4; manda or enemy 3, papi and named placements, Saturn 4 or Venus 1, five-graha placement pattern and empty 2 on p. 414. |
 | 11 | 415–417 | Sun and Mercury 4, Mercury 5, annual Moon 2, Saturn 3. |
 | 12 | 418–422 | Papi, Mercury or Venus in 2/12; Mars or Mercury 4, Sun and Mercury 3, Jupiter uttam. |
 
@@ -547,14 +547,14 @@ papi. The individual flags preserve independently matching conditions.
 ### Jupiter in the seventh and eighth houses
 
 `vv_lal_kitab_jupiter_seventh_eighth_flags` matches 23 criteria from
-printed pp. 278–285. The caller supplies contextual planetary and house
+printed pp. 278–286. The caller supplies contextual planetary and house
 assessments, including a favorable Mars link to house 2. For the seventh-house conditions the explicit empty house 2
 criterion is kept separately from the general graha sleep calculation.
 
 | Natal Jupiter | Criteria |
 |---|---|
 | 7 (pp. 278–282) | Saturn in 7 or 9; Ketu, Mercury or Rahu uttam; Sun in 1; a friend in 1, 2, 5, 9 or 12; empty house 2 and the stronger case with 1 also empty; a named enemy in 2, 5, 7, 9 or 12; Venus manda; Saturn or Mercury in 2, 6 or 12; Saturn or Mercury manda in 9 or 11; Jupiter manda. |
-| 8 (pp. 283–285) | Houses 2 and 4 uttam; Moon uttam with houses 2, 5, 9 and 12 uttam; Venus in 2, 6 or 8; Mercury outside 9; Mars nek or with a favorable link to house 2; Saturn or Mars in 4 or 7; Jupiter manda or surrounded by enemies; Mars manda or bad; a named enemy in 2, 5, 9 or 12; Mercury manda. |
+| 8 (pp. 283–286) | Houses 2 and 4 uttam; Moon uttam with houses 2, 5, 9 and 12 uttam; Venus in 2, 6 or 8; Mercury outside 9; Mars nek or with a favorable link to house 2; Saturn or Mars in 4 or 7; Jupiter manda or surrounded by enemies; Mars manda or bad; a named enemy in 2, 5, 9 or 12; Mercury manda. The continuation on p. 286 adds vacant 12, Rahu manda, Ketu manda and Saturn in 2. |
 
 These passages name Mercury, Venus, Rahu and Saturn assessed as papi
 as enemies. Each flag retains its own criterion.

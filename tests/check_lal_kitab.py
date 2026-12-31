@@ -843,7 +843,7 @@ def check_moon_house_flags(lib):
     ann_fn = lib.vv_lal_kitab_varshphal_house
     ann_fn.argtypes = [i, i, ct.POINTER(i)]
     rng = random.Random(1952372)
-    counts = (8, 11, 7, 8, 5, 5, 6, 11, 5, 11, 4, 5)
+    counts = (8, 11, 7, 8, 5, 5, 6, 11, 5, 12, 4, 5)
     specific = {
         3: [1, 3, 5, 2, 4, 9, 11, 6, 7],
         10: [6, 10, 8, 7, 1, 5, 3, 2, 4],
@@ -899,7 +899,8 @@ def check_moon_house_flags(lib):
                 rules = [su not in (1, 7, 10), su == 7, sa in (1, 4), sa == 3,
                          bad_houses & 4, 3 in (ra, ke), 4 in papi and ve == 7,
                          any(h in (2, 3) for h in papi), any(h in (5, 8) for h in named),
-                         sa == 4 or ve == 1, (ke, ju, su, me) == (4, 5, 6, 8) and ra in (2, 10)]
+                         sa == 4 or ve == 1, (ke, ju, su, me) == (4, 5, 6, 8) and ra in (2, 10),
+                         2 not in chart]
             elif moon == 11:
                 rules = [(su, me) == (4, 4), me == 5, ann.value == 2, sa == 3]
             else:
@@ -2414,7 +2415,13 @@ def check_jupiter_seventh_eighth_flags(lib):
     assert out.value == 8192 | 16384 | 32768 | 131072 | 262144 | 524288 | 1048576 | 2097152 | 4194304
     eighth[:] = [3, 3, 10, 11, 3, 8, 10, 11, 1]
     assert flags(*eighth, 0, 0, 0, 6, ct.byref(out)) == 0
-    assert out.value == 65536 | 131072 | 1048576
+    assert out.value == 65536 | 131072 | 1048576 | 8388608
+    for sa in range(1, 13):
+        for ra in range(1, 13):
+            for bad in (0, 128, 256, 384):
+                eighth[6:8] = [sa, ra]
+                assert flags(*eighth, bad, 0, 0, 0, ct.byref(out)) == 0
+                assert out.value >> 23 == ((12 not in eighth) | ((bad >> 7) << 1) | ((sa == 2) << 3))
     eighth[5] = 6
     assert flags(*eighth, 511, 511, 4095, 31, ct.byref(out)) == 0 and out.value == 0
 

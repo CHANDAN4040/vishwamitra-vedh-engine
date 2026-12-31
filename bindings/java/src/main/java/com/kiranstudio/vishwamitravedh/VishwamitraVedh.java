@@ -339,6 +339,10 @@ public final class VishwamitraVedh {
     public static final int LK_JUPITER_EIGHTH_MARS_MANDA_OR_BAD = 1048576;
     public static final int LK_JUPITER_EIGHTH_ENEMY_REFERENCE = 2097152;
     public static final int LK_JUPITER_EIGHTH_MERCURY_MANDA = 4194304;
+    public static final int LK_JUPITER_EIGHTH_TWELFTH_EMPTY = 8388608;
+    public static final int LK_JUPITER_EIGHTH_RAHU_MANDA = 16777216;
+    public static final int LK_JUPITER_EIGHTH_KETU_MANDA = 33554432;
+    public static final int LK_JUPITER_EIGHTH_SATURN_SECOND = 67108864;
     public static final int LK_JUPITER_NINTH_REFERENCE_CLEAR = 1;
     public static final int LK_JUPITER_NINTH_THIRD_FIFTH_EMPTY = 2;
     public static final int LK_JUPITER_NINTH_FIRST_EMPTY = 4;
@@ -536,6 +540,7 @@ public final class VishwamitraVedh {
     public static final int LK_MOON_TENTH_PAPI_MERCURY_VENUS_5_OR_8 = 256;
     public static final int LK_MOON_TENTH_SATURN_4_OR_VENUS_1 = 512;
     public static final int LK_MOON_TENTH_KETU_4_JUPITER_5_RAHU_2_OR_10_SUN_6_ME_8 = 1024;
+    public static final int LK_MOON_TENTH_SECOND_EMPTY = 2048;
     public static final int LK_MOON_ELEVENTH_SUN_MERCURY_FOURTH = 1;
     public static final int LK_MOON_ELEVENTH_MERCURY_FIFTH = 2;
     public static final int LK_MOON_ELEVENTH_ANNUAL_SECOND = 4;

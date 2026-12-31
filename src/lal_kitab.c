@@ -1582,6 +1582,15 @@ VV_EXPORT int vv_lal_kitab_jupiter_seventh_eighth_flags(int sun, int moon, int m
             result |= VV_LK_JUPITER_EIGHTH_ENEMY_REFERENCE;
         if (manda_grahas & B(ME))
             result |= VV_LK_JUPITER_EIGHTH_MERCURY_MANDA;
+        /* Printed p. 286, before the ninth-house heading. */
+        if (!occupied[12])
+            result |= VV_LK_JUPITER_EIGHTH_TWELFTH_EMPTY;
+        if (manda_grahas & B(RA))
+            result |= VV_LK_JUPITER_EIGHTH_RAHU_MANDA;
+        if (manda_grahas & B(KE))
+            result |= VV_LK_JUPITER_EIGHTH_KETU_MANDA;
+        if (saturn == 2)
+            result |= VV_LK_JUPITER_EIGHTH_SATURN_SECOND;
     }
     *flags = result;
     return VV_OK;
@@ -2223,6 +2232,8 @@ VV_EXPORT int vv_lal_kitab_moon_house_flags(int year_of_life, int sun, int moon,
             result |= VV_LK_MOON_TENTH_SATURN_4_OR_VENUS_1;
         if (ketu == 4 && jupiter == 5 && (rahu == 2 || rahu == 10) && sun == 6 && mercury == 8)
             result |= VV_LK_MOON_TENTH_KETU_4_JUPITER_5_RAHU_2_OR_10_SUN_6_ME_8;
+        if (!occupied[2])
+            result |= VV_LK_MOON_TENTH_SECOND_EMPTY;
         break;
     case 11: /* pp. 415–417 */
         if (sun == 4 && mercury == 4)
