@@ -18,7 +18,7 @@ int main(void) {
             ++matches;
         }
         TEST(s == VV_SM_NO_REFERENCE && !e);
-        TEST(matches == (i >= VV_PM_MOLE ? 0u : i == VV_PM_FINGER_LENGTH ? 2u : 1u));
+        TEST(matches == (i == VV_PM_HISTORY || i == VV_PM_FINGER_LENGTH ? 2u : 1u));
         total += matches;
         for (int state=0; state<VV_PM_PRESENT; ++state) {
             a.state = state;
@@ -29,6 +29,11 @@ int main(void) {
         a.state = VV_PM_PRESENT;
     }
     TEST(total == c.count);
+    size_t cursor = 0;
+    const vv_pm_entry *other;
+    TEST(vv_pm_next(&c,&a,&cursor,&e) == VV_SM_OK);
+    TEST(vv_pm_next(&c,&a,&cursor,&other) == VV_SM_OK);
+    TEST(vv_pm_disagree(e,other) && vv_pm_disagree(other,e));
     a = b;
     b.side = VV_SM_RIGHT;
     TEST(vv_pm_compare(&a,&b,&diff) == VV_SM_OK && !diff);
@@ -41,6 +46,7 @@ int main(void) {
     b.location = "thumb";
     TEST(vv_pm_compare(&a,&b,&diff) == VV_SM_INVALID);
     vv_pm_entry x = c.entries[0], y = x;
+    x.topic = y.topic = a.topic;
     x.question = y.question = "fixture";
     x.answer = "A"; y.answer = "B";
     TEST(vv_pm_disagree(&x,&y));
@@ -53,6 +59,20 @@ int main(void) {
     TEST(vv_pm_next(&c,&a,&k,&e) == VV_SM_OK && e == &x);
     k = 0; x.page = 0;
     TEST(vv_pm_next(&c,&a,&k,&e) == VV_SM_INVALID && !e);
+    double chart[17] = {90}, houses[9] = {1,2,3,4,5,6,7,8,1};
+    vv_sm_reference ref = {"fixture","test",1,4,2,0};
+    vv_pm_chart_match comparison;
+    TEST(vv_pm_compare_chart(chart,houses,&ref,&comparison) == VV_SM_OK);
+    TEST(comparison.same_sign && comparison.grahas_in_palm_sign == 257);
+    chart[0] = 359.99;
+    TEST(vv_pm_compare_chart(chart,houses,&ref,&comparison) == VV_SM_OK);
+    TEST(!comparison.same_sign && comparison.grahas_in_palm_sign == 16);
+    chart[0] = 360;
+    TEST(vv_pm_compare_chart(chart,houses,&ref,&comparison) == VV_SM_INVALID);
+    chart[0] = 0;
+    houses[8] = 1.5;
+    TEST(vv_pm_compare_chart(chart,houses,&ref,&comparison) == VV_SM_INVALID);
+    TEST(!comparison.grahas_in_palm_sign);
     printf("%zu catalog entries checked\n",total);
     return 0;
 }

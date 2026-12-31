@@ -29,5 +29,18 @@ int main(void) {
         printf("hold=%d mirror=%d intensity=%d errors=%d cpu_ms=%.3f\n",hold,flip,light,errors,ms);
         TEST(errors==0 && r.candidates==64 && r.left<=16 && r.right>=111);
     }
+    /* Low contrast, diffuse crease, blank surface, dense texture. */
+    for (int mode=0;mode<4;++mode) {
+        for (int y=0;y<128;++y) for (int x=0;x<128;++x) {
+            int d=y>64 ? y-64 : 64-y;
+            int v=mode==0 ? 32 : 160;
+            if (mode==1 && d<8) v-=24-3*d;
+            if (mode==3 && (x+y)%4==0) v-=45;
+            pixels[y*128+x]=(unsigned char)(x>=16 && x<112 && y>=12 && y<116 ? v : 20);
+        }
+        TEST(vv_pv_detect(pixels,sizeof pixels,128,128,mask,sizeof mask,&r)==VV_PV_RETAKE);
+        TEST(!r.candidates);
+        for (size_t j=0;j<sizeof mask;++j) TEST(!mask[j]);
+    }
     return 0;
 }

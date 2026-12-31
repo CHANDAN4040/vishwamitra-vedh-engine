@@ -13,7 +13,7 @@ enum vv_pm_topic {
     VV_PM_CONCH, VV_PM_DISC, VV_PM_TRIANGLE, VV_PM_FINGER_LENGTH, VV_PM_JOINTS,
     VV_PM_NAIL_LONG, VV_PM_NAIL_SHORT, VV_PM_NAIL_FLAT, VV_PM_FOREHEAD,
     VV_PM_EYES, VV_PM_NOSE, VV_PM_EARS, VV_PM_CHIN, VV_PM_DARK_SPOT,
-    VV_PM_MOLE, VV_PM_BIRTHMARK, VV_PM_TRIDENT, VV_PM_COUNT
+    VV_PM_MOLE, VV_PM_BIRTHMARK, VV_PM_TRIDENT, VV_PM_HISTORY, VV_PM_COUNT
 };
 
 typedef struct {
@@ -38,6 +38,17 @@ static inline vv_pm_catalog vv_pm_default(void) {
 #define VV_PM_C(t,c,p,e,h,s) {VV_PM_##t,"Palmistry for All","Cheiro, 1916",c,p,0,{e,h,s},NULL,NULL}
 #define VV_PM_B(t,c,v,e,h,s) {VV_PM_##t,"Brihat Samhita","N. Chidambaram Iyer, 1884 (Wisdomlib)",c,0,v,{e,h,s},NULL,NULL}
     static const vv_pm_entry entries[] = {
+        {VV_PM_TRIDENT,"Indian Palmistry","1895","Figure 10",32,0,
+         {"Trident","त्रिशूल","त्रिशूलम्"},NULL,NULL},
+        {VV_PM_MOLE,"The Interpretation of Dreams and Moles","Edinburgh, Booksellers (Wikisource scan)",
+         "A Treatise on Moles",9,0,{"Mole","तिल","तिलकः"},NULL,NULL},
+        {VV_PM_BIRTHMARK,"Diversions of a Naturalist","Lankester, 1915","XL",396,0,
+         {"Birthmark (critique)","जन्मचिह्न (समीक्षा)","जन्मचिह्नम् (समीक्षा)"},NULL,NULL},
+        {VV_PM_HISTORY,"Indian Palmistry","1895","Figure 10",32,0,
+         {"Palm divination","हस्तफल","हस्तफलम्"},"palm.forecasting","traditional.claim"},
+        {VV_PM_HISTORY,"Diversions of a Naturalist","Lankester, 1915","XXXVII",374,0,
+         {"Palm divination (critique)","हस्तफल (समीक्षा)","हस्तफलम् (समीक्षा)"},
+         "palm.forecasting","evidence.rejected"},
         VV_PM_C(LIFE,"I.III",36,"Life line","जीवन रेखा","जीवनरेखा"),
         VV_PM_C(HEAD,"I.II",8,"Head line","मस्तिष्क रेखा","मस्तिष्करेखा"),
         VV_PM_C(HEART,"I.VII",67,"Heart line","हृदय रेखा","हृदयरेखा"),
@@ -73,7 +84,7 @@ static inline vv_pm_catalog vv_pm_default(void) {
     };
 #undef VV_PM_C
 #undef VV_PM_B
-    const vv_pm_catalog catalog = {1, 1, entries, sizeof entries / sizeof entries[0]};
+    const vv_pm_catalog catalog = {1, 2, entries, sizeof entries / sizeof entries[0]};
     return catalog;
 }
 
@@ -126,6 +137,36 @@ static inline enum vv_sm_status vv_pm_compare(const vv_pm_observation *a,
     if (a->state < VV_PM_ABSENT || b->state < VV_PM_ABSENT) return VV_SM_MISSING;
     if (a->side == b->side) return a->state == b->state ? VV_SM_INVALID : VV_SM_CONFLICT;
     *different = a->state != b->state;
+    return VV_SM_OK;
+}
+
+/* Use a successful vv_chart_ex result and the corresponding nine whole-sign
+ * natal houses returned by vv_lal_kitab_chart for the same birth data. */
+typedef struct {
+    int natal_sign, palm_sign, same_sign;
+    unsigned grahas_in_palm_sign;
+} vv_pm_chart_match;
+
+static inline enum vv_sm_status vv_pm_compare_chart(const double chart[17],
+        const double houses[9], const vv_sm_reference *ref, vv_pm_chart_match *out) {
+    const vv_pm_chart_match empty = {0,0,0,0};
+    if (!out) return VV_SM_INVALID;
+    *out = empty;
+    if (!chart || !houses || !ref || !ref->work) return VV_SM_MISSING;
+    if (!(chart[0] >= 0 && chart[0] < 360) ||
+        ref->rising_sign < 1 || ref->rising_sign > 12) return VV_SM_INVALID;
+    int natal = 1 + (int)(chart[0]/30);
+    unsigned mask = 0;
+    for (int i=0;i<9;++i) {
+        if (!(houses[i]>=1 && houses[i]<=12) || (int)houses[i]!=houses[i])
+            return VV_SM_INVALID;
+        int sign = 1 + (natal + (int)houses[i] - 2) % 12;
+        if (sign == ref->rising_sign) mask |= 1u << i;
+    }
+    out->natal_sign = natal;
+    out->palm_sign = ref->rising_sign;
+    out->same_sign = natal == ref->rising_sign;
+    out->grahas_in_palm_sign = mask;
     return VV_SM_OK;
 }
 #endif
