@@ -606,7 +606,7 @@ or when the caller supplies 0. This is a traditional reference.
 
 `vv_lal_kitab_pair_context_flags` takes nine house numbers in natal chart
 order. Each bit reports one condition from the 1952 transcription.
-Multiple bits can match. Zero means none of these seven conditions is
+Multiple bits can match. Zero means none of these 18 conditions is
 present. The page lookup remains independent of this mask.
 
 | Bit value | Condition | Printed page |
@@ -618,6 +618,17 @@ present. The page lookup remains independent of this mask.
 | 16 | Mercury and Rahu together in 7, 10 or 11 | 900 |
 | 32 | Mercury and Rahu together in 1, 4, 8 or 9 | 900 |
 | 64 | Mercury and Rahu together in 12 | 900 |
+| 128 | Venus and Mars in 10 with house 2 occupied | 861 |
+| 256 | Venus and Mercury in 9 with Moon, Ketu or Jupiter in 1, 3, 6, 7, 9 or 11 | 865 |
+| 512 | Venus and Saturn in 4 with Sun in 10 (example) | 871 |
+| 1024 | Venus and Rahu in 3 (placement only, no age calculation) | 876 |
+| 2048 | Venus and Ketu in 1 with Mars in 4 | 878 |
+| 4096 | Mars and Rahu in 10 with Ketu in 4 and Sun in 6 (example) | 894 |
+| 8192 | Mars with Ketu and Venus with Saturn (each pair shares a house) | 895 |
+| 16384 | Mercury and Saturn in 4 joined by Moon | 898 |
+| 32768 | Mercury and Ketu together in 3 or 11 | 903 |
+| 65536 | Saturn and Rahu in 7 with Venus in 4, 8 or 9 | 906 |
+| 131072 | Saturn and Ketu in 8 (placement only) | 908 |
 
 The four Mercury–Rahu groups partition the twelve houses. Additional
 occupants in a shared house are allowed. The mask carries no prediction.
@@ -710,7 +721,12 @@ the Saturn both-uttam flag reports that premise alone, not the additional
 Sun condition. The Ketu house 7/8/12 flag identifies the grouped passage;
 the shared house retains the distinction. The pair index still covers
 all 36 pairs. Of these, 21 have selected dedicated chapter premises
-and 15 lack dedicated pair APIs. These are partial readings.
+via the Jupiter, Sun and Moon families. The context mask above adds
+selected tests for 14 other pairs. Venus–Rahu and Saturn–Ketu currently
+have placement tests only. Rahu–Ketu has a separate node helper, not
+a same-house reading. These are partial readings. Examples identify a
+configuration only. In particular p. 906 also describes a caller-assessed
+Venus condition which cannot be inferred from its house alone.
 
 ### Moon conjunction premises (six additional pairs)
 

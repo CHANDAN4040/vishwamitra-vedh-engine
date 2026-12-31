@@ -626,11 +626,47 @@ def check_pair_context(lib):
     f.argtypes = [ct.c_int] * 9 + [ct.POINTER(ct.c_int)]
     out = ct.c_int()
     def check(chart, expected):
+        su, mo, me, ve, ma, ju, sa, ra, ke = chart
+        tests = (
+            ve == ma == 10 and 2 in chart,
+            ve == me == 9 and bool({mo, ke, ju} & {1, 3, 6, 7, 9, 11}),
+            ve == sa == 4 and su == 10,
+            ve == ra == 3,
+            ve == ke == 1 and ma == 4,
+            ma == ra == 10 and (ke, su) == (4, 6),
+            ma == ke and ve == sa,
+            me == sa == mo == 4,
+            me == ke and me in (3, 11),
+            sa == ra == 7 and ve in (8, 9, 4),
+            sa == ke == 8,
+        )
+        expected |= sum(128 << i for i, match in enumerate(tests) if match)
         assert f(*chart, ct.byref(out)) == 0
         assert out.value == expected, (chart, expected, out.value)
 
-    # Independent per-house table, including separated pairs.
     by_house = (32, 8, 8, 32, 8, 8, 16, 32, 32, 16, 16, 64)
+    # Vary every body in each example, including third-body exclusions.
+    for example in (
+        [2,5,6,10,10,5,5,5,5], [5,5,9,9,5,3,5,5,5],
+        [10,5,6,4,5,5,4,5,5], [5,5,6,3,5,5,5,3,5],
+        [5,5,6,1,4,5,5,5,1], [6,5,6,5,10,5,5,10,4],
+        [5,5,6,4,7,5,4,5,7], [5,4,4,5,5,5,4,5,5],
+        [5,5,11,5,5,5,5,5,11], [5,5,6,8,5,5,7,7,5],
+        [5,5,6,5,5,5,8,5,8],
+    ):
+        for body, house in product(range(9), range(1, 13)):
+            chart = example.copy()
+            chart[body] = house
+            su, mo, me, ve, ma, ju, sa, ra, ke = chart
+            low = by_house[me-1] if me == ra else 0
+            if me == ma == 2 and 8 not in chart:
+                low |= 1
+            if me == ma == 3 and ve == 9:
+                low |= 2
+            if ma == sa == 10 and mo == 4:
+                low |= 4
+            check(chart, low)
+    # Independent per-house table, including separated pairs.
     for me, ra in product(range(1, 13), repeat=2):
         check([1, 1, me, 1, 1, 1, 1, ra, 1], by_house[me-1] if me == ra else 0)
     for me, ma, ve in product(range(1, 13), repeat=3):
