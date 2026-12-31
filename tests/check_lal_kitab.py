@@ -620,6 +620,36 @@ def check_planet_references(lib):
     assert mercury(1, None) == -1
 
 
+def check_pair_context(lib):
+    from itertools import product
+    f = lib.vv_lal_kitab_pair_context_flags
+    f.argtypes = [ct.c_int] * 9 + [ct.POINTER(ct.c_int)]
+    out = ct.c_int()
+    def check(chart, expected):
+        assert f(*chart, ct.byref(out)) == 0
+        assert out.value == expected, (chart, expected, out.value)
+
+    # Independent per-house table, including separated pairs.
+    by_house = (32, 8, 8, 32, 8, 8, 16, 32, 32, 16, 16, 64)
+    for me, ra in product(range(1, 13), repeat=2):
+        check([1, 1, me, 1, 1, 1, 1, ra, 1], by_house[me-1] if me == ra else 0)
+    for me, ma, ve in product(range(1, 13), repeat=3):
+        expected = int(me == ma == 2 and ve != 8) | (2 if me == ma == 3 and ve == 9 else 0)
+        check([1, 1, me, ve, ma, 1, 1, me % 12 + 1, 1], expected)
+    for ma, sa, mo in product(range(1, 13), repeat=3):
+        check([1, mo, 1, 1, ma, 1, sa, 2, 1], 4 if ma == sa == 10 and mo == 4 else 0)
+    for body in range(9):
+        chart = [1, 1, 2, 1, 2, 1, 1, 3, 1]
+        chart[body] = 8
+        check(chart, 0)
+        for invalid in (0, 13):
+            chart[body] = invalid
+            out.value = 42
+            assert f(*chart, ct.byref(out)) == -1 and out.value == 42
+    check([1, 4, 12, 1, 10, 1, 10, 12, 1], 4 | 64)
+    check([1, 1, 3, 9, 3, 1, 1, 3, 1], 2 | 8)
+    assert f(*([1] * 9), None) == -1
+
 def check_pair_readings(lib):
     i = ct.c_int
     page = lib.vv_lal_kitab_pair_page
@@ -3269,6 +3299,7 @@ def main(library):
     check_planet_references(lib)
     check_saturn_eye_conditions(lib)
     check_phaladesh_pages(lib)
+    check_pair_context(lib)
     check_pair_readings(lib)
     check_jupiter_pair_flags(lib)
     check_group_reading_pages(lib)

@@ -919,6 +919,31 @@ VV_EXPORT int vv_lal_kitab_pair_placement(int grahas, int first_house, int secon
     return VV_INVALID;
 }
 
+VV_EXPORT int vv_lal_kitab_pair_context_flags(int sun, int moon, int mercury, int venus,
+                                             int mars, int jupiter, int saturn, int rahu,
+                                             int ketu, int *flags) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!flags || read_houses(in, h, occ) != VV_OK) return VV_INVALID;
+    int bits = 0;
+    if (h[ME] == 2 && h[MA] == 2 && !occ[8])
+        bits |= VV_LK_PAIR_ME_MA_2_EMPTY_8;
+    if (h[ME] == 3 && h[MA] == 3 && h[VE] == 9)
+        bits |= VV_LK_PAIR_ME_MA_3_VE_9;
+    if (h[MA] == 10 && h[SA] == 10 && h[MO] == 4)
+        bits |= VV_LK_PAIR_MA_SA_10_MO_4;
+    if (h[ME] == h[RA]) {
+        switch (h[ME]) {
+        case 2: case 3: case 5: case 6: bits |= VV_LK_PAIR_ME_RA_2_3_5_6; break;
+        case 7: case 10: case 11: bits |= VV_LK_PAIR_ME_RA_7_10_11; break;
+        case 1: case 4: case 8: case 9: bits |= VV_LK_PAIR_ME_RA_1_4_8_9; break;
+        case 12: bits |= VV_LK_PAIR_ME_RA_12; break;
+        }
+    }
+    *flags = bits;
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_node_helper(int house, int adverse, int *helper) {
     static const int helpers[12] = {[0] = B(SU), [3] = B(JU), [6] = B(SA), [9] = B(MA)};
     if (!helper || house < 1 || house > 12 || (adverse != 0 && adverse != 1))

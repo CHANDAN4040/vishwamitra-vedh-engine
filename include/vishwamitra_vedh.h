@@ -594,6 +594,23 @@ VV_API int vv_lal_kitab_pair_page(int grahas, int *printed_page);
 VV_API int vv_lal_kitab_pair_placement(int grahas, int first_house, int second_house,
                                        double out[3]);
 
+/* Additional chart conditions, printed pp. 880–881, 889 and 899–900. */
+enum {
+    VV_LK_PAIR_ME_MA_2_EMPTY_8 = 1,
+    VV_LK_PAIR_ME_MA_3_VE_9 = 2,
+    VV_LK_PAIR_MA_SA_10_MO_4 = 4,
+    VV_LK_PAIR_ME_RA_2_3_5_6 = 8,
+    VV_LK_PAIR_ME_RA_7_10_11 = 16,
+    VV_LK_PAIR_ME_RA_1_4_8_9 = 32,
+    VV_LK_PAIR_ME_RA_12 = 64
+};
+
+/* OR of matching VV_LK_PAIR_* criteria. Supply all nine houses (1–12)
+ * in chart order. Extra occupants are allowed except in the empty house. */
+VV_API int vv_lal_kitab_pair_context_flags(int sun, int moon, int mercury, int venus,
+                                             int mars, int jupiter, int saturn, int rahu,
+                                             int ketu, int *flags);
+
 /* Rahu–Ketu chapter, pp. 914–915. For a caller-assessed adverse node
  * effect in a house, return the listed helper in chart-order bits.
  * Zero if not assessed adverse or if the house has no entry. */

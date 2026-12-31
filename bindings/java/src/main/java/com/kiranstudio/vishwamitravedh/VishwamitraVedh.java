@@ -158,6 +158,13 @@ public final class VishwamitraVedh {
     public static final int LK_SATURN_NINTH_FRIEND_SECOND = 32;
     public static final int LK_SATURN_ELEVENTH_PAP_THIRD_OR_FRIEND_FIRST = 64;
     public static final int LK_SATURN_TWELFTH_FRIEND_OR_KAYAM = 128;
+    public static final int LK_PAIR_ME_MA_2_EMPTY_8 = 1;
+    public static final int LK_PAIR_ME_MA_3_VE_9 = 2;
+    public static final int LK_PAIR_MA_SA_10_MO_4 = 4;
+    public static final int LK_PAIR_ME_RA_2_3_5_6 = 8;
+    public static final int LK_PAIR_ME_RA_7_10_11 = 16;
+    public static final int LK_PAIR_ME_RA_1_4_8_9 = 32;
+    public static final int LK_PAIR_ME_RA_12 = 64;
     public static final int LK_EXTRA_JU_SU_RA_5 = 1;
     public static final int LK_EXTRA_JU_SU_KE_5 = 2;
     public static final int LK_EXTRA_JU_MO_VE_7 = 4;
@@ -1696,6 +1703,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabAnalysis(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabPairPage(int grahas);
     public static native double[] lalKitabPairPlacement(int grahas, int first_house, int second_house);
+    public static native double[] lalKitabPairContextFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabNodeHelper(int house, int adverse);
     public static native double[] lalKitabSunJupiterYear(int sun_house, int jupiter_house);
     public static native double[] lalKitabGroupPage(int grahas);

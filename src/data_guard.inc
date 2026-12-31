@@ -74,6 +74,7 @@
 #undef vv_lal_kitab_analysis
 #undef vv_lal_kitab_pair_page
 #undef vv_lal_kitab_pair_placement
+#undef vv_lal_kitab_pair_context_flags
 #undef vv_lal_kitab_node_helper
 #undef vv_lal_kitab_sun_jupiter_year
 #undef vv_lal_kitab_group_page
@@ -469,6 +470,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_rin_confirmed, (int placement_rin, int m
 VV_GUARD_RESULT(read, int, vv_lal_kitab_analysis, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[6]), vv_impl_lal_kitab_analysis(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_pair_page, (int grahas, int *printed_page), vv_impl_lal_kitab_pair_page(grahas, printed_page))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_pair_placement, (int grahas, int first_house, int second_house, double out[3]), vv_impl_lal_kitab_pair_placement(grahas, first_house, second_house, out))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_pair_context_flags, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int *flags), vv_impl_lal_kitab_pair_context_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, flags))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_node_helper, (int house, int adverse, int *helper), vv_impl_lal_kitab_node_helper(house, adverse, helper))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_sun_jupiter_year, (int sun_house, int jupiter_house, int *last_year), vv_impl_lal_kitab_sun_jupiter_year(sun_house, jupiter_house, last_year))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_group_page, (int grahas, int *printed_page), vv_impl_lal_kitab_group_page(grahas, printed_page))
@@ -852,6 +854,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_analysis vv_impl_lal_kitab_analysis
 #define vv_lal_kitab_pair_page vv_impl_lal_kitab_pair_page
 #define vv_lal_kitab_pair_placement vv_impl_lal_kitab_pair_placement
+#define vv_lal_kitab_pair_context_flags vv_impl_lal_kitab_pair_context_flags
 #define vv_lal_kitab_node_helper vv_impl_lal_kitab_node_helper
 #define vv_lal_kitab_sun_jupiter_year vv_impl_lal_kitab_sun_jupiter_year
 #define vv_lal_kitab_group_page vv_impl_lal_kitab_group_page
