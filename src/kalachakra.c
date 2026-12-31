@@ -36,6 +36,13 @@ static const signed char runs[2][8][9] = {
 static const signed char group_of[27] = {0, 1, 0, 2, 3, 3, 0, 1, 0, 2, 3, 3, 0, 1,
                                          0, 2, 3, 3, 0, 1, 0, 2, 3, 3, 0, 1, 1};
 
+/* Absolute pada 0..107, using the same direction as the dasha. */
+int vv_kalachakra_amsa(int pada) {
+    static const int other[12] = {7,6,5,3,4,2,1,0,11,10,9,8};
+    const int sign = pada % 12;
+    return group_of[pada / 4] < 2 ? sign : other[sign];
+}
+
 static int sign_at(int cycle, int position) {
     position %= 72;
     return runs[cycle][position / 9][position % 9];

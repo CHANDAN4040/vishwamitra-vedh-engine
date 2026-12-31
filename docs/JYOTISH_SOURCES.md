@@ -31,8 +31,25 @@ Schemes of `vv_varga_ex` (names as in Jagannatha Hora):
 | `VV_VARGA_KASHINATHA` | 2 | the sign lord's two signs in Kashinatha's order, reversed in even signs |
 | `VV_VARGA_NADI` | 9 | fire and air forward from Aries and Libra, earth and water backward from Capricorn and Cancer (Rangacharya's Krishna Mishra, Sanjay Rath's nadi navamsha) |
 
-Not implemented, for want of a primary statement of the rule: Raman's hora
-(1st/11th by day and night), Kalachakra navamsha, the D10 even-sign variants.
+The optional `VV_VARGA_RAMAN_HORA` (D2) follows the
+[2005 Raman Hora worked discussion](https://www.indiadivine.org/content/topic/1230118-multiple-replies-re-new-method-for-understanding-finances-raman-hora-brilliant/).
+The first 15 degrees use the natal ruler and the remainder uses the
+eleventh ruler. Odd signs use the day then night domicile, even signs
+reverse that order. The Sun and Moon have one domicile each. The tests
+include the discussion's Pisces, Virgo and Scorpio examples. This identifies
+the specific modern scheme without attributing its authorship to B.V. Raman.
+
+Kalachakra D9 follows the [Saravali amsa table](https://saravali.github.io/astrology/kala_motion.html)
+for the Moon, using the nakshatra groups in `src/kalachakra.c`.
+Applying the mapping to each chart point and retaining the fractional
+part are engine conventions.
+
+The two optional D10 variants specify counting directions explicitly.
+For even natal signs the first part starts at the inclusive ninth counted
+forward or backward, then successive signs run backward. For Taurus this
+gives Capricorn or Virgo respectively. Both keep degrees within each
+part increasing. These are configurable calculations without a claim
+of classical authority. The default BPHS calculation stays unchanged.
 
 ## Combustion (`vv_combustion`, `vv_combustion_orbs`)
 
