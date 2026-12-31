@@ -4755,7 +4755,7 @@ int vv_moid(int body, int target, double tt, double out[5]);
 Library version, "MAJOR.MINOR.PATCH".
 
 ```c
-#define VV_VERSION_STRING "1.1.0"
+#define VV_VERSION_STRING "1.2.0"
 const char *vv_version(void);
 ```
 

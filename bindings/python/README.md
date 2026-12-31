@@ -2,7 +2,10 @@
 
 Python bindings for the [Vishwamitra Vedh](https://github.com/CHANDAN4040/vishwamitra-vedh-engine)
 astronomy engine. The wheel contains the native library and the DE440 data
-pack (1550–2649), so it works offline after `pip install vishwamitra-vedh`.
+pack (1550–2649), so it works offline after `pip install vishwamitra-vedh`. It is the High
+Precision pack (a 54 MB wheel, 134 MB installed); for the 23.5 MB Lite pack
+install from source with
+`pip install --no-binary vishwamitra-vedh -Ccmake.define.VV_USE_PRECISE=OFF vishwamitra-vedh`.
 
 ```python
 import vishwamitra_vedh as vv

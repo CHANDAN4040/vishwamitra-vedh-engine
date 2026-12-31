@@ -81,7 +81,10 @@ def test_binding_parity_and_failed_reload(tmp_path):
         # An OMM (JSON) through the text satellite API.
         'satellite_omm': vv.sat_observe(OMM, 2454730.1, 28.6139, 77.209, 216, 1010, 10, 1)[0],
     }
-    fixture = Path(__file__).resolve().parents[3] / 'tests' / 'binding_parity.tsv'
+    # The bundled pack is High Precision (134 MB) by default, or Lite (23.5 MB).
+    precise = vv.data_pack_info(0)[0] > 5e7
+    fixture = (Path(__file__).resolve().parents[3] / 'tests' /
+               ('binding_parity_precise.tsv' if precise else 'binding_parity.tsv'))
     for row in fixture.read_text(encoding='ascii').splitlines():
         if row.startswith('#'):
             continue

@@ -3343,7 +3343,7 @@ VV_API int vv_moid(int body, int target, double tt, double out[5]);
  * else the file named by the VISHWAMITRA_VEDH_DATA environment variable.
  * Functions that need missing data return VV_INVALID. */
 /* Library version, "MAJOR.MINOR.PATCH". */
-#define VV_VERSION_STRING "1.1.0"
+#define VV_VERSION_STRING "1.2.0"
 VV_API const char *vv_version(void);
 
 /* Geometric target minus center from a single NAIF DAF/SPK (.bsp) kernel.

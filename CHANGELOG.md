@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2027-01-01)
+
+- Data packs: CMake builds and the Python wheel now carry the High Precision
+  DE440 pack (134 MB, a 54 MB wheel); `VV_USE_PRECISE=OFF` keeps the 23.5 MB
+  Lite pack. The npm package stays on Lite.
+- The binding parity values are checked with both packs.
 
 - Add 101 selected Mercury house premises and the printed weighted Mercury reference calculation (pp. 541–588); preserve caller assessments and document scope.
 
