@@ -594,7 +594,7 @@ VV_API int vv_lal_kitab_pair_page(int grahas, int *printed_page);
 VV_API int vv_lal_kitab_pair_placement(int grahas, int first_house, int second_house,
                                        double out[3]);
 
-/* Additional chart conditions, printed pp. 880–881, 889 and 899–900. */
+/* Additional chart conditions, printed pp. 861–908. */
 enum {
     VV_LK_PAIR_ME_MA_2_EMPTY_8 = 1,
     VV_LK_PAIR_ME_MA_3_VE_9 = 2,
@@ -602,7 +602,18 @@ enum {
     VV_LK_PAIR_ME_RA_2_3_5_6 = 8,
     VV_LK_PAIR_ME_RA_7_10_11 = 16,
     VV_LK_PAIR_ME_RA_1_4_8_9 = 32,
-    VV_LK_PAIR_ME_RA_12 = 64
+    VV_LK_PAIR_ME_RA_12 = 64,
+    VV_LK_PAIR_VE_MA_10_OCC_2 = 128,
+    VV_LK_PAIR_VE_ME_9_SUPPORT = 256,
+    VV_LK_PAIR_VE_SA_4_SU_10 = 512,
+    VV_LK_PAIR_VE_RA_3 = 1024,
+    VV_LK_PAIR_VE_KE_1_MA_4 = 2048,
+    VV_LK_PAIR_MA_RA_10_KE_4_SU_6 = 4096,
+    VV_LK_PAIR_MA_KE_VE_SA = 8192,
+    VV_LK_PAIR_ME_SA_4_MO_4 = 16384,
+    VV_LK_PAIR_ME_KE_3_11 = 32768,
+    VV_LK_PAIR_SA_RA_7_VE_4_8_9 = 65536,
+    VV_LK_PAIR_SA_KE_8 = 131072
 };
 
 /* OR of matching VV_LK_PAIR_* criteria. Supply all nine houses (1–12)

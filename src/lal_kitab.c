@@ -940,6 +940,29 @@ VV_EXPORT int vv_lal_kitab_pair_context_flags(int sun, int moon, int mercury, in
         case 12: bits |= VV_LK_PAIR_ME_RA_12; break;
         }
     }
+    if (h[VE] == 10 && h[MA] == 10 && occ[2])
+        bits |= VV_LK_PAIR_VE_MA_10_OCC_2;
+    if (h[VE] == 9 && h[ME] == 9 &&
+        ((occ[1] | occ[3] | occ[6] | occ[7] | occ[9] | occ[11]) & (B(MO) | B(KE) | B(JU))))
+        bits |= VV_LK_PAIR_VE_ME_9_SUPPORT;
+    if (h[VE] == 4 && h[SA] == 4 && h[SU] == 10)
+        bits |= VV_LK_PAIR_VE_SA_4_SU_10;
+    if (h[VE] == 3 && h[RA] == 3)
+        bits |= VV_LK_PAIR_VE_RA_3;
+    if (h[VE] == 1 && h[KE] == 1 && h[MA] == 4)
+        bits |= VV_LK_PAIR_VE_KE_1_MA_4;
+    if (h[MA] == 10 && h[RA] == 10 && h[KE] == 4 && h[SU] == 6)
+        bits |= VV_LK_PAIR_MA_RA_10_KE_4_SU_6;
+    if (h[MA] == h[KE] && h[VE] == h[SA])
+        bits |= VV_LK_PAIR_MA_KE_VE_SA;
+    if (h[ME] == 4 && h[SA] == 4 && h[MO] == 4)
+        bits |= VV_LK_PAIR_ME_SA_4_MO_4;
+    if (h[ME] == h[KE] && (h[ME] == 3 || h[ME] == 11))
+        bits |= VV_LK_PAIR_ME_KE_3_11;
+    if (h[SA] == 7 && h[RA] == 7 && (h[VE] == 4 || h[VE] == 8 || h[VE] == 9))
+        bits |= VV_LK_PAIR_SA_RA_7_VE_4_8_9;
+    if (h[SA] == 8 && h[KE] == 8)
+        bits |= VV_LK_PAIR_SA_KE_8;
     *flags = bits;
     return VV_OK;
 }

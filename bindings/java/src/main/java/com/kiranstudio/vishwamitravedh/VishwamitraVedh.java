@@ -165,6 +165,17 @@ public final class VishwamitraVedh {
     public static final int LK_PAIR_ME_RA_7_10_11 = 16;
     public static final int LK_PAIR_ME_RA_1_4_8_9 = 32;
     public static final int LK_PAIR_ME_RA_12 = 64;
+    public static final int LK_PAIR_VE_MA_10_OCC_2 = 128;
+    public static final int LK_PAIR_VE_ME_9_SUPPORT = 256;
+    public static final int LK_PAIR_VE_SA_4_SU_10 = 512;
+    public static final int LK_PAIR_VE_RA_3 = 1024;
+    public static final int LK_PAIR_VE_KE_1_MA_4 = 2048;
+    public static final int LK_PAIR_MA_RA_10_KE_4_SU_6 = 4096;
+    public static final int LK_PAIR_MA_KE_VE_SA = 8192;
+    public static final int LK_PAIR_ME_SA_4_MO_4 = 16384;
+    public static final int LK_PAIR_ME_KE_3_11 = 32768;
+    public static final int LK_PAIR_SA_RA_7_VE_4_8_9 = 65536;
+    public static final int LK_PAIR_SA_KE_8 = 131072;
     public static final int LK_EXTRA_JU_SU_RA_5 = 1;
     public static final int LK_EXTRA_JU_SU_KE_5 = 2;
     public static final int LK_EXTRA_JU_MO_VE_7 = 4;
