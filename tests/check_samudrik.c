@@ -31,5 +31,27 @@ int main(void) {
         CHECK(vv_sm_lookup(m, 1, h, &r) == VV_SM_OK);
         CHECK(r.rising_sign == 1 + (sign - h + 12) % 12);
     }
+    vv_sm_trace trace;
+    vv_sm_mark rows[] = {{VV_SM_GRAHA, VV_SM_RIGHT, 5, 1, VV_MOON},
+                         {VV_SM_SIGN, VV_SM_RIGHT, 12, 1, 3},
+                         {VV_SM_SIGN, VV_SM_RIGHT, 12, 1, 3}};
+    CHECK(vv_sm_explain(rows, 3, 5, &r, &trace) == VV_SM_OK);
+    CHECK(trace.sign_row == 2 && trace.graha_row == 1 && !trace.error_row);
+    CHECK(trace.sign_rule && trace.graha_rule);
+    CHECK(vv_sm_explain(rows, 3, 6, &r, &trace) == VV_SM_NO_REFERENCE);
+    CHECK(trace.error_row == 1 && !trace.sign_rule && !trace.graha_rule && !r.page);
+    rows[2].value = 4;
+    CHECK(vv_sm_explain(rows, 3, 5, &r, &trace) == VV_SM_CONFLICT);
+    CHECK(trace.error_row == 3 && trace.related_row == 2);
+    rows[2].side = VV_SM_LEFT;
+    CHECK(vv_sm_explain(rows, 3, 5, &r, &trace) == VV_SM_MIXED_HANDS);
+    CHECK(trace.error_row == 3 && trace.related_row == 1);
+    rows[0].value = -1;
+    CHECK(vv_sm_explain(rows, 2, 5, &r, &trace) == VV_SM_INVALID);
+    CHECK(trace.error_row == 1 && !trace.related_row);
+    CHECK(vv_sm_explain(rows+1, 1, 5, &r, &trace) == VV_SM_OK);
+    CHECK(trace.sign_row == 1 && !trace.graha_rule && !trace.error_row);
+    CHECK(vv_sm_explain(NULL, 0, 5, &r, &trace) == VV_SM_MISSING);
+    CHECK(!trace.sign_row && !trace.error_row && !r.page);
     return 0;
 }
