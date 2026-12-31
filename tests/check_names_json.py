@@ -58,6 +58,19 @@ def main(path):
     assert nadi(90.05)[0] == 1 and nadi(120.05)[0] == 150 and nadi(330.05)[0] == 76
     # JSON.
     lib.vv_chart_json.argtypes = [D, D, D, I, P(ct.c_char_p)]
+    import locale
+    saved = locale.setlocale(locale.LC_NUMERIC)
+    try:
+        for loc in ('C', 'de_DE.UTF-8', 'German_Germany.1252', 'fr_FR.UTF-8'):
+            try:
+                locale.setlocale(locale.LC_NUMERIC, loc)
+            except locale.Error:
+                continue
+            s = ct.c_char_p()
+            assert lib.vv_chart_json(2461042, 28.6, 77.2, LAHIRI, ct.byref(s)) == 0
+            assert json.loads(s.value)['latitude'] == 28.6
+    finally:
+        locale.setlocale(locale.LC_NUMERIC, saved)
     rng = random.Random(8)
     for _ in range(40):
         jd = jd_of(1950, 1, 1) + rng.uniform(0, 30000)

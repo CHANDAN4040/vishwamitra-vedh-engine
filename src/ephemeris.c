@@ -126,7 +126,12 @@ int vv_precise_earth_j2000(double tt, double out[3], double rate[3]) {
 
 double vv_wrap(double degree) {
     double result = fmod(degree, 360);
-    return result < 0 ? result + 360 : result;
+    if (result < 0) {
+        result += 360;
+        /* Preserve the side of the boundary when addition rounds up. */
+        if (result == 360) return nextafter(360.0, 0.0);
+    }
+    return result;
 }
 
 double vv_signed_angle(double degree) {

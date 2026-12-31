@@ -201,14 +201,26 @@ static int interpolate(double jd, double out[6], double *ut1_error, int *ut1_fla
         *ut1_error = 0;
         *ut1_flags = VV_UNC_DELTA_T_OBSERVED;
     }
+    /* Across missing days a jump need not coincide with the right row.
+     * Put both samples on the requested day's UTC offset before weighting.
+     * Retain the measured-step fallback for unlisted future leaps. */
+    int left = 0, right = 0, at = 0;
+    const int leap_gap = n == 2 && rows[hi].mjd - rows[lo].mjd > 1.0 &&
+        vv_leap_seconds(2400000.5 + rows[lo].mjd, &left) == VV_OK &&
+        vv_leap_seconds(2400000.5 + rows[hi].mjd, &right) == VV_OK &&
+        left != right && vv_leap_seconds(jd, &at) == VV_OK;
     for (int i = 0; i < n; ++i) {
         const eop_row *r = &rows[first + i];
         double w = 1;
         for (int j = 0; j < n; ++j)
             if (j != i) w *= (mjd - rows[first + j].mjd) / (r->mjd - rows[first + j].mjd);
         double dut1 = r->dut1;
-        if (dut1 - rows[lo].dut1 > 0.5) dut1 -= 1;
-        if (dut1 - rows[lo].dut1 < -0.5) dut1 += 1;
+        if (leap_gap) {
+            dut1 += at - (i == 0 ? left : right);
+        } else {
+            if (dut1 - rows[lo].dut1 > 0.5) dut1 -= 1;
+            if (dut1 - rows[lo].dut1 < -0.5) dut1 += 1;
+        }
         const double v[6] = {r->xp, r->yp, dut1, r->lod, r->dx / 1000, r->dy / 1000};
         for (int k = 0; k < 6; ++k) out[k] += w * v[k];
         if (ut1_error && w != 0) {
