@@ -170,6 +170,16 @@ export const CONSTANTS = {
  "VV_LK_PAIR_ME_KE_3_11": 32768,
  "VV_LK_PAIR_SA_RA_7_VE_4_8_9": 65536,
  "VV_LK_PAIR_SA_KE_8": 131072,
+ "VV_LK_MATCH_EXACT": 1,
+ "VV_LK_MATCH_SUBSET": 2,
+ "VV_LK_MATCH_JU_MA_ME_8_RA_11_KE_5": 4,
+ "VV_LK_MATCH_JU_MA_KE_THROUGH_45": 8,
+ "VV_LK_MATCH_MO_MA_KE_THROUGH_48": 16,
+ "VV_LK_MATCH_MO_MA_KE_MANDA_7_OR_VE": 32,
+ "VV_LK_MATCH_ME_SA_RA_REFERENCE_7": 64,
+ "VV_LK_MATCH_SU_MA_ME_SA_NASHT": 128,
+ "VV_LK_MATCH_SU_MA_ME_SA_KAYAM": 256,
+ "VV_LK_MATCH_MA_ME_SA_RA_ME_MANDA": 512,
  "VV_LK_EXTRA_JU_SU_RA_5": 1,
  "VV_LK_EXTRA_JU_SU_KE_5": 2,
  "VV_LK_EXTRA_JU_MO_VE_7": 4,
@@ -3698,6 +3708,107 @@ export const SIGNATURES = {
     "out",
     "int*",
     null
+   ]
+  ]
+ },
+ "vv_lal_kitab_group_match": {
+  "ret": "int",
+  "params": [
+   [
+    "grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "year_of_life",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "sun",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "moon",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mercury",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "venus",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "mars",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "jupiter",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "saturn",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "rahu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "ketu",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "manda_houses",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "nasht_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "kayam_grahas",
+    "in",
+    "int",
+    null
+   ],
+   [
+    "out",
+    "out_array",
+    "double",
+    4
    ]
   ]
  },

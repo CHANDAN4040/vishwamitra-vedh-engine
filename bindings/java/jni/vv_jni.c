@@ -763,6 +763,17 @@ JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraV
     return to_array(env, all, 1);
 }
 
+JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabGroupMatch(JNIEnv *env, jclass cls, jint grahas, jint year_of_life, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu, jint manda_grahas, jint manda_houses, jint nasht_grahas, jint kayam_grahas) {
+    double o_out[4];
+    int r = vv_lal_kitab_group_match(grahas, year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, manda_houses, nasht_grahas, kayam_grahas, o_out);
+    if (r == VV_NO_EVENT) return NULL;
+    if (r < 0) { fail(env, "vv_lal_kitab_group_match", r); return NULL; }
+    double all[4];
+    int k = 0;
+    for (int i = 0; i < 4; ++i) all[k++] = o_out[i];
+    return to_array(env, all, 4);
+}
+
 JNIEXPORT jdoubleArray JNICALL Java_com_kiranstudio_vishwamitravedh_VishwamitraVedh_lalKitabChartReadingPages(JNIEnv *env, jclass cls, jint sun, jint moon, jint mercury, jint venus, jint mars, jint jupiter, jint saturn, jint rahu, jint ketu) {
     double o_out[12];
     int r = vv_lal_kitab_chart_reading_pages(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, o_out);

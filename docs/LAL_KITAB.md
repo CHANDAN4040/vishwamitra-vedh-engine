@@ -772,17 +772,51 @@ Moon–Saturn entry follows the p. 922 heading's spelling variant
 for Saturn. A zero result means there is no dedicated indexed
 heading for the requested group.
 
-#### Indexed groups and placement coverage
+#### Checking a named group in a chart
+
+`vv_lal_kitab_group_match` checks all 77 indexed groups on printed
+pp. 917–949. Specify a mask of three, four or five chart bits, running
+year 1–120, the nine natal or derived houses, then manda grahas, manda
+houses, nasht grahas and kayam grahas. These last four masks are supplied
+assessments. Use bit 0 for house 1. A graha cannot be marked both nasht
+and kayam. Zero leaves that assessment unmarked.
+
+The four outputs are the indexed page, common house, additional grahas
+in that house as a bit mask, and flags. An unindexed selection returns
+four zeros. A separated group retains only its page. Flag 1 means exact
+occupancy. Flag 2 means the group is present with other occupants.
+Filter on flag 1 for an exact reading. Additional conditions below apply
+to the named members even in a larger group. They never change the
+exact-house index. Invalid inputs leave all outputs untouched.
+
+| Flag | Additional condition | Printed page |
+| --- | --- | --- |
+| 4 | Jupiter, Mars and Mercury in 8, Rahu in 11 and Ketu in 5 | 924 |
+| 8 | Jupiter, Mars and Ketu through year 45 inclusive | 925 |
+| 16 | Moon, Mars and Ketu through year 48 inclusive | 937 |
+| 32 | Moon, Mars and Ketu with house 7 or Venus assessed manda | 937 |
+| 64 | Mercury, Saturn and Rahu in 7, following the reference to Venus, Mercury and Rahu without moving Venus | 942, 940 |
+| 128 | Sun, Mars, Mercury and Saturn all assessed nasht | 947 |
+| 256 | Sun, Mars, Mercury and Saturn all assessed kayam | 947 |
+| 512 | Mars, Mercury, Saturn and Rahu with Mercury assessed manda | 948 |
+
+For example, mask 52 selects Mercury, Mars and Jupiter. At year 30
+with houses (1, 2, 8, 3, 8, 8, 4, 11, 5) and all four assessments zero,
+the result is [924, 8, 0, 5]. Moving Venus to 8 gives [924, 8, 8, 6].
+Moving Mars to 9 instead leaves [924, 0, 0, 0].
+
+#### Relationship to the older placement APIs
 
 The two triple masks cover 36 distinct indexed triples. Multiple flags
 can describe the same triple. Of the 17 four-body entries, nine have a
 large-group test or a timed group-context result. This includes both
 node variants on p. 948 and the distributed arrangement on p. 946.
-The named five-body entry has both house ranges. The following entries
-have no dedicated test in those masks or group context. Their heading
-remains searchable. The codes use the same abbreviations as the flags.
+The named five-body entry has both house ranges. Use the named match above
+for these 31 entries outside those older tests. A match establishes
+co-location. Where the text supplies no further measurable condition
+the result ends there. The codes use the same abbreviations as the flags.
 
-| Printed page | Index only in these APIs |
+| Printed page | Groups handled by the named match |
 | --- | --- |
 | 917 | JU–SU–MO, JU–SU–VE |
 | 921 | JU–MO–MA |
@@ -810,7 +844,8 @@ remains searchable. The codes use the same abbreviations as the flags.
 A passage may refer back to another group (p. 942), describe a family
 event (p. 948), or require a separate assessment of Venus or house 7
 (p. 937). Such text does not establish another exact house test. The
-index does not transfer flags between groups or infer these events.
+named match reports the explicit reference separately. It does not
+infer personal events, health effects or family outcomes.
 
 `vv_lal_kitab_chart_reading_pages` returns all twelve page references
 from a chart's placements. Single occupants use the house-specific

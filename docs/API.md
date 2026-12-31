@@ -798,6 +798,32 @@ Page of a dedicated heading for three or more grahas (pp. 917–949). Supply a c
 int vv_lal_kitab_group_page(int grahas, int *printed_page);
 ```
 
+Named group match, printed pp. 917–949. The low two bits distinguish exact occupancy from a subset. Other bits report selected premises.
+
+```c
+enum {
+    VV_LK_MATCH_EXACT = 1,
+    VV_LK_MATCH_SUBSET = 2,
+    VV_LK_MATCH_JU_MA_ME_8_RA_11_KE_5 = 4,
+    VV_LK_MATCH_JU_MA_KE_THROUGH_45 = 8,
+    VV_LK_MATCH_MO_MA_KE_THROUGH_48 = 16,
+    VV_LK_MATCH_MO_MA_KE_MANDA_7_OR_VE = 32,
+    VV_LK_MATCH_ME_SA_RA_REFERENCE_7 = 64,
+    VV_LK_MATCH_SU_MA_ME_SA_NASHT = 128,
+    VV_LK_MATCH_SU_MA_ME_SA_KAYAM = 256,
+    VV_LK_MATCH_MA_ME_SA_RA_ME_MANDA = 512
+};
+```
+
+Three to five chart bits, year 1–120 and nine houses. Supply contextual assessments as chart masks or a twelve-bit house mask (bit 0 = house 1). Returns [chapter page, common house, extra occupant bits, match flags]. An unindexed group returns four zeros. Separated members retain only the page.
+
+```c
+int vv_lal_kitab_group_match(int grahas, int year_of_life, int sun, int moon, int mercury,
+                                    int venus, int mars, int jupiter, int saturn, int rahu, int ketu,
+                                    int manda_grahas, int manda_houses, int nasht_grahas,
+                                    int kayam_grahas, double out[4]);
+```
+
 Exact reading reference for occupants of each house. Output contains the printed pages for houses 1–12, zero for empty or unindexed houses. Uses the individual, pair or group index according to occupancy.
 
 ```c
