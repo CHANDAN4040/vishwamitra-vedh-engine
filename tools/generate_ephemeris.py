@@ -78,7 +78,7 @@ def segments(nominal):
 
 
 def fit(kernel, name, target, interval, terms, component, values=None, scale=None,
-        angular=None, budget=None):
+        angular=None, budget=None, output_dir=None):
     count, interval = segments(interval)
     if scale is None:
         scale = 1e10 if name == 'moon_distance' else 1e7 if component == 2 else 1e6
@@ -113,7 +113,7 @@ def fit(kernel, name, target, interval, terms, component, values=None, scale=Non
     if largest_error > budget:
         raise RuntimeError(f'{name} interpolation error exceeded budget: {largest_error}')
     data = struct.pack('<ddII', FIRST_JD, interval, count, terms) + np.concatenate(coeffs).tobytes()
-    dest = ROOT / 'data' / (name + '.gz')
+    dest = (output_dir or ROOT / 'data') / (name + '.gz')
     dest.write_bytes(gzip.compress(data, compresslevel=9, mtime=0))
     print(f'{name}: {dest.stat().st_size} bytes; maximum sampled fit error {largest_error:.8g}', flush=True)
 

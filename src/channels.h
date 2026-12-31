@@ -150,6 +150,18 @@ enum vv_channel {
     CH_neo_earth_y_residual,
     CH_neo_earth_z_coarse,
     CH_neo_earth_z_residual,
+    CH_inner_earth_x,
+    CH_inner_earth_y,
+    CH_inner_earth_z,
+    CH_inner_mercury_x,
+    CH_inner_mercury_y,
+    CH_inner_mercury_z,
+    CH_inner_venus_x,
+    CH_inner_venus_y,
+    CH_inner_venus_z,
+    CH_inner_mars_x,
+    CH_inner_mars_y,
+    CH_inner_mars_z,
     CH_COUNT
 };
 
@@ -298,6 +310,18 @@ static const char *const vv_channel_names[CH_COUNT] = {
     "neo_earth_y_residual",
     "neo_earth_z_coarse",
     "neo_earth_z_residual",
+    "inner_earth_x",
+    "inner_earth_y",
+    "inner_earth_z",
+    "inner_mercury_x",
+    "inner_mercury_y",
+    "inner_mercury_z",
+    "inner_venus_x",
+    "inner_venus_y",
+    "inner_venus_z",
+    "inner_mars_x",
+    "inner_mars_y",
+    "inner_mars_z",
 };
 
 #endif

@@ -33,6 +33,30 @@ jobs:
         run: |
           python tools/check_de440_precision.py de440.bsp build/libvishwamitra_vedh.so \
             build/vishwamitra-vedh-de440.vvd --compare-engines --json accuracy.json | tee accuracy.txt
+      - name: Check optional inner-planet pack against the same DE440 epochs
+        shell: bash
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          mkdir build/inner
+          cp data/*.gz build/inner/
+          python tools/generate_inner_xyz.py de440.bsp build/inner
+          python tools/make_data_pack.py build/inner build/inner.vvd
+          python tools/check_de440_precision.py de440.bsp build/libvishwamitra_vedh.so \
+            build/inner.vvd --json inner.json | tee inner.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          base, new = [json.loads(Path(f'{name}.json').read_text())['samples']
+                       for name in ('accuracy', 'inner')]
+          for span, sample in base.items():
+              for body in ('Mercury', 'Venus', 'Mars'):
+                  for metric in ('angle_arcsec', 'range_km', 'velocity_m_s'):
+                      old = sample['bodies'][body]['current'][metric]['p95']
+                      value = new[span]['bodies'][body]['current'][metric]['p95']
+                      if not value < old:
+                          raise SystemExit(f'{span} {body} {metric}: {value} >= {old}')
+          PY
       - name: Apparent places against Horizons with SOFA reductions
         run: VISHWAMITRA_VEDH_DATA=build/vishwamitra-vedh-de440.vvd python tests/check_horizons.py build/libvishwamitra_vedh.so | tee horizons.txt
       - name: Speed from Python, all three engines
@@ -43,7 +67,7 @@ jobs:
         run: |
           {
             echo '## Machine'; echo; echo '```'; uname -a; nproc; lscpu | grep 'Model name'; echo '```'
-            for part in accuracy horizons speed runtime; do
+            for part in accuracy inner horizons speed runtime; do
               echo "## $part"; echo; echo '```'; cat $part.txt; echo '```'
             done
           } | tee -a "$GITHUB_STEP_SUMMARY"
