@@ -39,9 +39,26 @@ static int row(int body) {
 
 typedef struct { double x, y, z; } vec;
 
+/* Optional heliocentric XYZ in the same mean ecliptic of date as
+ * the spherical channels. The data loader validates each triplet. */
+static int inner_xyz(int r, double tt, vec *p, vec *v) {
+    if (r < 0 || r > 3) return 0;
+    const int first = CH_inner_earth_x + 3 * r;
+    if (!vv_channel_loaded(first)) return 0;
+    const int channels[3] = {first, first + 1, first + 2};
+    static const double scale[3] = {1e9, 1e9, 1e9};
+    double x[3], dx[3];
+    vv_curve3_with_rate(channels, tt, scale, x, v ? dx : NULL);
+    if (!isfinite(x[0]) || !isfinite(x[1]) || !isfinite(x[2])) return 0;
+    *p = (vec){x[0], x[1], x[2]};
+    if (v) *v = (vec){dx[0], dx[1], dx[2]};
+    return 1;
+}
+
 static int geometric(int r, double tt, vec *out) {
     static const double scale[3] = {1e6, 1e6, 1e7};
     double c[3];
+    if (inner_xyz(r, tt, out, NULL)) return VV_OK;
     vv_curve3(helio[r], tt, scale, c);
     const double l = c[0] * VV_RAD, b = c[1] * VV_RAD, d = c[2];
     if (!isfinite(l) || !isfinite(b) || !isfinite(d)) return VV_INVALID;
@@ -80,6 +97,12 @@ static vec rate_to_j2000(double tt, vec p, vec rate) {
 
 static int heliocentric_state(int r, double tt, vec *position, vec *rate) {
     static const double scale[3] = {1e6, 1e6, 1e7};
+    vec point, velocity;
+    if (inner_xyz(r, tt, &point, &velocity)) {
+        if (position) *position = to_j2000(tt, point);
+        *rate = rate_to_j2000(tt, point, velocity);
+        return VV_OK;
+    }
     double xyz[3], derivative[3];
     vv_curve3_with_rate(helio[r], tt, scale, xyz, derivative);
     const double l = xyz[0] * VV_RAD, b = xyz[1] * VV_RAD, d = xyz[2];

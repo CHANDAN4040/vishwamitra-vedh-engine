@@ -142,6 +142,13 @@ static int attach(const unsigned char *data, size_t size, int owned, int replace
         if ((earth != NULL) != (part != NULL) || (earth && memcmp(earth, part, 24)))
             return VV_INVALID;
     }
+    /* Each optional Cartesian triplet must resolve to a single grid. */
+    for (int c = CH_inner_earth_x; c <= CH_inner_mars_x; c += 3) {
+        for (int i = 1; i < 3; ++i) {
+            if ((found[c] != NULL) != (found[c+i] != NULL) ||
+                (found[c] && memcmp(found[c], found[c+i], 24))) return VV_INVALID;
+        }
+    }
     if (sealed && data_check != VV_DATA_CHECK_NONE && !digest_matches(data, size + TRAILER))
         return VV_INVALID;
     if (replace) release();
