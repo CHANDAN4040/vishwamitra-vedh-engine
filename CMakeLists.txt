@@ -105,6 +105,10 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(vv_samudrik_check tests/check_samudrik.c)
+  target_compile_features(vv_samudrik_check PRIVATE c_std_99)
+  target_link_libraries(vv_samudrik_check PRIVATE vishwamitra_vedh)
+  add_test(NAME samudrik COMMAND vv_samudrik_check)
   add_executable(vv_tdb_check tests/check_tdb.c ${ENGINE_SOURCES})
   target_include_directories(vv_tdb_check PRIVATE include src)
   target_compile_features(vv_tdb_check PRIVATE c_std_99)
@@ -235,7 +239,7 @@ else()
   install(TARGETS vishwamitra_vedh LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
           RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
           ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-  install(FILES include/vishwamitra_vedh.h include/bhagyadarpan.h
+  install(FILES include/vv_samudrik.h include/vishwamitra_vedh.h include/bhagyadarpan.h
           DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
   install(FILES "${DATA_PACK}" DESTINATION ${CMAKE_INSTALL_DATADIR}/vishwamitra-vedh)
 endif()
