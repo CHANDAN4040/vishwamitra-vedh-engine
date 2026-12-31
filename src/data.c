@@ -325,8 +325,8 @@ VV_EXPORT int vv_data_range(double *first, double *last) {
         for (int i = 0; i < n; ++i) {
             const unsigned char *b = channel_blobs[CH_moon][i];
             const double s = read_f64le(b), e = s + read_f64le(b + 8) * read_u32le(b + 16);
-            if (s < lo && e >= lo - 1e-6) { lo = s; grown = 1; }
-            if (e > hi && s <= hi + 1e-6) { hi = e; grown = 1; }
+            if (s < lo && e >= lo) { lo = s; grown = 1; }
+            if (e > hi && s <= hi) { hi = e; grown = 1; }
         }
     }
     *first = lo;

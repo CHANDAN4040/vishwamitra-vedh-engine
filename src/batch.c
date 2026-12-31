@@ -34,7 +34,7 @@ static int valid_mode(int mode) { return mode >= VV_TROPICAL && mode < VV_AYANAM
 
 VV_EXPORT int vv_positions(double jd, int mode, int true_node, double out[36]) {
     double ayan;
-    if (!out || !isfinite(jd) || !valid_mode(mode) || vv_get_ayanamsa(jd, mode, &ayan))
+    if (!out || (true_node != 0 && true_node != 1) || !isfinite(jd) || !valid_mode(mode) || vv_get_ayanamsa(jd, mode, &ayan))
         return VV_INVALID;
     for (int b = 0; b < 12; ++b) {
         const int body = b < 10 ? b : b == 10 ? VV_RAHU : VV_KETU;
