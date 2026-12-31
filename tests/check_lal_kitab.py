@@ -1897,6 +1897,69 @@ def check_sun_jupiter_reading(lib):
     assert reading(1, 1, 1, 1, 1, None) == -1
 
 
+def check_group_match(lib):
+    from itertools import combinations
+    f = lib.vv_lal_kitab_group_match
+    f.argtypes = [ct.c_int] * 15 + [ct.POINTER(ct.c_double)]
+    page = ct.c_int()
+    out = (ct.c_double * 4)()
+    totals = [0, 0, 0]
+    for size in (3, 4, 5):
+        for bodies in combinations(range(9), size):
+            mask = sum(1 << i for i in bodies)
+            assert lib.vv_lal_kitab_group_page(mask, ct.byref(page)) == 0
+            if page.value:
+                totals[size-3] += 1
+            for house in range(1, 13):
+                other = house % 12 + 1
+                chart = [house if i in bodies else other for i in range(9)]
+                def run():
+                    assert f(mask, 120, *chart, 0, 0, 0, 0, out) == 0
+                    return out[:3] + [int(out[3]) & 3]
+                assert run() == ([page.value, house, 0, 1] if page.value else [0]*4)
+                for body in bodies:
+                    chart[body] = other
+                    assert run() == [page.value, 0, 0, 0] and out[3] == 0
+                    chart[body] = house
+                chart[:] = [house]*9
+                assert run() == ([page.value, house, 511-mask, 2] if page.value else [0]*4)
+    assert totals == [59, 17, 1]
+
+    def check(mask, expected, age=50, house=3, bad=0, houses=0, nasht=0, kayam=0, nodes=(11,5)):
+        chart = [house if mask & (1 << i) else 12 for i in range(9)]
+        if mask == 52:
+            chart[7:] = nodes
+        assert f(mask, age, *chart, bad, houses, nasht, kayam, out) == 0
+        assert int(out[3]) == (1 | expected), (mask, expected, out[:])
+
+    for shared in range(1, 12):
+        if shared not in (5, 11):
+            check(52, 4 if shared == 8 else 0, house=shared)
+        check(196, 64 if shared == 7 else 0, house=shared)
+    check(52, 0, house=8, nodes=(10,5))
+    check(52, 0, house=8, nodes=(11,6))
+    for age in range(1,121):
+        check(304, 8 if age <= 45 else 0, age)
+        check(274, 16 if age <= 48 else 0, age)
+    check(274, 32, bad=8)
+    check(274, 48, age=48, houses=64)
+    check(274, 0, bad=4, houses=32)
+    for mask in range(512):
+        check(85, 128 if mask & 85 == 85 else 0, nasht=mask)
+        check(85, 256 if mask & 85 == 85 else 0, kayam=mask)
+        check(212, 512 if mask & 4 else 0, bad=mask)
+    args = [7,1] + [1]*9 + [0]*4
+    for index, invalid in enumerate(((0,3,63,512,-1),(0,121)) + ((0,13),)*9 +
+                                    ((-1,512),(-1,4096),(-1,512),(-1,512))):
+        for value in invalid:
+            bad = args.copy()
+            bad[index] = value
+            out[:] = [42]*4
+            assert f(*bad, out) == -1 and out[:] == [42]*4
+    assert f(*args[:-2], 1, 1, out) == -1 and out[:] == [42]*4
+    assert f(*args, None) == -1
+
+
 def check_group_reading_pages(lib):
     import struct
     import zlib
@@ -3384,6 +3447,7 @@ def main(library):
     check_pair_readings(lib)
     check_jupiter_pair_flags(lib)
     check_group_reading_pages(lib)
+    check_group_match(lib)
     check_chart_index_parity(lib)
     check_large_group_readings(lib)
     check_group_context(lib)

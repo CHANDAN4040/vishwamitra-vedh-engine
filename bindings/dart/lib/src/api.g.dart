@@ -179,6 +179,16 @@ const int LK_PAIR_ME_SA_4_MO_4 = 16384;
 const int LK_PAIR_ME_KE_3_11 = 32768;
 const int LK_PAIR_SA_RA_7_VE_4_8_9 = 65536;
 const int LK_PAIR_SA_KE_8 = 131072;
+const int LK_MATCH_EXACT = 1;
+const int LK_MATCH_SUBSET = 2;
+const int LK_MATCH_JU_MA_ME_8_RA_11_KE_5 = 4;
+const int LK_MATCH_JU_MA_KE_THROUGH_45 = 8;
+const int LK_MATCH_MO_MA_KE_THROUGH_48 = 16;
+const int LK_MATCH_MO_MA_KE_MANDA_7_OR_VE = 32;
+const int LK_MATCH_ME_SA_RA_REFERENCE_7 = 64;
+const int LK_MATCH_SU_MA_ME_SA_NASHT = 128;
+const int LK_MATCH_SU_MA_ME_SA_KAYAM = 256;
+const int LK_MATCH_MA_ME_SA_RA_ME_MANDA = 512;
 const int LK_EXTRA_JU_SU_RA_5 = 1;
 const int LK_EXTRA_JU_SU_KE_5 = 2;
 const int LK_EXTRA_JU_MO_VE_7 = 4;
@@ -1871,6 +1881,9 @@ external int _vv_lal_kitab_sun_jupiter_year(int sun_house, int jupiter_house, Po
 @Native<Int32 Function(Int32, Pointer<Int32>)>(symbol: 'vv_lal_kitab_group_page', assetId: _asset)
 external int _vv_lal_kitab_group_page(int grahas, Pointer<Int32> printed_page);
 
+@Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_group_match', assetId: _asset)
+external int _vv_lal_kitab_group_match(int grahas, int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int manda_houses, int nasht_grahas, int kayam_grahas, Pointer<Double> out);
+
 @Native<Int32 Function(Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Int32, Pointer<Double>)>(symbol: 'vv_lal_kitab_chart_reading_pages', assetId: _asset)
 external int _vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, Pointer<Double> out);
 
@@ -3376,6 +3389,16 @@ List<double>? lalKitabGroupPage(int grahas) {
     if (r == NO_EVENT) return null;
     if (r < 0) throw VedhException('vv_lal_kitab_group_page', r);
     return <double>[...o_printed_page.asTypedList(1).map((v) => v.toDouble())];
+  });
+}
+
+List<double>? lalKitabGroupMatch(int grahas, int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int manda_houses, int nasht_grahas, int kayam_grahas) {
+  return using((arena) {
+    final o_out = arena<Double>(4);
+    final r = _vv_lal_kitab_group_match(grahas, year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, manda_houses, nasht_grahas, kayam_grahas, o_out);
+    if (r == NO_EVENT) return null;
+    if (r < 0) throw VedhException('vv_lal_kitab_group_match', r);
+    return <double>[...o_out.asTypedList(4).map((v) => v.toDouble())];
   });
 }
 

@@ -78,6 +78,7 @@
 #undef vv_lal_kitab_node_helper
 #undef vv_lal_kitab_sun_jupiter_year
 #undef vv_lal_kitab_group_page
+#undef vv_lal_kitab_group_match
 #undef vv_lal_kitab_chart_reading_pages
 #undef vv_lal_kitab_group_context
 #undef vv_lal_kitab_extra_triple_flags
@@ -474,6 +475,7 @@ VV_GUARD_RESULT(read, int, vv_lal_kitab_pair_context_flags, (int sun, int moon, 
 VV_GUARD_RESULT(read, int, vv_lal_kitab_node_helper, (int house, int adverse, int *helper), vv_impl_lal_kitab_node_helper(house, adverse, helper))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_sun_jupiter_year, (int sun_house, int jupiter_house, int *last_year), vv_impl_lal_kitab_sun_jupiter_year(sun_house, jupiter_house, last_year))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_group_page, (int grahas, int *printed_page), vv_impl_lal_kitab_group_page(grahas, printed_page))
+VV_GUARD_RESULT(read, int, vv_lal_kitab_group_match, (int grahas, int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int manda_houses, int nasht_grahas, int kayam_grahas, double out[4]), vv_impl_lal_kitab_group_match(grahas, year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, manda_grahas, manda_houses, nasht_grahas, kayam_grahas, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_chart_reading_pages, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[12]), vv_impl_lal_kitab_chart_reading_pages(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_group_context, (int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, double out[4]), vv_impl_lal_kitab_group_context(year_of_life, sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, out))
 VV_GUARD_RESULT(read, int, vv_lal_kitab_extra_triple_flags, (int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int *flags), vv_impl_lal_kitab_extra_triple_flags(sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu, flags))
@@ -858,6 +860,7 @@ VV_GUARD_RESULT(read, int, vv_chart_json, (double jd, double lat, double lon, in
 #define vv_lal_kitab_node_helper vv_impl_lal_kitab_node_helper
 #define vv_lal_kitab_sun_jupiter_year vv_impl_lal_kitab_sun_jupiter_year
 #define vv_lal_kitab_group_page vv_impl_lal_kitab_group_page
+#define vv_lal_kitab_group_match vv_impl_lal_kitab_group_match
 #define vv_lal_kitab_chart_reading_pages vv_impl_lal_kitab_chart_reading_pages
 #define vv_lal_kitab_group_context vv_impl_lal_kitab_group_context
 #define vv_lal_kitab_extra_triple_flags vv_impl_lal_kitab_extra_triple_flags

@@ -1066,6 +1066,58 @@ VV_EXPORT int vv_lal_kitab_group_page(int grahas, int *printed_page) {
     return VV_OK;
 }
 
+VV_EXPORT int vv_lal_kitab_group_match(int grahas, int year_of_life, int sun, int moon, int mercury,
+                                    int venus, int mars, int jupiter, int saturn, int rahu, int ketu,
+                                    int manda_grahas, int manda_houses, int nasht_grahas,
+                                    int kayam_grahas, double out[4]) {
+    const int in[9] = {sun, moon, mercury, venus, mars, jupiter, saturn, rahu, ketu};
+    int h[9], occ[13];
+    if (!out || year_of_life < 1 || year_of_life > 120 ||
+        ((grahas | manda_grahas | nasht_grahas | kayam_grahas) & ~511) ||
+        (manda_houses & ~4095) || (nasht_grahas & kayam_grahas) ||
+        read_houses(in, h, occ) != VV_OK)
+        return VV_INVALID;
+    int count = 0;
+    for (int bits = grahas; bits; bits &= bits - 1) ++count;
+    if (count < 3 || count > 5) return VV_INVALID;
+
+    const int page = lk_group_pages[grahas];
+    out[0] = page;
+    out[1] = out[2] = out[3] = 0;
+    if (!page) return VV_OK;
+    for (int house = 1; house <= 12; ++house) {
+        if ((occ[house] & grahas) != grahas) continue;
+        const int extra = occ[house] & ~grahas;
+        int flags = extra ? VV_LK_MATCH_SUBSET : VV_LK_MATCH_EXACT;
+        if (grahas == (B(JU) | B(MA) | B(ME)) && house == 8 && rahu == 11 && ketu == 5)
+            flags |= VV_LK_MATCH_JU_MA_ME_8_RA_11_KE_5;
+        if (grahas == (B(JU) | B(MA) | B(KE)) && year_of_life <= 45)
+            flags |= VV_LK_MATCH_JU_MA_KE_THROUGH_45;
+        if (grahas == (B(MO) | B(MA) | B(KE))) {
+            if (year_of_life <= 48)
+                flags |= VV_LK_MATCH_MO_MA_KE_THROUGH_48;
+            if ((manda_houses & H(7)) || (manda_grahas & B(VE)))
+                flags |= VV_LK_MATCH_MO_MA_KE_MANDA_7_OR_VE;
+        }
+        /* p. 942 refers to p. 940. Do not alter Venus's actual placement. */
+        if (grahas == (B(ME) | B(SA) | B(RA)) && house == 7)
+            flags |= VV_LK_MATCH_ME_SA_RA_REFERENCE_7;
+        if (grahas == (B(SU) | B(MA) | B(ME) | B(SA))) {
+            if ((nasht_grahas & grahas) == grahas)
+                flags |= VV_LK_MATCH_SU_MA_ME_SA_NASHT;
+            if ((kayam_grahas & grahas) == grahas)
+                flags |= VV_LK_MATCH_SU_MA_ME_SA_KAYAM;
+        }
+        if (grahas == (B(MA) | B(ME) | B(SA) | B(RA)) && (manda_grahas & B(ME)))
+            flags |= VV_LK_MATCH_MA_ME_SA_RA_ME_MANDA;
+        out[1] = house;
+        out[2] = extra;
+        out[3] = flags;
+        break;
+    }
+    return VV_OK;
+}
+
 VV_EXPORT int vv_lal_kitab_chart_reading_pages(int sun, int moon, int mercury, int venus,
                                                int mars, int jupiter, int saturn, int rahu,
                                                int ketu, double out[12]) {

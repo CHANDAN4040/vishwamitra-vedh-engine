@@ -176,6 +176,16 @@ public final class VishwamitraVedh {
     public static final int LK_PAIR_ME_KE_3_11 = 32768;
     public static final int LK_PAIR_SA_RA_7_VE_4_8_9 = 65536;
     public static final int LK_PAIR_SA_KE_8 = 131072;
+    public static final int LK_MATCH_EXACT = 1;
+    public static final int LK_MATCH_SUBSET = 2;
+    public static final int LK_MATCH_JU_MA_ME_8_RA_11_KE_5 = 4;
+    public static final int LK_MATCH_JU_MA_KE_THROUGH_45 = 8;
+    public static final int LK_MATCH_MO_MA_KE_THROUGH_48 = 16;
+    public static final int LK_MATCH_MO_MA_KE_MANDA_7_OR_VE = 32;
+    public static final int LK_MATCH_ME_SA_RA_REFERENCE_7 = 64;
+    public static final int LK_MATCH_SU_MA_ME_SA_NASHT = 128;
+    public static final int LK_MATCH_SU_MA_ME_SA_KAYAM = 256;
+    public static final int LK_MATCH_MA_ME_SA_RA_ME_MANDA = 512;
     public static final int LK_EXTRA_JU_SU_RA_5 = 1;
     public static final int LK_EXTRA_JU_SU_KE_5 = 2;
     public static final int LK_EXTRA_JU_MO_VE_7 = 4;
@@ -1739,6 +1749,7 @@ public final class VishwamitraVedh {
     public static native double[] lalKitabNodeHelper(int house, int adverse);
     public static native double[] lalKitabSunJupiterYear(int sun_house, int jupiter_house);
     public static native double[] lalKitabGroupPage(int grahas);
+    public static native double[] lalKitabGroupMatch(int grahas, int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu, int manda_grahas, int manda_houses, int nasht_grahas, int kayam_grahas);
     public static native double[] lalKitabChartReadingPages(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabGroupContext(int year_of_life, int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
     public static native double[] lalKitabExtraTripleFlags(int sun, int moon, int mercury, int venus, int mars, int jupiter, int saturn, int rahu, int ketu);
