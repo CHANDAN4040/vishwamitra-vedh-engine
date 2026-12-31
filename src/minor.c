@@ -849,6 +849,8 @@ int vv_minor_helio_j2000(double tt, int body, double position[3], double rate[3]
     double t0, y[6 * MAX_OBJECTS];
     if (best && fabs(best->tt - tt) < fabs(orbit.epoch - tt)) {
         t0 = best->tt;
+        /* Orbit cache entries do not store the day-specific J2 pole. */
+        sys.pole_cached = 0;
         sys.count = best->count;
         memcpy(y, best->state, sizeof(double) * 6 * (size_t)best->count);
         memcpy(sys.gm, best->gm, sizeof(double) * (size_t)best->count);

@@ -27,5 +27,5 @@ Source = "https://github.com/CHANDAN4040/vishwamitra-vedh-engine"
 wheel.packages = ["bindings/python/vishwamitra_vedh"]
 wheel.py-api = "py3"
 cmake.define = { BUILD_TESTING = "OFF", VV_BD_COMPAT = "OFF" }
-sdist.include = ["data/*.gz"]
+sdist.include = ["data/*.gz", "data/precise/*.gz"]
 sdist.exclude = ["build", "build-*", "tests/extras_cases.json"]

@@ -7,7 +7,7 @@
 
 Vishwamitra Vedh is an astronomy and Jyotish engine in C99: apparent positions of the Sun, Moon and planets from JPL DE440 (1550–2649), 48 ayanamsas, 22 house systems, rise/set and twilight, eclipses and transits, stations, heliacal events, fixed stars, calendars and more. It powers the BhagyaDarpan app and is built to be used by any app.
 
-- **Small library, separate data.** The library is about 0.6 MB; the coefficients ship as one data pack, `vishwamitra-vedh-de440.vvd` (23.5 MB, about 10 MB compressed), loaded once at start-up, like Swiss Ephemeris's `.se1` files.
+- **Small library, separate data.** The library is about 0.6 MB; the coefficients ship as one data pack, `vishwamitra-vedh-de440.vvd` (High Precision by default, or 23.5 MB for Lite), loaded once at start-up, like Swiss Ephemeris's `.se1` files.
 - **Every language.** Python, JavaScript/WebAssembly, Java/Kotlin (JNI, Android) and Dart/Flutter packages expose the whole C API; they are generated from the header, so nothing is left out.
 - **Jyotish built in.** Panchang, Hindu calendar, festivals (26 presets and any tithi by its karmakala, Ekadashi Smarta and Vaishnava), Tamil, Malayalam, Odia and Bengali solar calendars, the Indian national, Hijri and Nanakshahi calendars, muhurta, 21 vargas (and any division by the parivritti, Somanatha, Jagannatha, Kashinatha and Nadi schemes), combustion and graha drishti with configurable rules, Vimshottari, Yogini, Ashtottari, Tribhagi, Chara and Sudarshan dashas, Vimshopaka bala, gochar, prashna, Shadbala and Bhava bala, Ashtakavarga, Avakahada and ghataka chakras, 77 yogas, muhurta search, KP (sub lords, significators, ruling planets, 249 horary), kundli milan, Manglik and Kaal Sarp dosha, Sade Sati, Jaimini arudhas, Narayana, Kalachakra, Sthira and Shoola dashas, argala, Varshaphala with sahams, Tajika yogas and the Mudda and Patyayini dashas, the Sarvatobhadra and Kalanala chakras and the Surya Siddhanta, with the rules and sources of each listed below.
 - **Checked.** `ctest` compares against Swiss Ephemeris and Astronomy Engine reference values, published dates and the rules of the texts (below).
@@ -35,6 +35,8 @@ vv_position(jd, VV_MARS, &mars);                      /* tropical, apparent */
 double cusps[12];
 vv_houses(jd, 28.61, 77.21, VV_PLACIDUS, VV_LAHIRI, cusps);
 ```
+
+High Precision uses the [bundled channels](data/precise) offline. No separate download, expiring artifact or local BSP is required. For a smaller Lite pack configure CMake with `-DVV_USE_PRECISE=OFF`. See [offline builds](docs/INNER_XYZ.md#offline-default-and-lite-builds).
 
 The data pack is built into `build/` by CMake (`tools/make_data_pack.py`). Without an explicit load the library uses `VISHWAMITRA_VEDH_DATA`, or a pack compiled in with `-DVV_EMBED_DATA=ON` for a single-file build. Code written for the pre-1.0 `bd_` names keeps working: include `bhagyadarpan.h`, and the library exports the `bd_` symbols while `VV_BD_COMPAT` is on (the default).
 

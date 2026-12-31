@@ -316,7 +316,9 @@ static int covers(const unsigned char *blob, double jd) {
 }
 
 int vv_channel_loaded(int channel) {
-    return blob_count[channel] != 0;
+    /* Precision selection must wait for concurrent first-use loading. */
+    load_default();
+    return channel >= 0 && channel < CH_COUNT && blob_count[channel] != 0;
 }
 
 const unsigned char *vv_channel_data(int channel, double jd) {
