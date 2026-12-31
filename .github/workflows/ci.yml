@@ -156,6 +156,11 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -Ccmake.define.VV_USE_PRECISE=OFF ".[chart-png]" pytest
       - run: cd "$RUNNER_TEMP" && python -m pytest "$GITHUB_WORKSPACE/bindings/python/tests"
+      # The released wheel carries the High Precision pack.
+      - if: matrix.os == 'ubuntu-latest'
+        run: |
+          pip install --force-reinstall --no-deps .
+          cd "$RUNNER_TEMP" && python -m pytest "$GITHUB_WORKSPACE/bindings/python/tests"
 
   javascript:
     if: github.ref == 'refs/heads/main' || github.event_name != 'push'
@@ -166,7 +171,7 @@ jobs:
       - uses: actions/setup-node@v6
         with: { node-version: '22' }
       - run: pip install ziglang
-      - run: cd bindings/js && npm run build && python3 ../../tools/make_data_pack.py ../../data vishwamitra-vedh-de440.vvd --lite && npm test
+      - run: cd bindings/js && npm run build && npm test
 
   java:
     if: github.ref == 'refs/heads/main' || github.event_name != 'push'

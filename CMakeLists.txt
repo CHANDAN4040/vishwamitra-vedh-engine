@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(vishwamitra_vedh VERSION 1.1.0 LANGUAGES C)
+project(vishwamitra_vedh VERSION 1.2.0 LANGUAGES C)
 
 option(VV_EMBED_DATA "Compile the coefficient data pack into the library" OFF)
 option(VV_BD_COMPAT "Also export the pre-1.0 bd_ function names" ON)
@@ -149,6 +149,10 @@ if(BUILD_TESTING)
   add_dependencies(vv_parity_native vv_data_pack vv_lite_fixture)
   add_test(NAME native_parity COMMAND vv_parity_native "${CMAKE_CURRENT_BINARY_DIR}/parity-lite.vvd"
            "${CMAKE_CURRENT_SOURCE_DIR}/tests/binding_parity.tsv")
+  if(VV_USE_PRECISE)
+    add_test(NAME native_parity_precise COMMAND vv_parity_native "${DATA_PACK}"
+             "${CMAKE_CURRENT_SOURCE_DIR}/tests/binding_parity_precise.tsv")
+  endif()
   if(NOT WIN32)
     find_package(Threads)
     if(Threads_FOUND)

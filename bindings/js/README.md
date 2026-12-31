@@ -1,8 +1,10 @@
 # vishwamitra-vedh (JavaScript / WebAssembly)
 
 The [Vishwamitra Vedh](https://github.com/CHANDAN4040/vishwamitra-vedh-engine) engine
-for browsers and Node.js. The package contains the WebAssembly build (1.7 MB)
-and the DE440 data pack (23.5 MB, about 10 MB compressed in transfer).
+for browsers and Node.js. The package contains the WebAssembly build (4.1 MB)
+and the Lite DE440 data pack (23.5 MB, about 10 MB compressed in transfer).
+For the High Precision pack (134 MB), build one with `python3 tools/make_data_pack.py data out.vvd`
+and pass it as `data`.
 
 ```js
 import { createVedh } from 'vishwamitra-vedh';
