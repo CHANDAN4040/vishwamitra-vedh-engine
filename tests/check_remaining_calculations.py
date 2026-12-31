@@ -2,6 +2,7 @@
 """Worked examples and boundary checks for four final engine calculations."""
 import ctypes as ct
 import math
+import os
 import sys
 
 D, I, P = ct.c_double, ct.c_int, ct.POINTER
@@ -132,6 +133,12 @@ def test_interpolated_apsides(lib):
              (0, 2452875.168, 217.7611411535241, 1.39368170795159, 0.002464341597902055),
              (1, 2415100.0, 159.94107500287572, -4.98736747784788, 0.00271681814286253),
              (1, 2452875.168, 52.27962954719984, -0.18711521635485, 0.0027011371085230522))
+    # Same SciPy PCHIP reference procedure with the split-coordinate pack.
+    if os.environ.get('VV_EXPECT_PRECISE') == '1':
+        table = ((0, 2415100.0, 351.85643428957303, 4.947731875502011, 0.00239040642272008),
+                 (0, 2452875.168, 217.76088578309086, 1.3937035903999069, 0.0024643415851611536),
+                 (1, 2415100.0, 159.94136518221887, -4.987369843249125, 0.0027168182349088235),
+                 (1, 2452875.168, 52.27967232323119, -0.1871112687038516, 0.002701137151377159))
     for apogee, jd, lon, lat, au in table:
         assert lib.vv_interpolated_lunar_apsis(jd, apogee, out) == 0
         assert abs((out[0] - lon + 180) % 360 - 180) < 2e-6
