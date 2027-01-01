@@ -197,4 +197,73 @@ static inline size_t vv_track_find(const uint8_t *m,size_t bytes,size_t w,size_t
     }
     return count;
 }
+/* Per-image blind evaluation. One optional reference per target class.
+ * Arrays use index 0 for fate and 1 for sun. Errors in palm thousandths. */
+typedef struct {
+    size_t hit[2], extra[2], missed[2], review, error_sum[2];
+} vv_track_stats;
+typedef struct { vv_track_stats model, baseline; } vv_track_report;
+
+static inline int vv_track_score_image(const vv_track_example *truth,size_t nt,
+        const vv_track *pred,size_t np,size_t w,unsigned tolerance,
+        vv_track_stats *out) {
+    vv_track_stats s={{0,0},{0,0},{0,0},0,{0,0}};
+    if (!out || w<17 || w>4096 || tolerance>1000 || nt>2 ||
+        (nt && !truth) || (np && !pred)) return 0;
+    for (size_t i=0;i<nt;i++) {
+        int k=truth[i].label;
+        if (k<1 || k>2 || s.missed[k-1]) return 0;
+        s.missed[k-1]=1;
+        for (int j=0;j<8;j++)
+            if (truth[i].x[j]<0 || truth[i].x[j]>1000) return 0;
+    }
+    for (size_t i=0;i<np;i++) {
+        int k=pred[i].label;
+        if (k<0 || k>3) return 0;
+        for (int j=0;j<8;j++) if (pred[i].x[j]>=w) return 0;
+        if (!k) { s.review++; continue; }
+        if (k==3) continue;
+        int c=k-1;
+        s.extra[c]++;
+        for (size_t a=0;a<nt;a++) {
+            if ((int)truth[a].label!=k) continue;
+            unsigned d=0;
+            for (int j=0;j<8;j++) {
+                int diff=(int)(1000*pred[i].x[j]/(w-1))-truth[a].x[j];
+                d+=(unsigned)(diff<0?-diff:diff);
+            }
+            if (d<=8*tolerance && (!s.hit[c] || d<s.error_sum[c])) {
+                s.hit[c]=1;
+                s.missed[c]=0;
+                s.error_sum[c]=d;
+            }
+        }
+    }
+    for (int i=0;i<2;i++) s.extra[i]-=s.hit[i];
+    *out=s;
+    return 1;
+}
+
+/* Supply all tracks from the same image for each method, including reviews.
+ * Empty truth means both lines were explicitly marked absent. */
+static inline int vv_track_compare(const vv_track_example *train,size_t n,
+        unsigned hold,const vv_track_example *truth,size_t nt,
+        const vv_track *model,size_t nm,const vv_track *baseline,size_t nb,
+        size_t w,unsigned tolerance,vv_track_report *out) {
+    vv_track_report r;
+    if (!train || !n || !hold || !out || nt>2 || (nt && !truth)) return 0;
+    unsigned classes=0;
+    for (size_t i=0;i<n;i++) {
+        int k=train[i].label;
+        if (!train[i].group || train[i].group==hold || k<1 || k>3) return 0;
+        classes|=1u<<k;
+        for (int j=0;j<8;j++) if (train[i].x[j]<0 || train[i].x[j]>1000) return 0;
+    }
+    if (classes!=14) return 0;
+    for (size_t i=0;i<nt;i++) if (truth[i].group!=hold) return 0;
+    if (!vv_track_score_image(truth,nt,model,nm,w,tolerance,&r.model) ||
+        !vv_track_score_image(truth,nt,baseline,nb,w,tolerance,&r.baseline)) return 0;
+    *out=r;
+    return 1;
+}
 #endif
