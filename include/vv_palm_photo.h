@@ -297,4 +297,81 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
     memcpy(ws->crop,ws->fg,sizeof ws->crop);
     return status;
 }
+
+/* Candidate paths in original pixel coordinates. A gap starts a new
+ * segment. No source image or additional allocation is needed. */
+typedef struct { int x,y,move; } vv_photo_point;
+typedef struct {
+    int count;
+    unsigned rgb;
+    vv_photo_point points[52];
+} vv_photo_path;
+
+static inline enum vv_sm_status vv_photo_trace(const vv_photo_result *r,
+        int w,int h,int thumb_left,int t,vv_photo_path *path) {
+    static const unsigned colors[5]={0xe63946u,0x0077d6u,0xffb000u,0x009879u,0x913adcu};
+    static const int starts[5]={39,27,51,37,37}, spans[5]={50,49,52,43,43};
+    if(!path) return VV_SM_INVALID;
+    memset(path,0,sizeof *path);
+    if(!r || w<96 || h<96 || w>8192 || h>8192 || thumb_left<0 || thumb_left>1 ||
+       t<0 || t>4 || r->turn<0 || r->turn>3) return VV_SM_INVALID;
+    if(r->lines.ambiguous&(1u<<t)) return VV_SM_CONFLICT;
+    if(!(r->lines.suggested&(1u<<t))) return VV_SM_NO_REFERENCE;
+    int scale=w>h?w:h,nx=w*192/scale,ny=h*192/scale;
+    if(r->x<0 || r->x>=nx || r->y<0 || r->y>=ny || r->radius<12 || r->radius>96 ||
+       r->mid[t]<0 || r->mid[t]>127 || r->slope[t]<-32 || r->slope[t]>32 ||
+       r->curve[t]<-16 || r->curve[t]>16) return VV_SM_INVALID;
+    int swap=r->turn%2,cw=swap?h:w,ch=swap?w:h;
+    int cols=swap?ny:nx;
+    int center=vv_photo_index(r->x,r->y,cols,nx,ny,(4-r->turn)%4);
+    int horizontal=t==VV_PM_HEAD || t==VV_PM_HEART,move=1;
+    for(int k=0;k<spans[t];k++) {
+        int u=starts[t]+k,v=vv_photo_arc(r->mid[t],r->slope[t],r->curve[t],k,spans[t]);
+        if(v<6 || v>121) {move=1;continue;}
+        int dx=((horizontal?u:v)-64)*(thumb_left?1:-1);
+        int dy=(horizontal?v:u)-64;
+        int sx=(center%cols)*112+56+dx*r->radius*2;
+        int sy=(center/cols)*112+56+dy*r->radius*2;
+        if(sx<0 || sy<0) {move=1;continue;}
+        int a=sx*scale/(112*192),b=sy*scale/(112*192);
+        if(a>=cw || b>=ch) {move=1;continue;}
+        int idx=vv_photo_index(a,b,w,cw,ch,r->turn);
+        vv_photo_point *pt=&path->points[path->count++];
+        pt->x=idx%w; pt->y=idx/w; pt->move=move;
+        move=0;
+    }
+    if(!path->count) return VV_SM_NO_REFERENCE;
+    path->rgb=colors[t];
+    return VV_SM_OK;
+}
+
+/* Write a separate, tightly packed transparent RGBA8 overlay. The caller
+ * supplies a non-overlapping buffer. Later topic IDs win at intersections. */
+static inline enum vv_sm_status vv_photo_overlay(const vv_photo_result *r,
+        int w,int h,int thumb_left,uint8_t *rgba,size_t capacity) {
+    if(!r || !rgba || w<96 || h<96 || w>8192 || h>8192 ||
+       capacity<(size_t)w*h*4) return VV_SM_INVALID;
+    vv_photo_path paths[5];
+    int drawn=0;
+    for(int t=0;t<5;t++) {
+        enum vv_sm_status s=vv_photo_trace(r,w,h,thumb_left,t,&paths[t]);
+        if(s==VV_SM_INVALID) return s;
+        if(s==VV_SM_OK) drawn++;
+    }
+    memset(rgba,0,(size_t)w*h*4);
+    for(int t=0;t<5;t++) for(int i=0;i<paths[t].count;i++) {
+        vv_photo_point b=paths[t].points[i],a=b.move?b:paths[t].points[i-1];
+        int dx=b.x-a.x,dy=b.y-a.y;
+        int ax=dx<0?-dx:dx,ay=dy<0?-dy:dy,steps=ax>ay?ax:ay;
+        for(int j=0;j<=steps;j++) {
+            int x=a.x+(steps?dx*j/steps:0),y=a.y+(steps?dy*j/steps:0);
+            uint8_t *p=rgba+4*((size_t)y*w+x);
+            p[0]=(uint8_t)(paths[t].rgb>>16);
+            p[1]=(uint8_t)(paths[t].rgb>>8);
+            p[2]=(uint8_t)paths[t].rgb;
+            p[3]=255;
+        }
+    }
+    return drawn?VV_SM_OK:VV_SM_NO_REFERENCE;
+}
 #endif

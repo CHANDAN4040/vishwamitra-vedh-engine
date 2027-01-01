@@ -64,6 +64,7 @@ int main(void) {
      * Generate rotations independently of the production index helper. */
     static uint8_t rotated[303*384*3];
     static int reference[128*128];
+    static uint8_t overlay[303*384*4],upright[303*384*4];
     for(int width=302;width<=303;width++) {
         int height=384;
         vv_photo_result ref=a;
@@ -89,6 +90,21 @@ int main(void) {
             }
             CHECK(vv_photo_scan(rotated,(size_t)w*h*3,w,h,1,&work,&a)==VV_PV_OK);
             CHECK(a.turn==turn && a.lines.suggested==6u);
+            size_t bytes=(size_t)w*h*4;
+            CHECK(vv_photo_overlay(&a,w,h,1,overlay,bytes-1)==VV_SM_INVALID);
+            CHECK(vv_photo_overlay(&a,w,h,1,overlay,bytes)==VV_SM_OK);
+            if(!turn) memcpy(upright,overlay,bytes);
+            int painted=0;
+            for(int y=0;y<height;y++) for(int x=0;x<width;x++) {
+                int u=x,v=y,limit=height;
+                for(int k=0;k<turn;k++) {
+                    int old=u;
+                    u=limit-1-v; v=old; limit=k%2?height:width;
+                }
+                CHECK(!memcmp(overlay+4*(v*w+u),upright+4*(y*width+x),4));
+                painted+=overlay[4*(v*w+u)+3]!=0;
+            }
+            CHECK(painted>100 && painted<2*width);
             if(!turn) {
                 ref=a;
                 memcpy(reference,work.crop,sizeof reference);
@@ -181,5 +197,37 @@ int main(void) {
         CHECK(a.lines.suggested==(pair?6u:4u));
         CHECK(!a.lines.ambiguous);
     }
+    memset(&a,0,sizeof a);
+    a.x=a.y=96; a.radius=56;
+    a.lines.suggested=31;
+    vv_photo_path left,right;
+    for(int t=0;t<5;t++) {
+        a.mid[t]=30+12*t;
+        CHECK(vv_photo_trace(&a,192,192,1,t,&left)==VV_SM_OK);
+        CHECK(vv_photo_trace(&a,192,192,0,t,&right)==VV_SM_OK);
+        CHECK(left.count==right.count && left.count>=43 && left.points[0].move);
+        for(int i=0;i<left.count;i++) {
+            CHECK(left.points[i].x+right.points[i].x==192);
+            CHECK(left.points[i].y==right.points[i].y);
+        }
+    }
+    CHECK(vv_photo_overlay(&a,192,192,1,overlay,sizeof overlay)==VV_SM_OK);
+    for(int t=0;t<5;t++) {
+        CHECK(vv_photo_trace(&a,192,192,1,t,&left)==VV_SM_OK);
+        int found=0;
+        for(int i=0;i<left.count;i++) {
+            uint8_t *p=overlay+4*(left.points[i].y*192+left.points[i].x);
+            CHECK(p[3]==255);
+            found+=((unsigned)p[0]<<16 | (unsigned)p[1]<<8 | p[2])==left.rgb;
+        }
+        CHECK(found>0);
+    }
+    a.lines.ambiguous=31;
+    CHECK(vv_photo_trace(&a,192,192,1,0,&left)==VV_SM_CONFLICT && !left.count);
+    CHECK(vv_photo_overlay(&a,192,192,1,overlay,sizeof overlay)==VV_SM_NO_REFERENCE);
+    for(int i=0;i<192*192*4;i++) CHECK(!overlay[i]);
+    a.lines.ambiguous=0;
+    a.x=-1;
+    CHECK(vv_photo_overlay(&a,192,192,1,overlay,sizeof overlay)==VV_SM_INVALID);
     return 0;
 }
