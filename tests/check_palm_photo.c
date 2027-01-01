@@ -1,5 +1,6 @@
 #include "vv_palm_photo.h"
 #include <stdio.h>
+#include <string.h>
 #define CHECK(x) do { if (!(x)) {fprintf(stderr,"failed at %d\n",__LINE__);return 1;} } while(0)
 static vv_photo_work work;
 static uint8_t rgb[192*192*3];
@@ -58,6 +59,54 @@ int main(void) {
         CHECK(a.lines.suggested==(expected | (mode==4?2u:0u)));
         CHECK(status==(expected?VV_PV_OK:VV_PV_RETAKE));
         CHECK(a.lines.ambiguous==(mode==6?8u:0u));
+    }
+    /* Rectangular images with a plateau of possible palm centres.
+     * Generate rotations independently of the production index helper. */
+    static uint8_t rotated[303*384*3];
+    static int reference[128*128];
+    for(int width=302;width<=303;width++) {
+        int height=384;
+        vv_photo_result ref=a;
+        for(int turn=0;turn<4;turn++) {
+            int w=turn%2?height:width,h=turn%2?width:height;
+            for(int y=0;y<height;y++) for(int x=0;x<width;x++) {
+                int u=x,v=y,limit=height;
+                for(int k=0;k<turn;k++) {
+                    int old=u;
+                    u=limit-1-v;
+                    v=old;
+                    limit=k%2?height:width;
+                }
+                int inside=(x>=50 && x<252 && y>=121 && y<337) ||
+                    (y>=14 && y<121 && x>=52 && x<244 && (x-52)%48<36);
+                int dark=x>=87 && x<=225 &&
+                    ((y>=167 && y<172) || (y>=213 && y<218));
+                int val=138+(x*3+y*7)%9-46*dark;
+                int i=3*(v*w+u);
+                rotated[i]=(uint8_t)(inside?val+24:30);
+                rotated[i+1]=(uint8_t)(inside?val:60);
+                rotated[i+2]=(uint8_t)(inside?val-12:84);
+            }
+            CHECK(vv_photo_scan(rotated,(size_t)w*h*3,w,h,1,&work,&a)==VV_PV_OK);
+            CHECK(a.turn==turn && a.lines.suggested==6u);
+            if(!turn) {
+                ref=a;
+                memcpy(reference,work.crop,sizeof reference);
+            }
+            int gx=ref.x,gy=ref.y;
+            for(int k=0;k<turn;k++) {
+                int old=gx;
+                gx=(k%2?width*192/height:192)-1-gy;
+                gy=old;
+            }
+            CHECK(a.x==gx && a.y==gy && a.radius==ref.radius);
+            CHECK(!memcmp(reference,work.crop,sizeof reference));
+            CHECK(a.lines.ambiguous==ref.lines.ambiguous);
+            for(int t=0;t<5;t++) {
+                CHECK(a.support[t]==ref.support[t] && a.mid[t]==ref.mid[t]);
+                CHECK(a.slope[t]==ref.slope[t] && a.curve[t]==ref.curve[t]);
+            }
+        }
     }
     return 0;
 }

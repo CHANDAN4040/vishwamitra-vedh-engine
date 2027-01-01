@@ -66,3 +66,19 @@ The additional synthetic matrix covers eight configurations in four rotations
 and two mirror states. These include isolated tracks, low contrast, gaps,
 crossings, tilt, competing tracks and fragments. The rendered lines are
 geometric fixtures. Results do not establish accuracy on real photographs.
+
+## Quarter-turn consistency
+
+For a losslessly rotated RGB buffer, keep thumb_left relative to the upright
+view. The first pass uses symmetric pixel-boundary weights and the centroid
+of equally wide regions for direction scoring. A second pass samples the
+original buffer in upright order, so tied centres use the same order in
+all four orientations. The crop is constructed without allocating a rotated
+image. The result centre remains in the input grid. For overlay coordinates
+on non-integral grid sizes, apply the crop mapping in the upright frame
+before rotating pixel coordinates back to the input frame.
+
+The regression test covers odd and even rectangular widths and all four
+quarter turns. It compares mapped centres, radii, upright crops, candidate
+masks, curve parameters and support. JPEG recompression, changes of lighting
+and arbitrary-angle resampling are not covered by this equality test.
