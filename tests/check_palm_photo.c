@@ -108,5 +108,37 @@ int main(void) {
             }
         }
     }
+    /* Different proportions and illumination from the development set.
+     * Labels are set by construction, before scanning. */
+    for(int flip=0;flip<2;flip++) for(int light=40;light<=140;light+=20)
+    for(int pattern=0;pattern<4;pattern++) {
+        for(int y=0;y<216;y++) for(int x=0;x<174;x++) {
+            int u=flip?173-x:x;
+            int palm=u>=39 && u<=135 && y>=79 && y<=185;
+            int finger=u>=40 && u<136 && (u-40)%24<16 && y>10 && y<80;
+            int trace=y>=99 && y<=163 &&
+                (((pattern&1) && u>=86 && u<=87) ||
+                 ((pattern&2) && u>=106 && u<=107));
+            int shade=130+u/12+y/18-(trace?14:0);
+            int channels[3]={shade+22,shade,shade-14};
+            for(int c=0;c<3;c++) {
+                int v=(palm||finger)?channels[c]:25+22*c;
+                rotated[3*(y*174+x)+c]=(uint8_t)((v*light+50)/100);
+            }
+        }
+        int status=vv_photo_scan(rotated,174*216*3,174,216,!flip,&work,&a);
+        unsigned expected=(unsigned)pattern<<3;
+        CHECK(status==(expected?VV_PV_OK:VV_PV_RETAKE));
+        CHECK(a.lines.suggested==expected && !a.lines.ambiguous);
+        for(int t=VV_PM_FATE;t<=VV_PM_SUN;t++) {
+            vv_pm_observation mark;
+            int side=flip?VV_SM_LEFT:VV_SM_RIGHT;
+            CHECK(vv_pm_confirm(&a.lines,t,side,0,&mark)==VV_SM_MISSING);
+            CHECK(mark.state==VV_PM_UNSET);
+            int rc=vv_pm_confirm(&a.lines,t,side,1,&mark);
+            CHECK(rc==((expected&(1u<<t))?VV_SM_OK:VV_SM_NO_REFERENCE));
+            if(rc==VV_SM_OK) CHECK(mark.topic==t && mark.side==side);
+        }
+    }
     return 0;
 }

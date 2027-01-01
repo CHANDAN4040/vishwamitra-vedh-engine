@@ -82,3 +82,28 @@ The regression test covers odd and even rectangular widths and all four
 quarter turns. It compares mapped centres, radii, upright crops, candidate
 masks, curve parameters and support. JPEG recompression, changes of lighting
 and arbitrary-angle resampling are not covered by this equality test.
+
+## Exposure and offline checks
+
+The scan uses the green-channel 90th percentile to select a bounded gain.
+Levels below 32 return RETAKE. Levels 32–135 receive up to 1.375x gain,
+136–225 stay unchanged and brighter inputs receive 0.75x. The input is
+read-only. Gain is applied to the foreground samples and the working crop.
+The histogram adds 256 integer counters (1 KiB with 32-bit int).
+Finger separation has extra weight in the orientation score. A partially
+supported vertical track must exceed the life arc's integer coverage to
+replace it when their paths substantially overlap.
+
+The rectangular exposure fixtures use two mirror states, six intensity
+scales (40–140 percent) and four explicit labels (neither, each separately,
+both). The tests check suggestions, retake behavior and explicit confirmation.
+They are generated test patterns, not independent clinical or biometric data.
+
+For future offline evaluation, keep permission records and originals outside
+the repository. Split by participant before development. Have reviewers
+mark visible paths and record occluded or uncertain lines separately. Keep
+all variants of one image together. Report false positives, misses, retakes
+and path error by line, side and lighting. Compare against held-out labels,
+not a baseline scan. Report latency with image size and hardware, separating
+decoding, workspace size and process peak memory. Do not publish photos,
+coordinates or individual records.
