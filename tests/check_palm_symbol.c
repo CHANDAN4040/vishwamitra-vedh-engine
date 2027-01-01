@@ -27,6 +27,14 @@ int main(void) {
             train[k-1].label=(enum vv_symbol)k;
             train[k-1].group=1;
         } else {
+            vv_junction hits[32];
+            size_t nh=vv_symbol_find(mask,sizeof mask,64,64,train,4,2,hits,32);
+            CHECK(nh<=32);
+            int found=0;
+            for (size_t i=0;i<nh;i++)
+                if (hits[i].x==32 && hits[i].y==32 && hits[i].label==(enum vv_symbol)k)
+                    found++;
+            CHECK(found==(k!=1));
             patch[0]=1;
             CHECK(vv_symbol_predict(train,4,patch,2)==(enum vv_symbol)k);
             CHECK(vv_symbol_predict(train,4,patch,1)==VV_SYM_REVIEW);
@@ -52,6 +60,26 @@ int main(void) {
     CHECK(vv_symbol_predict(train,4,patch,2)==VV_SYM_REVIEW);
     memset(patch,255,sizeof patch);
     CHECK(vv_symbol_predict(train,4,patch,2)==VV_SYM_REVIEW);
+    vv_track_example refs[3];
+    vv_track paths[2];
+    memset(mask,0,sizeof mask);
+    for (int i=0;i<3;i++) {
+        refs[i].group=1;
+        refs[i].label=(enum vv_track_label)(i+1);
+        for (int j=0;j<8;j++) refs[i].x[j]=450+i*200;
+    }
+    for (int y=10;y<=50;y++) {
+        mask[y*64+29]=1;
+        mask[y*64+40+(y-10)/20]=1;
+    }
+    CHECK(vv_track_find(mask,sizeof mask,64,64,10,50,refs,3,2,paths,2)==2);
+    CHECK(paths[0].label==VV_TRACK_FATE && paths[1].label==VV_TRACK_SUN);
+    CHECK(paths[1].x[7]==42);
+    CHECK(vv_track_find(mask,sizeof mask,64,64,10,50,refs,3,1,paths,1)==2);
+    CHECK(paths[0].label==VV_TRACK_REVIEW);
+    CHECK(vv_track_find(mask,4095,64,64,10,50,refs,3,2,paths,2)==SIZE_MAX);
+    mask[30*64+29]=0;
+    CHECK(vv_track_find(mask,sizeof mask,64,64,10,50,refs,3,2,NULL,0)==1);
     puts("Synthetic palm symbol checks passed");
     return 0;
 }
