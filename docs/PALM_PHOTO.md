@@ -164,3 +164,30 @@ Regression fixtures vary illumination for a shifted palm region with
 either one or two transverse strokes. Matching labels across transforms
 measures stability only. It cannot establish localization accuracy or
 independent performance on new hands.
+
+## Review overlay
+
+After VV_PV_OK use the same width, height and upright thumb flag as the
+scan. Preserve the original decoded image and allocate a separate buffer
+of 4 * width * height bytes. For example, with a successful result:
+
+    vv_photo_path path;
+    if (vv_photo_trace(&result, width, height, thumb_left, VV_PM_HEAD,
+                       &path) == VV_SM_OK) {
+        /* Draw path.points[0..count-1] using path.rgb (0xRRGGBB).
+           A nonzero move starts a segment. Origin is the top left. */
+    }
+    enum vv_sm_status status = vv_photo_overlay(&result, width, height,
+                                                thumb_left, rgba, capacity);
+
+The optional renderer returns tightly packed RGBA8, transparent outside
+one-pixel strokes. Colors are life red (#E63946), head blue (#0077D6),
+heart amber (#FFB000), fate green (#009879) and sun violet (#913ADC).
+Later topics paint over earlier ones at intersections. Use paths directly
+to scale strokes for high-resolution displays or avoid the RGBA buffer.
+The overlay draws proposed fitted curves, including interpolated parts.
+It never confirms observations. Check each curve before vv_pm_confirm.
+Only pass the unmodified scan result, and do not reuse it for another image.
+Ambiguous candidates are skipped. VV_SM_NO_REFERENCE clears the layer,
+while VV_SM_INVALID leaves it untouched. Do not display stale buffers.
+No photo storage or transmission is performed.
