@@ -105,6 +105,15 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(vv_palm_angle_check tests/check_palm_angle.c)
+  target_compile_features(vv_palm_angle_check PRIVATE c_std_99)
+  target_include_directories(vv_palm_angle_check PRIVATE include)
+  if(NOT MSVC)
+    target_link_libraries(vv_palm_angle_check PRIVATE m)
+  else()
+    target_compile_options(vv_palm_angle_check PRIVATE /utf-8)
+  endif()
+  add_test(NAME palm_angle COMMAND vv_palm_angle_check)
   add_executable(vv_palm_photo_check tests/check_palm_photo.c)
   target_compile_features(vv_palm_photo_check PRIVATE c_std_99)
   target_include_directories(vv_palm_photo_check PRIVATE include)
@@ -264,7 +273,7 @@ else()
   install(TARGETS vishwamitra_vedh LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
           RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
           ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-  install(FILES include/vv_palm_photo.h include/vv_palm_review.h include/vv_palm_vision.h include/vv_palmistry.h include/vv_samudrik.h include/vishwamitra_vedh.h include/bhagyadarpan.h
+  install(FILES include/vv_palm_angle.h include/vv_palm_photo.h include/vv_palm_review.h include/vv_palm_vision.h include/vv_palmistry.h include/vv_samudrik.h include/vishwamitra_vedh.h include/bhagyadarpan.h
           DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
   install(FILES "${DATA_PACK}" DESTINATION ${CMAKE_INSTALL_DATADIR}/vishwamitra-vedh)
 endif()
