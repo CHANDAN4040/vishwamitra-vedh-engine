@@ -140,5 +140,27 @@ int main(void) {
             if(rc==VV_SM_OK) CHECK(mark.topic==t && mark.side==side);
         }
     }
+    /* Broad curved crease with a flat centre, plus a one-sided shadow
+     * control. A shadow alone must never qualify as a valley. */
+    for(int flip=0;flip<2;flip++) for(int shadow=0;shadow<2;shadow++)
+    for(int light=60;light<=120;light+=20) {
+        for(int y=0;y<216;y++) for(int x=0;x<174;x++) {
+            int u=flip?173-x:x;
+            int inside=(u>=39 && u<=135 && y>=79 && y<=185) ||
+                (u>=40 && u<136 && (u-40)%24<16 && y>10 && y<80);
+            int offset=y-132;
+            int axis=83+offset/2-offset*offset/64;
+            int dark=y>=102 && y<=165 && u>=axis-3 && (shadow || u<=axis+3);
+            int base=145-(dark?34:0);
+            int i=3*(174*y+x);
+            for(int c=0;c<3;c++) {
+                int v=inside?base+20-17*c:25+22*c;
+                rotated[i+c]=(uint8_t)((v*light+50)/100);
+            }
+        }
+        int status=vv_photo_scan(rotated,174*216*3,174,216,!flip,&work,&a);
+        CHECK(a.lines.suggested==(shadow?0u:1u));
+        CHECK(status==(shadow?VV_PV_RETAKE:VV_PV_OK));
+    }
     return 0;
 }
