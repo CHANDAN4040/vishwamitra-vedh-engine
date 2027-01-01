@@ -125,33 +125,11 @@ static inline enum vv_pv_status vv_photo_locate(const uint8_t *rgb,int w,int h,
     return VV_PV_OK;
 }
 
-/* RGB8. Downsample without stretching and find the widest warm foreground
- * region. This prerequisite deliberately rejects unsupported lighting. */
-static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
-        int w,int h,int thumb_left,vv_photo_work *ws,vv_photo_result *out) {
-    const vv_photo_result empty={0,0,0,0,{0,0,0},{0},{0},{0},{0}};
-    if (!out) return VV_PV_INVALID;
-    *out=empty;
-    if (!rgb || !ws || w<96 || h<96 || w>8192 || h>8192 ||
-        bytes<(size_t)w*h*3 || thumb_left<0 || thumb_left>1) return VV_PV_INVALID;
-    int scale=w>h?w:h, nx=w*192/scale, ny=h*192/scale;
-    if(nx<3 || ny<3) return VV_PV_RETAKE;
-    /* A rotation-invariant green-channel percentile estimates exposure.
-     * Limit gain and preserve the original midrange. Never modify RGB. */
-    int hist[256]={0};
-    for(int i=1;i<w*h*3;i+=3) hist[rgb[i]]++;
-    int level=0,goal=(w*h*9+9)/10;
-    while(level<255 && (goal-=hist[level])>0) level++;
-    if(level<32) return VV_PV_RETAKE;
-    int gain=256;
-    if(level<136 || level>225)
-        gain=level>225?192:256+6*vv_photo_min(16,136-level);
-    if(vv_photo_locate(rgb,w,h,nx,ny,gain,1,0,ws,out)!=VV_PV_OK) return VV_PV_RETAKE;
-    int turn=out->turn,swap=turn%2;
-    int cw=swap?h:w,ch=swap?w:h;
-    if(vv_photo_locate(rgb,cw,ch,swap?ny:nx,swap?nx:ny,gain,0,turn,ws,out)!=VV_PV_OK)
-        return VV_PV_RETAKE;
-    int gx=out->x,gy=out->y,best=out->radius;
+/* All crop offsets are in the upright grid, before thumb mirroring. */
+static inline enum vv_pv_status vv_photo_fit(const uint8_t *rgb,int w,int cw,int ch,
+        int nx,int ny,int thumb_left,int gain,int gx,int gy,
+        vv_photo_work *ws,vv_photo_result *out) {
+    int best=out->radius,turn=out->turn,swap=turn%2,scale=cw>ch?cw:ch;
     int centre=vv_photo_index(gx,gy,nx,swap?ny:nx,swap?nx:ny,turn);
     out->x=centre%nx;out->y=centre/nx;
     for (int y=0;y<128;y++) for(int x=0;x<128;x++) {
@@ -215,7 +193,7 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
                 }
             }
             if(parts!=15 || hits*100<span*60 || (overlap>span/2 &&
-               (curve!=0 || out->curve[0]<=-6 || out->slope[0]>=10 || (hits<span && hits*100/span<=out->support[0])))) continue;
+               (curve!=0 || out->curve[0]<=-6 || out->slope[0]>=10 || (hits<span && hits*100/span<out->support[0]+10)))) continue;
             if(t>=3) {
                 if(hits*100<span*78) continue;
                 if(total>scores[mid]) scores[mid]=total;
@@ -237,5 +215,86 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
         if(out->support[t]>=(t>=3?78:60)) out->lines.suggested|=1u<<t;
     }
     return out->lines.suggested?VV_PV_OK:VV_PV_RETAKE;
+}
+
+/* RGB8. Downsample without stretching and find the widest warm foreground
+ * region. This prerequisite deliberately rejects unsupported lighting. */
+static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
+        int w,int h,int thumb_left,vv_photo_work *ws,vv_photo_result *out) {
+    const vv_photo_result empty={0,0,0,0,{0,0,0},{0},{0},{0},{0}};
+    if (!out) return VV_PV_INVALID;
+    *out=empty;
+    if (!rgb || !ws || w<96 || h<96 || w>8192 || h>8192 ||
+        bytes<(size_t)w*h*3 || thumb_left<0 || thumb_left>1) return VV_PV_INVALID;
+    int scale=w>h?w:h, nx=w*192/scale, ny=h*192/scale;
+    if(nx<3 || ny<3) return VV_PV_RETAKE;
+    /* A rotation-invariant green-channel percentile estimates exposure.
+     * Limit gain and preserve the original midrange. Never modify RGB. */
+    int hist[256]={0};
+    for(int i=1;i<w*h*3;i+=3) hist[rgb[i]]++;
+    int level=0,goal=(w*h*9+9)/10;
+    while(level<255 && (goal-=hist[level])>0) level++;
+    if(level<32) return VV_PV_RETAKE;
+    int gain=256;
+    if(level<136 || level>225)
+        gain=level>225?192:256+6*vv_photo_min(16,136-level);
+    if(vv_photo_locate(rgb,w,h,nx,ny,gain,1,0,ws,out)!=VV_PV_OK) return VV_PV_RETAKE;
+    int turn=out->turn,swap=turn%2;
+    int cw=swap?h:w,ch=swap?w:h;
+    if(vv_photo_locate(rgb,cw,ch,swap?ny:nx,swap?nx:ny,gain,0,turn,ws,out)!=VV_PV_OK)
+        return VV_PV_RETAKE;
+    vv_photo_result origin=*out;
+    int gx=origin.x,gy=origin.y,best=origin.radius;
+    enum vv_pv_status status=vv_photo_fit(rgb,w,cw,ch,nx,ny,thumb_left,gain,gx,gy,ws,out);
+    const unsigned transverse=1u<<VV_PM_HEART;
+    const unsigned primary=transverse|(1u<<VV_PM_HEAD)|(1u<<VV_PM_LIFE);
+    unsigned initial=out->lines.suggested;
+    if(status!=VV_PV_OK || !(initial&transverse) || initial==primary ||
+       out->lines.ambiguous || (initial&~primary)) return status;
+
+    /* The widest foreground can drift toward the wrist. Test nearby
+     * centres only inside the same broad foreground region. */
+
+    static const int offsets[][2]={
+        {-1,0},{1,0},{0,-1},{0,1},{0,-2},{0,-4},{0,-6},{0,2},
+        {-2,0},{2,0},{-2,-2},{2,-2}
+    };
+    int score=0;
+    int upper_y=out->mid[2];
+    memcpy(ws->fg,ws->crop,sizeof ws->crop);
+    for(size_t i=0;i<sizeof offsets/sizeof offsets[0];i++) {
+        int y=gy+offsets[i][1]*best/16;
+        int x=gx+offsets[i][0]*best/16;
+        if(x<0 || x>=(swap?ny:nx)) continue;
+        if(y<0 || y>=(swap?nx:ny) || ws->dist[y*192+x]*3<best*2) continue;
+        vv_photo_result alt=origin;
+        if(vv_photo_fit(rgb,w,cw,ch,nx,ny,thumb_left,gain,x,y,ws,&alt)!=VV_PV_OK) continue;
+        if((alt.lines.suggested&initial)!=initial || alt.lines.ambiguous ||
+           (alt.lines.suggested&~primary) || alt.lines.suggested==initial) continue;
+        /* Compare the same point on the upper transverse path in the
+         * original frame. Reject unrelated traces found by moving the crop. */
+        int shift=(x-gx)*56/best*(thumb_left?1:-1);
+        int delta=vv_photo_arc(alt.mid[2],alt.slope[2],alt.curve[2],26-shift,52)
+                  +(y-gy)*56/best-upper_y;
+        if(delta>9 || delta< -9) continue;
+        if(alt.lines.suggested&(1u<<VV_PM_HEAD)) {
+            int separate=0;
+            for(int u=53;u<=73;u+=10) {
+                int head=vv_photo_arc(alt.mid[1],alt.slope[1],alt.curve[1],u-27,49);
+                int heart=vv_photo_arc(alt.mid[2],alt.slope[2],alt.curve[2],u-51,52);
+                separate+=head>=heart+5;
+            }
+            if(separate<2) continue;
+        }
+        int quality=alt.support[0]+alt.support[1]+alt.support[2];
+        if(quality>score) {
+            score=quality;
+            *out=alt;
+            memcpy(ws->fg,ws->crop,sizeof ws->crop);
+            if(alt.lines.suggested==primary) break;
+        }
+    }
+    memcpy(ws->crop,ws->fg,sizeof ws->crop);
+    return status;
 }
 #endif
