@@ -1,0 +1,51 @@
+# Experimental RGB palm review
+
+For an uncropped photograph use vv_palm_photo.h and vv_photo_scan.
+The older grayscale mask and synthetic APIs remain unchanged. Input is
+contiguous row-major RGB8 with no padding, each dimension 96 to 8192.
+Apply EXIF display orientation during decoding. The scanner estimates
+quarter turns. Supply thumb_left for the upright image after this rotation
+(1 if the thumb appears on the left). This does not infer anatomical side.
+
+    vv_photo_result result;
+    /* Allocate a separate vv_photo_work per concurrent call. */
+    enum vv_pv_status status = vv_photo_scan(rgb, bytes, width, height,
+                                              thumb_left, workspace, &result);
+    if (status == VV_PV_OK) {
+        /* Show candidates and require explicit human review. */
+        vv_pm_confirm(&result.lines, topic, side, confirmed, &observation);
+    }
+
+Only use the observation after VV_SM_OK. On RETAKE request even light,
+a contrasting background, a single fully visible open hand or manual entry.
+INVALID signals an input contract error. No file or network operations.
+The caller owns the workspace (352 KiB for 32-bit int), which holds image
+data and should be cleared or discarded after use.
+
+The foreground heuristic uses relative RGB channels on a 192-pixel long-edge
+grid. It selects a broad region by a city-block distance transform and scores
+four finger directions. It samples a 128-square thumb-left crop in memory.
+Local two-sided valleys are matched along short parabolic arcs. A gap can be
+bridged only with evidence in every quarter. Separate directional searches
+allow crossing traces, but intersecting or parallel lines can still be confused.
+The three main crease suggestions require 60 percent support. Vertical
+candidates require 78 percent. The suggested bitmask alone selects candidates.
+Support measures sample coverage along a fitted path, not calibrated confidence.
+Never treat a missing suggestion as anatomical absence.
+
+For overlays, topic order is LIFE, HEAD, HEART, FATE, SUN. Start positions
+are 39,27,51,37,37 and spans 50,49,52,43,43. For k from 0 to span-1,
+z=2*k-span and b=mid+(slope*z*span+curve*z*z)/(span*span) using integer
+division. Plot (start+k,b) for HEAD and HEART, (b,start+k) otherwise.
+For crop coordinates x,y take u=(x-64) with sign reversed if thumb_left
+is zero and v=64-y. For turn 0,1,2,3 the finger direction (dx,dy) is
+respectively up, right, down, left. Add (dx*v-dy*u,dy*v+dx*u) scaled by
+radius/56 to the grid centre (result.x+0.5,result.y+0.5). Multiply by
+max(width,height)/192 to recover source coordinates and clip to the image.
+
+Limitations include warm backgrounds, color casts, skin tone and exposure
+variation, large tilts, occlusions and high-frequency texture. This is a
+geometric heuristic without hand verification. No accuracy claim is made.
+Use ctest --test-dir build -R palm_photo --output-on-failure after building.
+The public fixtures use generated shapes in four rotations, with blank,
+noisy, continuous and interrupted line variants.
