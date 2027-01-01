@@ -203,6 +203,10 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
                 if(t<3) for(int off=-1;off<=1;off++) {
                     int *p=ws->crop+idx+off*step;
                     int val=vv_photo_min(p[-3*step]+p[-4*step],p[3*step]+p[4*step])/2-*p;
+                    if(t==0) {
+                        int wider=vv_photo_min(p[-4]+p[-5],p[4]+p[5])/2-*p;
+                        if(wider>val) val=wider;
+                    }
                     if(*p>=32 && val>contrast) contrast=val;
                 }
                 if(contrast>=(t>=3?6:8)) {
@@ -210,7 +214,7 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
                     total+=vv_photo_min(contrast,24);
                 }
             }
-            if(parts!=15 || hits*2<span || (overlap>span/2 &&
+            if(parts!=15 || hits*100<span*60 || (overlap>span/2 &&
                (curve!=0 || out->curve[0]<=-6 || out->slope[0]>=10 || (hits<span && hits*100/span<=out->support[0])))) continue;
             if(t>=3) {
                 if(hits*100<span*78) continue;
