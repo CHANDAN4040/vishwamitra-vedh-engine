@@ -86,4 +86,115 @@ static inline int vv_symbol_compare(const vv_symbol_example *train, size_t n,
     *out=r;
     return 1;
 }
+
+/* Enumerate thin-mask junctions in raster order. Return total including
+ * overflow, SIZE_MAX on invalid input. Review points retain coordinates. */
+typedef struct { size_t x,y; enum vv_symbol label; } vv_junction;
+static inline size_t vv_symbol_find(const uint8_t *m,size_t bytes,size_t w,size_t h,
+        const vv_symbol_example *train,size_t n,unsigned hold,
+        vv_junction *out,size_t cap) {
+    if (!m || w<17 || h<17 || h>bytes/w || (!out && cap)) return SIZE_MAX;
+    size_t count=0;
+    for (size_t y=8;y<h-8;y++) for (size_t x=8;x<w-8;x++) {
+        const uint8_t *p=m+y*w+x;
+        if (!*p && !p[-1] && !p[1]) continue;
+        uint8_t ring[24];
+        const uint8_t *q=p-3*w-3;
+        for (size_t i=0;i<6;i++) {
+            ring[i]=q[i];
+            ring[6+i]=q[i*w+6];
+            ring[12+i]=q[6*w+6-i];
+            ring[18+i]=q[(6-i)*w];
+        }
+        int arms=0;
+        for (int i=0;i<24;i++) arms+=!ring[i] && ring[(i+1)%24];
+        if (arms<3) continue;
+        /* Require a local junction too, avoiding offsets on straight arms. */
+        int neighbours=0;
+        for (size_t i=0;i<3;i++) for (size_t j=0;j<3;j++)
+            neighbours+=(p-w-1)[i*w+j]!=0;
+        if (neighbours<3+(*p!=0)) continue;
+        if (count<cap) {
+            uint8_t patch[289];
+            vv_symbol_crop(m,bytes,w,h,x,y,patch);
+            out[count].x=x;
+            out[count].y=y;
+            out[count].label=vv_symbol_predict(train,n,patch,hold);
+            if (out[count].label==VV_SYM_LINE) out[count].label=VV_SYM_REVIEW;
+        }
+        count++;
+    }
+    return count;
+}
+
+/* Eight horizontal positions along a vertical track, in thousandths
+ * of aligned palm width. Label 3 is an explicit negative example. */
+enum vv_track_label { VV_TRACK_REVIEW, VV_TRACK_FATE, VV_TRACK_SUN, VV_TRACK_OTHER };
+typedef struct {
+    unsigned group;
+    enum vv_track_label label;
+    int x[8];
+} vv_track_example;
+
+static inline enum vv_track_label vv_track_predict(const vv_track_example *train,
+        size_t n,const int x[8],unsigned hold) {
+    int dist[4]={8001,8001,8001,8001};
+    if (!train || !x) return VV_TRACK_REVIEW;
+    for (size_t i=0;i<n;i++) {
+        int k=train[i].label,d=0;
+        if (!train[i].group || train[i].group==hold || k<1 || k>3)
+            return VV_TRACK_REVIEW;
+        for (int j=0;j<8;j++) {
+            int v=train[i].x[j];
+            if (v<0 || v>1000 || x[j]<0 || x[j]>1000) return VV_TRACK_REVIEW;
+            d+=v>x[j]?v-x[j]:x[j]-v;
+        }
+        if (d<dist[k]) dist[k]=d;
+    }
+    int best=1;
+    for (int k=1;k<=3;k++) {
+        if (dist[k]==8001) return VV_TRACK_REVIEW;
+        if (dist[k]<dist[best]) best=k;
+    }
+    if (dist[best]>480) return VV_TRACK_REVIEW;
+    for (int k=1;k<=3;k++)
+        if (k!=best && dist[k]-dist[best]<160) return VV_TRACK_REVIEW;
+    return (enum vv_track_label)best;
+}
+
+/* Trace from every ink pixel at top to bottom in an upright, thumb-left
+ * palm crop. Only unbroken paths with <=1 pixel lateral step qualify. */
+typedef struct { size_t x[8]; enum vv_track_label label; } vv_track;
+static inline size_t vv_track_find(const uint8_t *m,size_t bytes,size_t w,size_t h,
+        size_t top,size_t bottom,const vv_track_example *train,size_t n,
+        unsigned hold,vv_track *out,size_t cap) {
+    if (!m || w<17 || w>4096 || h>4096 || h>bytes/w || bottom>=h ||
+        bottom<=top || bottom-top<7 || (!out && cap)) return SIZE_MAX;
+    size_t count=0;
+    for (size_t start=0;start<w;start++) {
+        if (!m[top*w+start]) continue;
+        vv_track t;
+        int feature[8],j=0;
+        size_t x=start;
+        for (size_t y=top;y<=bottom;y++) {
+            const uint8_t *row=m+y*w;
+            if (!row[x]) {
+                int left=x>0 && row[x-1],right=x+1<w && row[x+1];
+                if (left==right) break;
+                if (left) x--; else x++;
+            }
+            if (y==top+(bottom-top)*(size_t)j/7) {
+                t.x[j]=x;
+                feature[j++]=(int)(1000*x/(w-1));
+            }
+        }
+        if (j!=8) continue;
+        if (count<cap) {
+            t.label=vv_track_predict(train,n,feature,hold);
+            out[count]=t;
+        }
+        count++;
+    }
+    return count;
+}
 #endif
