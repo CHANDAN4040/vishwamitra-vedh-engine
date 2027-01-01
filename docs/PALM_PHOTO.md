@@ -107,3 +107,38 @@ and path error by line, side and lighting. Compare against held-out labels,
 not a baseline scan. Report latency with image size and hardware, separating
 decoding, workspace size and process peak memory. Do not publish photos,
 coordinates or individual records.
+
+## Broad creases and private device measurements
+
+Life-arc candidates sample the darker centre against both a 3–4 pixel
+and a 4–5 pixel neighbourhood. Apply the 60 percent coverage requirement
+before ranking so a short high-contrast patch cannot displace a supported
+path. The exposure tests include broad curved marks and one-sided shadows.
+
+Build the optional measurement program from the repository root on Linux:
+
+    cc -O2 -std=c99 -Iinclude tests/bench_palm_rgb.c -o bench
+
+For an authorized Android arm64 test device with USB debugging and the
+Android NDK, set CC to the NDK aarch64-linux-android24-clang executable.
+Use an unused test path and stream a local raw frame without copying the
+image to device storage. This is a standalone test, not an app.
+
+    "$CC" -O2 -std=c99 -Iinclude tests/bench_palm_rgb.c -o bench-arm64
+    adb push bench-arm64 /data/local/tmp/vv-palm-bench
+    adb shell chmod 700 /data/local/tmp/vv-palm-bench
+    adb shell -T /data/local/tmp/vv-palm-bench 640 480 1 < frame.rgb
+    adb shell rm /data/local/tmp/vv-palm-bench
+
+Input must be exactly width times height times three bytes, RGB8.
+The third argument describes thumb position after rotation. Each execution
+warms up once then times ten scans. Peak RSS includes the input buffer
+and process overhead. Results exclude image decoding and transport.
+
+For independently annotated frames append decimal KNOWN and PRESENT masks.
+Bit values are 1 life, 2 head, 4 heart, 8 fate, 16 sun. For example,
+24 8 means both vertical tracks are labeled and only fate is present.
+Unknown tracks are excluded. A retake is reported separately. On accepted
+frames a known positive without a suggestion counts as a miss, including
+ambiguous candidates. The masks score label presence only, not spatial fit.
+Keep individual output private. Report retakes with any aggregate results.
