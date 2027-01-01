@@ -144,6 +144,13 @@ if(BUILD_TESTING)
     target_compile_options(vv_palmistry_check PRIVATE /utf-8)
   endif()
   add_test(NAME palmistry COMMAND vv_palmistry_check)
+  add_executable(vv_numerology_check tests/check_numerology.c)
+  target_compile_features(vv_numerology_check PRIVATE c_std_99)
+  target_include_directories(vv_numerology_check PRIVATE include)
+  if(MSVC)
+    target_compile_options(vv_numerology_check PRIVATE /utf-8)
+  endif()
+  add_test(NAME numerology COMMAND vv_numerology_check)
   add_executable(vv_vastu_check tests/check_vastu.c)
   target_compile_features(vv_vastu_check PRIVATE c_std_99)
   target_include_directories(vv_vastu_check PRIVATE include)
@@ -296,7 +303,7 @@ else()
   install(TARGETS vishwamitra_vedh LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
           RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
           ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-  install(FILES include/vv_palm_photo.h include/vv_palm_review.h include/vv_palm_vision.h include/vv_palmistry.h include/vv_samudrik.h include/vv_vastu.h include/vv_vastu_rules.h include/vishwamitra_vedh.h include/bhagyadarpan.h
+  install(FILES include/vv_numerology.h include/vv_palm_photo.h include/vv_palm_review.h include/vv_palm_vision.h include/vv_palmistry.h include/vv_samudrik.h include/vv_vastu.h include/vv_vastu_rules.h include/vishwamitra_vedh.h include/bhagyadarpan.h
           DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
   install(FILES include/vv_palm_symbol.h include/vv_palm_angle.h DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
   install(FILES "${DATA_PACK}" DESTINATION ${CMAKE_INSTALL_DATADIR}/vishwamitra-vedh)
