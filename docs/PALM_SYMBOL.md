@@ -54,3 +54,22 @@ detections and missed visible paths as misses even when no track is found.
 Report reviews separately, precision, recall and matched location error
 by lighting and angle against the same baseline images. Never use the
 four development photos to estimate independent accuracy.
+
+## Blind scoring API
+
+Call vv_track_compare once per independently annotated image with the
+same training array and held-out hand ID used by vv_track_find. Pass
+complete, untruncated predictions and frozen baseline outputs in crop
+pixels. Supply one reference per visible target in normalized training
+coordinates, with the held-out ID. Use zero references only for confirmed
+absence. Exclude unresolved annotations and record their count separately.
+Both methods must use identical rows and width. The caller is responsible
+for prediction provenance and consistent anonymous IDs.
+
+Set tolerance before testing in thousandths of palm width (mean absolute
+horizontal displacement over eight points). The closest qualifying path
+per class wins. Sum each class across images. Precision = hit/(hit+extra),
+recall = hit/(hit+missed), mean error = error_sum/(8*hit). Report undefined
+denominators as unavailable. Reviews are counted separately and do not
+cancel misses. A zero return invalidates the report. Synthetic checks do
+not establish accuracy on photos.
