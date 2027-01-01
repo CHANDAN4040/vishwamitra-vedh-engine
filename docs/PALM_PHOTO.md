@@ -191,3 +191,39 @@ Only pass the unmodified scan result, and do not reuse it for another image.
 Ambiguous candidates are skipped. VV_SM_NO_REFERENCE clears the layer,
 while VV_SM_INVALID leaves it untouched. Do not display stale buffers.
 No photo storage or transmission is performed.
+
+## Optional photo quality check
+
+Use vv_photo_scan_checked instead of vv_photo_scan to require a usable
+quality result before showing paths. The original entry point is unchanged.
+
+    vv_photo_quality quality;
+    vv_photo_result result;
+    enum vv_pv_status status = vv_photo_scan_checked(rgb, bytes, width,
+        height, thumb_left, workspace, &result, &quality);
+
+On VV_PV_INVALID ignore both outputs. On VV_PV_RETAKE the result is cleared
+and quality.flags contains one or more reasons. On VV_PV_OK flags are zero.
+Test flags using bitwise AND. Prioritize lighting advice over framing if both
+apply. Do not present scores as probabilities or camera calibration.
+
+| Reason | Suggested guidance |
+|---|---|
+| VV_PHOTO_DARK | Use more diffuse light |
+| VV_PHOTO_BRIGHT | Avoid glare and direct flash |
+| VV_PHOTO_LOW_DETAIL | Fill the frame with the palm or enter marks manually |
+| VV_PHOTO_BLUR | Hold steady and refocus on the palm |
+| VV_PHOTO_NOISY | Increase ambient light and avoid digital zoom |
+| VV_PHOTO_FRAME | Show one whole hand against a contrasting background |
+| VV_PHOTO_NO_MATCH | Review the crop or enter observations manually |
+
+p10 and p90 measure raw (R+2G+B)/4 brightness percentiles in the central
+palm square, or the central half of each image dimension when palm_region
+is zero. A p90 below 48 triggers DARK. A p10 above 222 or at least 20%
+of values at 252 or above triggers BRIGHT. The normalized 72 by 72 crop
+centre supplies sharp_pixels (absolute four-neighbour Laplacian at least
+18). With fewer than 36 gradient edges, focus is indeterminate. Otherwise
+fewer than 24 sharp pixels suggests blur. More than 800 pixels with response
+at least 65 suggests noise. Thresholds are experimental. Texture, sensor
+noise and mild blur can be confused. A passing frame can still contain
+incorrect suggestions. Confirm all proposed labels manually.
