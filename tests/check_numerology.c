@@ -50,6 +50,9 @@ static void dates(void) {
      * parts; 1 Jan 1980 is 20>2 in one sum but 1+1+9 = 11 in parts. */
     CHECK(destiny(1990, 1, 9, &MASTER, 29) == 11 && destiny(1990, 1, 9, &PARTS_MASTER, 11) == 11);
     CHECK(destiny(1980, 1, 1, &MASTER, 20) == 2 && destiny(1980, 1, 1, &PARTS_MASTER, 11) == 11);
+    /* 5 Jan 1989: 5+1+27 = 33; in parts 5+1+9 = 15. */
+    CHECK(destiny(1989, 1, 5, NULL, 33) == 6 && destiny(1989, 1, 5, &MASTER, 33) == 33);
+    CHECK(destiny(1989, 1, 5, &PARTS_MASTER, 15) == 6);
     CHECK(destiny(1, 1, 1, NULL, 3) == 3 && destiny(9999, 9, 9, NULL, 54) == 9);
     CHECK(destiny(9999, 12, 31, NULL, 43) == 7);
 
