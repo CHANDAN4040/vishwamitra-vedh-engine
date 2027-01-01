@@ -345,19 +345,9 @@ static inline enum vv_sm_status vv_photo_trace(const vv_photo_result *r,
     return VV_SM_OK;
 }
 
-/* Write a separate, tightly packed transparent RGBA8 overlay. The caller
- * supplies a non-overlapping buffer. Later topic IDs win at intersections. */
-static inline enum vv_sm_status vv_photo_overlay(const vv_photo_result *r,
-        int w,int h,int thumb_left,uint8_t *rgba,size_t capacity) {
-    if(!r || !rgba || w<96 || h<96 || w>8192 || h>8192 ||
-       capacity<(size_t)w*h*4) return VV_SM_INVALID;
-    vv_photo_path paths[5];
-    int drawn=0;
-    for(int t=0;t<5;t++) {
-        enum vv_sm_status s=vv_photo_trace(r,w,h,thumb_left,t,&paths[t]);
-        if(s==VV_SM_INVALID) return s;
-        if(s==VV_SM_OK) drawn++;
-    }
+/* Internal rasterizer for bounded paths produced by the trace APIs. */
+static inline void vv_photo_paint_paths(const vv_photo_path paths[5],
+        int w,int h,uint8_t *rgba) {
     memset(rgba,0,(size_t)w*h*4);
     for(int t=0;t<5;t++) for(int i=0;i<paths[t].count;i++) {
         vv_photo_point b=paths[t].points[i],a=b.move?b:paths[t].points[i-1];
@@ -372,6 +362,22 @@ static inline enum vv_sm_status vv_photo_overlay(const vv_photo_result *r,
             p[3]=255;
         }
     }
+}
+
+/* Write a separate, tightly packed transparent RGBA8 overlay. The caller
+ * supplies a non-overlapping buffer. Later topic IDs win at intersections. */
+static inline enum vv_sm_status vv_photo_overlay(const vv_photo_result *r,
+        int w,int h,int thumb_left,uint8_t *rgba,size_t capacity) {
+    if(!r || !rgba || w<96 || h<96 || w>8192 || h>8192 ||
+       capacity<(size_t)w*h*4) return VV_SM_INVALID;
+    vv_photo_path paths[5];
+    int drawn=0;
+    for(int t=0;t<5;t++) {
+        enum vv_sm_status s=vv_photo_trace(r,w,h,thumb_left,t,&paths[t]);
+        if(s==VV_SM_INVALID) return s;
+        if(s==VV_SM_OK) drawn++;
+    }
+    vv_photo_paint_paths(paths,w,h,rgba);
     return drawn?VV_SM_OK:VV_SM_NO_REFERENCE;
 }
 
