@@ -54,7 +54,7 @@ static inline int vv_photo_index(int a,int b,int stride,int w,int h,int turn) {
 /* First pass estimates orientation symmetrically. Second pass reproduces
  * the original upright sampling and tie order for every input rotation. */
 static inline enum vv_pv_status vv_photo_locate(const uint8_t *rgb,int w,int h,
-        int nx,int ny,int orient,int input_turn,vv_photo_work *ws,vv_photo_result *out) {
+        int nx,int ny,int gain,int orient,int input_turn,vv_photo_work *ws,vv_photo_result *out) {
     int *d=ws->dist;
     int cx=0,cy=0;
     int stride=(input_turn%2)?h:w;
@@ -75,6 +75,9 @@ static inline enum vv_pv_status vv_photo_locate(const uint8_t *rgb,int w,int h,
         }
         int i=y*192+x;
         if(!orient) {r*=4;v*=4;b*=4;}
+        r=(r*gain+128)/256;
+        v=(v*gain+128)/256;
+        b=(b*gain+128)/256;
         int intensity=(r+2*v+b)/144;
         if (x && y && x<nx-1 && y<ny-1 && r>v+144 && r>b+216 &&
             v>b-360 && intensity>36 && r-v<3600)
@@ -113,7 +116,7 @@ static inline enum vv_pv_status vv_photo_locate(const uint8_t *rgb,int w,int h,
                 int on=x>=0 && y>=0 && x<nx && y<ny && d[y*192+x]>1;
                 count+=on; runs+=on && !prev; prev=on;
             }
-            score+=count+(runs>1?best:0);
+            score+=count+(runs>1?2*best:0);
         }
         if(score>high){second=high;high=score;out->turn=turn;}
         else if(score>second) second=score;
@@ -133,10 +136,20 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
         bytes<(size_t)w*h*3 || thumb_left<0 || thumb_left>1) return VV_PV_INVALID;
     int scale=w>h?w:h, nx=w*192/scale, ny=h*192/scale;
     if(nx<3 || ny<3) return VV_PV_RETAKE;
-    if(vv_photo_locate(rgb,w,h,nx,ny,1,0,ws,out)!=VV_PV_OK) return VV_PV_RETAKE;
+    /* A rotation-invariant green-channel percentile estimates exposure.
+     * Limit gain and preserve the original midrange. Never modify RGB. */
+    int hist[256]={0};
+    for(int i=1;i<w*h*3;i+=3) hist[rgb[i]]++;
+    int level=0,goal=(w*h*9+9)/10;
+    while(level<255 && (goal-=hist[level])>0) level++;
+    if(level<32) return VV_PV_RETAKE;
+    int gain=256;
+    if(level<136 || level>225)
+        gain=level>225?192:256+6*vv_photo_min(16,136-level);
+    if(vv_photo_locate(rgb,w,h,nx,ny,gain,1,0,ws,out)!=VV_PV_OK) return VV_PV_RETAKE;
     int turn=out->turn,swap=turn%2;
     int cw=swap?h:w,ch=swap?w:h;
-    if(vv_photo_locate(rgb,cw,ch,swap?ny:nx,swap?nx:ny,0,turn,ws,out)!=VV_PV_OK)
+    if(vv_photo_locate(rgb,cw,ch,swap?ny:nx,swap?nx:ny,gain,0,turn,ws,out)!=VV_PV_OK)
         return VV_PV_RETAKE;
     int gx=out->x,gy=out->y,best=out->radius;
     int centre=vv_photo_index(gx,gy,nx,swap?ny:nx,swap?nx:ny,turn);
@@ -154,7 +167,7 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
                 sum+=p[0]+2*p[1]+p[2];
             }
         }
-        ws->crop[y*128+x]=sum/36;
+        ws->crop[y*128+x]=vv_photo_min(255,(sum*gain)/(36*256));
     }
     int rough=0;
     for(int y=26;y<102;y++) for(int x=26;x<102;x++) {
@@ -198,7 +211,7 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
                 }
             }
             if(parts!=15 || hits*2<span || (overlap>span/2 &&
-               (curve!=0 || out->curve[0]<=-6 || out->slope[0]>=10 || hits*100<span*out->support[0]))) continue;
+               (curve!=0 || out->curve[0]<=-6 || out->slope[0]>=10 || (hits<span && hits*100/span<=out->support[0])))) continue;
             if(t>=3) {
                 if(hits*100<span*78) continue;
                 if(total>scores[mid]) scores[mid]=total;
