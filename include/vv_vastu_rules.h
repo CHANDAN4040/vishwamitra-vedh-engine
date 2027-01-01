@@ -15,6 +15,7 @@ enum vv_vastu_subject {
     VV_VASTU_ANY_SUBJECT, VV_VASTU_ENTRANCE, VV_VASTU_SHRINE, VV_VASTU_KITCHEN,
     VV_VASTU_DINING, VV_VASTU_UTENSILS, VV_VASTU_STORE, VV_VASTU_WATER,
     VV_VASTU_WATER_STORE, VV_VASTU_MATERNITY, VV_VASTU_MILLSTONE, VV_VASTU_GRINDSTONE,
+    VV_VASTU_HEARTH, VV_VASTU_MORTAR,
     VV_VASTU_EXTENSION, VV_VASTU_TREE_PLAKSHA, VV_VASTU_TREE_BANYAN,
     VV_VASTU_TREE_UDUMBARA, VV_VASTU_TREE_ASHVATTHA
 };
@@ -57,7 +58,7 @@ typedef struct {
 
 typedef struct {
     const char *title, *basis;
-    int original_checked; /* 1: read in Sanskrit; 0: from translations only */
+    int original_checked; /* 1: read in Sanskrit; 0: some or all from translations */
 } vv_vastu_source;
 
 /* Null past the end, so a loop over the index visits every rule. */
@@ -273,6 +274,12 @@ static inline const vv_vastu_rule *vv_vastu_rule_at(size_t index) {
         {VV_VASTU_MAYAMATA, 27, 105, 108, VV_VASTU_GRINDSTONE, VV_VASTU_AT_INNER, VV_VASTU_INNER_MAHIDHARA, VV_VASTU_PRESCRIBED,
          "सिल महीधर पर",
          "grinding stone on Mahidhara"},
+        {VV_VASTU_MAYAMATA, 27, 100, 100, VV_VASTU_HEARTH, VV_VASTU_AT_PADA, VV_VASTU_PADA_ANTARIKSHA, VV_VASTU_PRESCRIBED,
+         "चूल्हा अन्तरिक्ष पर",
+         "hearth on Antariksha"},
+        {VV_VASTU_MAYAMATA, 27, 100, 100, VV_VASTU_MORTAR, VV_VASTU_AT_PADA, VV_VASTU_PADA_SATYA, VV_VASTU_PRESCRIBED,
+         "ओखली सत्य पर",
+         "mortar on Satya"},
         {VV_VASTU_MANASARA, 38, 15, 17, VV_VASTU_ENTRANCE, VV_VASTU_AT_PADA, VV_VASTU_PADA_INDRA, VV_VASTU_PRESCRIBED,
          "मुख्य द्वार: पूर्व में महेन्द्र भाग",
          "main door: east, at the Mahendra part"},
@@ -308,7 +315,7 @@ static inline const vv_vastu_source *vv_vastu_source_of(int text) {
     static const vv_vastu_source sources[] = {
         {"Brihat Samhita",
          "A. V. Tripathi edition, e-text by M. Yano and M. Sugita, version 4.3 (GRETIL)", 1},
-        {"Mayamata", "chapter 27 in an uncredited Hindi rendering, compared with citations", 0},
+        {"Mayamata", "chapter 27 in an uncredited Hindi rendering, partly compared with the 1919 text", 0},
         {"Manasara", "P. K. Acharya's English translation, 1933", 0}};
     return text < 1 || text > 3 ? NULL : &sources[text - 1];
 }

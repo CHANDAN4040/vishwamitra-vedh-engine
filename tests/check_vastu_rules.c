@@ -42,7 +42,7 @@ static void table(void) {
                   q->place_kind != r->place_kind || q->place != r->place);
         }
     }
-    CHECK(i == 74); /* 56 + 14 + 4 */
+    CHECK(i == 76); /* 56 + 16 + 4 */
     for (k = 1; k <= 32; ++k) {
         r = one(VV_VASTU_BRIHAT_SAMHITA, VV_VASTU_ENTRANCE, VV_VASTU_AT_PADA, k);
         CHECK(r->chapter == 52 && r->verse_from == 70 + (k - 1) / 8);
@@ -73,6 +73,9 @@ static void table(void) {
         CHECK(count(0, VV_VASTU_ENTRANCE, VV_VASTU_AT_PADA, k) == 3);
         CHECK(doors[k - 1] == 'g');
     }
+    r = one(VV_VASTU_MAYAMATA, VV_VASTU_HEARTH, 0, 0);
+    CHECK(r->place == VV_VASTU_PADA_ANTARIKSHA && r->chapter == 27 && r->verse_from == 100);
+    CHECK(one(VV_VASTU_MAYAMATA, VV_VASTU_MORTAR, 0, 0)->place == VV_VASTU_PADA_SATYA);
     CHECK(count(0, 0, 0, 3) == 0); /* a place without its kind */
     CHECK(count(4, 0, 0, 0) == 0 && !vv_vastu_rule_next(NULL, 0, 0, 0, 0));
     CHECK(vv_vastu_source_of(VV_VASTU_BRIHAT_SAMHITA)->original_checked == 1);
