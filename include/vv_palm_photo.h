@@ -17,6 +17,30 @@ typedef struct {
 
 static inline int vv_photo_min(int a,int b) { return a<b?a:b; }
 
+/* A vertical track must be a local valley at two widths. Integrate
+ * adjacent rows to retain weak, continuous creases across small gaps. */
+static inline int vv_photo_vertical(const int *p) {
+    int best=0;
+    for(int offset=-1;offset<=1;offset++) {
+        const int *q=p+offset;
+        int narrow=0,wide=0;
+        for(int row=-1;row<=1;row++) {
+            const int *r=q+128*row;
+            if(*r<32) continue;
+            narrow+=vv_photo_min(r[-2],r[2])-*r;
+            wide+=vv_photo_min(r[-4],r[4])-*r;
+        }
+        int strength=vv_photo_min(narrow,wide)/3;
+        if(strength>best) best=strength;
+    }
+    return best;
+}
+
+static inline int vv_photo_arc(int mid,int slope,int curve,int k,int span) {
+    int z=2*k-span;
+    return mid+(slope*z*span+curve*z*z)/(span*span);
+}
+
 /* RGB8. Downsample without stretching and find the widest warm foreground
  * region. This prerequisite deliberately rejects unsupported lighting. */
 static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
@@ -102,36 +126,51 @@ static inline enum vv_pv_status vv_photo_scan(const uint8_t *rgb,size_t bytes,
         int span=t==2?52:t==1?49:t==0?50:43;
         int low=t==2?10:t==1?14:t==0?32:t==3?52:77;
         int upper=t==2?48:t==1?74:t==0?84:t==3?74:96;
-        int strongest=0;
+        int strongest=0, best_overlap=0, scores[128]={0};
         for(int mid=low;mid<=upper;mid++)
         for(int slope=t==0?4:horizontal?-3:-6;slope<=(horizontal?29:t==0?22:6);slope+=2)
-        for(int curve=t==0?-14:horizontal?-6:0;curve<=(t==0?-2:horizontal?6:0);curve+=4) {
+        for(int curve=t==0?-14:horizontal?-6:-4;curve<=(t==0?-2:horizontal?6:4);curve+=4) {
             if (t==1 && (out->lines.suggested&4u) &&
                 mid+slope/2 < out->mid[2]-out->slope[2]/2+7) continue;
-            if (t>=3 && (out->lines.suggested&1u) &&
-                mid>out->mid[0]-8 && mid<out->mid[0]+8) continue;
-            int hits=0,parts=0,total=0;
+            int hits=0,parts=0,total=0,overlap=0;
             for(int k=0;k<span;k++) {
-                int a=start+k,z=2*k-span;
-                int b=mid+(slope*z*span+curve*z*z)/(span*span);
+                int a=start+k,b=vv_photo_arc(mid,slope,curve,k,span);
+                if(t>=3 && (out->lines.suggested&1u) && a>=39) {
+                    int life=vv_photo_arc(out->mid[0],out->slope[0],out->curve[0],a-39,50);
+                    if(b>=life-3 && b<=life+3) overlap++;
+                }
                 if(b<6 || b>121) continue;
                 int idx=horizontal?b*128+a:a*128+b,step=horizontal?128:1;
-                int contrast=0;
-                for(int off=-1;off<=1;off++) {
+                int contrast=t>=3?vv_photo_vertical(ws->crop+idx):0;
+                if(t<3) for(int off=-1;off<=1;off++) {
                     int *p=ws->crop+idx+off*step;
                     int val=vv_photo_min(p[-3*step]+p[-4*step],p[3*step]+p[4*step])/2-*p;
                     if(*p>=32 && val>contrast) contrast=val;
                 }
-                if(contrast>=8) {
+                if(contrast>=(t>=3?6:8)) {
                     hits++; parts|=1<<(k*4/span);
                     total+=vv_photo_min(contrast,24);
                 }
             }
-            if(parts==15 && hits*2>=span && total>strongest) {
-                strongest=total;
+            if(parts!=15 || hits*2<span || (overlap>span/2 &&
+               (curve!=0 || out->curve[0]<=-6 || out->slope[0]>=10 || hits*100<span*out->support[0]))) continue;
+            if(t>=3) {
+                if(hits*100<span*78) continue;
+                if(total>scores[mid]) scores[mid]=total;
+            }
+            if(total>strongest) {
+                strongest=total; best_overlap=overlap;
                 out->mid[t]=mid; out->slope[t]=slope; out->curve[t]=curve;
                 out->support[t]=hits*100/span;
             }
+        }
+        if(t>=3 && strongest) {
+            /* A sustained straight valley can displace a weak life arc. */
+            if(best_overlap>span/2) out->lines.suggested&=~1u;
+            for(int m=low;m<=upper;m++)
+                if((m<out->mid[t]-6 || m>out->mid[t]+6) && scores[m]*5>=strongest*4)
+                    out->lines.ambiguous|=1u<<t;
+            if(out->lines.ambiguous&(1u<<t)) continue;
         }
         if(out->support[t]>=(t>=3?78:60)) out->lines.suggested|=1u<<t;
     }

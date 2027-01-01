@@ -49,3 +49,20 @@ geometric heuristic without hand verification. No accuracy claim is made.
 Use ctest --test-dir build -R palm_photo --output-on-failure after building.
 The public fixtures use generated shapes in four rotations, with blank,
 noisy, continuous and interrupted line variants.
+
+## Vertical line review
+
+For FATE and SUN, a candidate must pass a two-width contrast test averaged
+over three adjacent rows. A path requires at least 78 percent support
+distributed across all four quarters. Compare the fitted track against the
+life arc along the shared rows. A substantial overlap with a curved life
+arc is rejected. A straight track may replace a shallow life fit only with
+at least as much coverage. If two separated tracks in one search band
+score within 20 percent of the stronger score, the ambiguous bit blocks
+confirmation. Ask for manual review even if another line was accepted.
+Inspect the suggested and ambiguous masks before using any fit parameters.
+
+The additional synthetic matrix covers eight configurations in four rotations
+and two mirror states. These include isolated tracks, low contrast, gaps,
+crossings, tilt, competing tracks and fragments. The rendered lines are
+geometric fixtures. Results do not establish accuracy on real photographs.
