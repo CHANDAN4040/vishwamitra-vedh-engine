@@ -91,7 +91,7 @@ Levels below 32 return RETAKE. Levels 32–135 receive up to 1.375x gain,
 read-only. Gain is applied to the foreground samples and the working crop.
 The histogram adds 256 integer counters (1 KiB with 32-bit int).
 Finger separation has extra weight in the orientation score. A partially
-supported vertical track must exceed the life arc's integer coverage to
+supported vertical track needs a ten-point coverage advantage to
 replace it when their paths substantially overlap.
 
 The rectangular exposure fixtures use two mirror states, six intensity
@@ -142,3 +142,25 @@ Unknown tracks are excluded. A retake is reported separately. On accepted
 frames a known positive without a suggestion counts as a miss, including
 ambiguous candidates. The masks score label presence only, not spatial fit.
 Keep individual output private. Report retakes with any aggregate results.
+
+## Crop stability
+
+When the initial fit includes the upper transverse crease but has incomplete
+primary coverage and no vertical or ambiguous suggestions, the scanner may
+try up to twelve nearby upright centres. Each centre must remain inside
+the broad foreground region. The new fit must preserve the existing labels,
+add a primary candidate and keep the upper trace within nine normalized
+pixels at the comparison point. Two transverse curves must be separated
+by at least five pixels at two of three sampled positions. These are
+heuristics and human confirmation is still required.
+
+The workspace reuses the foreground buffer to retain the selected crop.
+The search adds computation for partial inputs. The result centre and
+support values describe the selected fit. A partially supported vertical
+track overlapping a shallow life arc now needs a ten percentage point
+coverage advantage. Full-support tracks retain the existing exception.
+
+Regression fixtures vary illumination for a shifted palm region with
+either one or two transverse strokes. Matching labels across transforms
+measures stability only. It cannot establish localization accuracy or
+independent performance on new hands.
