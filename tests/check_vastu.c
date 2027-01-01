@@ -265,6 +265,20 @@ static void entrances(void) {
     CHECK(e.position.direction == VV_VASTU_SE && e.facing.direction == VV_VASTU_S);
     CHECK(!vv_vastu_locate_entrance(&p, flipped, 6, pt(4, -6), pt(4, -7), 0, &e));
     CHECK(e.position.direction == VV_VASTU_N && e.facing.direction == VV_VASTU_E);
+    /* On a slanted wall with inexact coordinates, zero tolerance still works
+     * (fused multiply-add leaves a residue of about 1e-16 here). */
+    p = true_north(0);
+    for (i = 1; i < 9; ++i) {
+        vv_vastu_point slope[3], j1, j2;
+        slope[0] = pt(0.1, 0.2);
+        slope[1] = pt(7.3, 3.1);
+        slope[2] = pt(0.1, 9.7);
+        j1 = pt(0.1 + 7.2 * i / 10, 0.2 + 2.9 * i / 10);
+        j2 = pt(0.1 + 7.2 * (i + 1) / 10, 0.2 + 2.9 * (i + 1) / 10);
+        CHECK(!vv_vastu_locate_entrance(&p, slope, 3, j1, j2, 0, &e));
+        CHECK(e.wall == 1 && e.facing.direction == VV_VASTU_S);
+        NEAR(e.facing.bearing, atan2(7.2, 2.9) / RAD + 90, 1e-9);
+    }
     /* Off the wall, around a corner, unknown north, bad input. */
     p = true_north(0);
     CHECK(vv_vastu_locate_entrance(&p, L_PLAN, 6, pt(8, .1), pt(9, .1), .05, &e) ==

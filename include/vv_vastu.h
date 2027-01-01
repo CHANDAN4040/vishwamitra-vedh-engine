@@ -297,7 +297,8 @@ static inline enum vv_vastu_status vv_vastu_room_shares(const vv_vastu_plan *pla
 
 /* Entrance between jambs a and b on a wall of the building's outline. Its
  * position (seen from the centre) and the way it faces are separate answers.
- * Both jambs must lie within wall_tolerance (plan units) of one wall. */
+ * Both jambs must lie within wall_tolerance (plan units) of one wall; a
+ * billionth of the wall's length is added to absorb rounding. */
 static inline enum vv_vastu_status vv_vastu_locate_entrance(
     const vv_vastu_plan *plan, const vv_vastu_point *corner, size_t count, vv_vastu_point a,
     vv_vastu_point b, double wall_tolerance, vv_vastu_entrance *out) {
@@ -324,7 +325,7 @@ static inline enum vv_vastu_status vv_vastu_locate_entrance(
             t = fmin(1, fmax(0, t));
             worst = fmax(worst, hypot(jamb.x - p.x - t * wx, jamb.y - p.y - t * wy));
         }
-        if (worst <= wall_tolerance && worst < best) {
+        if (worst <= wall_tolerance + 1e-9 * sqrt(length2) && worst < best) {
             best = worst;
             ex = wx;
             ey = wy;
