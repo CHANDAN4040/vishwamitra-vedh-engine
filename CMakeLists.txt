@@ -105,6 +105,13 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+  add_executable(vv_palm_review_check tests/check_palm_review.c)
+  target_compile_features(vv_palm_review_check PRIVATE c_std_99)
+  target_include_directories(vv_palm_review_check PRIVATE include)
+  if(MSVC)
+    target_compile_options(vv_palm_review_check PRIVATE /utf-8)
+  endif()
+  add_test(NAME palm_review COMMAND vv_palm_review_check)
   add_executable(vv_palm_vision_check tests/check_palm_vision.c)
   target_compile_features(vv_palm_vision_check PRIVATE c_std_99)
   target_include_directories(vv_palm_vision_check PRIVATE include)
@@ -253,7 +260,7 @@ else()
   install(TARGETS vishwamitra_vedh LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
           RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
           ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
-  install(FILES include/vv_palm_vision.h include/vv_palmistry.h include/vv_samudrik.h include/vishwamitra_vedh.h include/bhagyadarpan.h
+  install(FILES include/vv_palm_review.h include/vv_palm_vision.h include/vv_palmistry.h include/vv_samudrik.h include/vishwamitra_vedh.h include/bhagyadarpan.h
           DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
   install(FILES "${DATA_PACK}" DESTINATION ${CMAKE_INSTALL_DATADIR}/vishwamitra-vedh)
 endif()
