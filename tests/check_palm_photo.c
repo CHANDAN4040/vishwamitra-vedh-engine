@@ -229,5 +229,35 @@ int main(void) {
     a.lines.ambiguous=0;
     a.x=-1;
     CHECK(vv_photo_overlay(&a,192,192,1,overlay,sizeof overlay)==VV_SM_INVALID);
+    vv_photo_quality quality;
+    CHECK(vv_photo_scan_checked(rgb,1,192,192,1,&work,&a,&quality)==VV_PV_INVALID);
+    CHECK(!quality.flags);
+    CHECK(vv_photo_scan_checked(rgb,sizeof rgb,192,192,1,&work,&a,NULL)==VV_PV_INVALID);
+    for(int mode=0;mode<6;mode++) for(int turn=0;turn<4;turn++) {
+        for(int y=0;y<192;y++) for(int x=0;x<192;x++) {
+            int u=x,v=y;
+            for(int k=0;k<turn;k++) {int tmp=u;u=191-v;v=tmp;}
+            int inside=(u>=46 && u<=146 && v>=61 && v<=161) ||
+                (v>=5 && v<61 && u>=48 && u<144 && u%24<17);
+            int d=v>106?v-106:106-v;
+            int valley=mode==1?(d<10?4*(10-d):0):(d<=1?42:0);
+            if(mode==4) valley=0;
+            seed=seed*1664525u+1013904223u;
+            int val=mode==5?62+(int)(seed>>25):145-valley;
+            int i=(y*192+x)*3;
+            for(int c=0;c<3;c++) {
+                int v0=inside?val+24-18*c:24+25*c;
+                rgb[i+c]=(uint8_t)(mode==2?12:mode==3?255:v0);
+            }
+        }
+        int status=vv_photo_scan_checked(rgb,sizeof rgb,192,192,1,&work,&a,&quality);
+        static const unsigned reasons[]={0,VV_PHOTO_BLUR,VV_PHOTO_DARK|VV_PHOTO_FRAME,
+            VV_PHOTO_BRIGHT|VV_PHOTO_FRAME,VV_PHOTO_LOW_DETAIL,VV_PHOTO_NOISY};
+        CHECK(quality.flags==reasons[mode]);
+        CHECK(quality.p10<=quality.p90 && quality.p90<=255);
+        CHECK(status==(mode?VV_PV_RETAKE:VV_PV_OK));
+        if(mode) CHECK(!a.lines.suggested && !a.radius);
+        else CHECK(quality.palm_region && a.lines.suggested);
+    }
     return 0;
 }
