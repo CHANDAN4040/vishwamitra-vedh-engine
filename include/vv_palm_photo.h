@@ -374,4 +374,78 @@ static inline enum vv_sm_status vv_photo_overlay(const vv_photo_result *r,
     }
     return drawn?VV_SM_OK:VV_SM_NO_REFERENCE;
 }
+
+/* Optional quality gate. Diagnostics are heuristics, not probabilities. */
+enum vv_photo_flag {
+    VV_PHOTO_DARK=1, VV_PHOTO_BRIGHT=2, VV_PHOTO_LOW_DETAIL=4,
+    VV_PHOTO_BLUR=8, VV_PHOTO_NOISY=16, VV_PHOTO_FRAME=32,
+    VV_PHOTO_NO_MATCH=64
+};
+typedef struct {
+    unsigned flags;
+    int palm_region, p10, p90, sharp_pixels;
+} vv_photo_quality;
+
+static inline enum vv_pv_status vv_photo_scan_checked(const uint8_t *rgb,size_t bytes,
+        int w,int h,int thumb_left,vv_photo_work *ws,vv_photo_result *out,
+        vv_photo_quality *quality) {
+    if(!quality) return VV_PV_INVALID;
+    memset(quality,0,sizeof *quality);
+    enum vv_pv_status status=vv_photo_scan(rgb,bytes,w,h,thumb_left,ws,out);
+    if(status==VV_PV_INVALID) return status;
+
+    /* Measure unadjusted luminance in the central palm square. Fall back
+     * to the middle half of the frame when localization was unsuccessful. */
+    int scale=w>h?w:h;
+    int x0=w/4,y0=h/4,x1=w-x0,y1=h-y0;
+    if(out->radius>=12) {
+        quality->palm_region=1;
+        int r=out->radius/2;
+        x0=(out->x-r)*scale/192;
+        y0=(out->y-r)*scale/192;
+        x1=(out->x+r+1)*scale/192;
+        y1=(out->y+r+1)*scale/192;
+        if(x0<0) x0=0;
+        if(y0<0) y0=0;
+        if(x1>w) x1=w;
+        if(y1>h) y1=h;
+    } else quality->flags|=VV_PHOTO_FRAME;
+    int hist[256]={0};
+    for(int y=y0;y<y1;y++) for(int x=x0;x<x1;x++) {
+        const uint8_t *p=rgb+3*(y*w+x);
+        hist[(p[0]+2*p[1]+p[2])/4]++;
+    }
+    int n=(x1-x0)*(y1-y0),total=0;
+    for(int k=0;k<256;k++) {
+        total+=hist[k];
+        if(total*10<n) quality->p10=k+1;
+        if(total*10<9*n) quality->p90=k+1;
+    }
+    if(quality->p90<48) quality->flags|=VV_PHOTO_DARK;
+    if(quality->p10>222 || (hist[252]+hist[253]+hist[254]+hist[255])*5>=n)
+        quality->flags|=VV_PHOTO_BRIGHT;
+
+    if(quality->palm_region) {
+        int rough=0,edges=0;
+        for(int y=28;y<100;y++) for(int x=28;x<100;x++) {
+            const int *p=ws->crop+y*128+x;
+            int lap=4*p[0]-p[-1]-p[1]-p[-128]-p[128];
+            int dx=p[2]-p[-2],dy=p[256]-p[-256];
+            int gradient=(dx<0?-dx:dx)+(dy<0?-dy:dy);
+            if(lap<0) lap=-lap;
+            if(gradient>=12) edges++;
+            if(lap>=18) quality->sharp_pixels++;
+            if(lap>=65) rough++;
+        }
+        if(rough>800) quality->flags|=VV_PHOTO_NOISY;
+        if(edges<36) quality->flags|=VV_PHOTO_LOW_DETAIL;
+        else if(quality->sharp_pixels<24) quality->flags|=VV_PHOTO_BLUR;
+    }
+    if(status==VV_PV_RETAKE && !quality->flags) quality->flags=VV_PHOTO_NO_MATCH;
+    if(quality->flags) {
+        memset(out,0,sizeof *out);
+        return VV_PV_RETAKE;
+    }
+    return VV_PV_OK;
+}
 #endif
