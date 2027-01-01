@@ -228,6 +228,7 @@ static void shares(void) {
         }
         NEAR(sum, 1, 1e-9);
     }
+    p = true_north(0);
     p.north = VV_VASTU_NORTH_NONE;
     CHECK(vv_vastu_room_shares(&p, square, 4, s) == VV_VASTU_NORTH_UNKNOWN && s[0] == 0);
     CHECK(vv_vastu_room_shares(&p, square, 2, s) == VV_VASTU_BAD_OUTLINE);
