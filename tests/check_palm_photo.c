@@ -162,5 +162,24 @@ int main(void) {
         CHECK(a.lines.suggested==(shadow?0u:1u));
         CHECK(status==(shadow?VV_PV_RETAKE:VV_PV_OK));
     }
+    /* The palm extends beyond the creases toward the wrist. Compare two
+     * genuine transverse tracks with a single-track negative control. */
+    for(int pair=0;pair<2;pair++) for(int light=70;light<=130;light+=30) {
+        for(int y=0;y<216;y++) for(int x=0;x<174;x++) {
+            int palm=x>=39 && x<=135 && y>=79 && y<=200;
+            int finger=x>=40 && x<136 && (x-40)%24<16 && y>10 && y<80;
+            int line=x>=51 && x<128 && (y==117 || y==118 ||
+                     (pair && (y==165 || y==166)));
+            int shade=142-(line?38:0);
+            for(int c=0;c<3;c++) {
+                int v=(palm||finger)?shade+20-17*c:25+22*c;
+                rotated[3*(y*174+x)+c]=(uint8_t)((v*light+50)/100);
+            }
+        }
+        int status=vv_photo_scan(rotated,174*216*3,174,216,1,&work,&a);
+        CHECK(status==VV_PV_OK);
+        CHECK(a.lines.suggested==(pair?6u:4u));
+        CHECK(!a.lines.ambiguous);
+    }
     return 0;
 }
