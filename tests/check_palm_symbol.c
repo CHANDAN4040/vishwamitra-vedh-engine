@@ -74,6 +74,20 @@ int main(void) {
     }
     CHECK(vv_track_find(mask,sizeof mask,64,64,10,50,refs,3,2,paths,2)==2);
     CHECK(paths[0].label==VV_TRACK_FATE && paths[1].label==VV_TRACK_SUN);
+    vv_track_example truth[2]={refs[0],refs[1]};
+    truth[0].group=truth[1].group=2;
+    vv_track_report report2;
+    vv_track candidates[4]={paths[0],paths[1],paths[0],paths[1]};
+    candidates[3].label=VV_TRACK_REVIEW;
+    CHECK(vv_track_compare(refs,3,2,truth,2,candidates,4,NULL,0,64,25,&report2));
+    CHECK(report2.model.hit[0]==1 && report2.model.hit[1]==1);
+    CHECK(report2.model.extra[0]==1 && report2.model.review==1);
+    CHECK(report2.model.error_sum[0]==80 && report2.baseline.missed[1]==1);
+    CHECK(!vv_track_compare(refs,3,1,NULL,0,NULL,0,NULL,0,64,25,&report2));
+    CHECK(vv_track_compare(refs,3,2,NULL,0,paths,2,NULL,0,64,25,&report2));
+    CHECK(report2.model.extra[1]==1 && !report2.model.hit[1]);
+    CHECK(vv_track_compare(refs,3,2,truth,2,paths,2,NULL,0,64,0,&report2));
+    CHECK(report2.model.missed[0]==1 && report2.model.extra[0]==1);
     CHECK(paths[1].x[7]==42);
     CHECK(vv_track_find(mask,sizeof mask,64,64,10,50,refs,3,1,paths,1)==2);
     CHECK(paths[0].label==VV_TRACK_REVIEW);
