@@ -4942,7 +4942,7 @@ int vv_lunar_month(double jd, int mode, double out[12]);
 
 ## Festivals
 
-The civil day on which a tithi of an amanta lunar month (1 Chaitra ... 12 Phalguna, as vv_lunar_month names them; tithi 1-15 Shukla, 16-30 Krishna, so a Krishna paksha festival of purnimanta month m is amanta m - 1) is observed in a Gregorian year, by the karmakala, the part of the day its rite belongs to (Nirnaya Sindhu, Dharma Sindhu): the day whose karmakala the tithi covers; when it covers two days' karmakalas, the first, the second or the one it covers more of (rule); when it covers none, the day it begins. Days run sunrise to sunrise at the site (latitude, east longitude); tz is the site's time zone (hours east of UT) for the civil date. A nija month is used, not its adhik namesake, unless flags holds VV_OBSERVE_ADHIK. Karmakalas: sunrise; purvahna (sunrise to midday); madhyahna and aparahna (the third and fourth fifths of the day); pradosha (sunset and the first fifth of the night); nishita (the eighth of the night's fifteen muhurtas); arunodaya (four ghatikas before sunrise, scaled to the night); moonrise. out: civil year, month and day, that day's sunrise (UT), the tithi's start and end (UT) and the karmakala's start and end (UT). VV_NO_EVENT when the tithi has no observance in that year.
+The civil day on which a tithi of an amanta lunar month (1 Chaitra ... 12 Phalguna, as vv_lunar_month names them; tithi 1-15 Shukla, 16-30 Krishna, so a Krishna paksha festival of purnimanta month m is amanta m - 1) is observed in a Gregorian year, by the karmakala, the part of the day its rite belongs to (Nirnaya Sindhu, Dharma Sindhu): the day whose karmakala the tithi covers; when it covers two days' karmakalas, the first, the second or the one it covers more of (rule); when it covers none, the day it begins. Days run sunrise to sunrise at the site (latitude, east longitude); tz is the site's time zone (hours east of UT) for the civil date. A nija month is used, not its adhik namesake, unless flags holds VV_OBSERVE_ADHIK. For ordinary observances a two-ingress lunation matches both names (vv_lunar_month slots 0 and 4). An adhik request matches only a genuine intercalary month. The first match in the civil year is returned. VV_OBSERVE_KSHAYA requests only the dropped name, even if a regular match occurred earlier that year. The two selectors are mutually exclusive. Karmakalas: sunrise; purvahna (sunrise to midday); madhyahna and aparahna (the third and fourth fifths of the day); pradosha (sunset and the first fifth of the night); nishita (the eighth of the night's fifteen muhurtas); arunodaya (four ghatikas before sunrise, scaled to the night); moonrise. out: civil year, month and day, that day's sunrise (UT), the tithi's start and end (UT) and the karmakala's start and end (UT). VV_NO_EVENT when the tithi has no observance in that year.
 
 ```c
 enum vv_karmakala {
@@ -4950,7 +4950,7 @@ enum vv_karmakala {
     VV_KALA_NISHITA, VV_KALA_ARUNODAYA, VV_KALA_MOONRISE
 };
 enum vv_observe_rule { VV_OBSERVE_FIRST, VV_OBSERVE_SECOND, VV_OBSERVE_GREATER };
-enum { VV_OBSERVE_ADHIK = 1 };
+enum { VV_OBSERVE_ADHIK = 1, VV_OBSERVE_KSHAYA = 4 };
 int vv_tithi_observance(int year, int month, int tithi, int kala, int rule, int flags,
                                double lat, double lon, double tz, int mode, double out[8]);
 ```

@@ -3552,7 +3552,12 @@ VV_API int vv_lunar_month(double jd, int mode, double out[12]);
  * covers none, the day it begins. Days run sunrise to sunrise at the site
  * (latitude, east longitude); tz is the site's time zone (hours east of
  * UT) for the civil date. A nija month is used, not its adhik namesake,
- * unless flags holds VV_OBSERVE_ADHIK.
+ * unless flags holds VV_OBSERVE_ADHIK. For ordinary observances a
+ * two-ingress lunation matches both names (vv_lunar_month slots 0 and 4).
+ * An adhik request matches only a genuine intercalary month. The first
+ * match in the civil year is returned. VV_OBSERVE_KSHAYA requests only
+ * the dropped name, even if a regular match occurred earlier that year.
+ * The two selectors are mutually exclusive.
  * Karmakalas: sunrise; purvahna (sunrise to midday); madhyahna and
  * aparahna (the third and fourth fifths of the day); pradosha (sunset and
  * the first fifth of the night); nishita (the eighth of the night's
@@ -3566,7 +3571,7 @@ enum vv_karmakala {
     VV_KALA_NISHITA, VV_KALA_ARUNODAYA, VV_KALA_MOONRISE
 };
 enum vv_observe_rule { VV_OBSERVE_FIRST, VV_OBSERVE_SECOND, VV_OBSERVE_GREATER };
-enum { VV_OBSERVE_ADHIK = 1 };
+enum { VV_OBSERVE_ADHIK = 1, VV_OBSERVE_KSHAYA = 4 };
 VV_API int vv_tithi_observance(int year, int month, int tithi, int kala, int rule, int flags,
                                double lat, double lon, double tz, int mode, double out[8]);
 

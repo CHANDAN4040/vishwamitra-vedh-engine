@@ -10,6 +10,36 @@ the second or the one covered more; when it covers none, the day whose
 sunrise it holds, else the day it begins. Defaults are North Indian and
 Smarta.
 
+### Adhik and kshaya months
+
+The default festival convention treats a lunation containing two solar
+ingresses as carrying both amanta names for observance. This leaves the
+astronomical labels from vv_lunar_month unchanged. It is a calendar
+convention and may differ from local ritual practice.
+
+| Flags for vv_tithi_observance | Selection |
+|---|---|
+| 0 | First ordinary occurrence in the requested civil year, including a combined month |
+| VV_OBSERVE_ADHIK | Only the intercalary namesake |
+| VV_OBSERVE_KSHAYA | Only the dropped name of a combined month |
+
+The two explicit selectors cannot be combined. Missing matches return
+VV_NO_EVENT. In 2123 and 2584 a January Pausha Shukla Panchami precedes
+another in a combined December lunation. Use VV_OBSERVE_KSHAYA to select
+the second one. Presets use the default rule and the original karmakala.
+
+In New Delhi with Lahiri, the combined Pausha–Magha in 1983 gives Vasant
+Panchami on January 19 and Maha Shivaratri on February 11. The following
+adhik Phalguna remains distinct from ordinary Phalguna.
+
+For a longer internal consistency check, run
+`python tools/check_month_observances.py LIBRARY PACK`. This checks Shukla
+Panchami and Krishna Chaturdashi in the exceptional lunations against
+their computed new moon boundaries. It does not verify every festival
+against an independent calendar.
+
+### Preset festivals
+
 | Festival | Amanta month, tithi | Karmakala | Two days covered |
 |---|---|---|---|
 | Vasant Panchami | Magha (11), Shukla 5 | purvahna | first |
