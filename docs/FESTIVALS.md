@@ -38,6 +38,25 @@ Panchami and Krishna Chaturdashi in the exceptional lunations against
 their computed new moon boundaries. It does not verify every festival
 against an independent calendar.
 
+### Janmashtami profiles
+
+Choose a preset with vv_festival. Each uses Krishna Ashtami of ordinary
+amanta Shravana. The original preset (13) retains the first Nishita
+observance. The two sunrise profiles select the first sunrise after onset
+if Ashtami lies entirely between sunrises. If it covers two sunrises:
+
+* VV_FEST_JANMASHTAMI_VAISHNAVA (33) selects the second.
+* VV_FEST_JANMASHTAMI_ISKCON (34) prefers Rohini at sunrise, then Rohini
+  at the midpoint of the night. If still tied, choose the second day if
+  Monday or Wednesday, otherwise the first.
+
+For these two fasting dates, slots 6 and 7 both hold the selected sunrise.
+Slots 4 and 5 retain the actual Ashtami interval, even on a Navami fast.
+These are implementation conventions, not universal temple calendars.
+The ISKCON-style dates were checked against Drik Panchang for New Delhi
+for 2025, 2026, 2027, 2029 and 2030. The double and skipped sunrise tests
+are internal regression examples. Local temple rules may differ.
+
 ### Preset festivals
 
 | Festival | Amanta month, tithi | Karmakala | Two days covered |

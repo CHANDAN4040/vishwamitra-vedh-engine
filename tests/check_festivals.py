@@ -54,6 +54,24 @@ def main(path):
     lib.vv_julday.argtypes = [I, I, I, D, I, ct.POINTER(D)]
     out = (D * 8)()
     checked = 0
+    # Separate fasting profiles, with the original Nishita preset intact.
+    for year, smarta, fasting in [
+            (2025, (8, 15), (8, 16)), (2026, (9, 4), (9, 4)),
+            (2027, (8, 24), (8, 25)), (2029, (8, 31), (9, 1)),
+            (2030, (8, 20), (8, 21))]:
+        assert lib.vv_festival(13, year, *DELHI, LAHIRI, out) == 0
+        assert tuple(out[1:3]) == smarta
+        span = out[4:6]
+        for preset in (33, 34):
+            assert lib.vv_festival(preset, year, *DELHI, LAHIRI, out) == 0
+            assert tuple(out[1:3]) == fasting and out[4:6] == span
+            assert out[6] == out[7] == out[3] and out[4] <= out[3] < out[5]
+    # Regression cases for two sunrises and no sunrise during Ashtami.
+    for preset, date in [(33, 8), (34, 7)]:
+        assert lib.vv_festival(preset, 1985, *DELHI, LAHIRI, out) == 0
+        assert tuple(out[1:3]) == (9, date) and out[4] <= out[3] < out[5]
+        assert lib.vv_festival(preset, 2034, *DELHI, LAHIRI, out) == 0
+        assert tuple(out[1:3]) == (9, 6) and out[3] >= out[5]
     for year, table in DRIK.items():
         for number, name in enumerate(NAMES, 1):
             if name not in table:
@@ -132,7 +150,7 @@ def main(path):
                 (2026, 1, 1, 0, 3, 0), (2026, 1, 1, 0, 0, 2)):
         assert lib.vv_tithi_observance(*bad, *DELHI, LAHIRI, out) == -1, bad
     assert lib.vv_festival(0, 2026, *DELHI, LAHIRI, out) == -1
-    assert lib.vv_festival(33, 2026, *DELHI, LAHIRI, out) == -1
+    assert lib.vv_festival(35, 2026, *DELHI, LAHIRI, out) == -1
     # Regional solar months of 2026: (scheme, site, first days: month, day,
     # rashi).
     lib.vv_solar_date.argtypes = [D, D, D, D, I, I, D * 7]

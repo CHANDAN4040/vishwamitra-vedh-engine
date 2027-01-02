@@ -1449,7 +1449,9 @@ public final class VishwamitraVedh {
     public static final int FEST_DURGA_SHASHTHI = 30;
     public static final int FEST_DURGA_SAPTAMI = 31;
     public static final int FEST_BENGAL_MAHA_NAVAMI = 32;
-    public static final int FEST_COUNT = 33;
+    public static final int FEST_JANMASHTAMI_VAISHNAVA = 33;
+    public static final int FEST_JANMASHTAMI_ISKCON = 34;
+    public static final int FEST_COUNT = 35;
     public static final int EKADASHI_VAISHNAVA = 1;
     public static final int SOLAR_TAMIL = 0;
     public static final int SOLAR_MALAYALAM = 1;
