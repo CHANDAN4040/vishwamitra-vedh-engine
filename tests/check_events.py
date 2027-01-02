@@ -234,6 +234,20 @@ def main():
     check_observer_events(lib)
 
     # NASA Eclipse Web Site global canon and NASA transit tables.
+    # Mean-limb global types, Swiss 2.10.03. NASA labels 2485 A+.
+    # Include non-central total and central hybrid controls.
+    for day, kind in [('1693-07-03', 1), ('1750-07-03', 1), ('1957-10-23', 2),
+                      ('1966-05-20', 3), ('1986-10-03', 6), ('2086-12-06', 1),
+                      ('2485-12-07', 1), ('2625-12-21', 1)]:
+        event = Event()
+        start = jd(day)
+        assert lib.vv_next_event(0, 0, start, start + 1, None, ct.byref(event)) == 0, day
+        assert event.kind == kind and event.start < event.peak < event.end, (day, event.kind)
+    # The spherical Earth model reported spurious penumbral contacts.
+    for day in ['1599-02-25', '1656-06-22', '1718-03-31', '1761-10-27',
+                '1787-07-14', '2239-04-05', '2456-08-01']:
+        start = jd(day)
+        assert lib.vv_next_event(0, 0, start, start + 1, None, ct.byref(Event())) == -2, day
     check_event(0, 0, '2024-04-08', '2024-04-08T18:17:15', 2)
     check_event(0, 0, '2024-10-02', '2024-10-02T18:45:04', 3)
     check_event(0, 0, '2023-04-20', '2023-04-20T04:17:00', 6)
