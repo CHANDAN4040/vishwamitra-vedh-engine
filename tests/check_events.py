@@ -337,6 +337,23 @@ def main():
     assert .48 < sum(grid) / len(grid) < .52
 
     event = D()
+    # USNO publishes these UT times to the minute. Compare absolute
+    # offsets, not rounded minute labels, and check the actual crossing.
+    sky = json.loads(Path(__file__).with_name('sky_2027.json').read_text())
+    assert len(sky['phases']) == 49 and len(sky['seasons']) == 4
+    for expected, angle in sky['phases']:
+        t = jd(expected)
+        assert lib.vv_next_alignment(1, 0, angle, t - 1, t + 1, ct.byref(event)) == 0
+        check_time(event.value, expected, 60)
+    lib.vv_calc.argtypes = [D, I, I, I, P(D)]
+    sun = (D * 6)()
+    for expected, angle in sky['seasons']:
+        t = jd(expected)
+        assert lib.vv_next_season(angle, t - 1, t + 1, ct.byref(event)) == 0
+        check_time(event.value, expected, 60)
+        assert lib.vv_calc(event.value, 0, 128 | 8192, 0, sun) == 0  # nutation, IAU 2000A
+        check_longitude(sun[0], angle, 1e-7)
+
     assert lib.vv_next_season(0, jd('2024-03-19'), jd('2024-03-22'), ct.byref(event)) == 0
     check_time(event.value, '2024-03-20T03:06:00', 90)
     assert lib.vv_next_alignment(1, 0, 180, jd('2024-03-24'), jd('2024-03-27'),

@@ -73,6 +73,19 @@ def main(path):
                 if body != 1 or 1850 <= year <= 2150:
                     worst = [max(worst[0], astrometric), max(worst[1], apparent), max(worst[2], full)]
             print('  %-8s astrometric %6.1f   apparent %6.1f   apparent 2000A %6.1f' % (NAMES[body], *worst))
+        # New monthly samples use TT, independent of the selected Delta T.
+        monthly = json.loads(Path(__file__).with_name('sky_2027.json').read_text())['positions']
+        assert len(monthly) == len(NAMES)
+        for body, name in enumerate(NAMES):
+            rows = monthly[str(body)]
+            assert len(rows) == 12
+            for epoch, ra, dec, distance in rows:
+                assert lib.vv_calc(epoch, body, ICRF | EQUATORIAL | NOABERR, 0, out) == 0
+                error = separation(out[:2], (ra, dec))
+                assert error <= LIMITS[body][0], (name, epoch, error)
+                # Include the compact pack's coarser distance coefficients.
+                km = abs(out[2] - distance) * 149597870.7
+                assert km < (0.1 if body == 1 else 35), (name, epoch, km)
     finally:
         lib.vv_set_delta_t(math.nan)
 
