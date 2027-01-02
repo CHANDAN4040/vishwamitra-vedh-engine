@@ -327,11 +327,30 @@ static int geometric_event(double jd, const eclipse_query *q, geometry *g) {
         const double along = -dot(occulter, axis);
         if (along <= 0) return VV_NO_EVENT;
         g->separation = norm(subtract(occulter, scale(axis, -along)));
-        g->outer = earth_radius + moon_radius + (sun_radius + moon_radius) * along / length;
-        const double near_surface = along - sqrt(fmax(0, earth_radius * earth_radius -
-                                                         g->separation * g->separation));
-        g->signed_inner = moon_radius - (sun_radius - moon_radius) * near_surface / length;
-        g->inner = earth_radius + fabs(g->signed_inner);
+        /* For classification project the oblate Earth onto the plane
+         * normal to the shadow axis. Scale only the polar coordinate
+         * when finding the axis entry point (distances stay in km). */
+        const double eps = vv_obliquity(vv_terrestrial(jd));
+        const vector pole = {0, sin(eps), cos(eps)};
+        const double ratio = earth_radius / earth_polar_radius;
+        const double k = ratio * ratio - 1;
+        const vector foot = sum(occulter, scale(axis, along));
+        const double h = dot(foot, pole), p = dot(axis, pole);
+        const double a = 1 + k * p * p;
+        const double offset = -k * h * p / a;
+        const double d2 = dot(foot, foot);
+        const double scaled2 = d2 + k * h * h / a;
+        const double chord2 = (earth_radius * earth_radius - scaled2) / a;
+        const double near_surface = along + offset - sqrt(fmax(0, chord2));
+        const double limb = scaled2 > 0 ? earth_radius * sqrt(d2 / scaled2) : earth_radius;
+        /* Conventional mean limbs for global type, including hybrid
+         * transitions. Local contacts keep the physical radii above. */
+        const double mean_moon = 1738.0, mean_sun = 696000.0;
+        const double penumbra = (mean_sun + mean_moon) / length;
+        g->outer = limb + (mean_moon + penumbra * (along + offset)) / sqrt(1 - penumbra * penumbra);
+        const double slope = (mean_sun - mean_moon) / length;
+        g->signed_inner = (mean_moon - slope * near_surface) / sqrt(1 - slope * slope);
+        g->inner = limb + fabs(g->signed_inner);
     } else {
         /* Solar eclipses and explicitly local transits use topocentric
          * contacts. The legacy transit search uses geocentric contacts. */
@@ -440,7 +459,7 @@ static int global_solar_kind(const vv_event_result *event) {
             else outside = mid;
         }
         if (shadow_intersection(inside, &site) != VV_OK) continue;
-        const eclipse_query q = {VV_SOLAR_ECLIPSE, VV_MOON, &site, 0, 0, NAN};
+        const eclipse_query q = {VV_SOLAR_ECLIPSE, VV_MOON, NULL, 0, 0, NAN};
         geometry g;
         if (geometric_event(inside, &q, &g) == VV_OK) {
             const int kind = g.signed_inner < 0 ? VV_ANNULAR : VV_TOTAL;
