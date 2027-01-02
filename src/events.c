@@ -72,21 +72,13 @@ VV_EXPORT int vv_next_alignment(int first, int second, double angle,
     return next_zero(angular_separation, &query, start, end, 0.25, 1, event);
 }
 
-/* Largest terms in the nutation in longitude, in arcseconds.
- * Angles are mean longitude of Sun and Moon and mean lunar node. */
-static double nutation_longitude(double jd) {
-    const double t = (vv_terrestrial(jd) - VV_J2000) / 36525;
-    const double solar = VV_RAD * vv_wrap(280.4665 + 36000.7698 * t);
-    const double lunar = VV_RAD * vv_wrap(218.3165 + 481267.8813 * t);
-    const double node = VV_RAD * vv_wrap(125.04452 - 1934.136261 * t);
-    return (-17.20 * sin(node) - 1.32 * sin(2 * solar) -
-            0.23 * sin(2 * lunar) + 0.21 * sin(2 * node)) / 3600;
-}
-
+/* The season is a crossing of the apparent solar longitude of date.
+ * Use the same full nutation series as the high-precision crossing API. */
 static double season_angle(double jd, const void *context) {
-    vv_position_result p;
-    if (vv_position(jd, VV_SUN, &p)) return NAN;
-    return vv_signed_angle(p.longitude + nutation_longitude(jd) - *(const double *)context);
+    double sun[6];
+    if (vv_calc(jd, VV_SUN, VV_FLG_NUTATION | VV_FLG_IAU2000A, VV_TROPICAL, sun))
+        return NAN;
+    return vv_signed_angle(sun[0] - *(const double *)context);
 }
 
 VV_EXPORT int vv_next_season(double longitude, double start, double end, double *event) {
