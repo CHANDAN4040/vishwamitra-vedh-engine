@@ -108,6 +108,7 @@ const int SUNSHINE = 21;
 const int HOUSE_SYSTEM_COUNT = 22;
 const int DELTA_T_ESPENAK_MEEUS = 0;
 const int DELTA_T_SMH2016 = 1;
+const int DELTA_T_OFFLINE = 2;
 const int LK_UPAY_MANDA_RAHU = 0;
 const int LK_UPAY_MANDA_KETU = 1;
 const int LK_UPAY_PAPI_PAIR = 2;

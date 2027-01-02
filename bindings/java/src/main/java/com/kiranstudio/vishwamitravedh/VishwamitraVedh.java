@@ -105,6 +105,7 @@ public final class VishwamitraVedh {
     public static final int HOUSE_SYSTEM_COUNT = 22;
     public static final int DELTA_T_ESPENAK_MEEUS = 0;
     public static final int DELTA_T_SMH2016 = 1;
+    public static final int DELTA_T_OFFLINE = 2;
     public static final int LK_UPAY_MANDA_RAHU = 0;
     public static final int LK_UPAY_MANDA_KETU = 1;
     public static final int LK_UPAY_PAPI_PAIR = 2;

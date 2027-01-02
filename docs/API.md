@@ -243,10 +243,10 @@ int vv_eop_full(double jd, double out[6]);
 int vv_eop_range(double *first, double *last);
 ```
 
-The built-in Delta T model: Espenak-Meeus polynomials (default), or the Stephenson-Morrison-Hohenkerk splines (HMNAO Table S15, 2020) to 2019 joined smoothly to their long-term parabola. Future values differ between models by minutes; set an observed value with vv_set_delta_t when one is known. Process-wide, like vv_set_delta_t.
+Default: offline USNO observations and forecasts with Espenak-Meeus fallback. Alternatives: original Espenak-Meeus polynomials or the Stephenson-Morrison-Hohenkerk splines (HMNAO Table S15, 2020) to 2019 joined smoothly to their long-term parabola. Future values differ between models by minutes; set an observed value with vv_set_delta_t when one is known. Process-wide, like vv_set_delta_t.
 
 ```c
-enum vv_delta_t_model { VV_DELTA_T_ESPENAK_MEEUS, VV_DELTA_T_SMH2016 };
+enum vv_delta_t_model { VV_DELTA_T_ESPENAK_MEEUS, VV_DELTA_T_SMH2016, VV_DELTA_T_OFFLINE };
 int vv_set_delta_t_model(int model);
 ```
 
@@ -4408,7 +4408,7 @@ enum vv_uncertainty_flag {
     VV_UNC_DELTA_T_OBSERVED = 1,
 ```
 
-only observed IERS UT1 rows contributed
+observed IERS or USNO data
 
 ```c
 VV_UNC_DELTA_T_FIXED = 2,

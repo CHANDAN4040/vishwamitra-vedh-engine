@@ -32,6 +32,34 @@ def main(path):
         assert lib.vv_uncertainty_ex(jd_of(year), body, out, ct.byref(flags)) == 0, year
         return list(out), flags.value
 
+    lib.vv_delta_t.argtypes = [D, ct.POINTER(D)]
+
+    def dt(mjd):
+        seconds = D()
+        assert lib.vv_delta_t(2400000.5 + mjd, ct.byref(seconds)) == 0
+        return seconds.value
+
+    # USNO finals2000A.daily, UT1-UTC and published errors at the I/P boundary.
+    for mjd, value, sigma, flag in [
+            (61406, 69.3097311, 0.0000111, OBSERVED),
+            (61406.5, 69.31037845, 0.00004365, PREDICTED),
+            (61407, 69.3110258, 0.0000762, PREDICTED),
+            (61588, 69.26, 0.408, PREDICTED)]:
+        assert abs(dt(mjd) - value) < 1e-8
+        assert lib.vv_uncertainty_ex(2400000.5 + mjd, 1, out, ct.byref(flags)) == 0
+        assert flags.value == flag and abs(out[2] - sigma) < 1e-8
+    for edge in (50814, 51179, 61317, 61406, 61497, 63871, 69807):
+        assert abs(dt(edge - 0.00001) - dt(edge + 0.00001)) < 0.001
+    try:
+        assert lib.vv_set_delta_t_model(0) == 0 and 75.69 < dt(61407) < 75.70
+        assert lib.vv_set_thread_delta_t_model(2) == 0
+        assert abs(dt(61407) - 69.3110258) < 1e-8
+        assert lib.vv_set_delta_t(60) == 0 and dt(61407) == 60
+    finally:
+        lib.vv_set_delta_t(math.nan)
+        lib.vv_set_thread_delta_t_model(-1)
+        lib.vv_set_delta_t_model(2)
+
     # Published standard errors of Delta T (seconds).
     for year, sigma in ((1600, 20), (1700, 5), (1750, 2), (1800, 1), (1900, 0.1),
                         (1950, 0.1), (2500, 612)):
@@ -49,7 +77,7 @@ def main(path):
     # Measured terms are small and finite for the Sun to Pluto.
     for body in range(10):
         got, f = budget(2000, body)
-        assert 0 < got[0] < 0.1 and 0 < got[1] < 0.1 and f == 0, (body, got)
+        assert 0 < got[0] < 0.1 and 0 < got[1] < 0.1 and f == OBSERVED, (body, got)
     # Bodies without a measured limit: NaN and flagged.
     got, f = budget(2000, 10)
     assert f & NOT_CHARACTERISED and math.isnan(got[0]) and math.isnan(got[5])

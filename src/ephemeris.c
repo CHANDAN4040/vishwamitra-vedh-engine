@@ -155,7 +155,8 @@ static double delta_t_smh(double jd) {
     return r[2] + t * (r[3] + t * (r[4] + t * r[5]));
 }
 
-static int delta_t_model = VV_DELTA_T_ESPENAK_MEEUS;
+#include "offline_delta_t.h"
+static int delta_t_model = VV_DELTA_T_OFFLINE;
 
 /* Historical and predicted TT-UT approximations (seconds).
  * Espenak and Meeus, NASA Five Millennium Canon. */
@@ -168,15 +169,46 @@ static VV_THREAD_LOCAL double thread_user_t0, thread_user_value;
 
 int vv_thread_delta_t_model(void) { return thread_delta_t_model; }
 
+/* Called only after fixed values and external EOP have been checked. */
+int vv_offline_delta_t(double jd, double *seconds, double *sigma, int *flags) {
+    const int model = thread_delta_t_model >= 0 ? thread_delta_t_model : delta_t_model;
+    const double mjd = jd - 2400000.5;
+    int lo = 0, hi = (int)(sizeof offline_dt / sizeof offline_dt[0]) - 1;
+    const double first = offline_dt[0].mjd, last = offline_dt[hi].mjd;
+    if (model != VV_DELTA_T_OFFLINE || !isfinite(mjd) || mjd <= first - 365 || mjd >= 69807)
+        return 0;
+    if (mjd < first || mjd > last) {
+        /* Smoothly return to the historical model by 2050-01-01. */
+        if (!seconds) return 0; /* use the existing uncertainty model outside the table */
+        const int left = mjd < first;
+        const double t = left ? (first - mjd) / 365 : (mjd - last) / (69807 - last);
+        const double edge = offline_dt[left ? lo : hi].seconds;
+        *seconds = edge + t * t * (3 - 2 * t) * (delta_t_espenak_meeus(jd) - edge);
+        return 1;
+    }
+    while (hi - lo > 1) {
+        const int mid = (lo + hi) / 2;
+        if (offline_dt[mid].mjd <= mjd) lo = mid;
+        else hi = mid;
+    }
+    const double f = (mjd - offline_dt[lo].mjd) / (offline_dt[hi].mjd - offline_dt[lo].mjd);
+    if (seconds) *seconds = (1 - f) * offline_dt[lo].seconds + f * offline_dt[hi].seconds;
+    if (sigma) *sigma = (1 - f) * offline_dt[lo].sigma + f * offline_dt[hi].sigma;
+    if (flags) *flags = mjd > last_observation_mjd ? VV_UNC_DELTA_T_PREDICTED : VV_UNC_DELTA_T_OBSERVED;
+    return 1;
+}
+
 static double delta_t(double jd) {
     double observed;
     if (!vv_eop_delta_t(jd, &observed)) return observed;   /* IERS table loaded */
+    if (vv_offline_delta_t(jd, &observed, NULL, NULL)) return observed;
     const int model = thread_delta_t_model >= 0 ? thread_delta_t_model : delta_t_model;
     return model == VV_DELTA_T_SMH2016 ? delta_t_smh(jd) : delta_t_espenak_meeus(jd);
 }
 
 VV_EXPORT int vv_set_delta_t_model(int model) {
-    if (model != VV_DELTA_T_ESPENAK_MEEUS && model != VV_DELTA_T_SMH2016) return VV_INVALID;
+    if (model != VV_DELTA_T_ESPENAK_MEEUS && model != VV_DELTA_T_SMH2016 &&
+        model != VV_DELTA_T_OFFLINE) return VV_INVALID;
     delta_t_model = model;
     return VV_OK;
 }
@@ -248,7 +280,7 @@ static double delta_t_espenak_meeus(double jd) {
 }
 
 /* A caller may replace the Delta T model, for example with an observed
- * IERS value. NaN restores the built-in Espenak-Meeus polynomials. */
+ * IERS value. NaN restores table/model selection. */
 static double delta_t_override = NAN;
 
 VV_EXPORT int vv_set_delta_t(double seconds) {
@@ -265,7 +297,8 @@ VV_EXPORT int vv_set_thread_delta_t(double seconds) {
 }
 
 VV_EXPORT int vv_set_thread_delta_t_model(int model) {
-    if (model != -1 && model != VV_DELTA_T_ESPENAK_MEEUS && model != VV_DELTA_T_SMH2016)
+    if (model != -1 && model != VV_DELTA_T_ESPENAK_MEEUS && model != VV_DELTA_T_SMH2016 &&
+        model != VV_DELTA_T_OFFLINE)
         return VV_INVALID;
     thread_delta_t_model = model;
     return VV_OK;

@@ -123,6 +123,7 @@ void vv_invalidate_orbit_cache(void);
 void vv_sat_teme_to_itrs_with(double ut1_1, double ut1_2, double tt, double xp, double yp,
                               double lod, const double teme[6], double out[6]);
 int vv_delta_t_overridden(void);
+int vv_offline_delta_t(double jd, double *seconds, double *sigma, int *flags);
 double vv_delta_t_uncertainty(double jd, int *flags);
 extern const double vv_fit_max[10];
 /* SHA-256 of size bytes (src/sha256.c). */
