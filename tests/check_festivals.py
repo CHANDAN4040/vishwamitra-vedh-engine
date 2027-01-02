@@ -1,5 +1,5 @@
 """Check festival days against Drik Panchang's published dates for New
-Delhi (2026 Hindu festival calendar and 2025 Indian calendar pages, read
+Delhi (1983 Magha observances, 2026 Hindu festival calendar and 2025 Indian calendar pages, read
 December 2026), the 2026 Ekadashis (Smarta and the gauna days),
 vv_tithi_observance against its own rule, and the regional solar months
 of 2026 against published calendars (Tamil, Chennai: ishvaram.com; Malayalam,
@@ -19,6 +19,7 @@ NAMES = ['VASANT_PANCHAMI', 'MAHA_SHIVARATRI', 'HOLIKA_DAHAN', 'HOLI', 'CHAITRA_
          'SHARAD_NAVRATRI', 'DURGA_ASHTAMI', 'DUSSEHRA', 'SHARAD_PURNIMA', 'KARWA_CHAUTH',
          'DHANTERAS', 'DIWALI', 'GOVARDHAN_PUJA', 'BHAI_DOOJ', 'CHHATH', 'KARTIKA_PURNIMA']
 DRIK = {
+    1983: {'VASANT_PANCHAMI': (1, 19), 'MAHA_SHIVARATRI': (2, 11)},
     2026: {'VASANT_PANCHAMI': (1, 23), 'MAHA_SHIVARATRI': (2, 15), 'HOLIKA_DAHAN': (3, 3),
            'HOLI': (3, 4), 'CHAITRA_NAVRATRI': (3, 19), 'RAMA_NAVAMI': (3, 26),
            'HANUMAN_JAYANTI': (4, 2), 'AKSHAYA_TRITIYA': (4, 19), 'BUDDHA_PURNIMA': (5, 1),
@@ -61,6 +62,40 @@ def main(path):
             assert int(out[0]) == year and (int(out[1]), int(out[2])) == table[name], \
                 (year, name, out[1], out[2], table[name])
             checked += 1
+    # A two-ingress month retains both names for regular observances.
+    # Verify the same underlying span, including its original name.
+    lib.vv_lunar_month.argtypes = [D, I, D * 12]
+    lunar = (D * 12)()
+    for year, primary, dropped, tithi, kala in [
+            (1963, 8, 9, 5, 1), (1983, 10, 11, 5, 1), (1983, 10, 11, 29, 5)]:
+        assert lib.vv_tithi_observance(year, primary, tithi, kala, 0, 0, *DELHI, LAHIRI, out) == 0
+        original = list(out)
+        assert lib.vv_tithi_observance(year, dropped, tithi, kala, 0, 0, *DELHI, LAHIRI, out) == 0
+        assert original == list(out)
+        assert lib.vv_lunar_month((out[4] + out[5]) / 2, LAHIRI, lunar) == 0
+        assert (lunar[0], lunar[1], lunar[4]) == (primary, 0, dropped)
+        assert lib.vv_tithi_observance(year, dropped, tithi, kala, 0, 1, *DELHI, LAHIRI, out) == -2
+
+    # The first ordinary match can be in January and the dropped one in December.
+    for year, january in [(2123, 2), (2584, 9)]:
+        assert lib.vv_tithi_observance(year, 10, 5, 1, 0, 0, *DELHI, LAHIRI, out) == 0
+        assert tuple(out[:3]) == (year, 1, january)
+        assert lib.vv_tithi_observance(year, 10, 5, 1, 0, 4, *DELHI, LAHIRI, out) == 0
+        assert tuple(out[:2]) == (year, 12)
+        assert lib.vv_lunar_month((out[4] + out[5]) / 2, LAHIRI, lunar) == 0
+        assert (lunar[0], lunar[1], lunar[4]) == (9, 0, 10)
+    assert lib.vv_tithi_observance(2026, 3, 5, 1, 0, 4, *DELHI, LAHIRI, out) == -2
+    assert lib.vv_tithi_observance(1983, 11, 5, 1, 0, 5, *DELHI, LAHIRI, out) == -1
+
+    # Intercalary Phalguna following kshaya Magha, Shravana and Jyeshtha.
+    for year, month, extra, regular in [(1983, 12, (2, 17), (3, 19)),
+                                        (2023, 5, (7, 22), (8, 21)),
+                                        (2026, 3, (5, 20), (6, 19))]:
+        for flag, expected in [(1, extra), (0, regular)]:
+            assert lib.vv_tithi_observance(year, month, 5, 1, 0, flag, *DELHI, LAHIRI, out) == 0
+            assert tuple(out[:3]) == (year, *expected)
+            assert lib.vv_lunar_month((out[4] + out[5]) / 2, LAHIRI, lunar) == 0
+            assert (lunar[0], lunar[1], lunar[4]) == (month, flag, 0)
     # Ekadashis of 2026, Smarta, and the Vaishnava (gauna) second days.
     jd = D()
     lib.vv_julday(2026, 1, 1, 0, 1, ct.byref(jd))
@@ -140,7 +175,7 @@ def main(path):
     for festival, year, site, month, day in regional:
         assert lib.vv_festival(festival, year, *site, 5.5, LAHIRI, regional_out) == 0
         assert list(regional_out[:3]) == [year, month, day], (festival, list(regional_out))
-    print(f'Festivals: {checked} Drik Panchang dates (2025-2026, New Delhi); '
+    print(f'Festivals: {checked} Drik Panchang dates (1983 and 2025-2026, New Delhi); '
           f'{len(days)} Ekadashis of 2026 with their gauna days; regional solar months of 2026')
 
 

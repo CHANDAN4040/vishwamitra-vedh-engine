@@ -1419,6 +1419,7 @@ const int OBSERVE_FIRST = 0;
 const int OBSERVE_SECOND = 1;
 const int OBSERVE_GREATER = 2;
 const int OBSERVE_ADHIK = 1;
+const int OBSERVE_KSHAYA = 4;
 const int FEST_VASANT_PANCHAMI = 1;
 const int FEST_MAHA_SHIVARATRI = 2;
 const int FEST_HOLIKA_DAHAN = 3;

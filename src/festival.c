@@ -133,20 +133,12 @@ static int observe_span(double ts, double te, int kala, int rule, double lat, do
     return VV_OK;
 }
 
-/* Amanta month (1-12) and adhik flag of a tithi span, from its midpoint. */
-static int month_of(double ts, double te, int mode, int *month, int *adhik) {
-    double lm[12];
-    if (vv_lunar_month(0.5 * (ts + te), mode, lm)) return VV_INVALID;
-    *month = (int)lm[0];
-    *adhik = lm[1] != 0;
-    return VV_OK;
-}
-
 VV_EXPORT int vv_tithi_observance(int year, int month, int tithi, int kala, int rule, int flags,
                                   double lat, double lon, double tz, int mode, double out[8]) {
     if (!out || month < 1 || month > 12 || tithi < 1 || tithi > 30 || kala < VV_KALA_SUNRISE ||
         kala > VV_KALA_MOONRISE || rule < VV_OBSERVE_FIRST || rule > VV_OBSERVE_GREATER ||
-        (flags & ~VV_OBSERVE_ADHIK) || !isfinite(lat) || fabs(lat) > 90 || !isfinite(lon) ||
+        (flags != 0 && flags != VV_OBSERVE_ADHIK && flags != VV_OBSERVE_KSHAYA) ||
+        !isfinite(lat) || fabs(lat) > 90 || !isfinite(lon) ||
         !isfinite(tz) || fabs(tz) > 14)
         return VV_INVALID;
     /* Every span of the tithi from mid-December of the year before to mid-
@@ -161,9 +153,16 @@ VV_EXPORT int vv_tithi_observance(int year, int month, int tithi, int kala, int 
         const int status = vv_next_panchang(VV_LIMB_TITHI, tithi, mode, t, end, span);
         if (status == VV_NO_EVENT) break;
         if (status) return status;
-        int m, adhik;
-        if (month_of(span[0], span[1], mode, &m, &adhik)) return VV_INVALID;
-        if (m == month && adhik == ((flags & VV_OBSERVE_ADHIK) != 0)) {
+        /* Classify the tithi at its midpoint. A two-ingress lunation
+         * carries both the primary and dropped names for observances.
+         * An adhik request still requires an actual intercalary month. */
+        double lm[12];
+        if (vv_lunar_month(0.5 * (span[0] + span[1]), mode, lm)) return VV_INVALID;
+        const int named = (int)lm[0] == month, dropped = (int)lm[4] == month;
+        int match = lm[1] == 0 && (named || dropped);
+        if (flags == VV_OBSERVE_ADHIK) match = lm[1] != 0 && named;
+        if (flags == VV_OBSERVE_KSHAYA) match = dropped;
+        if (match) {
             double o[8];
             const int s = observe_span(span[0], span[1], kala, rule, lat, lon, mode, tz, o);
             if (s == VV_OK && (int)o[0] == year) {

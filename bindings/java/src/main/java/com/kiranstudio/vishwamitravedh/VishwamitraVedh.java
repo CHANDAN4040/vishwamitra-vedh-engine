@@ -1416,6 +1416,7 @@ public final class VishwamitraVedh {
     public static final int OBSERVE_SECOND = 1;
     public static final int OBSERVE_GREATER = 2;
     public static final int OBSERVE_ADHIK = 1;
+    public static final int OBSERVE_KSHAYA = 4;
     public static final int FEST_VASANT_PANCHAMI = 1;
     public static final int FEST_MAHA_SHIVARATRI = 2;
     public static final int FEST_HOLIKA_DAHAN = 3;
