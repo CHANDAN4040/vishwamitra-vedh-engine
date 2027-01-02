@@ -49,6 +49,7 @@ double vv_delta_t_uncertainty(double jd, int *flags) {
     }
     double error;
     if (vv_eop_ut1_uncertainty(jd, &error, flags) == VV_OK) return error;
+    if (vv_offline_delta_t(jd, NULL, &error, flags)) return error;
     const double year = 2000 + (jd - VV_J2000) / 365.25;
     *flags = year >= 2005 ? VV_UNC_DELTA_T_PREDICTED : 0;
     return vv_delta_t_sigma(year);

@@ -87,7 +87,7 @@ or pack in a separate process on the same machine for comparison.
 - User dates are 1550-01-01 to 2649-12-31 (proleptic Gregorian civil dates). The data pack spans the whole JPL DE440 range, JD 2287184.8 to 2688975.5 UT-equivalent, so the first and last civil days resolve in every time zone. The 100-year Saturn transit report stops at the end of 2649 for births after 2549.
 - The engine interpolates heliocentric and barycentric coefficients fitted to JPL DE440 and the Moon's geocentric coefficients, and applies light time, the Sun's light deflection and aberration itself; agreement with DE440 is better than 0.1″. Against JPL Horizons (`tests/check_horizons.py`, 1600-2600), astrometric places of the Sun and planets agree within 45 mas and apparent places within 46 mas; the Moon within 9 mas in 1850-2150 (Horizons uses DE441, whose Moon drifts from DE440 further out). It computes Lahiri and Krishnamurti offsets, the mean ascending lunar node, the horizon ascendant, and Placidus cusps. Ketu is opposite the ascending node. KP can be undefined at polar latitudes.
 - Sunrise and sunset use geometric disc center at sea level. Moonrise uses the apparent upper limb with standard refraction and parallax. No crossing is represented separately from invalid input.
-- Time conversion uses the published Espenak–Meeus ΔT polynomials (or, with `vv_set_delta_t_model`, the Stephenson–Morrison–Hohenkerk splines), including the 500–1600 and 1600–1700 segments. Before about 1650 and after about 2100 ΔT is uncertain by minutes, which moves the Ascendant and Moon more than the ephemeris error does. Future Earth rotation, atmospheric variation and chart boundary cases can shift results. The engine is for the app's cultural calculations and has not been qualified for precision navigation.
+- Time conversion defaults to the [offline USNO ΔT snapshot](docs/OFFLINE_DELTA_T.md). The original Espenak–Meeus polynomials and Stephenson–Morrison–Hohenkerk splines remain selectable. Before about 1650 and after about 2100 ΔT is uncertain by minutes, which moves the Ascendant and Moon more than the ephemeris error does. Future Earth rotation, atmospheric variation and chart boundary cases can shift results. The engine is for the app's cultural calculations and has not been qualified for precision navigation.
 - Scoring tables, dasha formatting, time zones and localized reports stay in the caller modules.
 
 ## Accuracy against Swiss Ephemeris and Astronomy Engine
@@ -118,7 +118,7 @@ own error outside the modern era.
 | Heliacal rising, Venus/Mars/Jupiter/Saturn, Indian sites | within 3 days |
 | Heliacal rising and setting, Venus to Saturn, 52° and 60° N | within 1 day (30 cases) |
 
-Without a fixed Delta T, the built-in Espenak–Meeus model and Swiss
+With the legacy setting, the Espenak–Meeus model and Swiss
 Ephemeris agree within seconds until about 2025 and drift apart later
 (about 110 s, or 1′ of lunar longitude, by 2100). No model knows future
 Earth rotation; call `vv_set_delta_t` with an observed IERS value when one
@@ -290,7 +290,7 @@ reference value.
 | Osculating orbital elements (Swiss order, J2000 ecliptic; Earth means the Earth-Moon barycentre) | `vv_orbital_elements` | matches DE440 osculation |
 | Planetary nodes and apsides, mean (Simon et al. 1994) or osculating, geocentric or heliocentric | `vv_planet_nodes_apsides` | mean under 5″ |
 | Lagrange points L1-L5 of the Sun with a planet, and of the Earth and Moon | `vv_lagrange_point` | Astronomy Engine method |
-| Delta T model choice: Espenak-Meeus (default) or Stephenson-Morrison-Hohenkerk 2016 | `vv_set_delta_t_model` | SMH2016 table within 0.1 s of Swiss Ephemeris |
+| Delta T model choice: offline USNO (default), Espenak-Meeus or Stephenson-Morrison-Hohenkerk 2016 | `vv_set_delta_t_model` | SMH2016 table within 0.1 s of Swiss Ephemeris |
 | Mean and apparent sidereal time, equation of time | `vv_sidereal_time`, `vv_equation_of_time` | 0.2 s, 0.4 s |
 | J2000 equatorial positions, galactic coordinates, IAU constellations | `vv_equatorial_j2000`, `vv_galactic`, `vv_constellation` | exact |
 | Lunar libration and apparent diameter | `vv_libration` | Meeus/Astronomy Engine |

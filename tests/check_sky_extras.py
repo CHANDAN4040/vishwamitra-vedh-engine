@@ -143,7 +143,7 @@ def check_eop(lib):
     # TT - UT1 = 32.184 + 36 - (UT1 - UTC) while the table covers the date.
     dt = D()
     lib.vv_delta_t(jd, ct.byref(dt))
-    assert abs(dt.value - (32.184 + 36 - 0.0262864)) < 1e-9 and abs(dt.value - before.value) > 0.5
+    assert abs(dt.value - (32.184 + 36 - 0.0262864)) < 1e-9 and abs(before.value - 68.1577) < 1e-9
     # Across the leap second UT1 runs on smoothly: Delta T has no jump.
     lib.vv_delta_t(2457753.5 + 0.999, ct.byref(dt))
     late = dt.value
