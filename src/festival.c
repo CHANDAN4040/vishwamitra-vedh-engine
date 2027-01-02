@@ -278,9 +278,50 @@ static int regional_festival(int festival, int year, double lat, double lon,
     return isfinite(best) ? VV_OK : VV_NO_EVENT;
 }
 
+/* Sunrise-based fasting profiles. Keep the Ashtami span even when the
+ * tithi lies entirely between two sunrises and the fast falls on Navami. */
+static int janmashtami(int festival, int year, double lat, double lon, double tz,
+                        int mode, double out[8]) {
+    const int status = vv_tithi_observance(year, 5, 23, VV_KALA_SUNRISE, VV_OBSERVE_FIRST,
+                                           0, lat, lon, tz, mode, out);
+    if (status) return status;
+    double day[12];
+    if (vv_hindu_day(out[3] + 0.01, lat, lon, mode, day)) return VV_NO_EVENT;
+    const int skipped = out[3] < out[4];
+    int later = skipped;
+    if (!skipped && day[2] < out[5]) {
+        later = 1;
+        if (festival == VV_FEST_JANMASHTAMI_ISKCON) {
+            double next[12], p[12];
+            if (vv_hindu_day(day[2] + 0.01, lat, lon, mode, next)) return VV_NO_EVENT;
+            /* Compare Rohini at sunrise, then at the middle of the night. */
+            const double times[] = {day[0], next[0], (day[1] + day[2]) / 2,
+                                    (next[1] + next[2]) / 2};
+            int rohini[4];
+            for (int i = 0; i < 4; ++i) {
+                if (vv_panchang(times[i], mode, p)) return VV_INVALID;
+                rohini[i] = (int)p[2] == 4;
+            }
+            if (rohini[0] != rohini[1]) later = rohini[1];
+            else if (rohini[2] != rohini[3]) later = rohini[3];
+            else {
+                const int weekday = (int)floor(day[2] + tz / 24 + 1.5) % 7;
+                later = weekday == 1 || weekday == 3;
+            }
+        }
+    }
+    if (later) {
+        local_date(day[2], tz, out);
+        out[3] = out[6] = out[7] = day[2];
+    }
+    return (int)out[0] == year ? VV_OK : VV_NO_EVENT;
+}
+
 VV_EXPORT int vv_festival(int festival, int year, double lat, double lon, double tz, int mode,
                           double out[8]) {
     if (!out || festival < VV_FEST_VASANT_PANCHAMI || festival >= VV_FEST_COUNT) return VV_INVALID;
+    if (festival == VV_FEST_JANMASHTAMI_VAISHNAVA || festival == VV_FEST_JANMASHTAMI_ISKCON)
+        return janmashtami(festival, year, lat, lon, tz, mode, out);
     if (festival >= VV_FEST_ONAM && festival <= VV_FEST_THAIPUSAM)
         return regional_festival(festival, year, lat, lon, tz, mode, out);
     const int status = vv_tithi_observance(year, presets[festival].month, presets[festival].tithi,
